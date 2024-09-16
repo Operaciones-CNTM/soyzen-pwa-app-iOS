@@ -1,0 +1,93 @@
+@media (width < 500px)  , (max-device-width: 500px){
+  .temp-landing {
+    #login{
+      display: none !important;
+    }
+
+    .header{
+      padding: 20px !important;
+      img{
+        width: 140px;
+      }
+    }
+
+    .main {
+      padding: 10px 14px !important;
+      grid-template-rows: auto max-content;
+      background-position: 85%;
+
+      #center {
+        padding-right: 16%;
+        h1 {
+          font-family: Noto Sans;
+          font-size: 40px;
+          font-weight: 400;
+          line-height: 54px;
+          letter-spacing: 0em;
+          text-align: left;
+
+        }
+
+        button{
+          width: 100%;
+        }
+      }
+    }
+
+
+    #go_home{
+      margin-top: 30px;
+      justify-self: start !important;
+      height: 31px !important;
+      padding: 6px 16px 6px 16px !important;
+      border-radius: 8px;
+      gap: 10px;
+      font-family: Noto Sans;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 19px;
+      letter-spacing: 0.01em;
+      text-align: center;
+      color:rgba(42, 84, 73, 1);
+
+
+
+    }
+  }
+  .h3medium{
+    font-family: Noto Sans;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 24px;
+    letter-spacing: 0em;
+    text-align: left;
+
+  }
+  .h3hard{
+    font-family: Noto Sans;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0em;
+    text-align: left;
+
+  }
+  .txt{
+    width: 100%;
+    font-family: Noto Sans;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: 0.02em;
+    text-align: center;
+
+  }
+  #center{
+    padding-top: 100px !important;
+    padding-bottom: 100px !important;
+  }
+
+  .wdth315{
+    width:315px;
+  }
+}

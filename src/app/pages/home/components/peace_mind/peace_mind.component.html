@@ -1,0 +1,72 @@
+<div class="temp-peace-mind animate__animated animate__fadeIn">
+  <div class="grid gap-2">
+    <div class="flex w-full justify-between">
+      <span class=" text-[20px] leading-[28px] font-semibold sm:text-[24px] sm:font-medium">Paz Mental</span>
+
+      <button class="btn flex  items-center  !text-[14px] !leading-[19.07px]  !font-semibold colorgray">
+        VER TODO
+        <mat-icon class="material-symbols-rounded"
+          >keyboard_arrow_right</mat-icon
+        >
+      </button>
+    </div>
+    <h4 class=" text-[14px] leading-[22px] sm:font-normal sm:text-[16px] colorgray">
+      Siéntete bien contigo mismo y con el mundo que te rodea.
+    </h4>
+  </div>
+
+  <swiper-container
+    slides-per-view="auto"
+    speed="500"
+    loop="false"
+    freemode="true"
+    class="overflow-auto"
+  >
+    <swiper-slide>
+      <app-card-article
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+
+    <swiper-slide>
+      <app-card-article
+        [isLock]="!subscribe"
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+
+    <swiper-slide>
+      <app-card-article
+        [isNew]="!subscribe"
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+
+    <swiper-slide>
+      <app-card-article
+        [isLock]="!subscribe"
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+
+    <swiper-slide>
+      <app-card-article
+        [isLock]="!subscribe"
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+
+    <swiper-slide>
+      <app-card-article
+        [isLock]="!subscribe"
+        title="Técnicas efectivas para encontrar la calma interior"
+        url_img="/assets/images/test/back_card_article.jpg"
+      />
+    </swiper-slide>
+  </swiper-container>
+</div>

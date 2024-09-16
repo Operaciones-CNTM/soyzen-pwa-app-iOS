@@ -1,0 +1,23 @@
+.temp-meditation{
+  gap: 30px;
+  height: 100%;
+  display: grid;
+  background-image: url('/assets/images/bg_meditacion.webp');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  padding: 30px;
+
+  .list{
+    display: flex;
+    gap: 20px;
+  }
+}
+
+.btn-seemore{
+ color: rgba(104, 109, 118, 1);;
+}
+
+.colorgray{
+  color: rgba(104, 109, 118, 1);
+}

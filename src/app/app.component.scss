@@ -1,0 +1,21 @@
+.splash{
+  background-image: url('/assets/images/bg_splash.webp');
+  img{
+    width: 80%;
+    max-width: 300px;
+  }
+}
+
+.modal-opacity{
+  opacity: 0;
+}
+
+@media (width < 500px) {
+
+  .splash{
+  background-image: url('/assets/images/bg_splash_mobile.webp');
+    img{
+      width: max-content;
+    }
+  }
+}

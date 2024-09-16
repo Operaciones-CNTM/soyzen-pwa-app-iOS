@@ -1,0 +1,51 @@
+.temp-digital-library{
+  display: grid;
+  gap: 20px;
+  padding: 30px;
+  grid-template-rows: max-content auto;
+  margin-top: 20px;
+  margin-bottom: 50px;
+
+  .card-library{
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    height: 290px;
+    overflow: hidden;
+    position: relative;
+    display: grid;
+    align-content: end;
+    padding: 30px;
+    .title{
+      text-align: center;
+      font-size: 32px;
+      color: white;
+      font-weight: 500;
+    }
+
+    border-radius: 20px;
+    -webkit-border-radius: 20px;
+    -moz-border-radius: 20px;
+    -ms-border-radius: 20px;
+    -o-border-radius: 20px;
+  }
+
+  .audioguide{
+    background-image: linear-gradient( 180deg, rgba(0, 0, 0, 0.1) 50%, rgba(34, 34, 34, 0.7) 70%), url('/assets/images/bg_audioguide.webp');
+  }
+  .ebook{
+    background-image: linear-gradient( 180deg, rgba(0, 0, 0, 0.1) 50%, rgba(34, 34, 34, 0.7) 70%), url('/assets/images/bg_ebooks.webp');
+  }
+
+  .content-info{
+    display: grid;
+    grid-auto-flow: column;
+    gap: 20px;
+  }
+}
+.btn-seemore{
+  color:#686D76;
+}
+.btntxt{
+  color:rgba(104, 109, 118, 1)
+}
