@@ -1,0 +1,93 @@
+@media (width < 500px) , (max-device-width: 500px) {
+
+.temp-signup{
+  padding: 20px 10px;
+  background-position: top right;
+  background-size: contain;
+  background-repeat: no-repeat;
+  grid-template-rows: max-content auto max-content;
+  background-image: url(/assets/images/bg_elementos.webp);
+  .header{
+    img{
+      width: 140px;
+    }
+
+    .close{
+      width: 35px;
+      height: 35px;
+      mat-icon{
+        width: 35px;
+        height: 35px;
+        font-size: 35px;
+      }
+
+    }
+  }
+
+  .btn-group-media{
+    justify-content: space-between;
+  }
+
+  .content{
+    margin-top: 40px !important;
+    gap: 5px !important;
+
+  }
+}
+
+.txt-doble{
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-family: "Noto Sans";
+  padding: 0px 13%;
+}
+.txt-tmn{
+  font-size: 10px !important;
+    font-weight: 600;
+    line-height: 14px;
+    text-align: center;
+}
+.text-gray-dark{
+  font-family: Noto Sans;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: 0em;
+    text-align: left;
+    color: rgba(104, 109, 118, 1);
+}
+.txt-reg{
+  font-family: Noto Sans;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 38px;
+    letter-spacing: 0em;
+    text-align: left;
+    color: rgba(55, 58, 64, 1);
+}
+
+.txt-init{
+  font-size: 10px;
+  margin-top: 10px;
+  line-height: 14px;
+  color: rgba(55, 58, 64, 1);
+}
+
+.btn-group-media{
+  width: 100%;
+  justify-content: center;
+  display: flex;
+  gap: 10px;
+
+  .btn{
+    background-color: #EDEEF1;
+    width: max-content;
+    padding: 19px 10.9vw !important;
+    display: flex;
+   
+  }
+
+}
+}

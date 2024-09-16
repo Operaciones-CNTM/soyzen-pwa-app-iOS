@@ -1,0 +1,76 @@
+.temp-landing {
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: max-content auto;
+  height: 100%;
+  overflow: auto;
+
+  .header {
+    padding: 20px 40px;
+    display: flex;
+
+    align-items: center;
+    justify-content: space-between;
+
+    img{
+      width: 180px;
+    }
+
+    .buttons-group {
+      align-items: center;
+      display: flex;
+      gap: 10px;
+    }
+  }
+
+  .main {
+    background-image: url('/assets/images/home.webp');
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-size: cover;
+    display: grid;
+    padding: 40px 50px;
+    grid-template-rows: auto 15%;
+
+    #center {
+      display: grid;
+      gap: 20px;
+      width: 100%;
+      text-align: start;
+      justify-items: start;
+      align-self: center;
+      h1,h3 {
+        color: white;
+      
+      }
+
+      h1{
+        font-size: 60px;
+        line-height: normal;
+        font-weight: 300;
+      }
+
+      button{
+        padding: 15px 50px;
+        width: 315px;
+        font-weight: 600;
+        border-radius: 16px;
+      }
+
+    }
+
+    #go_home{
+      align-self: end;
+      justify-self: end;
+    }
+
+  }
+
+}
+
+.btn-boton-logo{
+  cursor: pointer;
+}
+.wdth315{
+  width:inherit;
+}

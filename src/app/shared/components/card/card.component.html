@@ -1,0 +1,93 @@
+<div class="content-card  animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList" >
+  <div class="card " [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' " (click)="openDialog()">
+    <img  [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "   [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="">
+    <div class="body" [ngClass]=" post()?.postType?.name==='audio' ? 'audioBack' : 'videoAdsBack' ">
+
+      <div class="flex justify-between">
+        <div class="chip chipBoxshadow" *ngIf="post()?.postType?.name != postTypes.ads">
+          <mat-icon  class="material-symbols-rounded !w-[16px] !h-[16px] !text-[16px]">watch_later</mat-icon>
+          <p class="text-[12px] leading-[16.34px] font-bold"> {{ post() && post()?.duration ? extractAndRoundTime(post()?.duration) : '0 min'}} </p>
+        </div>
+  
+          <div *ngIf="isNew2(post()?.created_at)" class="chip new chipBoxshadow">
+            <span class="font-[700] text-[12px]"  >Nuevo</span>
+          </div>
+  
+      </div>
+
+      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow" > {{post()!.postType.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología' || (post()!.category && post()!.category.name==='Astrología') ? '' : post()!.title}} </h2>
+
+      <div class="flex justify-between px-1 items-center hgt" >
+        <p style="    width: 90%;"  > {{post()?.postType?.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología'  ? post()!.title : post()!.category ? post()!.category.name : post()!.subcategory.name }}  </p>
+
+        @if(!isUnLock() && post()?.postType?.name != postTypes.ads){
+          <mat-icon  class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]" svgIcon="my-lock" ></mat-icon>
+        }@else{
+          <mat-icon  class="material-symbols-rounded font-thin text-[40px] !w-[40px] !h-[40px] iconitoMpobile" >play_circle_outline</mat-icon>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="avatar-info" *ngIf="!isList">
+    <div class="avatar" *ngIf="post()?.postType?.name != postTypes.ads">
+      <img [src]=" getImg(post()!.user.image) " alt="">
+    </div>
+
+    <div class="grid mt-2">
+      <p *ngIf="post()!.postType.name == postTypes.ads" style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
+      <ng-container *ngIf="post()!.postType.name != postTypes.ads">
+        <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colortitlegray' : 'colorwhite' " >{{ post()!.user.name ?  post()!.user.name : ""}}</h4>
+        <div class="flex gap-2">
+          <div class="flex ">
+
+            <button (click)="likePost()">
+              @if(post()!.likeMe){
+                <mat-icon class="material-icons-sharp font-extralight text-red" >favorite</mat-icon>
+              }@else {
+                <mat-icon class="material-symbols-rounded font-extralight" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' ">favorite_border</mat-icon>
+              }
+            </button>
+            <span class="text-sm gray txtft mlf3" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' "> {{post()!.countLikes}} </span>
+          </div>
+
+          <div class="flex ">
+            <mat-icon class="material-symbols-rounded font-extralight " [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' ">remove_red_eye</mat-icon>
+            <span class="text-sm gray txtft mlf3" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' "> {{post()!.countViews}} </span>
+          </div>
+        </div>
+      </ng-container>
+
+    </div>
+  </div>
+
+</div>
+
+
+<ng-template #modalEvent>
+  <mat-dialog-actions class="grid modal-register">
+    <div class="grid pb-8 w-full">
+      <button class="btn justify-self-end "><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
+
+      <div class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
+        <span class="text-[28px] font-medium leading-[38.14px]" >Hazte Premium</span>
+
+        <span class="text-[14px] leading-[22px] font-normal">
+          Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
+        </span>
+
+        <button class="btn-gold"  routerLink="/premium/subscribe_operator" (click)="close()"  mat-dialog-close="true" >Suscripción Premium</button>
+      </div>
+    </div>
+
+
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #modalVideo>
+  <app-videoplayer [urlPlayer]="post()?.postDetail?.videoUrl!"  />
+</ng-template>
+
+<ng-template #modalAudio>
+  <app-audio-player [urlPlayer]="post()?.postDetail?.audioUrl! " [url_img]="post()!.postDetail.thumbnail" [title]="post()!.title" [category]="post()!.category ? post()!.category.name : post()!.subcategory.name"/>
+</ng-template>
