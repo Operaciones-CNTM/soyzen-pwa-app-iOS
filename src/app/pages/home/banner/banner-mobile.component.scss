@@ -1,0 +1,17 @@
+@media (width < 620px)  , (max-device-width: 620px){
+    .landing-guest{
+        min-height: 300px;
+    }
+    .ftSizemobile{
+        font-size: 28px;
+    }
+    .landing-guest{
+        padding: 40px 16.5px;
+    }
+    .marginMobile{
+        padding-right: 5rem;
+    }
+    .paddinslt{
+        padding-left: 0 !important;
+    }
+}

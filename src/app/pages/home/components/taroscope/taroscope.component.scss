@@ -1,0 +1,22 @@
+.temp-taroscope{
+  display: grid;
+  gap: 20px;
+  background-image: url('/assets/images/bg_taroscope.webp');
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-position: center center;
+  padding: 30px;
+  *{
+    color: white !important;
+  }
+}
+
+mat-divider{
+  border-top-color: #ffffff38 !important
+}
+::ng-deep{
+  swiper-slide{
+    margin: 0px 10px;
+    width: auto !important;
+  }
+}

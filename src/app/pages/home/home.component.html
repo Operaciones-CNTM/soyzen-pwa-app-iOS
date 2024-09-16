@@ -1,0 +1,368 @@
+<div class="temp-home animate__animated animate__fadeIn">
+  <app-banner />
+  <div class="body-home">
+
+    <div class="content-search" >
+      <div class="input-icon-right search">
+        <input
+          type="text"
+          #inputSearchHome
+          [(ngModel)]="searchText"
+          (keyup.enter)=" searchText != '' && showSearch.set(true)"
+          (input)="onInputChange($event)"
+          class="input-rounded !text-[#686D76] !placeholder-[#686D76] radiusMobile"
+          placeholder="¿En qué te enfocarás hoy ?">
+
+        @if(sectionData().loadingSearch){
+          <mat-icon class="input-icon material-symbols-rounded animate-spin" >progress_activity</mat-icon>
+        }@else {
+          <mat-icon class="input-icon material-symbols-rounded sizeMobile" >search</mat-icon>
+        }
+      </div>
+
+
+      <div class="modal-filter" #menuHome *ngIf="showSearch()">
+        <div class="p-3 py-4 flex items-center justify-between w-full modal-filter-header">
+
+          <div class="flex items-center">
+            <button class="btn" (click)="closeFilterModal()">
+              <mat-icon class="material-symbols-rounded font-light" >arrow_back</mat-icon>
+            </button>
+
+            <div style="width: 250px;" (click)="enableEditing()" *ngIf="!isEditing; else editMode">
+              <span style="width: 250px;" (click)="enableEditing()"> {{searchText}} </span>
+            </div>
+            <ng-template #editMode>
+              <input
+              #inputRef
+                [value]="searchText"
+                (blur)="disableEditing($event)"
+                (keydown.enter)="disableEditing($event)"
+                (input)="onInputChange($event)"
+                class="input-style"/>
+            </ng-template>
+          </div>
+
+          <button class="btn" (click)="closeFilterModal()">
+            <mat-icon class="material-symbols-rounded font-light" >close</mat-icon>
+          </button>
+        </div>
+
+        <div class="body-filter grid-content-scroll">
+          @for (item of listSearch(); track $index) {
+            <div class="item-result" (click)="openPost(item)">
+              <div class="img">
+                <img [src]="getImg(item.thumbnail)" alt="">
+              </div>
+
+              <div class="grid">
+                <span class="text-[14px] leading-[19.07px]" [innerHtml]="item.title"> </span>
+                <span class="text-[10px] leading-[13.62px] font-medium" > {{item.category}} </span>
+              </div>
+            </div>
+          }
+
+          @if(listSearch().length == 0){
+            <div class="p-4 grid gap-1 justify-items-center">
+              <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/head_logo.webp" width="150" alt="">
+              <div class="flex">
+                <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
+                <span class="font-medium">No se encontraron resultados</span>
+              </div>
+            </div>
+          }
+        </div>
+
+      </div>
+    </div>
+
+    <section class="filter-option paddinslt">
+      <swiper-container
+      #swiper
+        slides-per-view="auto"
+        speed="500"
+        loop="false"
+        freemode="true"
+        class="overflow-auto"
+        free-mode="true"
+        long-swipes="true"
+        [class.max-w-min]="sectionData().idCategoryHomeFilter"
+        long-swipes-ratio="0.1"
+        long-swipes-ms="300"
+        touch-ratio="1.5"
+        threshold="10"
+        draggable="true"
+      >
+        <swiper-slide>
+          <mat-chip-listbox #chipListTop>
+            @for (filter_option of sectionData().categorias; track $index) {
+              <mat-chip-row
+                [id]="'chip-category-' + filter_option.id"
+                [class.selected]="sectionData().idCategoryHomeFilter == filter_option.id"
+                (click)="selectSection(filter_option.id)"
+                *ngIf="!sectionData().idCategoryHomeFilter || sectionData().idCategoryHomeFilter == filter_option.id">
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" *ngIf="sectionData().idCategoryHomeFilter == filter_option.id && filter_option.id == null" (click)="removeFilter()">close</mat-icon>
+                {{ filter_option.name }} 
+                @if(sectionData().idCategoryHomeFilter == filter_option.id && filter_option.id != null){
+                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
+                }
+              </mat-chip-row>
+            }
+          </mat-chip-listbox>
+        </swiper-slide>
+      </swiper-container>
+
+      <swiper-container
+        slides-per-view="auto"
+        speed="500"
+        loop="false"
+        freemode="true"
+        class="overflow-auto subccategory pt-2"
+        free-mode="true"
+        long-swipes="true"
+        long-swipes-ratio="0.1"
+        long-swipes-ms="300"
+        touch-ratio="1.5"
+        threshold="10"
+        draggable="true"
+      >
+        <swiper-slide>
+          <mat-chip-listbox #chipListBottom>
+            @for (filter_option of sectionData().subcategories; track $index) {
+              <mat-chip-row
+                [id]="'chip-subcategory-' + filter_option.id"
+                [class.selected]="sectionData().idSubCategoryHomeFilter == filter_option.id"
+                (click)="selectSubCategory(filter_option.id)" >
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" *ngIf="sectionData().idCategoryHomeFilter == filter_option.id && filter_option.id == null" (click)="removeFilter()">close</mat-icon>
+                {{ filter_option.name }} 
+                @if(sectionData().idSubCategoryHomeFilter == filter_option.id && filter_option.id != null){
+                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeSubCategory()">close</mat-icon>
+                }
+              </mat-chip-row>
+            }
+          </mat-chip-listbox>
+        </swiper-slide>
+      </swiper-container>
+    </section>
+
+
+
+
+    @for (item of sectionData().sections; track $index) {
+      @if(item?.type==1){
+        @defer(on viewport){
+          <app-section-home [setSection]="item" />
+        }@placeholder (minimum 1s) {
+          <app-skeleton-section class="overflow-hidden" />
+        }
+      }
+      @if(item?.type==2){
+        @defer(on viewport){
+          <app-collaborators [setSection]="item" />
+        }@placeholder (minimum 0.5s) {
+          <app-skeleton-section class="overflow-hidden" />
+        }
+      }
+      <!-- @if(item?.hasAds){
+        <div class="section-ad">
+          <div class="grid m-auto  max-w-[900px]">
+            <div class="content-ads">
+              <a [href]="item.url_ads ? item.url_ads :'#'">
+              <img [srcset]="getImg(item.ads)" alt="">
+            </a>
+            </div>
+            <span class="text-end text-[12px]">Publicidad</span>
+          </div>
+        </div>
+      } -->
+    }
+
+    <div *ngIf="sectionData().posts.length > 0"  class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
+
+      <div
+        class="content-list-cards"
+        *ngIf="showLoadMoreButton2"
+      >
+
+        @for (item of postsForTwoColumns; track $index) {
+        <app-card
+          [setPosts]="sectionData().posts!"
+          [index]="$index"
+          isList="true"
+          [titleSection]="sectionData().nameSection"
+          [textColor]="
+            sectionData().sectionDetail?.color == '' ||
+            !sectionData().sectionDetail?.color
+              ? '#373A40'
+              : sectionData().sectionDetail?.color
+          "
+          *ngIf="item.postType?.name != 'blog'"
+          [setPost]="item"
+        />
+        <app-card-article
+          isList="true"
+          *ngIf="item.postType?.name === 'blog'"
+          [category]="item.category ? item.category.name! : ''"
+          [idPost]="item.id"
+          [time]="item.duration!"
+          [title]="item.title!"
+          [url_img]="item.postDetail!.thumbnail"
+          [user]="item.user!"
+          [type]="item.postType ? item.postType.name! : ''"
+        />
+        }
+      </div>
+      <div
+        class="grid place-content-center p-4"
+        *ngIf="
+          sectionData().posts.length > 0 && (sectionData().page || sectionData().posts.length> postsForTwoColumns.length  )
+        "
+      >
+        <button
+          class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8"
+          (click)="loadpaginate()"
+        >
+          Cargar Más Meditaciones
+        </button>
+      </div>
+    </div>
+
+    <!-- <div class="content-list-cards sm:max-w-[90%] px-2 gap-6  sm:pl-4 " [ngClass]="sectionData().posts.length > 0 ? 'paddinEspace' : '' ">
+    @for (item of sectionData().posts; track $index) {
+      <app-card
+        isList="true"
+        [index]="$index"
+        [setPosts]="sectionData().posts!"
+        *ngIf="item.postType?.name!='blog' "
+          [setPost]="item"
+          textColor="#373A40"
+        />
+        <app-card-article
+        isList="true"
+        *ngIf="item.postType?.name==='blog' "
+        [category]="item.category.name!"
+        [idPost]="item.id"
+        [time]="item.duration!"
+        [title]="item.title!"
+        [isLock]="!isUnLock(item)"
+        [url_img]="item.postDetail!.thumbnail"
+        [user]="item.user!"
+        [type]="item.postType.name!"
+      />
+    }
+      page
+    </div>
+    <div class="grid place-content-center p-4" *ngIf="sectionData().posts.length > 0 && sectionData().page"  >
+      <button class="btn-border-green !text-[16px] !font-bold  !px-10 !py-3" (click)="loadpaginate()">
+        Cargar Más Meditaciones
+      </button>
+    </div> -->
+
+    <!-- <app-peace-mind /> -->
+    <!-- <app-zen-today-list /> -->
+<!--
+    @defer(on viewport){
+    <app-zen-today-list />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-collaborators />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-taroscope />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-yogui-life />
+    }@placeholder (){
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <div class="section-ad">
+        <div class="grid m-auto  max-w-[900px]">
+          <div class="content-ads">
+            <img srcset="/assets/images/test/ad.jpg" alt="">
+          </div>
+          <span class="text-end text-[12px]">Publicidad</span>
+        </div>
+
+      </div>
+    }@placeholder (){
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-meditation />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-peace-mind />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+
+    @defer(on viewport){
+      <div class="section-ad">
+        <div class="grid m-auto  max-w-[900px]">
+          <div class="content-ads">
+            <img srcset="/assets/images/test/ad.jpg" alt="">
+          </div>
+          <span class="text-end text-[12px]">Publicidad</span>
+        </div>
+
+      </div>
+    }@placeholder (){
+      <app-skeleton-section class="overflow-hidden" />
+    }
+
+    @defer(on viewport){
+      <app-digital-library />
+    }@placeholder () {
+      <app-skeleton-section class="overflow-hidden" />
+    } -->
+    <!-- <app-digital-library /> -->
+  </div>
+
+  <!-- <app-footer /> -->
+</div>
+
+
+
+<ng-template #modalEvent>
+  <mat-dialog-actions class="grid body-alert modal-register p-2">
+    <div class="grid pb-8 w-full">
+      <button class="btn justify-self-end "><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" (click)="close()" > close </mat-icon></button>
+
+      <div class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
+        <span class="text-[28px] font-medium leading-[38.14px]" >Hazte Premium</span>
+
+        <span class="text-[14px] leading-[22px] font-normal">
+          Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
+        </span>
+
+        <button class="btn-gold"  routerLink="/premium/subscribe_operator" (click)="close()"  mat-dialog-close="true" >Suscripción Premium</button>
+      </div>
+    </div>
+
+
+  </mat-dialog-actions>
+</ng-template>
+
+<ng-template #modalVideo>
+  <app-videoplayer [urlPlayer]="urlPlayer"  />
+</ng-template>
+
+<ng-template #modalAudio>
+  <app-audio-player [urlPlayer]="urlPlayer " [url_img]="url_img" [title]="title" [category]="category"/>
+</ng-template>

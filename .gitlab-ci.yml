@@ -1,0 +1,41 @@
+stages:
+  - build
+
+build:
+  stage: build
+  before_script:
+    - echo "Init Pipeline"
+    - echo $CI_COMMIT_REF_NAME
+  script:
+    - pwd
+    - cd
+    - pwd
+    - git clone http://$GIT_USER:$GIT_PASS@$GITLAB_URL
+    - ls
+    - git clone $CODECOMMIT_URL
+    - ls
+    - cd soyzen-frontend
+    - git checkout -f $CI_COMMIT_REF_NAME
+    - cd 
+    - cd soyzen-front
+    - git checkout -f $CI_COMMIT_REF_NAME
+    - cd 
+    - ls
+    - cp -r soyzen-frontend/* -t soyzen-front/
+    - cd soyzen-front/
+    - git branch
+    - git status
+    - git add .
+    - git commit -m "Push from gitlab to codecommit - $CI_COMMIT_REF_NAME"
+    - git push origin $CI_COMMIT_REF_NAME
+    - echo "end of the pipeline"
+  after_script:
+    - cd
+    - rm -r soyzen-frontend -f
+    - rm -rf $BUILD_PATH/soyzen-frontend
+    - rm -rf $BUILD_PATH/soyzen-frontend.tmp
+    - rm -r  soyzen-front -f
+  only:
+    - master
+    - develop
+    - staging
