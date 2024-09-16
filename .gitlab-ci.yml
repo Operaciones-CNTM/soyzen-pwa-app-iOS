@@ -10,7 +10,7 @@ build:
     - pwd
     - cd
     - pwd
-    - git clone http://$GIT_USER:$GIT_PASS@$GITLAB_URL
+    - git clone https://$GIT_USER:$GIT_PASS@$GITLAB_URL
     - ls
     - git clone $CODECOMMIT_URL
     - ls
