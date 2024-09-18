@@ -109,7 +109,7 @@ export default class HomeComponent implements AfterViewInit {
 
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
-
+console.log('entramos')
   }
 
   detectDevice() {
@@ -121,6 +121,14 @@ export default class HomeComponent implements AfterViewInit {
   }
   ngOnInit(){
     this.detectDevice()
+    this.loadSectionData()
+    this.cdr.markForCheck(); 
+  }
+
+  
+
+  loadSectionData() {
+    this.sectionService.getSections(); // Método que obtiene las secciones
   }
 
   @HostListener('window:resize', ['$event'])
@@ -219,6 +227,7 @@ export default class HomeComponent implements AfterViewInit {
       this.searchInvestigator(e)
     });
     this.cdr.detectChanges();
+    console.log('entramos 232')
   }
   scrollToChip(elementId: string, isCategory: boolean = false) {
     // setTimeout(() => {
