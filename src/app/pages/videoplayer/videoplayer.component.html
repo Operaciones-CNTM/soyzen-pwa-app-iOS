@@ -1,7 +1,7 @@
 <vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)"   (mousemove)="showTopControl()">
   <div class="controlTop animate__animated " [class]="controlVideoPlayer().hideTop ? 'animate__fadeOut' : 'animate__fadeIn'" *ngIf="controlVideoPlayer().isOver">
     <div class="flex justify-between">
-      <h1 class="text-white text-[16px] leading-[32px] font-bold"> {{post()?.title}} </h1>
+    <h1 class="text-white text-[16px] leading-[32px] font-bold" [innerHtml]="post()?.title"> </h1>
       <div class="endTopPlayer">
         <!-- <button class="btn-green items-center flex gap-1">
           <mat-icon class="material-symbols-rounded" svgIcon="my-switch-video"></mat-icon>
