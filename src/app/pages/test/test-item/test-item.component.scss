@@ -68,9 +68,19 @@
   margin: 40px 0px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 16px;
   justify-content: space-evenly;
 
+  .btn-border-beige {
+    background-color: white;
+    outline-color: var(--beige);
+    color: var(--beige);
+    // padding: 8px 20px 8px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 21.79px;
+    gap: 10px;
+}
   button{
     transition: all ease-in-out 0.2s;
     -webkit-transition: all ease-in-out 0.2s;
@@ -162,6 +172,16 @@
 
 #btn-continue{
   width: 100% !important;
+}
+
+.list-multiple .btn-border-beige {
+  background-color: white;
+  outline-color: var(--beige);
+  color: var(--beige);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21.79px;
+  gap: 10px;
 }
 
 }
