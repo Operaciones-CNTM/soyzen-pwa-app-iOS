@@ -166,7 +166,9 @@
 }
 
 .list-multiple{
-  margin: 145px 0px;
+  // margin: 145px 0px;
+  margin-top: 68px;
+  margin-bottom: 100px;
 
 }
 
@@ -183,7 +185,9 @@
   line-height: 21.79px;
   gap: 10px;
 }
-
+.sinEspacing{
+  margin: 10px auto 0px !important;
+}
 }
 
 /*fin del media query*/
