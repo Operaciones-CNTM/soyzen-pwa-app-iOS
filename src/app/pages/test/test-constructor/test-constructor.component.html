@@ -3,6 +3,7 @@
   <div class="flex ">
     <button class="btn mt-[35px]" id="btn-close" (click)="goBack()">
       <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back </mat-icon>
+      
     </button>
     <div class="main !content-stretch" [ngClass]="testDataService().name ? 'sinEspacing' : '' " [class]="step() >= 2 ? '!content-stretch' :''">
       @if(testDataService().loading){
