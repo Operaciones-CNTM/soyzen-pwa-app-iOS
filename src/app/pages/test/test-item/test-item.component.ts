@@ -58,6 +58,7 @@ export class TestItemComponent implements OnInit {
 
     public feeling = computed(() => {
       const value = this.percentSignal() || 0;
+      console.log('chontaduro',value)
       if (value <= 20) {
         return this.feelings_data.first;
       } else if (value <= 40) {
@@ -75,13 +76,13 @@ export class TestItemComponent implements OnInit {
 
     onSliderChange(event: any) {
       const value = event?.value || event.target?.value || 0; // Obtenemos el valor del slider
-      console.log('holasdhjshjffs',event)
+ 
       // Encuentra el índice del valor correspondiente en base a la ponderación
       const index = this.test()?.answers.findIndex((answer) => value <= answer.ponderation);
       const selectedAnswer = this.test()?.answers[index!];
       console.log('respuesta',selectedAnswer)
       this.currentSliderValue = +value; 
-      this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
+      this.calculatedTransformValue = `translateX(-${this.percent.value}%)`;
       if (selectedAnswer) {
         console.log('test',selectedAnswer)
         this.selectedContent.set(selectedAnswer.content); // Actualiza el contenido mostrado debajo del slider
@@ -127,6 +128,8 @@ export class TestItemComponent implements OnInit {
     this.test()!.type == this.type_test.select_single && this.updateProgress([this.select()]);
 
     if (this.test()!.type == this.type_test.range) {
+      const pond:any = this.test()!.answers.find((ans: any) => this.percent.value <= ans.ponderation)
+      this.onSliderChange({value:pond.ponderation});
       const index = this.test()?.answers.findIndex((value) => this.percent.value <= value.ponderation);
       this.updateProgress([this.test()?.answers[index!].id])
     }

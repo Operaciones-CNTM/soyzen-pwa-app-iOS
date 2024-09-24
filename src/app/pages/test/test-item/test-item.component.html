@@ -23,11 +23,11 @@
    
         <div class="text-center mt-4">
           <h2 class="text-[16px] leading-[22px] font-medium"   style="position: absolute;"
-          [style.left.%]="currentSliderValue" 
+          [style.left.%]="this.percent.value < 10 ? 10 : this.percent.value" 
           [style.transform]="calculatedTransformValue" >
             {{selectedContent()}}
           </h2>
-        
+ 
         </div>
       </div>
 
