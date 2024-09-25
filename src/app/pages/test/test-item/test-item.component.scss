@@ -127,7 +127,8 @@
 }
 .temp-select-feeling #btn-continue {
   width: 100% !important;
-
+        margin-bottom: 25px;
+    
 }
 .mt40{
   margin-top: 40px;
@@ -169,6 +170,7 @@
   // margin: 145px 0px;
   margin-top: 68px;
   margin-bottom: 100px;
+  gap: 15px;
 
 }
 
@@ -188,6 +190,11 @@
 .sinEspacing{
   margin: 10px auto 0px !important;
 }
+.temp-select-feeling .list-cards {
+ 
+  margin: 50px 0px;
+}
+
 }
 
 /*fin del media query*/
