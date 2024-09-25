@@ -35,3 +35,7 @@ build:
     - rm -rf $BUILD_PATH/soyzen-frontend
     - rm -rf $BUILD_PATH/soyzen-frontend.tmp
     - rm -r  soyzen-front -f
+  only:
+    - master
+    - develop
+    - staging
