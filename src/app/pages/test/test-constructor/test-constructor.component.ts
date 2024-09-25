@@ -131,10 +131,11 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
   }
 
   goBack(){
-    if(this.step() >= 0 ){
+    if(this.step() != 0 ){
+      console.log('estp',this.step())
       this.index.update(value => value-1);
       this.step.update(data => data-1)
-      console.log('testData ', this.testData())
+      // console.log('testData ', this.testData())
       this.testConstructor.update(value => this.testData()![this.index()]);
 
       this.setTitlePercent();
@@ -148,7 +149,8 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
 
   setPositionProgress(isFirst:boolean = false){
     setTimeout(()=>{
-      this.percent.update(value=>((100/this.testData()!.length)*this.index()+1));
+      this.percent.update(value => ((100 / this.testData()!.length) * this.index() + 8.33));
+
     },200)
     this.testService.testProgress()?.guestAnswers.map((data:any)=>{
       isFirst && data.questionId == this.testConstructor()?.id && this.nextStep();
@@ -163,6 +165,19 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
   }
   golater(){
     this.router.navigate(['/']);
+  }
+
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+
+    // Verificar si la tecla presionada no es una letra (mayúscula o minúscula)
+    const isLetter = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+$/.test(inputChar);
+
+    if (!isLetter && event.key !== 'Backspace') { // Si no es letra y no es la tecla de retroceso
+      event.preventDefault(); // Evitar que se escriba
+      return false;
+    }
+    return true;
   }
 
 }

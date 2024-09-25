@@ -68,9 +68,19 @@
   margin: 40px 0px;
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 16px;
   justify-content: space-evenly;
 
+  .btn-border-beige {
+    background-color: white;
+    outline-color: var(--beige);
+    color: var(--beige);
+    // padding: 8px 20px 8px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 21.79px;
+    gap: 10px;
+}
   button{
     transition: all ease-in-out 0.2s;
     -webkit-transition: all ease-in-out 0.2s;
@@ -117,7 +127,8 @@
 }
 .temp-select-feeling #btn-continue {
   width: 100% !important;
-
+        margin-bottom: 25px;
+    
 }
 .mt40{
   margin-top: 40px;
@@ -156,12 +167,38 @@
 }
 
 .list-multiple{
-  margin: 145px 0px;
+  // margin: 145px 0px;
+  margin-top: 68px;
+  margin-bottom: 100px;
+  gap: 15px;
 
 }
 
 #btn-continue{
   width: 100% !important;
+}
+
+.list-multiple .btn-border-beige {
+  background-color: white;
+  outline-color: var(--beige);
+  color: var(--beige);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 21.79px;
+  gap: 10px;
+}
+.list-multiple .btn-beige {
+ 
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 21.79px;
+}
+.sinEspacing{
+  margin: 10px auto 0px !important;
+}
+.temp-select-feeling .list-cards {
+ 
+  margin: 50px 0px;
 }
 
 }
@@ -187,4 +224,32 @@
     line-height: 32.69px;
     color: #373A40;
     font-size: 24px;
+}
+
+.slider-container {
+  position: relative;
+  width: 100%;
+  padding-bottom: 20px; /* Espacio para el texto debajo del slider */
+}
+
+.slider-content {
+  position: absolute;
+  top: 40px; /* Ajusta según la altura que necesites */
+  white-space: nowrap;
+  font-size: 16px; /* Ajusta el tamaño de letra según sea necesario */
+}
+.text-gray2{
+  color:#686D76 !important
+}
+#do_later{
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.btn-beige {
+  background-color: var(--beige);
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 21.79px;
 }
