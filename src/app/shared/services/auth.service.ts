@@ -46,11 +46,13 @@ export class AuthService {
     link: []
   });
 
-  #resumenData = signal<any>(null);  // Nueva señal para almacenar el resumen
+  #resumenData = signal<any>(null); 
+  #resumenData2 = signal<any>(null);  // Nueva señal para almacenar el resumen
 
   public authData = computed(() => this.#authData());
   public linkData = computed(() => this.#linkData());
-  public resumenData = computed(() => this.#resumenData());  // Computed para acceder al resumen
+  public resumenData = computed(() => this.#resumenData());
+  public resumenData2 = computed(() => this.#resumenData2());  // Computed para acceder al resumen
 
   constructor() {
     !this.#authData().role && this.#authData.update(value => ({ ...value, role: localStorage.getItem('role') }));
@@ -159,7 +161,9 @@ export class AuthService {
       .pipe(
         tap({
           next: (resumen) => {
-            this.#resumenData.set(resumen.content);  // Actualizar la señal con el contenido del resumen
+            // console.log('este es el titulo',resumen.title)
+            this.#resumenData.set(resumen.content);
+            this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
           },
           error: (err) => {
             console.error('Error fetching resumen:', err);
