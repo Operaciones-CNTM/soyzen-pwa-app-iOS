@@ -2,7 +2,7 @@
 
 
   .temp-send-test-email {
-
+    height: 100%;
     // padding: 20px 10px;
     grid-template-rows: auto max-content;
     .content-send{
@@ -38,7 +38,7 @@
   
 }
 .mt-27{
-  margin-top: 6rem;
+  margin-top: 1.3rem;
 }
 .content-info {
   
@@ -47,5 +47,22 @@
 }
 .txtQuiero{
   font-weight: 500;
+}
+h1.claso {
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 38px;
+  letter-spacing: 0em;
+  text-align: center;
+}
+
+.content-info {
+  
+ 
+  padding: 30px 20px;
+ 
+}
+.info h1:first-of-type {
+  padding-right: 0vw !important;
 }
 }

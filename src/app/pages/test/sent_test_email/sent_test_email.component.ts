@@ -22,14 +22,17 @@ import { tap } from 'rxjs';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SentTestEmailComponent {
+
   passwordVisible = false;
   emailForm: FormGroup;
   private router = inject(Router);
   private authService = inject(AuthService);
   private _snackBar = inject(MatSnackBar);
   public errMessage = signal<string | null>(null);
-  public resumenData = signal<any>(null);  // Usamos una señal para almacenar el resumen
+  public resumenData = signal<any>(null);
+  public resumenData2 = signal<any>(null);  // Usamos una señal para almacenar el resumen
   public computedResumen = computed(() => this.resumenData());
+public computedResumentitle = computed(() => this.resumenData2());
 
   constructor(private fb: FormBuilder) {
     this.emailForm = this.fb.group({
@@ -60,7 +63,8 @@ export default class SentTestEmailComponent {
     if (uuidToken) {
       this.authService.getResumen(uuidToken).subscribe({
         next: (value) => {
-          this.resumenData.set(value.content);  // Actualizamos la señal con el resumen
+          this.resumenData.set(value.content); 
+          this.resumenData2.set(value.title);  // Actualizamos la señal con el resumen
         },
         error: (err) => {
           const errorMessage = err?.error?.message || 'Ha ocurrido un error';
