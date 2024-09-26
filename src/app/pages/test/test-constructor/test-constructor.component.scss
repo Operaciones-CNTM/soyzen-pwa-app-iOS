@@ -76,4 +76,9 @@
   margin-bottom: 10%;
 }
 
+.flex{
+  display: grid;
+
+  grid-template-columns: 0px auto;
+}
 
