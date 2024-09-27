@@ -4,7 +4,7 @@
   @case (type_test.range) {
 
     <div class="content-range animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.range ? 'mt40' : '' ">
-      <h1 [ngClass]="isTwoLines ? 'textTitleTo2':'textTitleTo3'" class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo" #textElement>
+      <h1  class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo" #textElement>
         {{ test()!.content }}
 
       </h1>
@@ -56,8 +56,8 @@
   @case(type_test.multiple){
 
     <div class=" grid gap-2 animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.multiple ? 'mt40' : '' " >
-      <h1 class="text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] !justify-self-center text-center font-medium !max-w-[340px] textTitleTo" >Selecciona los temas que te interesan</h1>
-      <h3 class="text-gray text-center text-[14px] leading-[24px] sm:text-[16px] sm:leading-[24px]" >Puedes marcar más de uno</h3>
+      <h1 class="text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] !justify-self-center text-center font-medium !max-w-[340px] textTitleToMultiple" >Selecciona los temas que te interesan</h1>
+      <h3 class="text-gray text-center text-[14px] leading-[24px] sm:text-[16px] sm:leading-[24px] textobajo" >Puedes marcar más de uno</h3>
 
 
       <div class="list-multiple">

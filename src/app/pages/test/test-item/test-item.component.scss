@@ -159,7 +159,7 @@
 }
 .content-single {
 
-  gap: 145px;
+  gap: 68px;
 }
 .content-single2 {
   gap: 125px !important;
@@ -232,6 +232,25 @@
 
 .bontmultiple{
   margin-top: 100px;
+}
+
+.content-single.list-buttons {
+  margin-top: 0px !important;
+  margin-bottom: 0px !important;
+}
+
+.content-single #btn-continue{
+
+  margin-top: 180px;
+}
+.textTitleToMultiple{
+  font-weight: 400;
+  line-height: 32.69px;
+  color: #373A40;
+  font-size: 24px;
+}
+.textobajo{
+  margin-bottom: 68px;
 }
 }
 
