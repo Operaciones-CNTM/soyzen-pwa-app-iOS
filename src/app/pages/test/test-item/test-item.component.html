@@ -4,12 +4,13 @@
   @case (type_test.range) {
 
     <div class="content-range animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.range ? 'mt40' : '' ">
-      <h1 class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo">
+      <h1 [ngClass]="isTwoLines ? 'textTitleTo2':'textTitleTo3'" class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo" #textElement>
         {{ test()!.content }}
+
       </h1>
 
       <div *ngIf="feeling() as imageSource" class="flex justify-center min-h-10">
-        <img [src]="imageSource" alt="">
+        <img [src]="imageSource" width="64" height="64" alt="">
 
       </div>
 
@@ -38,7 +39,7 @@
 
   @case(type_test.select_single){
 
-    <div class="content-single animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.select_single ? 'mt40' : '' " >
+    <div class="content-single  animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.select_single ? 'mt40' : '' " >
 
       <h1 class="text-[24px] leading-[32.69px] text-center sm:text-[20px] sm:leading-[27.24px] pdl25 textTitleTo" > {{test()!.content}} </h1>
 
@@ -65,7 +66,7 @@
         }
       </div>
 
-      <button class="justify-self-center !py-2 !w-full md:!max-w-[340px]"
+      <button class="justify-self-center !py-2 !w-full md:!max-w-[340px] bontmultiple"
         [class]="multiSelected().length > 0 ? 'btn-green' : 'btn-disable' "
         (click)="multiSelected().length > 0 && nexStep()"
 

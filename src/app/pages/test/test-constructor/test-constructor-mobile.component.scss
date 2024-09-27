@@ -1,4 +1,4 @@
-@media (width < 500px) {
+@media (width < 500px)  , (max-device-width: 500px) {
 
   .temp-test {
     padding: 10px 2px;
@@ -62,9 +62,12 @@
 .flex{
   display: flex;
 }
+.sinEspacing{
+  margin: 0px auto 0px !important;
+}
 }
 
-@media (width < 650px) {
+@media (width < 650px)  , (max-device-width: 650px) {
 
   .temp-test {
     // padding: 50px;
