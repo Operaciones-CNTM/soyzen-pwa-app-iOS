@@ -194,10 +194,11 @@ export class AuthService {
   }
 
   isUnLock(item:Post){
+    const rol=localStorage.getItem('role')
     const tier = item.tier?.name ?? item.tier;
     return tier == Roles.GUEST ||
-          (tier == Roles.REGISTER && this.#authData().role != Roles.GUEST) ||
-            (tier == Roles.SUBSCRIBE && this.#authData().role == Roles.SUBSCRIBE);
+          (tier == Roles.REGISTER && rol != Roles.GUEST) ||
+            (tier == Roles.SUBSCRIBE && rol == Roles.SUBSCRIBE);
   }
 
 }
