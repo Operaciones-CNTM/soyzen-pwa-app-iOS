@@ -35,6 +35,7 @@
       <app-card
         *ngIf="item.postType?.name!='blog'"
         [setPost]="item"
+        [isLock]="!isUnLock(item)"
         [index]="getIndexByItem(item)!"
         [setPosts]="section()?.posts!"
         [titleSection]="section()?.name"
