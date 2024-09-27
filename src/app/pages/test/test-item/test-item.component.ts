@@ -6,6 +6,7 @@ import { MatSliderChange, MatSliderModule } from '@angular/material/slider';
 import { BodyTest, TypeTest, AnswerTest } from '@interfaces/test.interface';
 import { TestService, TestServiceData } from '@services/test.service';
 import { FeelingCardComponent } from '../feeling_card/feeling_card.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-test-item',
@@ -38,7 +39,7 @@ export class TestItemComponent implements OnInit {
   private cdr= inject(ChangeDetectorRef)
   @Output() nextStepEmitter = new EventEmitter<boolean>();
   @ViewChild('textElement') textElement!: ElementRef;
-  
+  private router = inject(Router);
   isOneLine = false;
   isTwoLines = false;
   public test = signal<BodyTest | null>(null);
@@ -323,5 +324,8 @@ ngOnChanges(){
 
     console.log('esto',this.isTwoLines)
     this.cdr.detectChanges();
+  }
+  golater(){
+    this.router.navigate(['/']);
   }
 }

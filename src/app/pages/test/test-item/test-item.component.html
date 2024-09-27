@@ -33,6 +33,7 @@
       </div>
 
       <button class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()">Continuar</button>
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
 
   }
@@ -50,6 +51,7 @@
       </div>
 
       <button  class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()" >Continuar</button>
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
   }
 
@@ -71,7 +73,7 @@
         (click)="multiSelected().length > 0 && nexStep()"
 
       id="btn-continue">Continuar</button>
-
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
 
   }
@@ -90,6 +92,7 @@
       </div>
 
       <button class="mx-auto !py-2" [class]="selectIcon() ? 'btn-green' : 'btn-disable' " (click)="selectIcon() && nexStep()" id="btn-continue">Continuar</button>
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
 
   }
