@@ -126,9 +126,15 @@
 .hei{
   height: inherit;
 }
+#do_later{
+  display: none;
+}
 @media (width < 500px)  , (max-device-width: 500px) {
 .hei{
   height: 0px;
+}
+#do_later{
+  display: block;
 }
 .temp-select-feeling #btn-continue {
   width: 100% !important;
