@@ -1,4 +1,4 @@
-@media (width < 500px) {
+@media (width < 500px)  , (max-device-width: 500px) {
 
   .temp-test {
     padding: 10px 2px;
@@ -24,8 +24,9 @@
     }
 
     #do_later{
-      padding: 0px 20px;
-      margin-bottom: 20px;
+      // padding: 0px 20px;
+      // margin-top: 14px;
+      // margin-bottom: 17px;
       text-align: start !important;
     }
   }
@@ -59,10 +60,15 @@
   line-height: 38px;
   color: #373A40;
 }
-
+.flex{
+  display: flex;
+}
+.sinEspacing{
+  margin: 0px auto 0px !important;
+}
 }
 
-@media (width < 650px) {
+@media (width < 650px)  , (max-device-width: 650px) {
 
   .temp-test {
     // padding: 50px;

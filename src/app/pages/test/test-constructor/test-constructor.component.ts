@@ -85,13 +85,15 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
   }
 
   nextStep(){
-
+console.log('ete test data',this.testData())
     this.testConstructor.set(null);
-    this.testService.saveProgressTest()
+    const request = this.testService.saveProgressTest();
 
     if(this.index() == this.testData()!.length -1 ){
-      this.router.navigate(['/send_test_email']);
-      return
+      request.finally(()=>{
+        this.router.navigate(['/send_test_email']);
+      });
+      return;
     }
     this.index.update(value => value+1);
     this.step.update(value => value+1);

@@ -103,17 +103,34 @@ export class TestService {
   }
 
 
-  saveProgressTest(){
-    const uuidToken =  localStorage.getItem('uuidToken');
-    this.http.post<any>(`${this.urlApi}/guest/answer`,
-    {
-      "uuidToken": uuidToken,
-      "ipAddress": this.#testData().ip,
-      "name": this.#testData().name,
-      questions: this.#testProgressQuestions()?.guestAnswers ?? []
-    }).subscribe(()=>{
-      !this.#testProgressQuestions()?.guestAnswers && this.getProgress(uuidToken!).subscribe()
-    });
+  async saveProgressTest() {
+    this.#testData.update(value => ({ ...value, loading: true }));
+  
+    const uuidToken = localStorage.getItem('uuidToken');
+    
+    try {
+      // Realizamos la petición HTTP y esperamos su respuesta
+      await this.http.post<any>(`${this.urlApi}/guest/answer`, {
+        "uuidToken": uuidToken,
+        "ipAddress": this.#testData().ip,
+        "name": this.#testData().name,
+        questions: this.#testProgressQuestions()?.guestAnswers ?? []
+      }).toPromise();
+  
+      // Si no hay respuestas de invitado, obtenemos el progreso
+      if (!this.#testProgressQuestions()?.guestAnswers) {
+        await this.getProgress(uuidToken!).toPromise();
+      }
+  
+      // Actualizamos el estado de loading a false
+      this.#testData.update(value => ({ ...value, loading: false }));
+      
+    } catch (error) {
+      console.error('Error guardando el progreso', error);
+      
+      // Aseguramos que loading sea false en caso de error
+      this.#testData.update(value => ({ ...value, loading: false }));
+    }
   }
 
   setProgress(question:any){

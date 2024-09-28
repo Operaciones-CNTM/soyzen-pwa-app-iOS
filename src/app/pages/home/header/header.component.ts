@@ -143,7 +143,12 @@ test:any
   ngOnInit(){
     this.detectDevice()
   }
-
+ngOnchanges(){
+  this.routeActual.set(this.router.url);
+  this.nombre.set(localStorage.getItem('name'));
+  this.email.set(localStorage.getItem('email'));
+  this.role.set( localStorage.getItem('role'));
+}
   ngAfterViewInit(): void {
     this.inputSubject.pipe(debounceTime(500)).subscribe((e:any) => {
       this.searchInvestigator(e)
