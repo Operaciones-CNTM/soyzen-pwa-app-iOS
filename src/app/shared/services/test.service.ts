@@ -104,6 +104,9 @@ export class TestService {
 
 
   saveProgressTest(){
+    this.#testData.update(
+      value=> ({...value, loading:true})
+    );
     const uuidToken =  localStorage.getItem('uuidToken');
     this.http.post<any>(`${this.urlApi}/guest/answer`,
     {
@@ -113,6 +116,9 @@ export class TestService {
       questions: this.#testProgressQuestions()?.guestAnswers ?? []
     }).subscribe(()=>{
       !this.#testProgressQuestions()?.guestAnswers && this.getProgress(uuidToken!).subscribe()
+      this.#testData.update(
+        value=> ({...value, loading:false})
+      );
     });
   }
 

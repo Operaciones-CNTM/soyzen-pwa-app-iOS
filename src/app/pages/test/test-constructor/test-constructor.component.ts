@@ -85,7 +85,7 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
   }
 
   nextStep(){
-
+console.log('ete test data',this.testData())
     this.testConstructor.set(null);
     this.testService.saveProgressTest()
 

@@ -169,7 +169,7 @@ export class TestItemComponent implements OnInit {
   //   this.nextStepEmitter.emit(true);
   // }
 ngOnChanges(){
-  this.checkTextLines();
+  // this.checkTextLines();
   const res = this.testProgress()?.guestAnswers.find((data: any) => data.questionId == this.test()!.id)
 
   if (res) {
@@ -178,10 +178,12 @@ ngOnChanges(){
       this.percent.setValue(pond.ponderation)
       console.log('esto',{value:pond.ponderation})
        this.onSliderChange({value:pond.ponderation});
+       this.cdr.markForCheck();
     }
   }else{
     this.onSliderChange(this.percent.value || 1);
     this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
+    this.cdr.markForCheck();
   } 
 
 }
