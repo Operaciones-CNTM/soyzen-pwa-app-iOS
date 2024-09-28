@@ -37,3 +37,9 @@
   gap: 10px;
 
 }
+
+@media (width < 500px)  , (max-device-width: 500px) {
+  .test_progress_content{
+    margin-top: 12px;
+  }
+}

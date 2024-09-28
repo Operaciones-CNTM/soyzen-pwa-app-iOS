@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSliderChange, MatSliderModule } from '@angular/material/slider';
 import { BodyTest, TypeTest, AnswerTest } from '@interfaces/test.interface';
 import { TestService, TestServiceData } from '@services/test.service';
 import { FeelingCardComponent } from '../feeling_card/feeling_card.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-test-item',
@@ -37,7 +38,10 @@ export class TestItemComponent implements OnInit {
   private testService = inject(TestService);
   private cdr= inject(ChangeDetectorRef)
   @Output() nextStepEmitter = new EventEmitter<boolean>();
-
+  @ViewChild('textElement') textElement!: ElementRef;
+  private router = inject(Router);
+  isOneLine = false;
+  isTwoLines = false;
   public test = signal<BodyTest | null>(null);
 
   // * TYPE RANGE
@@ -50,11 +54,11 @@ export class TestItemComponent implements OnInit {
   calculatedTransformValue: string = '';
   private feelings_data =
     {
-      first: "assets/images/feelings/demasiado.svg",
-      second: "assets/images/feelings/bastante.svg",
-      three: "assets/images/feelings/algunasveces.svg",
-      four: "assets/images/feelings/raravez.svg",
-      five: "assets/images/feelings/poco.svg",
+      first: "assets/images/feelings/icoNoSeguro4.png",
+      second: "assets/images/feelings/icoEstresado2.png",
+      three: "assets/images/feelings/icoIndiferente3.png",
+      four: "assets/images/feelings/mood.png",
+      five: "assets/images/feelings/icoEntusiasmado1.png",
     }
 
     public feeling = computed(() => {
@@ -165,7 +169,7 @@ export class TestItemComponent implements OnInit {
   //   this.nextStepEmitter.emit(true);
   // }
 ngOnChanges(){
-  console.log('hola')
+  // this.checkTextLines();
   const res = this.testProgress()?.guestAnswers.find((data: any) => data.questionId == this.test()!.id)
 
   if (res) {
@@ -174,10 +178,12 @@ ngOnChanges(){
       this.percent.setValue(pond.ponderation)
       console.log('esto',{value:pond.ponderation})
        this.onSliderChange({value:pond.ponderation});
+       this.cdr.markForCheck();
     }
   }else{
     this.onSliderChange(this.percent.value || 1);
     this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
+    this.cdr.markForCheck();
   } 
 
 }
@@ -289,5 +295,39 @@ ngOnChanges(){
       }
     }
 
+  }
+
+  ngAfterViewInit() {
+    this.checkTextLines();
+  }
+
+  
+
+  checkTextLines() {
+    const element = this.textElement.nativeElement;
+    const lineHeight = parseInt(window.getComputedStyle(element).lineHeight, 10);
+    const height = element.offsetHeight;
+    
+    const numberOfLines = Math.floor(height / lineHeight);
+
+    if (numberOfLines === 1) {
+      this.isOneLine = true;
+      this.isTwoLines = false;
+      console.log('esto1',this.isTwoLines)
+    } else if (numberOfLines === 2) {
+      this.isOneLine = false;
+      this.isTwoLines = true;
+      console.log('esto2',this.isTwoLines)
+    } else {
+      this.isOneLine = false;
+      this.isTwoLines = false;
+      console.log('esto3',this.isTwoLines)
+    }
+
+    console.log('esto',this.isTwoLines)
+    this.cdr.detectChanges();
+  }
+  golater(){
+    this.router.navigate(['/']);
   }
 }
