@@ -38,8 +38,8 @@ public computedResumentitle = computed(() => this.resumenData2());
     this.emailForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required, Validators.minLength(6)]],
-      name: [localStorage.getItem('name')],
-      lastname: [],
+      name: [localStorage.getItem('name'),[Validators.required, Validators.maxLength(40)]],
+      lastname: ['',[Validators.required, Validators.maxLength(40)]],
       uuidtoken: [localStorage.getItem('uuidToken')],
     });
   }
@@ -146,5 +146,18 @@ public computedResumentitle = computed(() => this.resumenData2());
 
   getInputError(field: any) {
     return this.emailForm.get(field)?.invalid && this.emailForm.get(field)?.touched;
+  }
+
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+
+    // Verificar si la tecla presionada no es una letra (mayúscula o minúscula)
+    const isLetter = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+$/.test(inputChar);
+
+    if (!isLetter && event.key !== 'Backspace') { // Si no es letra y no es la tecla de retroceso
+      event.preventDefault(); // Evitar que se escriba
+      return false;
+    }
+    return true;
   }
 }
