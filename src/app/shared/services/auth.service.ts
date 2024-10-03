@@ -85,7 +85,7 @@ export class AuthService {
 
   signup(data: any) {
     this.#authData.update(value => ({ ...value, loading: true }));
-    data = { ...data, name: '' }
+    data = { ...data }
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(tap(() => {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))

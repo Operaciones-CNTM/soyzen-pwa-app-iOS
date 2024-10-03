@@ -24,7 +24,7 @@
     <div class="content-result"  #menu  *ngIf="showSearch()">
 
       @for (item of listSearch(); track $index) {
-        <div class="item-result" (click)="openPost(item)" >
+        <div class="item-result" (click)="openDialog(item)" >
           <div class="img">
             <img [src]="getImage(item.thumbnail)" alt="">
           </div>

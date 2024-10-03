@@ -50,7 +50,7 @@
 
         <div class="body-filter grid-content-scroll">
           @for (item of listSearch(); track $index) {
-            <div class="item-result" (click)="openPost(item)">
+            <div class="item-result" (click)="openDialog(item)">
               <div class="img">
                 <img [src]="getImg(item.thumbnail)" alt="">
               </div>
