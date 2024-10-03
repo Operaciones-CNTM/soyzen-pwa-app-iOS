@@ -17,11 +17,11 @@
     </h3>
 <ng-container [formGroup]="emailForm">
   <div class="form-group w-full  sm:w-11/12 input-icon-right">
-    <input type="text" [class.input-error]="getInputError('name')" class="input w-full" placeholder="Nombre"  formControlName="name"  />
+    <input type="text" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
     <mat-icon [class.colorIcon]="getInputError('name')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
   </div>
   <div class="form-group w-full  sm:w-11/12 input-icon-right">
-    <input type="text" [class.input-error]="getInputError('lastname')" class="input w-full" placeholder="Apellido"  formControlName="lastname"  />
+    <input type="text" [class.input-error]="getInputError('lastname')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Apellido"  formControlName="lastname"  />
     <mat-icon [class.colorIcon]="getInputError('lastname')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
   </div>
     <div class="form-group w-full  sm:w-11/12 input-icon-right">
