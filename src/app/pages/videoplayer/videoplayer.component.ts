@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule,Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output, signal, TemplateRef, ViewChild} from '@angular/core';
 import {VgApiService, VgCoreModule, VgEvents} from '@videogular/ngx-videogular/core';
 import {VgControlsModule} from '@videogular/ngx-videogular/controls';
@@ -10,7 +10,8 @@ import { environment } from '../../../environments/environment';
 import {MatBottomSheet, MatBottomSheetModule} from '@angular/material/bottom-sheet';
 import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
-import { RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { AuthService } from '@services/auth.service';
 
 @Component({
   selector: 'app-videoplayer',
@@ -31,13 +32,11 @@ import { RouterModule } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class VideoplayerComponent {
-
-  constructor(){
-  }
-
-  private vgPlayer:VgApiService | undefined;
+  private activatedRoute = inject(ActivatedRoute);
 
   @Input() urlPlayer:string = '';
+  @Input() next:string = '';
+  @Input() prev:string = '';
   @Input() isLock:boolean = false;
   @ViewChild('modalFeel') modalFeel!: TemplateRef<any>;
   @ViewChild('modalFeelMeditation') modalFeelMeditation!: TemplateRef<any>;
@@ -50,12 +49,31 @@ export default class VideoplayerComponent {
       this.isPlaying.update(e=> !e);
     }
   };
+ 
   @Input() set setItem(item:Post){
     this.post.set(item);
     this.getFeedBack();
   };
   @Output() nextMedia = new EventEmitter<boolean>();
   @Output() prevMedia = new EventEmitter<boolean>();
+  constructor(private location: Location, private router: Router){
+    // this.activatedRoute.params.subscribe(param => {
+    //    console.log('tomaaaa',param['id'])
+
+    //   this.sectionService.getPost(param['id']).subscribe((response:Post)=>{
+     
+ 
+    //     this.urlPlayer=response.postDetail.videoUrl
+    //     this.isLock=this.isLock2(response)
+    //     this.post.set(response);
+    //     console.log('este es el post',response)
+    //   })
+    // })
+  }
+
+  private vgPlayer:VgApiService | undefined;
+
+  
 
   public urlMedia = environment.urlMedia;
   private  _bottomSheet = inject(MatBottomSheet);
@@ -64,7 +82,7 @@ export default class VideoplayerComponent {
   public feelSelect = signal<number | null>(null);
   public post = signal<Post | null>(null);
   private sectionService = inject(SectionService);
-
+  private authService = inject(AuthService);
   private ctrlModals:MatDialogRef<any> | null = null;
 
   public controlVideoPlayer = signal({
@@ -77,6 +95,18 @@ export default class VideoplayerComponent {
 
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
+  }
+  ngOnInit() {
+    console.log('entramos componente video')
+  }
+  onChanges(){
+    console.log('cambio video')
+  }
+  goBack() {
+    // Verificamos si existe un historial de navegación anterior
+
+      this.router.navigate(['/home']);
+    
   }
 
   onPlayerReady(api: VgApiService) {
@@ -116,11 +146,23 @@ export default class VideoplayerComponent {
   }
 
   ReplayMore(){
-    this.prevMedia.emit(true);
+    // this.prevMedia.emit(true);
+    const slug = this.prev; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
 
   ForwardMore(isModal: boolean = false){
-    this.nextMedia.emit(!isModal);
+    // this.nextMedia.emit(!isModal);
+    const slug = this.next; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
   showTopControl(){
     if(!this.controlVideoPlayer().isOver){
@@ -180,5 +222,8 @@ export default class VideoplayerComponent {
         this.feelSelect.set(data.id);
       }
     )
+  }
+  isLock2(item:Post){
+    return !this.authService.isUnLock(item);
   }
 }

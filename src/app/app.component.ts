@@ -27,6 +27,7 @@ export class AppComponent {
     const email = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/mail.svg');
     const eye = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/eye-empty.svg');
     const eyeoff = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/eye-off.svg');
+    const user = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/user.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -40,6 +41,7 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-email', email);
     this.matIconRegistry.addSvgIcon('my-eye', eye);
     this.matIconRegistry.addSvgIcon('my-eyeoff', eyeoff);
+    this.matIconRegistry.addSvgIcon('my-user', user);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');

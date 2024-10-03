@@ -1,0 +1,97 @@
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
+import { MatDialogModule } from '@angular/material/dialog';
+import { MatIconModule } from '@angular/material/icon';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import VideoplayerComponent from '../videoplayer/videoplayer.component';
+import AudioPlayerComponent from '../audio-player/audio-player.component';
+import { SectionService } from '@services/section.service';
+import { Post } from '@interfaces/post';
+import { AuthService } from '@services/auth.service';
+@Component({
+  selector: 'app-player',
+  standalone: true,
+  imports: [  
+    CommonModule,
+    MatIconModule,
+    MatDialogModule,
+    RouterModule,
+    VideoplayerComponent,
+    AudioPlayerComponent,
+  ],
+  schemas: [NO_ERRORS_SCHEMA],
+  templateUrl: './player.component.html',
+  styleUrl: './player.component.scss'
+})
+export class PlayerComponent {
+  private sectionService = inject(SectionService);
+  private authservice = inject(AuthService);
+  isVideo: boolean = false;
+  isAudio: boolean = false;
+  slug: string = '';
+  urlPlayer:string=''
+  urlImg:string=''
+  setItem:any
+  slugcomplete:any
+  type:any
+  category:any
+  next:any
+  prev:any
+  constructor(private route: ActivatedRoute,private cdr: ChangeDetectorRef) {}
+
+  ngOnInit() {
+   
+    this.route.params.subscribe(params => {
+      console.log('holaaaaaaaa entramos')
+      this.slug = params['slug'];  // Aquí capturamos el slug de la URL
+      const category=params['category']
+      const subCategory=params['subCategory']
+      const slug=params['slug']
+  
+      this.slugcomplete=category+'/'+subCategory+'/'+slug
+      this.dataInitial()
+    });
+    // this.route.queryParams.subscribe(params => {
+    //   const type = params['type'];
+    //   console.log('test',type)
+    //   if (type === 'video') {
+    //     this.isVideo = true;
+    //   } else if (type === 'audio') {
+    //     this.isAudio = true;
+    //   }
+    // });
+
+  
+  }
+  onChanges(){
+    console.log('cambio general')
+  }
+  ngAfterViewInit(): void {
+    // this.route.params.subscribe(params => {
+    //   this.slug = params['slug'];  
+    //   const category=params['category']
+    //   const subCategory=params['subCategory']
+    //   const slug=params['slug']
+  
+    //   this.slugcomplete=category+'/'+subCategory+'/'+slug
+    // });
+   
+  }
+  dataInitial(){
+    this.sectionService.getPost2(this.slugcomplete).subscribe((response: Post) => {
+      this.type=response.postType.name
+      this.urlImg=response.postDetail.coverWeb
+      this.category=response.category.name
+      
+      this.urlPlayer = response.postDetail.videoUrl ? response.postDetail.videoUrl : response.postDetail.audioUrl;
+      this.setItem=response
+      this.next=response.nextSlug
+      this.prev=response.prevSlug
+      this.cdr.detectChanges()
+    });
+  }
+  isUnLock(item:any){
+
+    return this.authservice.isUnLock(item);
+  }
+}

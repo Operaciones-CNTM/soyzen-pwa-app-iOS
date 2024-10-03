@@ -80,25 +80,64 @@ export class CardComponent {
     return diffInDays <= 2;
   }
   
-  openDialog(): void {
+  // openDialog(): void {
 
-    if(this.isUnLock()){
-        if(this.post()!.postType.name != PostMediaType.blog && this.post()!.postType.name != PostMediaType.ads ){
-         this.openReel();
-        }else if(this.post()!.postType.name == PostMediaType.ads){
-          if (this.post()!.postDetail?.adsUrl && this.post()!.postDetail?.adsUrl != '') {
-            this.goToAds(this.post()!.postDetail?.adsUrl)
-          }
-        }else{
-          this.router.navigateByUrl('home/post');
+  //   if(this.isUnLock()){
+  //       if(this.post()!.postType.name != PostMediaType.blog && this.post()!.postType.name != PostMediaType.ads ){
+  //        this.openReel();
+  //       }else if(this.post()!.postType.name == PostMediaType.ads){
+  //         if (this.post()!.postDetail?.adsUrl && this.post()!.postDetail?.adsUrl != '') {
+  //           this.goToAds(this.post()!.postDetail?.adsUrl)
+  //         }
+  //       }else{
+  //         this.router.navigateByUrl('home/post');
+  //       }
+  //   }else{
+  //     this.dialog.open(this.modalEvent, {
+  //       width: '400px',
+  //       panelClass: 'full-screen-modal'
+  //     });
+  //   }
+
+  // }
+
+  openDialog(): void {
+    // console.log('Post data:', this.post());
+    if (this.post() && this.isUnLock()) {
+      const postTypeName = this.post()?.postType?.name;  // Usa el operador opcional
+      const postDetailAdsUrl = this.post()?.postDetail?.adsUrl;
+  
+      if (postTypeName !== PostMediaType.blog && postTypeName !== PostMediaType.ads) {
+        // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
+        if(postTypeName==PostMediaType.video){
+          const slug = this.post()!.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
+        }else if(postTypeName==PostMediaType.audio){
+          const slug = this.post()!.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home',slugParts[0], slugParts[1], slugParts[2]]);
         }
-    }else{
+        // this.openVideoModal(this.post()!.id);
+      } else if (postTypeName === PostMediaType.ads) {
+        if (postDetailAdsUrl && postDetailAdsUrl !== '') {
+          this.goToAds(postDetailAdsUrl);
+        }
+      } else {
+        this.router.navigateByUrl('home');
+      }
+    } else {
       this.dialog.open(this.modalEvent, {
         width: '400px',
         panelClass: 'full-screen-modal'
       });
     }
-
   }
   goToAds(url:string){
     window.open(url, '_blank');
