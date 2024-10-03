@@ -299,4 +299,11 @@ export class SectionService {
   clearPostDetail(){
     this.#sectionData.update(value=> ({...value, postsDetail:[], pageDetail:null}))
   }
+  getPost2(id:string){
+    const encodedId = encodeURIComponent(id);
+    const response = this.http.get<Post>(`${this.urlApi}/posts/slug/${encodedId}`).pipe(
+    );
+
+    return response;
+  }
 }
