@@ -39,6 +39,7 @@ public computedResumentitle = computed(() => this.resumenData2());
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required, Validators.minLength(6)]],
       name: [localStorage.getItem('name')],
+      lastname: [],
       uuidtoken: [localStorage.getItem('uuidToken')],
     });
   }
@@ -75,16 +76,33 @@ public computedResumentitle = computed(() => this.resumenData2());
     }
   }
   
+  get mapData() {
+
+    const formValue = { ...this.emailForm.value };
+    console.log(formValue);
+    
+    return {
+      
+      name: formValue.name +' '+formValue.lastname,
+      uuidtoken:formValue.uuidtoken,
+      password:formValue.password,
+      email:formValue.email
+   
+    };
+  }
 
   save() {
+
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
+      
       return;
     }
 
     if (this.emailForm.valid) {
-      const formData = this.emailForm.value;
-      this.authService.signup(formData).subscribe({
+
+     console.log('esto se envia',this.mapData)
+      this.authService.signup(this.mapData).subscribe({
         next: (response) => {
           this._snackBar.open('Has sido registrado exitosamente.', '', {
             duration: 5000,

@@ -69,6 +69,8 @@
     }
 
     .btn-gold {
+      color:#2a5449;
+background: #ede8dc;
       width: 100%;
       padding: 10px;
       box-shadow: 0px 2px 6px 0px #00000040;
@@ -76,4 +78,13 @@
       
     }
   }
+}
+
+.btn-green2{
+  background-color:#2A5449;
+  color: #fff;
+  border-radius: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  padding: 12px;
 }

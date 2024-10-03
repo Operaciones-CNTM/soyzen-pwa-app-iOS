@@ -17,7 +17,7 @@ export class LandingComponent {
 
   private router = inject(Router);
 constructor(){
-  this.loadTypeformScript()
+  // this.loadTypeformScript()
 }
   gotToHome(){
 

@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { LandingComponent } from './pages/landing/landing.component';
 import { authGuard, unauthGuard } from '@shared/guards/auth.guard';
 import { PhoneNumberComponent } from './pages/phone-number/phone-number.component';
+import { PlayerComponent } from './pages/player/player.component';
 
 export const routes: Routes = [
 
@@ -98,6 +99,7 @@ export const routes: Routes = [
         path:'videoplayer',
         loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
+      { path: ':category/:subCategory/:slug', component: PlayerComponent },
 
     ]
   },

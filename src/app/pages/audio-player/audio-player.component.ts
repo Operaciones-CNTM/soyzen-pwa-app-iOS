@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule,Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,8 +10,8 @@ import { environment } from '../../../environments/environment';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
-import { RouterModule } from '@angular/router';
-
+import { Router, RouterModule } from '@angular/router';
+import { AuthService } from '@services/auth.service';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -41,11 +41,16 @@ export default class AudioPlayerComponent  {
   private vgPlayer:VgApiService | undefined;
   public isPlaying = signal(false);
   private dialog = inject(MatDialog);
+  private location= inject(Location)
+  private router= inject(Router)
+  private authService = inject(AuthService);
   @Input() urlPlayer:string = '';
   @Input() url_img:string = '';
   @Input({required: true}) title!:string;
   @Input() category!:string | null;
   @Input() isLock:boolean = false;
+  @Input() next:string = '';
+  @Input() prev:string = '';
   @Input() set pause(pause:boolean){
     this.feelSelect.set(null)
     if(pause && this.isPlaying()){
@@ -79,8 +84,12 @@ export default class AudioPlayerComponent  {
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
   }
-
-
+  onChanges(){
+    console.log('cambio audio')
+  }
+  ngOnInit() {
+    console.log('entramos componente audio')
+  }
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
     this.vgPlayer.getDefaultMedia().subscriptions.ended.subscribe(
@@ -108,11 +117,23 @@ export default class AudioPlayerComponent  {
   }
 
   ReplayMore(){
-    this.prevMedia.emit(true);
+    // this.prevMedia.emit(true);
+    const slug = this.prev; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
 
   ForwardMore(isModal: boolean = false){
-    this.nextMedia.emit(!isModal);
+    // this.nextMedia.emit(!isModal);
+    const slug = this.next; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
 
 
@@ -207,5 +228,12 @@ export default class AudioPlayerComponent  {
       return htmlString;
     }
   }
+  goBack() {
 
+      this.router.navigate(['/home']);
+   
+  }
+  isLock2(item: Post) {
+    return !this.authService.isUnLock(item);
+  }
  }
