@@ -17,6 +17,10 @@ export interface Post {
   date:any;
   postDetail:   PostDetail;
   created_at : any;
+  slug:string;
+  prevSlug:string
+  nextSlug:string
+
 }
 
 

@@ -16,6 +16,14 @@
       ¡Ingresa con tu email y también <b>disfrutarás</b> de un <b>acceso Freemium</b> a nuestro portal web!
     </h3>
 <ng-container [formGroup]="emailForm">
+  <div class="form-group w-full  sm:w-11/12 input-icon-right">
+    <input type="text" [class.input-error]="getInputError('name')" class="input w-full" placeholder="Nombre"  formControlName="name"  />
+    <mat-icon [class.colorIcon]="getInputError('name')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
+  </div>
+  <div class="form-group w-full  sm:w-11/12 input-icon-right">
+    <input type="text" [class.input-error]="getInputError('lastname')" class="input w-full" placeholder="Apellido"  formControlName="lastname"  />
+    <mat-icon [class.colorIcon]="getInputError('lastname')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
+  </div>
     <div class="form-group w-full  sm:w-11/12 input-icon-right">
       <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email"  />
       <mat-icon [class.colorIcon]="getInputError('email')" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
