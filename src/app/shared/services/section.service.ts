@@ -100,7 +100,7 @@ export class SectionService {
 
   getSubCategories(id:string, isDetail:boolean = false){
     isDetail && this.#sectionData.update(data=> ({...data, subcategoriesDetail:[]}))
-    this.http.get<any>(`${this.urlApi}/subcategories/category/${id}`).pipe(
+    this.http.get<any>(`${this.urlApi}/subcategories/category/slug/${id}`).pipe(
       tap(
         value => isDetail ? this.#sectionData.update(data=> ({...data, subcategoriesDetail:value})) : this.#sectionData.update(data=> ({...data, subcategories:value}))
       )
@@ -148,6 +148,12 @@ export class SectionService {
 
   getSection(id:any){
     const response = this.http.get<SectionPost>(`${this.urlApi}/sections/${id}`).pipe(
+    );
+    return response;
+  }
+
+  getCategory(id:any){
+    const response = this.http.get<Post>(`${this.urlApi}/posts/category/${id}`).pipe(
     );
     return response;
   }
@@ -231,10 +237,10 @@ export class SectionService {
     }).subscribe();
   }
 
-  getSectionDetail(id:any){
+  getSectionDetail(slug:any){
     this.#sectionData.update(value=> ({...value, sectionDetail:null, nameSection:null, colorSection: null, iconSection:null, postsDetail:[]}))
 
-    this.http.get<SectionDetail>(`${this.urlApi}/page-category/category/${id}`).subscribe(
+    this.http.get<SectionDetail>(`${this.urlApi}/page-category/slug/category/${slug}`).subscribe(
       (data)=>{
         this.#sectionData.update(value=> ({...value, sectionDetail:data, nameSection:data.name, colorSection: data.color, iconSection:data.icon}))
       }

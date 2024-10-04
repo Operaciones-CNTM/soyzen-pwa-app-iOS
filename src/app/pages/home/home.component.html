@@ -200,11 +200,13 @@
           *ngIf="item.postType?.name != 'blog'"
           [setPost]="item"
         />
+     
         <app-card-article
           isList="true"
           *ngIf="item.postType?.name === 'blog'"
           [category]="item.category ? item.category.name! : ''"
           [idPost]="item.id"
+          [slug]="item.slug"
           [time]="item.duration!"
           [title]="item.title!"
           [url_img]="item.postDetail!.thumbnail"
