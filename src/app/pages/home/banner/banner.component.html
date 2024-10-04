@@ -16,7 +16,7 @@
     <div class="grid gap-2">
       <div class="flex items-center">
         <span class="!font-semibold text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]" >Hola</span>
-        <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]">, {{name}}</span>
+        <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]" *ngIf="name && name!='null'">, {{name}}</span>
       </div>
       <mat-divider />
     </div>
@@ -32,6 +32,6 @@
 @else {
   <div class="flex items-center ml-[14px] mt-[35px]">
     <span class="!font-semibold text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px] paddinsjl" >Hola</span>
-    <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]" *ngIf="name">, {{name}}</span>
+    <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]"  *ngIf="name && name!='null'">, {{name}}</span>
   </div>
 }
