@@ -103,10 +103,10 @@ totalRow:any
   constructor(){
     this.filter_options.set(filter_options_data);
     this.routeActive.params.subscribe(
-     ({ id }) => {
-      this.id = id;
-      this.sectionService.getSectionDetail(id)
-      this.sectionService.getSubCategories(id, true);
+     ({ slug }) => {
+      this.id = slug;
+      this.sectionService.getSectionDetail(slug)
+      this.sectionService.getSubCategories(slug, true);
     }
     );
 

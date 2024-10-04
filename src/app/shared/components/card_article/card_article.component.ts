@@ -40,6 +40,7 @@ export class CardArticleComponent {
   @Input() user:any = null;
   @Input() idSection:any = null;
   @Input() idPost:any = null;
+  @Input() slug:any = null;
   @Input() type:string = 'blog';
   @Input() textColor:any = '';
   @Input() set setPost(post:Post){
@@ -71,7 +72,7 @@ export class CardArticleComponent {
 
     if(!this.isLock){
 
-        this.router.navigateByUrl('home/post/'+this.idPost+'/'+this.idSection);
+        this.router.navigateByUrl('home/'+this.slug);
 
     }else{
       this.dialog.open(this.modalEvent, {
