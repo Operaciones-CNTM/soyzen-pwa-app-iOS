@@ -71,18 +71,25 @@ export const routes: Routes = [
         path:'yoga',
         loadComponent: () => import('./pages/yoga/yoga.component')
       },
+      // {
+      //   path:'section/:id',
+      //   loadComponent: () => import('./pages/section-detail/section-detail.component')
+      // },
       {
-        path:'section/:id',
+        path:'section/:slug',
         loadComponent: () => import('./pages/section-detail/section-detail.component')
       },
-
       {
         path:'filter-category',
         loadComponent: () => import('./pages/filter-category/filter-category.component')
       },
 
+      // {
+      //   path:'post/:idPost/:idSection',
+      //   loadComponent: () => import('./pages/post/post.component')
+      // },
       {
-        path:'post/:idPost/:idSection',
+        path:'post/:slug/:idSection',
         loadComponent: () => import('./pages/post/post.component')
       },
 
@@ -99,9 +106,13 @@ export const routes: Routes = [
         path:'videoplayer',
         loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
-      { path: ':category/:subCategory/:slug', component: PlayerComponent },
+    
 
     ]
+  },
+  {
+    path:'home',
+    children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
   {
     path: ':encodedPhoneNumber',

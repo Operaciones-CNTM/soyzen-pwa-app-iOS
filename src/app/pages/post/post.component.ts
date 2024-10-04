@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, TemplateRef, ViewChild, AfterViewInit, ElementRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, signal, TemplateRef, ViewChild, AfterViewInit, ElementRef, Input } from '@angular/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
@@ -47,14 +47,20 @@ export default class PostComponent  implements OnInit{
   isTablet: boolean = false;
   isDesktop: boolean = false;
   loading: boolean = false
-
+  @Input() next:string = '';
+  @Input() prev:string = '';
   $audio!: HTMLAudioElement;
+  @Input() set setItem(item:any){
+    this.post.set(item);
+    this.loadSection(item.category.id)
+    console.log('veamos si no mintio',item.category)
+  };
 
   private vgPlayer:VgApiService | undefined;
   public isPlaying = signal(false);
 
   post = signal<any>(null);
-  section = signal<any>([])
+  section:any | undefined;
   idpost:any
   idsection:any
   potsitos = signal<any>([])
@@ -99,8 +105,8 @@ export default class PostComponent  implements OnInit{
     this.activatedRoute.params.subscribe(param => {
       this.idpost=param['idPost']
       this.idsection=param['idSection']
-      this.loadPost(param['idPost'])
-      this.loadSection(param['idSection']);
+      // this.loadPost(param['idPost'])
+      // this.loadSection(param['idSection']);
     })
 
   }
@@ -140,32 +146,28 @@ export default class PostComponent  implements OnInit{
   }
    loadSection(id:any){
     if(id){
-       this.sectionService.getSection(id).subscribe((data)=>{
-        this.potsitos.set(data.posts);
-        this.section.set(data.posts.filter(post => post.id != this.idpost))
+       this.sectionService.getCategory(id).subscribe((data)=>{
+        // this.potsitos.set(data.posts);
+        this.section=JSON.parse(JSON.stringify(data)).content
       })
-    }else{
-      this.section.set([])
-
     }
   }
   goToPreviousPost() {
-    const previousIndex = this.potsitos().findIndex((post:any) => post.id == this.idpost) - 1;
-    if (previousIndex >= 0) {
-      this.idpost = this.potsitos()[previousIndex].id;
-      this.router.navigate([`home/post/${this.idpost}/${this.idsection}`]);
-
-    }
+    const slug = this.prev; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
 
   goToNextPost() {
-    const nextIndex = this.potsitos().findIndex((post:any) => post.id == this.idpost) + 1;
-
-    if (nextIndex < this.potsitos().length) {
-      this.idpost = this.potsitos()[nextIndex].id;
-      this.router.navigate([`home/post/${this.idpost}/${this.idsection}`]);
-
-    }
+    const slug = this.next; // Obtén el slug completo
+    const slugParts = slug.split('/'); // Divide el slug en partes
+    const category = slugParts[0]; // 'yoga'
+    const subCategory = slugParts[1]; // 'vinyasa'
+    const itemSlug = slugParts[2]; 
+    this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
   }
 
   playPause(){

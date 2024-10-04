@@ -112,8 +112,8 @@
       Cuando estamos estresados, nuestro cuerpo libera hormonas como el cortisol, que pueden afectar nuestra digestión y causar problemas estomacales.
     </p>
  -->
-   <div *ngIf="section().length == 0" class="pt-4"> </div>
-    <div *ngIf="section().length != 0"  class="flex justify-between mt-7">
+   <div *ngIf="section" class="pt-4"> </div>
+    <div *ngIf="section"  class="flex justify-between mt-7">
       <div class="grid gap-1" (click)="goToPreviousPost()">
         <div class="content-arrow">
           <mat-icon class="material-symbols-rounded font-light !w-[26px] !h-[26px] text-[26px] text-green"> arrow_back </mat-icon>
@@ -131,7 +131,7 @@
 
   </div>
 
-  <div *ngIf="section().length != 0" class="section-interest">
+  <div *ngIf="section" class="section-interest">
     <mat-divider class="!mx-[20px]" />
 
     <span class="text-[20px] leading-[28px] font-bold text-start sm:text-center px-[20px]" >Te puede interesar...</span>
@@ -145,7 +145,7 @@
     >
 
 
-      <swiper-slide *ngFor="let item of section()">
+      <swiper-slide *ngFor="let item of section">
         <app-card-article
         [setPost]="item"
           [isLock]="!subscribe"

@@ -8,6 +8,9 @@ import AudioPlayerComponent from '../audio-player/audio-player.component';
 import { SectionService } from '@services/section.service';
 import { Post } from '@interfaces/post';
 import { AuthService } from '@services/auth.service';
+import PostComponent from '../post/post.component';
+import HeaderComponent from '../home/header/header.component';
+import { FooterComponent } from '@shared/components/layout/footer/footer.component';
 @Component({
   selector: 'app-player',
   standalone: true,
@@ -18,6 +21,9 @@ import { AuthService } from '@services/auth.service';
     RouterModule,
     VideoplayerComponent,
     AudioPlayerComponent,
+    PostComponent,
+    HeaderComponent,
+    FooterComponent
   ],
   schemas: [NO_ERRORS_SCHEMA],
   templateUrl: './player.component.html',
@@ -80,6 +86,7 @@ export class PlayerComponent {
   dataInitial(){
     this.sectionService.getPost2(this.slugcomplete).subscribe((response: Post) => {
       this.type=response.postType.name
+      console.log('tttt',this.type)
       this.urlImg=response.postDetail.coverWeb
       this.category=response.category.name
       
