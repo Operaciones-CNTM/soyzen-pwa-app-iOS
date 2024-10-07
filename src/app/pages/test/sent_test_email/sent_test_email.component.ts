@@ -84,6 +84,7 @@ public computedResumentitle = computed(() => this.resumenData2());
     return {
       
       name: formValue.name +' '+formValue.lastname,
+      lastname: formValue.lastname,
       uuidtoken:formValue.uuidtoken,
       password:formValue.password,
       email:formValue.email
