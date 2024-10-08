@@ -38,7 +38,8 @@
       <p *ngIf="post()!.postType.name == postTypes.ads" style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
       <ng-container *ngIf="post()!.postType.name != postTypes.ads">
         <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colortitlegray' : 'colorwhite' " >{{ post()!.user.name ?  post()!.user.name : ""}}</h4>
-        <div class="flex gap-2">
+       <!--aqui van los view y like-->
+        <!-- <div class="flex gap-2">
           <div class="flex ">
 
             <button (click)="likePost()">
@@ -55,7 +56,7 @@
             <mat-icon class="material-symbols-rounded font-extralight " [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' ">remove_red_eye</mat-icon>
             <span class="text-sm gray txtft mlf3" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' "> {{post()!.countViews}} </span>
           </div>
-        </div>
+        </div> -->
       </ng-container>
 
     </div>
