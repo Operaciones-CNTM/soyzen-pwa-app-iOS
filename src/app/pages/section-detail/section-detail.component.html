@@ -129,6 +129,7 @@
     </div>
 
     <section class="filter-option m-auto mb-[35px]">
+      
       <swiper-container
         slides-per-view="auto"
         speed="500"
@@ -227,7 +228,9 @@
             "
             *ngIf="item.postType?.name != 'blog'"
             [setPost]="item"
+            [slug]="item.slug"
           />
+          
           <app-card-article
             isList="true"
             *ngIf="item.postType?.name === 'blog'"
@@ -235,6 +238,7 @@
             [idPost]="item.id"
             [time]="item.duration!"
             [title]="item.title!"
+            [slug]="item.slug"
             [url_img]="item.postDetail!.thumbnail"
             [user]="item.user!"
             [setPost]="item"

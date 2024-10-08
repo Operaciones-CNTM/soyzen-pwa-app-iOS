@@ -5,6 +5,7 @@ export enum SectionDetailType {
   SUBCATEGORY = 'SUBCATEGORY',
   TEXT = 'TEXT',
   IMAGETEXT = 'IMAGETEXT',
+  POSTS = 'POSTS',
 }
 
 export interface SectionDetail {
