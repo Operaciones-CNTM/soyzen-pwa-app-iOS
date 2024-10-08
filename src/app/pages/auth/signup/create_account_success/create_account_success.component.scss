@@ -6,7 +6,7 @@
   display: flex;
   grid-template-rows: max-content auto max-content ;
    height: 100%;
-  overflow: auto;
+  overflow: inherit;
   gap: 70px;
   flex-direction: column;
   align-content: center;
