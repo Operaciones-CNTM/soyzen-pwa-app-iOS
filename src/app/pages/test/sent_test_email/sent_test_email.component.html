@@ -17,11 +17,11 @@
     </h3>
 <ng-container [formGroup]="emailForm">
   <div class="form-group w-full  sm:w-11/12 input-icon-right">
-    <input type="text" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
+    <input type="text" maxlength="40" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
     <mat-icon [class.colorIcon]="getInputError('name')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
   </div>
   <div class="form-group w-full  sm:w-11/12 input-icon-right">
-    <input type="text" [class.input-error]="getInputError('lastname')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Apellido"  formControlName="lastname"  />
+    <input type="text" maxlength="40" [class.input-error]="getInputError('lastname')" (keypress)="allowOnlyLetters($event)"  class="input w-full" placeholder="Apellido"  formControlName="lastname"  />
     <mat-icon [class.colorIcon]="getInputError('lastname')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
   </div>
     <div class="form-group w-full  sm:w-11/12 input-icon-right">
@@ -34,23 +34,25 @@
         <mat-icon [class.colorIcon]="getInputError('password')" (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
     </div>
 
-    @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
-      <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
-    }@else {
-      <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-      @if(getTypeError('email', 'email')){
-        <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato inválido. Intenta nuevamente.</span> </span>
-      }@else if(getTypeError('password', 'maxlength')){
-        <span class="text-error ft-text">
-          La contraseña debe ser maximo 10 caracteres.
-        </span>
-      }@else if(getTypeError('password', 'minlength')){
-        <span class="text-error ft-text">
-          La contraseña debe ser mínimo 6 caracteres.
-        </span>
-      }
-    }
     <button class="btn-green" (click)="save()">Registrar email</button>
+    <div>
+      @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('name', 'required')|| getTypeError('lastname', 'required')){
+        <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
+      }@else {
+        <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
+        @if(getTypeError('email', 'email')){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato inválido. Intenta nuevamente.</span> </span>
+        }@else if(getTypeError('password', 'maxlength')){
+          <span class="text-error ft-text">
+            La contraseña debe ser maximo 10 caracteres.
+          </span>
+        }@else if(getTypeError('password', 'minlength')){
+          <span class="text-error ft-text">
+            La contraseña debe ser mínimo 6 caracteres.
+          </span>
+        }
+      }
+    </div>
   </ng-container>
     <!-- <h3 class="my-4 text-center text-[20px] leading-[34px] sm:text-[18px] sm:leading-[24.52px] txtt"><b class="txtt text-[20px] leading-[34px] sm:text-[18px] sm:leading-[24.52px]">Conecta con personas afines</b> y obtén el apoyo necesario <b class="txtt text-[20px] leading-[34px] sm:text-[18px] sm:leading-[24.52px]">para tu bienestar.</b> </h3> -->
 

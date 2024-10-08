@@ -114,6 +114,18 @@ export const routes: Routes = [
     path:'home',
     children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
+  
+ 
+  {
+    path:'',
+    loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
+    children:[
+      {
+        path:'programa/:slug',
+        loadComponent: () => import('./pages/program-detail/program-detail.component')
+      },
+    ]
+  },
   {
     path: ':encodedPhoneNumber',
     component: PhoneNumberComponent
