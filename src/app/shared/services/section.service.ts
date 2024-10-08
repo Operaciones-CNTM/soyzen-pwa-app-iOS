@@ -312,4 +312,14 @@ export class SectionService {
 
     return response;
   }
+
+  getProgramDetail(slug:any){
+    this.#sectionData.update(value=> ({...value, sectionDetail:null, nameSection:null, colorSection: null, iconSection:null, postsDetail:[]}))
+
+    this.http.get<SectionDetail>(`${this.urlApi}/programs/slug/${slug}`).subscribe(
+      (data)=>{
+        this.#sectionData.update(value=> ({...value, sectionDetail:data, nameSection:data.name, colorSection: data.color, iconSection:data.icon}))
+      }
+    );
+  }
 }
