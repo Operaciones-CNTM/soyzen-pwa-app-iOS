@@ -405,12 +405,14 @@ console.log('entramos')
   }
 
   openDialog(item:any): void {
-    // console.log('Post data:', this.post());
+   
     if(this.isUnLock(item)){
-      const postTypeName = item.posttype.name;  // Usa el operador opcional
+      const postTypeName = item.posttype;  // Usa el operador opcional
 
-  
-      if (postTypeName !== PostMediaType.blog && postTypeName !== PostMediaType.ads) {
+    
+      if (postTypeName !== PostMediaType.ads) {
+        
+        console.log('tipo',item)
         // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
         if(postTypeName==PostMediaType.video){
           const slug = item.slug; // Obtén el slug completo
@@ -419,7 +421,8 @@ console.log('entramos')
           const subCategory = slugParts[1]; // 'vinyasa'
           const itemSlug = slugParts[2]; 
           this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
-        }else if(postTypeName==PostMediaType.audio){
+        }else if(postTypeName==PostMediaType.audio || postTypeName == PostMediaType.blog){
+          console.log('menu');
           const slug = item.slug; // Obtén el slug completo
           const slugParts = slug.split('/'); // Divide el slug en partes
           const category = slugParts[0]; // 'yoga'
