@@ -3,11 +3,15 @@
 }
 .temp-create-account-success {
   // min-height: 100%;
-  display: grid;
+  display: flex;
   grid-template-rows: max-content auto max-content ;
-  // height: 100%;
-  overflow: auto;
+   height: 100%;
+  overflow: inherit;
   gap: 70px;
+  flex-direction: column;
+  align-content: center;
+  justify-content: space-between;
+  align-items: center;
 
   .header {
     display: flex;
@@ -56,6 +60,7 @@
     padding: 60px 30px;
     border-top-right-radius: 40px;
     border-top-left-radius: 40px;
+    width: 100%;
     grid-template-rows: auto max-content;
 
     .info {

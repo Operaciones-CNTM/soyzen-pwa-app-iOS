@@ -277,9 +277,9 @@ ngOnchanges(){
     if(this.isUnLock(item)){
     
       const postTypeName = item.posttype;  // Usa el operador opcional
-      console.log('entramos buscador',item)
+    
   
-      if (postTypeName !== PostMediaType.blog && postTypeName !== PostMediaType.ads) {
+      if (postTypeName !== PostMediaType.ads) {
         // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
         if(postTypeName==PostMediaType.video){
           const slug = item.slug; // Obtén el slug completo
@@ -288,7 +288,8 @@ ngOnchanges(){
           const subCategory = slugParts[1]; // 'vinyasa'
           const itemSlug = slugParts[2]; 
           this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
-        }else if(postTypeName==PostMediaType.audio){
+        }else if(postTypeName==PostMediaType.audio || postTypeName==PostMediaType.blog){
+          console.log('entramos buscador',item)
           const slug = item.slug; // Obtén el slug completo
           const slugParts = slug.split('/'); // Divide el slug en partes
           const category = slugParts[0]; // 'yoga'
