@@ -51,16 +51,18 @@
   }
 
   .content-info {
-    background-image: url('/assets/images/background_green.webp');
-    background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center;
+    // background-image: url('/assets/images/background_green.webp');
+    // background-repeat: no-repeat;
+    // background-size: cover;
+    // background-position: center;
+    height: 468px;
     display: grid;
     gap: 10px;
     padding: 60px 30px;
     border-top-right-radius: 40px;
     border-top-left-radius: 40px;
     width: 100%;
+    background: url(/assets/images/background_green.webp) lightgray 0px -44px / 100% 192.308% no-repeat;
     grid-template-rows: auto max-content;
 
     .info {
