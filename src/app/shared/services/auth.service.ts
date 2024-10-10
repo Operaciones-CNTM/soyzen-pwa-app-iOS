@@ -71,6 +71,7 @@ export class AuthService {
           }
 
           localStorage.setItem('name', data.name);
+          localStorage.setItem('programSlug', data.programSlug);
           localStorage.setItem('email', data.email);
           localStorage.setItem('role', data?.tier?.name)
           localStorage.setItem('userId', data.id.toString())

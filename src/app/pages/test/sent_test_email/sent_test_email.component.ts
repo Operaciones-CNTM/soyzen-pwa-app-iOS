@@ -117,6 +117,7 @@ public computedResumentitle = computed(() => this.resumenData2());
           localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
           localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
           if(JSON.parse(JSON.stringify(response)).programId>0){
+            localStorage.setItem('programSlug', JSON.parse(JSON.stringify(response)).programSlug);
             this.router.navigate(['/programa',JSON.parse(JSON.stringify(response)).programSlug]);
           }else{
             this.router.navigate(['/home'])
