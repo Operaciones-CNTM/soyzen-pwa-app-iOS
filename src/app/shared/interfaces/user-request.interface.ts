@@ -31,6 +31,7 @@ export interface UserAuth {
   tier:                 Tier;
   roles:                Tier[];
   token:                string;
+  programSlug: string
 }
 
 export interface Tier {
