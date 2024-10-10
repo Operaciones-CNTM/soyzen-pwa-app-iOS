@@ -146,3 +146,14 @@ background: #ede8dc;
 }
 
 }
+
+
+@media (max-width: 375px) {
+  .temp-create-account-success .content-info {
+ 
+
+    height: 323px;
+    background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+  
+  }
+}
