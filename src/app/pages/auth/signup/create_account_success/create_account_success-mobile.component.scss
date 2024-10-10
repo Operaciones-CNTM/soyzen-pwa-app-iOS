@@ -90,7 +90,8 @@ gap:0px
 .temp-create-account-success .top {
   justify-self: center;
   padding: 0px 16px;
- margin-top: 47px;
+//  margin-top: 47px;
+ margin-top: 86px;
 }
 
 .pdb6{
@@ -107,6 +108,8 @@ gap:0px
   padding: 43px 17px;
   border-top-right-radius: 24px;
   border-top-left-radius: 24px;
+  height: 398px;
+  background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
 
 }
 
@@ -129,4 +132,28 @@ background: #ede8dc;
 .font-light {
   font-weight: 400;
 }
+
+.temp-create-account-success .content-info .info {
+
+  grid-template-rows: auto max-content;
+  justify-content: center;
+  display: block; 
+  width: 341px;
+  height: 141px;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+}
+
+
+@media (max-width: 375px) {
+  .temp-create-account-success .content-info {
+ 
+
+    height: 323px;
+    background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+  
+  }
 }
