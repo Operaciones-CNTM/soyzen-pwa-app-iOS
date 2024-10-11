@@ -33,6 +33,7 @@
 
     .info {
       /* Ajustes adicionales si es necesario */
+
     }
   }
 
@@ -61,10 +62,46 @@
   }
 
   /* Ajustes específicos para pantallas de 375px */
-  @media (max-width: 375px) {
+
+  .temp-create-account-success .content-info {
+ 
+    padding: 43px 17px;
+    border-top-right-radius: 24px;
+    border-top-left-radius: 24px;
+    height: 398px;
+    background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+  
+  }
+
+  .temp-create-account-success .content-info .info {
+    display: block; 
+  
+}
+.tagSpan{
+  width: 341px;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+.temp-create-account-success {
+ 
+ align-items: inherit;
+}
+.btn-green2[_ngcontent-ng-c2119098083] {
+
+  border-radius: 8px;
+  padding: 10px 0px;
+margin-top: 32px;
+}
+
+}
+  @media (max-width: 415px) {
     .temp-create-account-success .content-info {
       height: 323px;
-      background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+      background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 0px -1.509px / 100% 155.841% no-repeat;
+
+      // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
     }
   }
-}
