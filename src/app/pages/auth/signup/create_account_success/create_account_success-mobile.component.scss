@@ -1,159 +1,70 @@
-@media (width < 500px) , (max-device-width: 500px) {
 
+
+@media (max-width: 500px) , (max-device-width: 500px)  {
   .temp-create-account-success {
     gap: 30px;
-    .header{
+
+    .header {
       padding: 15px 10px;
-      img{
+
+      img {
         width: 140px;
       }
 
-      .close{
+      .close {
         display: grid;
         place-content: center;
         width: 30px;
         height: 30px;
-        mat-icon{
+
+        mat-icon {
           width: 30px;
           height: 30px;
           font-size: 30px;
         }
-
       }
     }
 
     .top {
       justify-self: start;
       padding: 25px 15px 15px;
-      // padding-top: 50px;
       gap: 5px !important;
-      // #title{
-      //   font-size: 24px !important;
-      // }
     }
 
-    .info{
-      // gap: 40px;
+    .info {
+      /* Ajustes adicionales si es necesario */
     }
   }
-.text-3xl{
-  font-size: 28px;
-  line-height: 38px;
-  font-weight: 500;
-}
-h4 {
-  font-size: 14px !important;
-  line-height: 22px;
-}
 
-.btn-gold {
-  width: 100%;
-  padding: 10px;
-  font-size: 14px;
-line-height: 19.6px;
-letter-spacing: 0.02em;
-margin-top: 20px;
-}
+  .text-3xl {
+    font-size: 28px;
+    line-height: 38px;
+    font-weight: 500;
+  }
 
-.mt-28{
-  margin-top: 5rem;
-}
+  h4 {
+    font-size: 14px !important;
+    line-height: 22px;
+  }
 
-.temp-create-account-success .top {
-  justify-self: center;
-  padding: 25px 15px 15px;
-  gap: 5px !important;
-}
+  .btn-gold {
+    width: 100%;
+    padding: 10px;
+    font-size: 14px;
+    line-height: 19.6px;
+    letter-spacing: 0.02em;
+    margin-top: 20px;
+  }
 
-.temp-create-account-success .header {
-  padding-top: 33px;
-  padding-right: 17px;
-  padding-bottom: 16px;
-  padding-left: 17px;
-}
+  .mt-28 {
+    margin-top: 5rem;
+  }
 
-.temp-create-account-success{
-
- display: block;
-min-height: inherit;
-height: inherit;
-gap:0px
-
-}
-
-.temp-create-account-success .content-info {
- 
-  position: absolute;
-  bottom: 0;
-}
-
-.temp-create-account-success .top {
-  justify-self: center;
-  padding: 0px 16px;
-//  margin-top: 47px;
- margin-top: 86px;
-}
-
-.pdb6{
-  padding-bottom: 6px;
-}
-
-.btn-green2{
-  margin-top: 32px;
-  border-radius: 8px;
-}
-
-.temp-create-account-success .content-info {
- 
-  padding: 43px 17px;
-  border-top-right-radius: 24px;
-  border-top-left-radius: 24px;
-  height: 398px;
-  background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
-
-}
-
-.grid {
-  display: block; 
-}
-.mb24{
-  margin-bottom: 24px;
-}
-.btn-gold{
-color:#2a5449;
-background: #ede8dc;
-  margin-top: 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.28px;
-
-}
-.font-light {
-  font-weight: 400;
-}
-
-.temp-create-account-success .content-info .info {
-
-  grid-template-rows: auto max-content;
-  justify-content: center;
-  display: block; 
-  width: 341px;
-  height: 141px;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-}
-
-}
-
-
-@media (max-width: 375px) {
-  .temp-create-account-success .content-info {
- 
-
-    height: 323px;
-    background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
-  
+  /* Ajustes específicos para pantallas de 375px */
+  @media (max-width: 375px) {
+    .temp-create-account-success .content-info {
+      height: 323px;
+      background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+    }
   }
 }
