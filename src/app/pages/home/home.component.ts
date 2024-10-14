@@ -109,7 +109,7 @@ export default class HomeComponent implements AfterViewInit {
 
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
-
+console.log('entramos')
   }
 
   detectDevice() {
@@ -125,10 +125,7 @@ export default class HomeComponent implements AfterViewInit {
     this.cdr.markForCheck(); 
   }
 
-  ngOnchanges(){
-    this.loadSectionData()
-    this.cdr.markForCheck(); 
-  }
+  
 
   loadSectionData() {
     this.sectionService.getSections(); // Método que obtiene las secciones
@@ -230,6 +227,7 @@ export default class HomeComponent implements AfterViewInit {
       this.searchInvestigator(e)
     });
     this.cdr.detectChanges();
+    console.log('entramos 232')
   }
   scrollToChip(elementId: string, isCategory: boolean = false) {
     // setTimeout(() => {
@@ -405,4 +403,43 @@ export default class HomeComponent implements AfterViewInit {
     this.searchText = event.target.value;
     this.onInputChange(event.target.value)
   }
+
+  openDialog(item:any): void {
+   
+    if(this.isUnLock(item)){
+      const postTypeName = item.posttype;  // Usa el operador opcional
+
+    
+      if (postTypeName !== PostMediaType.ads) {
+        
+        console.log('tipo',item)
+        // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
+        if(postTypeName==PostMediaType.video){
+          const slug = item.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
+        }else if(postTypeName==PostMediaType.audio || postTypeName == PostMediaType.blog){
+          console.log('menu');
+          const slug = item.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home',slugParts[0], slugParts[1], slugParts[2]]);
+        }
+        // this.openVideoModal(this.post()!.id);
+      } else {
+        this.router.navigateByUrl('home');
+      }
+    } else {
+      this.dialog.open(this.modalEvent, {
+        width: '400px',
+        panelClass: 'full-screen-modal'
+      });
+    }
+  }
+
 }

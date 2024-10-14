@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { LandingComponent } from './pages/landing/landing.component';
 import { authGuard, unauthGuard } from '@shared/guards/auth.guard';
 import { PhoneNumberComponent } from './pages/phone-number/phone-number.component';
+import { PlayerComponent } from './pages/player/player.component';
 
 export const routes: Routes = [
 
@@ -70,18 +71,25 @@ export const routes: Routes = [
         path:'yoga',
         loadComponent: () => import('./pages/yoga/yoga.component')
       },
+      // {
+      //   path:'section/:id',
+      //   loadComponent: () => import('./pages/section-detail/section-detail.component')
+      // },
       {
-        path:'section/:id',
+        path:'section/:slug',
         loadComponent: () => import('./pages/section-detail/section-detail.component')
       },
-
       {
         path:'filter-category',
         loadComponent: () => import('./pages/filter-category/filter-category.component')
       },
 
+      // {
+      //   path:'post/:idPost/:idSection',
+      //   loadComponent: () => import('./pages/post/post.component')
+      // },
       {
-        path:'post/:idPost/:idSection',
+        path:'post/:slug/:idSection',
         loadComponent: () => import('./pages/post/post.component')
       },
 
@@ -98,7 +106,24 @@ export const routes: Routes = [
         path:'videoplayer',
         loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
+    
 
+    ]
+  },
+  {
+    path:'home',
+    children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
+  },
+  
+ 
+  {
+    path:'',
+    loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
+    children:[
+      {
+        path:'programa/:slug',
+        loadComponent: () => import('./pages/program-detail/program-detail.component')
+      },
     ]
   },
   {

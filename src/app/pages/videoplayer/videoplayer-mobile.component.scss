@@ -52,6 +52,12 @@
     translate: calc(-50vw + -44vw)!important;
   }
 
+  vg-player {
+
+    height: 100% !important;
+
+}
+
 }
 @media  (orientation: portrait) and (width < 400px) , (max-device-width: 400px) {
 

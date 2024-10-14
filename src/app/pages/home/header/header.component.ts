@@ -143,7 +143,12 @@ test:any
   ngOnInit(){
     this.detectDevice()
   }
-
+ngOnchanges(){
+  this.routeActual.set(this.router.url);
+  this.nombre.set(localStorage.getItem('name'));
+  this.email.set(localStorage.getItem('email'));
+  this.role.set( localStorage.getItem('role'));
+}
   ngAfterViewInit(): void {
     this.inputSubject.pipe(debounceTime(500)).subscribe((e:any) => {
       this.searchInvestigator(e)
@@ -257,7 +262,7 @@ test:any
   }
 
   showInput(){
-    return !this.routeActual().includes('section')
+    return !this.routeActual().includes('section') && !this.routeActual().includes('programa')
   }
 
   openNotify(){
@@ -266,5 +271,44 @@ test:any
   closeNotify(){
     this.showNotify.set(false)
   }
+
+  openDialog(item:any): void {
+    // console.log('Post data:', this.post());
+    if(this.isUnLock(item)){
+    
+      const postTypeName = item.posttype;  // Usa el operador opcional
+    
+  
+      if (postTypeName !== PostMediaType.ads) {
+        // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
+        if(postTypeName==PostMediaType.video){
+          const slug = item.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
+        }else if(postTypeName==PostMediaType.audio || postTypeName==PostMediaType.blog){
+          console.log('entramos buscador',item)
+          const slug = item.slug; // Obtén el slug completo
+          const slugParts = slug.split('/'); // Divide el slug en partes
+          const category = slugParts[0]; // 'yoga'
+          const subCategory = slugParts[1]; // 'vinyasa'
+          const itemSlug = slugParts[2]; 
+          this.router.navigate(['/home',slugParts[0], slugParts[1], slugParts[2]]);
+        }
+        // this.openVideoModal(this.post()!.id);
+      } else {
+        this.router.navigateByUrl('home');
+      }
+    } else {
+      this.dialog.open(this.modalEvent, {
+        width: '400px',
+        panelClass: 'full-screen-modal'
+      });
+    }
+  }
+
+
 
 }

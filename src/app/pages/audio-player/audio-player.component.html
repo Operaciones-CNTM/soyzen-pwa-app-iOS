@@ -25,7 +25,7 @@
 
     <vg-controls >
       <button class="btn close" >
-        <mat-icon class="material-symbols-rounded !font-thin !w-[38px] !h-[38px] !text-[38px] text-white" mat-dialog-close="true" >close</mat-icon>
+        <mat-icon class="material-symbols-rounded !font-thin !w-[38px] !h-[38px] !text-[38px] text-white" (click)="goBack()" >close</mat-icon>
       </button>
       <div class="info-audio">
         <div class="grid content-start gap-8">
@@ -39,9 +39,9 @@
         </div>
 
         <div class="grid gap-6 self-end justify-self-end mb-5">
-          <button  (click)="openFeelModal()">
+          <!-- <button  (click)="openFeelModal()">
             <mat-icon class="material-symbols-rounded font-thin !h-[28px] !w-[28px] !text-[28px]" svgIcon="my-smile-video"></mat-icon>
-          </button>
+          </button> -->
 
           <!-- <button>
             <mat-icon class="material-symbols-rounded font-thin !h-[32px] !w-[32px] !text-[32px]">share</mat-icon>

@@ -17,6 +17,7 @@
     left: 0;
     right: 0;
     bottom: 0;
+    height: 100% !important;
   }
 
   vg-controls {
@@ -156,4 +157,11 @@ vg-controls {
 
 .desktoponly{
   margin-left: 55px;
+}
+
+app-footer{
+
+  
+  display: none !important;
+
 }
