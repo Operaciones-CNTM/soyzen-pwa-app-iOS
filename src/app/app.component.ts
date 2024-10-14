@@ -48,6 +48,7 @@ export class AppComponent {
     if(!role){
       localStorage.setItem('role', 'guest');
     }
+    document.addEventListener('contextmenu', event => event.preventDefault());
   }
 
   public width:number = 0;
