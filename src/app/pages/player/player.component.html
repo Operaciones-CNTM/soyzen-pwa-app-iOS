@@ -1,0 +1,17 @@
+
+<div *ngIf="type=='video' ">
+
+    <!-- Componente o HTML para el reproductor de video -->
+    <app-videoplayer [next]="next" [prev]="prev" [setItem]="setItem" [isLock]="!isUnLock(setItem)"  [urlPlayer]="urlPlayer"></app-videoplayer>
+  </div>
+  
+  <div *ngIf="type=='audio'">
+  
+    <!-- Componente o HTML para el reproductor de audio -->
+    <app-audio-player [next]="next" [prev]="prev" [setItem]="setItem"   [isLock]="!isUnLock(setItem)"  [category]="category" [url_img]="urlImg" [urlPlayer]="urlPlayer" [title]="''"></app-audio-player>
+  </div>
+  <div *ngIf="type=='blog'">
+      <app-header></app-header>
+         <app-post [next]="next" [prev]="prev" [setItem]="setItem"></app-post>
+      <app-footer></app-footer>
+</div>

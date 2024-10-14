@@ -50,7 +50,7 @@
 
         <div class="body-filter grid-content-scroll">
           @for (item of listSearch(); track $index) {
-            <div class="item-result" (click)="openPost(item)">
+            <div class="item-result" (click)="openDialog(item)">
               <div class="img">
                 <img [src]="getImg(item.thumbnail)" alt="">
               </div>
@@ -189,6 +189,7 @@
           [setPosts]="sectionData().posts!"
           [index]="$index"
           isList="true"
+          [isLock]="!isUnLock(item)"
           [titleSection]="sectionData().nameSection"
           [textColor]="
             sectionData().sectionDetail?.color == '' ||
@@ -199,15 +200,20 @@
           *ngIf="item.postType?.name != 'blog'"
           [setPost]="item"
         />
+     
         <app-card-article
           isList="true"
           *ngIf="item.postType?.name === 'blog'"
           [category]="item.category ? item.category.name! : ''"
           [idPost]="item.id"
+          [slug]="item.slug"
           [time]="item.duration!"
           [title]="item.title!"
           [url_img]="item.postDetail!.thumbnail"
           [user]="item.user!"
+          [isLock]="!isUnLock(item)"
+          [setPosts]="sectionData().posts!"
+          [setPost]="item"
           [type]="item.postType ? item.postType.name! : ''"
         />
         }

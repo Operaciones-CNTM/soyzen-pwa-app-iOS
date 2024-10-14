@@ -8,31 +8,26 @@ import { Post } from '@interfaces/post';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 export enum Roles {
-
   GUEST = 'guest',
   SUBSCRIBE = 'subscribe',
   REGISTER = 'register'
-
 }
 
-
-export interface AuthServiceData{
-  loading:boolean,
-  userAuth:UserAuth | null,
-  role:string | null,
-  notifications:Notification[]
+export interface AuthServiceData {
+  loading: boolean,
+  userAuth: UserAuth | null,
+  role: string | null,
+  notifications: Notification[]
 }
-export interface LinkServiceData{
 
-  link:any
+export interface LinkServiceData {
+  link: any
 }
 
 @Injectable({
   providedIn: 'root'
 })
-
 export class AuthService {
-
 
   private http = inject(HttpClient);
   private router = inject(Router);
@@ -40,156 +35,118 @@ export class AuthService {
   private _snackBar = inject(MatSnackBar);
   private token = localStorage.getItem('token');
 
-
   #authData = signal<AuthServiceData>({
-    loading:false,
-    userAuth:null,
+    loading: false,
+    userAuth: null,
     role: null,
     notifications: []
   });
 
   #linkData = signal<LinkServiceData>({
-
     link: []
   });
 
+  #resumenData = signal<any>(null); 
+  #resumenData2 = signal<any>(null);  // Nueva señal para almacenar el resumen
+
   public authData = computed(() => this.#authData());
   public linkData = computed(() => this.#linkData());
+  public resumenData = computed(() => this.#resumenData());
+  public resumenData2 = computed(() => this.#resumenData2());  // Computed para acceder al resumen
 
-  constructor(){
-    !this.#authData().role && this.#authData.update(value=> ({...value, role: localStorage.getItem('role')}));
+  constructor() {
+    !this.#authData().role && this.#authData.update(value => ({ ...value, role: localStorage.getItem('role') }));
   }
-  // constructor(private http = inject(HttpClient)) { }
 
-  login(data:any){
-
-    // if(data?.email){
-    //   if(data.email == 'subscribe@gmail.com') {localStorage.setItem('role',Roles.SUBSCRIBE); localStorage.setItem('phone', '04125459173')}
-    //   else if(data.email == 'register@gmail.com') localStorage.setItem('role',Roles.REGISTER);
-    //   else localStorage.setItem('role',Roles.GUEST);
-    //   return
-    // }
-
-    this.#authData.update(
-      value=> ({...value, loading:true})
-    );
+  login(data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
     return this.http.post<UserAuth>(`${this.urlApi}/auth/login`, data)
-    .pipe(
-      tap((data: UserAuth)=>{
-        this.#authData.update(
-          value=> ({ ...value ,userAuth: data , loading:false, role: data.tier.name})
-        );
-        if(data?.tier?.name!='guest'){
-          localStorage.setItem('token', data.token);
-        }
+      .pipe(
+        tap((data: UserAuth) => {
+          this.#authData.update(
+            value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
+          );
+          if (data?.tier?.name != 'guest') {
+            localStorage.setItem('token', data.token);
+          }
 
-        localStorage.setItem('name', data.name);
-        localStorage.setItem('email', data.email);
-        localStorage.setItem('role', data?.tier?.name)
-        localStorage.setItem('userId', data.id.toString())
-       })
-    )
-
+          localStorage.setItem('name', data.name);
+          localStorage.setItem('programSlug', data.programSlug);
+          localStorage.setItem('email', data.email);
+          localStorage.setItem('role', data?.tier?.name)
+          localStorage.setItem('userId', data.id.toString())
+        })
+      )
   }
 
-  logout(){
+  logout() {
     localStorage.clear();
     this.router.navigate(['/auth/login'])
   }
 
-  signup(data:any){
-
-    this.#authData.update(
-      value=> ({...value, loading:true})
-    );
-    data = {...data, name:''}
-    return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(tap(()=>{
-      this.#authData.update(
-        value=> ({...value, loading:false})
-      );
+  signup(data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
     }))
-    // .pipe(
-    //   tap((data: UserAuth)=>{
-    //     this.#authData.update(
-    //       value=> ({ ...value ,userAuth: data , loading:false, role: data.tier.name})
-    //     );
-    //     if(data.tier.name!='guest'){
-    //       localStorage.setItem('token', data.token);
-    //     }
-
-    //     localStorage.setItem('name', data.name);
-    //     localStorage.setItem('email', data.email);
-    //     localStorage.setItem('role', data.tier.name)
-    //     localStorage.setItem('userId', data.id.toString())
-    //    })
-    // )
   }
 
-  getNotification(){
+  getNotification() {
     const userId = localStorage.getItem('userId')
-    if(!userId) return;
+    if (!userId) return;
 
     return this.http.get<any>(`${this.urlApi}/notifications/user/${userId}`)
-    .subscribe((data)=>{
-      this.#authData.update(value=> ({...value, notifications:data.filter((data:any)=> !data.read && data)}))
-
-    })
-
+      .subscribe((data) => {
+        this.#authData.update(value => ({ ...value, notifications: data.filter((data: any) => !data.read && data) }))
+      })
   }
 
-  getCancelar(){
+  getCancelar() {
     const userId = localStorage.getItem('userId')
-    if(!userId) return;
+    if (!userId) return;
 
     return this.http.get<any>(`${this.urlApi}/auth/cancelacion`)
-    .subscribe((data)=>{
-      // this.#linkData.update(value=> ({...value, link:data}))
-      if(data.operator=='Digitel'){
-        localStorage.clear();
-        window.open(`${data.link}`, "_blank");
-        this.router.navigate(['/'])
-        localStorage.setItem('role', 'guest');
-      }else{
-      if(data.error===false){
-
-        this._snackBar.open(data.message, '', {
-          duration:6000,
-          horizontalPosition: 'left',
-          verticalPosition: 'bottom',
-          panelClass:'snack-green'
-        });
-        localStorage.clear();
-        // window.open(`${link}`, "_blank");
-        this.router.navigate(['/'])
-        localStorage.setItem('role', 'guest');
-
-      }else{
-        this._snackBar.open(data.message, '', {
-          duration:6000,
-          horizontalPosition: 'left',
-          verticalPosition: 'bottom',
-          panelClass:'snack-red'
-        });
-      }
-    }
-
-
-
-    })
-
+      .subscribe((data) => {
+        if (data.operator == 'Digitel') {
+          localStorage.clear();
+          window.open(`${data.link}`, "_blank");
+          this.router.navigate(['/'])
+          localStorage.setItem('role', 'guest');
+        } else {
+          if (data.error === false) {
+            this._snackBar.open(data.message, '', {
+              duration: 6000,
+              horizontalPosition: 'left',
+              verticalPosition: 'bottom',
+              panelClass: 'snack-green'
+            });
+            localStorage.clear();
+            this.router.navigate(['/'])
+            localStorage.setItem('role', 'guest');
+          } else {
+            this._snackBar.open(data.message, '', {
+              duration: 6000,
+              horizontalPosition: 'left',
+              verticalPosition: 'bottom',
+              panelClass: 'snack-red'
+            });
+          }
+        }
+      })
   }
 
-  finalLoading(){
-    this.#authData.update((data)=> ({...data, loading:false}))
+  finalLoading() {
+    this.#authData.update((data) => ({ ...data, loading: false }))
   }
 
-  clearNotification(){
+  clearNotification() {
     const headers = new HttpHeaders({
       'Content-Type': 'application/json',
       'Authorization': `Bearer ${this.token}`
     })
-    this.#authData.update((data)=> ({...data, notifications:[]}));
-    this.http.get<any>(`${this.urlApi}/notifications/read/all/user`,{ headers: headers}
+    this.#authData.update((data) => ({ ...data, notifications: [] }));
+    this.http.get<any>(`${this.urlApi}/notifications/read/all/user`, { headers: headers }
     ).subscribe()
   }
 
@@ -201,4 +158,21 @@ export class AuthService {
             (tier == Roles.SUBSCRIBE && rol == Roles.SUBSCRIBE);
   }
 
+  getResumen(uuidtoken: string) {
+    return this.http.get<any>(`${this.urlApi}/guest/resume/bytoken/${uuidtoken}`)
+      .pipe(
+        tap({
+          next: (resumen) => {
+            // console.log('este es el titulo',resumen.title)
+            this.#resumenData.set(resumen.content);
+            this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
+          },
+          error: (err) => {
+            console.error('Error fetching resumen:', err);
+            this.finalLoading();
+          }
+        })
+      );
+  }
+  
 }

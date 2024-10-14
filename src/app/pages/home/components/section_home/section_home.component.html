@@ -4,7 +4,7 @@
     <div class="flex w-full justify-between">
       <span class=" text-[20px] leading-[28px] font-semibold sm:text-[24px] sm:font-medium" [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colortitlegray' : 'colorwhite' "> {{section()?.name}} </span>
 
-      <button class="btn flex btn-seemore  items-center !text-[14px] !leading-[19.07px]  !font-semibold" *ngIf="section()?.name!='Mood Zen del día' " [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colorgray' : 'colorwhite' " routerLink="/home/section/{{section()?.category?.id}}">
+      <button class="btn flex btn-seemore  items-center !text-[14px] !leading-[19.07px]  !font-semibold" *ngIf="section()?.name!='Mood Zen del día' " [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colorgray' : 'colorwhite' " [routerLink]="['/home/section',section()?.category?.slug]">
         VER TODO
         <mat-icon class="material-symbols-rounded">keyboard_arrow_right</mat-icon>
       </button>
@@ -35,7 +35,6 @@
       <app-card
         *ngIf="item.postType?.name!='blog'"
         [setPost]="item"
-        [isLock]="!isUnLock(item)"
         [index]="getIndexByItem(item)!"
         [setPosts]="section()?.posts!"
         [titleSection]="section()?.name"
@@ -47,6 +46,7 @@
       *ngIf="item.postType?.name==='blog' "
       [category]="item.category.name!"
       [idSection]="section()?.id"
+      [slug]="item.slug"
       [idPost]="item.id"
       [time]="item.duration!"
       [title]="item.title!"

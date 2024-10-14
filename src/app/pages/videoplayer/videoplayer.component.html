@@ -1,14 +1,17 @@
-<vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)"   (mousemove)="showTopControl()">
+<ng-container >
+  
+<vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)" (mousemove)="showTopControl()">
   <div class="controlTop animate__animated " [class]="controlVideoPlayer().hideTop ? 'animate__fadeOut' : 'animate__fadeIn'" *ngIf="controlVideoPlayer().isOver">
     <div class="flex justify-between">
       <h1 class="text-white text-[16px] leading-[32px] font-bold" [innerHtml]="post()?.title"> </h1>
+      
       <div class="endTopPlayer">
         <!-- <button class="btn-green items-center flex gap-1">
           <mat-icon class="material-symbols-rounded" svgIcon="my-switch-video"></mat-icon>
           Escena
         </button> -->
         <button class="btn close grid place-content-center" >
-          <mat-icon class="material-symbols-rounded !font-thin !w-[30px] !h-[30px] !text-[30px]"  mat-dialog-close="true" >close</mat-icon>
+          <mat-icon class="material-symbols-rounded !font-thin !w-[30px] !h-[30px] !text-[30px]"  (click)="goBack()">close</mat-icon>
         </button>
       </div>
 
@@ -17,9 +20,9 @@
   <vg-controls [vgAutohide]="true" [vgAutohideTime]="1">
     <div class="grid w-full">
       <div class="gap-5 justify-self-end opt-mobile">
-        <button (click)="openFeelModal()">
+        <!-- <button (click)="openFeelModal()">
           <mat-icon svgIcon="my-smile-video" ></mat-icon>
-        </button>
+        </button> -->
         <!-- <button>
           <mat-icon class="material-symbols-rounded !font-thin" >share</mat-icon>
         </button> -->
@@ -76,9 +79,9 @@
 
         </div>
         <div class="flex gap-5 opt-video translate-7">
-          <button (click)="openFeelModal()">
+          <!-- <button (click)="openFeelModal()">
             <mat-icon svgIcon="my-smile-video" ></mat-icon>
-          </button>
+          </button> -->
           <!-- <button>
             <mat-icon class="material-symbols-rounded !font-thin" >share</mat-icon>
           </button> -->
@@ -98,7 +101,7 @@
     style="margin: 0 auto;"
 
   >
-    <source [src]="getMedia()" type="video/mp4" />
+    <source [src]="getMedia()" type="video/mp4"/>
   </video>
 
 </vg-player>
@@ -181,3 +184,4 @@
   <!-- <h1>asdasdasdas</h1> -->
 
 </ng-template>
+</ng-container>

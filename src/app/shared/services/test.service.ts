@@ -34,7 +34,6 @@ export class TestService {
 
   #testProgressQuestions = signal<any>(null);
 
-
   public testData = computed(() => this.#testData());
   public testProgress = computed(() => this.#testProgressQuestions());
   // form = this.formBuilder.group({
@@ -63,6 +62,7 @@ export class TestService {
   });
 
   saveName(name:string){
+    localStorage.setItem('name',name)
     this.#testData.update(
       value=> ({...value, name:name})
     );
@@ -103,21 +103,39 @@ export class TestService {
   }
 
 
-  saveProgressTest(){
-    const uuidToken =  localStorage.getItem('uuidToken');
-    this.http.post<any>(`${this.urlApi}/guest/answer`,
-    {
-      "uuidToken": uuidToken,
-      "ipAddress": this.#testData().ip,
-      "name": this.#testData().name,
-      questions: this.#testProgressQuestions()?.guestAnswers ?? []
-    }).subscribe(()=>{
-      !this.#testProgressQuestions()?.guestAnswers && this.getProgress(uuidToken!).subscribe()
-    });
+  async saveProgressTest() {
+    this.#testData.update(value => ({ ...value, loading: true }));
+  
+    const uuidToken = localStorage.getItem('uuidToken');
+    
+    try {
+      // Realizamos la petición HTTP y esperamos su respuesta
+      await this.http.post<any>(`${this.urlApi}/guest/answer`, {
+        "uuidToken": uuidToken,
+        "ipAddress": this.#testData().ip,
+        "name": this.#testData().name,
+        questions: this.#testProgressQuestions()?.guestAnswers ?? []
+      }).toPromise();
+  
+      // Si no hay respuestas de invitado, obtenemos el progreso
+      if (!this.#testProgressQuestions()?.guestAnswers) {
+        await this.getProgress(uuidToken!).toPromise();
+      }
+  
+      // Actualizamos el estado de loading a false
+      this.#testData.update(value => ({ ...value, loading: false }));
+      
+    } catch (error) {
+      console.error('Error guardando el progreso', error);
+      
+      // Aseguramos que loading sea false en caso de error
+      this.#testData.update(value => ({ ...value, loading: false }));
+    }
   }
 
   setProgress(question:any){
-    this.#testProgressQuestions.update((value:any)=>({...value, guestAnswers:[...value.guestAnswers, question]}))
+    const list = this.#testProgressQuestions()?.guestAnswers.filter((dat:any)=> dat.questionId != question.questionId)
+    this.#testProgressQuestions.update((value:any)=>({...value, guestAnswers:[...list, question]}))
   }
 
   getProgress(uuidToken : string):Observable<any | null>{
@@ -125,6 +143,7 @@ export class TestService {
       return this.http.get<any>(`${this.urlApi}/guest/bytoken/${uuidToken}`).pipe(
         tap((data)=>{
           const {name, uuidToken, ipAddress} = data;
+          console.log('resp ', data)
           this.#testData.update(
             value=> ({...value, loading:false, name, ip:ipAddress})
           );
