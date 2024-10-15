@@ -43,11 +43,17 @@ export class PlayerComponent {
   category:any
   next:any
   prev:any
+
+  deviceInfo:any = null;
+  isMobile: boolean = false;
+  isTablet: boolean = false;
+  isDesktop: boolean = false;
   constructor(private route: ActivatedRoute,private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
    
     this.route.params.subscribe(params => {
+      this.detectDevice()
       console.log('holaaaaaaaa entramos')
       this.slug = params['slug'];  // Aquí capturamos el slug de la URL
       const category=params['category']
@@ -69,7 +75,15 @@ export class PlayerComponent {
 
   
   }
+  detectDevice() {
+    const userAgent = navigator.userAgent;
+
+    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+    this.isTablet = /iPad|Tablet/i.test(userAgent);
+    this.isDesktop = !this.isMobile && !this.isTablet;
+  }
   onChanges(){
+    this.detectDevice()
     console.log('cambio general')
   }
   ngAfterViewInit(): void {
@@ -87,7 +101,7 @@ export class PlayerComponent {
     this.sectionService.getPost2(this.slugcomplete).subscribe((response: Post) => {
       this.type=response.postType.name
       console.log('tttt',this.type)
-      this.urlImg=response.postDetail.coverWeb
+      this.urlImg= this.isMobile ? response.postDetail.coverMobile :response.postDetail.coverWeb
       this.category=response.category.name
       
       this.urlPlayer = response.postDetail.videoUrl ? response.postDetail.videoUrl : response.postDetail.audioUrl;
