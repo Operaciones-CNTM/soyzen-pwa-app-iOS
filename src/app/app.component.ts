@@ -2,7 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from '@angular/platform-browser';
-import clevertap from 'clevertap-web-sdk'
+
 import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
@@ -51,10 +51,6 @@ export class AppComponent {
     }
     document.addEventListener('contextmenu', event => event.preventDefault());
 
-    clevertap.privacy.push({optOut: false}); // Set the flag to true, if the user of the device opts out of sharing their data
-    clevertap.privacy.push({useIP: false});  // Set the flag to true, if the user agrees to share their IP data
-    // clevertap.init(environment.clevertap); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
-    clevertap.init('6K9-ZZK-8R7Z'); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
   }
 
   public width:number = 0;
