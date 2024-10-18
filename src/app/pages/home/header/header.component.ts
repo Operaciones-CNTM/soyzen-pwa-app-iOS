@@ -18,6 +18,7 @@ import AudioPlayerComponent from '../../audio-player/audio-player.component';
 import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
 import { PostMediaType } from '@interfaces/post';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-header',
@@ -62,7 +63,7 @@ export default class HeaderComponent implements AfterViewInit {
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
   private authService = inject(AuthService);
-
+  clevertapService = inject(ClevertapService);
 
   public roles = Roles;
   public role = signal<string | null>('');
@@ -115,7 +116,7 @@ export default class HeaderComponent implements AfterViewInit {
   public routeActual = signal<string>('');
   public nombre = signal<string | null>('');
   public email = signal<string | null>('');
-
+  public phone = signal<string | null>('');
   urlPlayer:string = '';
   url_img:string = '';
   title:string = '';
@@ -127,7 +128,7 @@ test:any
     this.nombre.set(localStorage.getItem('name'));
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
-
+    this.phone.set(localStorage.getItem('phone'));
     this.renderer.listen('window', 'click',(e:Event)=>{
       this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
     })
@@ -191,6 +192,13 @@ ngOnchanges(){
 
   logout(){
     localStorage.clear();
+    const dataClevertap = {
+      timestamp: new Date(),
+      user_id: this.phone() ?? this.email(),
+      device_type: this.clevertapService.detectDevice()
+    }
+
+    this.clevertapService.sendEvent("Logout", dataClevertap);
     this.router.navigate(['/'])
   }
 
