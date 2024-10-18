@@ -73,6 +73,9 @@ export class AuthService {
           localStorage.setItem('name', data.name);
           localStorage.setItem('programSlug', data.programSlug);
           localStorage.setItem('email', data.email);
+          if (data.phone && data.email.includes(data.phone)) {
+            localStorage.setItem('phone', data.phone);
+          }
           localStorage.setItem('role', data?.tier?.name)
           localStorage.setItem('userId', data.id.toString())
         })

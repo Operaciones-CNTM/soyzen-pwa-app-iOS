@@ -12,6 +12,7 @@ import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
 import { tap } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { ClevertapService } from '@shared/services/clevertap.service';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -50,7 +51,7 @@ export default class LoginComponent implements AfterViewInit {
   public typesLogin = TypeLogin;
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
-
+  clevertapService = inject(ClevertapService);
   public form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
     password: [null, Validators.required]
@@ -95,6 +96,13 @@ export default class LoginComponent implements AfterViewInit {
         next:(response)=>{
           if(response.active){
             this.router.navigate(['/home']);
+            const dataClevertap = {
+              timestamp: new Date(),
+              user_id: response.email,
+              device_type: this.clevertapService.detectDevice()
+            }
+
+            this.clevertapService.sendEvent("Login", dataClevertap);
           }else{
             this._snackBar.open('Usuario Inactivo', '', {
               duration:6000,
@@ -133,8 +141,16 @@ export default class LoginComponent implements AfterViewInit {
       }
 
       this.authService.login({phoneNumber:`58${this.formNumber.value.code}${this.formNumber.value.phone}`}).subscribe({
-        next:()=>{
+        next:(response)=>{
           this.router.navigate(['/home']);
+          const dataClevertap = {
+            timestamp: new Date(),
+            user_id: response.email,
+            device_type: this.clevertapService.detectDevice(),
+            user_subscription: this.typeLogin() === TypeLogin.movistar ? "Movistar" : "Digitel"
+          }
+
+          this.clevertapService.sendEvent("Login", dataClevertap);
         },
         error:({error})=>{
           this.authService.finalLoading()
