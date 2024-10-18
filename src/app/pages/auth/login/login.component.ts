@@ -145,7 +145,7 @@ export default class LoginComponent implements AfterViewInit {
           this.router.navigate(['/home']);
           const dataClevertap = {
             timestamp: new Date(),
-            user_id: response.email,
+            user_id: response.phone,
             device_type: this.clevertapService.detectDevice(),
             user_subscription: this.typeLogin() === TypeLogin.movistar ? "Movistar" : "Digitel"
           }
