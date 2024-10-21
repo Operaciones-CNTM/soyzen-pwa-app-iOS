@@ -18,7 +18,9 @@
   <img alt="" srcset="/assets/images/conectium.webp">
 
   <div class="grid">
+
     <span class="conditions text-center cursor-pointer" (click)="openBottomSheet()" >Términos y Condiciones</span>
+    <span *ngIf="tryandbuy" class="conditions text-center cursor-pointer" (click)="openBottomSheet2()" >Términos y Condiciones del<br> Período de Prueba Gratuito</span>
     <span class="conditions text-center">©SoyZen 2024</span>
   </div>
 </div>
@@ -100,6 +102,49 @@ Plataforma Tecnológica de CONECTIUM: Se refiere al sitio Web https://soyzen.com
 <br/>12.13. El USUARIO manifiesta que ha leído las disposiciones de estos Términos de Uso, y que firma y que entiende sus obligaciones y derechos derivados de los mismos, asumiendo así las obligaciones que derivan de su firma.
 <br/><br/>CONTACTO<br/><br/>
 El USUARIO nos puede contactar a través de la dirección de correo electrónico: soporte&#64;soyzen.com, exponiendo el motivo del contacto, con sus datos y evidencias, si fuere el caso. 
+    </div>
+
+
+  </div>
+
+</ng-template>
+
+
+
+<ng-template #modalInfoTerm>
+  <div class="line-close-modal"></div>
+  <div class="temp-info" (click)="closeSheet()">
+    <span class="text-[18px] leading-[27.24px] font-bold"  > Términos y Condiciones del Período de Prueba Gratuita </span>
+    <div class="text-[12px] leading-[24px] font-normal">
+
+      1. Elegibilidad para el Período de Prueba Gratuita: Conectium Limited Venezuela, C.A. (en adelante,
+denominada con su marca comercial “SoyZen”), ofrece a nuevos usuarios la oportunidad de probar
+los servicios de meditación, yoga, astrología, paz mental y bienestar a través de la aplicación SoyZen
+sin costo alguno durante un período de prueba de 05 días. Este período de prueba gratuito está
+disponible únicamente para usuarios que se registren por primera vez a nuestros servicios.<br><br>
+2. Inicio del Período de Prueba Gratuito: El período de prueba gratuito comienza automáticamente en
+el momento en que el usuario completa el proceso de registro, activa su cuenta y acepta los Términos
+y Condiciones del Periodo de Prueba Gratuito. Durante este período, el usuario tendrá acceso
+completo a todos los servicios de telemedicina sin restricciones.<br><br>
+3. Cancelación durante el Período de Prueba: El usuario puede cancelar su suscripción en cualquier
+momento durante los 05 días de prueba sin incurrir en cargos. La cancelación debe realizarse de
+acuerdo con lo establecido en Términos y Condiciones Generales del Servicio de SoyZen. Si la
+suscripción no se cancela antes de finalizar los 05 días de prueba, se considerará que el usuario acepta
+continuar con la MEMBRESÍA y se procederá a la facturación.<br><br>
+4. Facturación Posterior al Período de Prueba: Al finalizar el período de prueba de 05 días, y a menos
+que el usuario haya cancelado la suscripción, la Compañía iniciará automáticamente la facturación del
+servicio. La facturación se realizará de acuerdo con las tarifas y condiciones publicadas por la
+operadora de telefonía celular del usuario durante el proceso de registro. Los detalles específicos de
+facturación serán los que la respectiva operadora de telefonía celular tenga vigentes para el momento
+de la contratación de la MEMBRESÍA.<br><br>
+5. Cambios en los Términos del Período de Prueba: La Compañía se reserva el derecho de modificar,
+cancelar o limitar el período de prueba gratuito sin previo aviso. Cualquier cambio será comunicado a
+los usuarios con anticipación a través de nuestra aplicación o mediante correo electrónico.<br><br>
+6. No Renovación Automática para Pruebas sin Continuación de Pago: En caso de que el usuario no
+desee continuar con el servicio después del período de prueba, es responsabilidad del usuario cancelar
+la suscripción antes de la finalización del período de prueba gratuito. De no hacerlo, el usuario acepta
+y autoriza a la Compañía a cargar en su método de pago registrado el costo del plan seleccionado.
+      
     </div>
 
 

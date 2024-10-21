@@ -177,5 +177,13 @@ export class AuthService {
         })
       );
   }
+
+  update(id:any,data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.patch<any>(`${this.urlApi}/users/${id}`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
+    }))
+  }
   
 }

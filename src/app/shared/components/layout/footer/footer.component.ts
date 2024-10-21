@@ -17,10 +17,18 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class FooterComponent {
   @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
+  @ViewChild('modalInfoTerm') modalInfoTerm!: TemplateRef<any>;
   private  _bottomSheet = inject(MatBottomSheet);
-
+  tryandbuy
+ constructor(){
+  this.tryandbuy=localStorage.getItem('tryandbuy')
+ }
   openBottomSheet(): void {
     this._bottomSheet.open(this.modalInfo);
+  }
+
+  openBottomSheet2(): void {
+    this._bottomSheet.open(this.modalInfoTerm);
   }
 
   closeSheet(): void {
