@@ -14,9 +14,10 @@ import { Router, RouterModule } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingComponent {
-
+  tryandbuy:any
   private router = inject(Router);
 constructor(){
+  this.tryandbuy=localStorage.getItem('tryandbuy')
   // this.loadTypeformScript()
 }
   gotToHome(){

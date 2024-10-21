@@ -31,6 +31,7 @@ import { Post, PostMediaType } from '@interfaces/post';
 import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import SwiperCore, { Swiper } from 'swiper';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 
 @Component({
   selector: 'app-home',
@@ -56,7 +57,8 @@ import SwiperCore, { Swiper } from 'swiper';
     AudioPlayerComponent,
     CardComponent,
     CardArticleComponent,
-    ReelComponent
+    ReelComponent,
+    ModalSubscriptionComponent
 
   ],
   templateUrl: './home.component.html',
@@ -351,7 +353,7 @@ console.log('entramos')
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: '505px',
         panelClass: 'full-screen-modal'
       });
     }

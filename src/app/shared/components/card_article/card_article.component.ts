@@ -7,6 +7,7 @@ import { environment } from '../../../../environments/environment';
 import VideoplayerComponent from '../../../pages/videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../../../pages/audio-player/audio-player.component';
 import { Post } from '@interfaces/post';
+import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscription.component';
 
 
 @Component({
@@ -18,7 +19,8 @@ import { Post } from '@interfaces/post';
     MatDialogModule,
     RouterModule,
     VideoplayerComponent,
-    AudioPlayerComponent
+    AudioPlayerComponent,
+    ModalSubscriptionComponent
   ],
   templateUrl: './card_article.component.html',
   styleUrls: ['./card_article.component.scss','./card_article-mobile.component.scss'],
