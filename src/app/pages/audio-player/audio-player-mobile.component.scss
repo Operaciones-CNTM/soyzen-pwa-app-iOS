@@ -60,6 +60,9 @@ vg-player {
   height: 100% !important;
 
 }
+.modalPremiun{
+  translate: calc(-50vw + -44vw)!important; 
+}
 }
 
 @media (orientation: landscape) and (height < 450px) , (max-device-height: 450px){

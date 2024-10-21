@@ -56,8 +56,8 @@
           <button class="btn !font-semibold" id="btn-login" [routerLink]="['/auth/login']" >
             Iniciar sesión
           </button>
-          <button class="btn-beige movile" [routerLink]="['/premium/subscribe_operator']">
-            Suscríbete
+          <button class="btn-beige movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+            {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
           <button class="btn-user-menu" [matMenuTriggerFor]="menu">
@@ -67,13 +67,13 @@
 
           <mat-menu #menu="matMenu" class="mtp14">
             <!-- <div  routerLink="/premium/subscribe_operator" class="flex items-center gap-2 p-[15px]"> -->
-              <button mat-menu-item class="!min-h-[40px]"  [routerLink]="['/premium/subscribe_operator']">
+              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]"  [routerLink]="['/premium/subscribe_operator']">
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
                 <span class="text-[16px] leading-[21.79px] font-bold" >Suscríbete a Soy Zen </span>
               </button>
             <!-- </div> -->
 
-            <mat-divider class="mat-divider"  />
+            <mat-divider *ngIf="!tryandbuy" class="mat-divider"  />
 
             <button mat-menu-item class="!min-h-[40px]" [routerLink]="['/auth/signup']">
               <span class="text-[16px] leading-[21.79px] font-bold" >Regístrate </span>
@@ -83,13 +83,19 @@
               <span class="text-[16px] leading-[21.79px] font-bold" >Iniciar Sesión </span>
             </button>
 
+            <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
+
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+              Prueba Gratis 5 días
+            </button>
+
           </mat-menu>
         </div>
       }
       @case (roles.REGISTER) {
         <div class="flex gap-3">
-          <button class="btn-beige" [routerLink]="['/premium/subscribe_operator']">
-            Suscríbete
+          <button class="btn-beige" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+            {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
           <button class="btn-user-menu" [matMenuTriggerFor]="menu">
@@ -111,7 +117,7 @@
               <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
             </button> -->
-            <button mat-menu-item>
+            <button *ngIf="!tryandbuy" mat-menu-item>
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" [routerLink]="['/premium/subscribe_operator']" >Suscribirme </span>
             </button>
@@ -125,7 +131,11 @@
             <button mat-menu-item class="!min-h-[40px]" (click)="logout()" >
               <span class="text-[16px] leading-[21.79px] font-bold" >Cerrar Sesión </span>
             </button>
+            <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+              Prueba Gratis 5 días
+            </button>
           </mat-menu>
         </div>
       }
@@ -246,23 +256,7 @@
 
 
 <ng-template #modalEvent>
-  <mat-dialog-actions class="grid modal-register">
-    <div class="grid pb-8 w-full">
-      <button class="btn justify-self-end "><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
-
-      <div class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
-        <span class="text-[28px] font-medium leading-[38.14px]" >Hazte Premium</span>
-
-        <span class="text-[14px] leading-[22px] font-normal">
-          Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
-        </span>
-
-        <button class="btn-gold" routerLink="/premium/subscribe_operator" (click)="close()" >Suscripción Premium</button>
-      </div>
-    </div>
-
-
-  </mat-dialog-actions>
+  <app-modal-subscription></app-modal-subscription>
 </ng-template>
 
 <ng-template #modalVideo>

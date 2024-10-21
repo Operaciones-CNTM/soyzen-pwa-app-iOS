@@ -25,6 +25,7 @@ import { CardArticleComponent } from '@shared/components/card_article/card_artic
 import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import { SkeletonSectionComponent } from '@shared/components/skeleton_section/skeleton_section.component';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 interface Posto {
   id: number; // Asegúrate de ajustar el tipo de 'id' según la estructura de tu objeto
   // Otras propiedades según la estructura de tus objetos
@@ -45,7 +46,8 @@ interface Posto {
     CardComponent,
     CardArticleComponent,
     ReelComponent,
-    SkeletonSectionComponent
+    SkeletonSectionComponent,
+    ModalSubscriptionComponent
   ],
   templateUrl: './section-detail.component.html',
   styleUrls: ['./section-detail.component.scss', './section-detail-mobile.component.scss'],

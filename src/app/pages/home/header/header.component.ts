@@ -19,6 +19,7 @@ import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe
 import { PostMediaType } from '@interfaces/post';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 
 @Component({
   selector: 'app-header',
@@ -35,7 +36,8 @@ import { ClevertapService } from '@shared/services/clevertap.service';
     VideoplayerComponent,
     AudioPlayerComponent,
     MatDialogModule,
-    ModalSubscribeAlertComponent
+    ModalSubscribeAlertComponent,
+    ModalSubscriptionComponent
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss','./header-mobile.component.scss'],
@@ -43,7 +45,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 })
 
 export default class HeaderComponent implements AfterViewInit {
-
+tryandbuy:any
   deviceInfo:any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -132,6 +134,7 @@ test:any
     this.renderer.listen('window', 'click',(e:Event)=>{
       this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
     })
+    this.tryandbuy=localStorage.getItem('tryandbuy')
   }
 
   detectDevice() {
