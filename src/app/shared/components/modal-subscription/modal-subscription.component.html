@@ -21,7 +21,7 @@
             Regístrate y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
         </span>
 
-        <button class="btn-greens"  routerLink="/premium/subscribe_operator" (click)="close()"  mat-dialog-close="true" >Empezar Prueba Gratis</button>
+        <button class="btn-greens"  [routerLink]="['/auth/free-trial']" (click)="close()"  mat-dialog-close="true" >Empezar Prueba Gratis</button>
       </div>
 
     </div>
