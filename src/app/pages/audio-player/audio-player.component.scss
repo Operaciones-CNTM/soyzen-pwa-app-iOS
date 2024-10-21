@@ -220,3 +220,17 @@ padding: 5px 88px;
   -ms-border-radius: 15px;
   -o-border-radius: 15px;
 }
+.modalPremiun{
+  width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: auto;
+    margin-bottom: auto;
+    z-index: 9999999;
+    position: absolute;
+    background: white;
+    border-radius: 20px;
+    left: 100vw;
+    translate: calc(-50vw + -13vw);
+    top: 35vh;
+}

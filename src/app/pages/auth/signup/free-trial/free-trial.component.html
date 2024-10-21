@@ -1,0 +1,92 @@
+<div class="temp-create-account-success">
+    <header class="header">
+      <img class="btn-boton-logo" [routerLink]="['/home']" srcset="/assets/images/head_logo.webp" alt="">
+  
+      <button class="btn close" [routerLink]="['/home']" > <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> </button>
+    </header>
+  
+    <div class="top">
+        <h3 class="titlePrincipal">¡Prueba Gratis por 5 días!</h3>
+        <div class="flex flex-col items-center  p-6 max-w-md mx-auto">
+            <!-- Día 1 -->
+            <div class="flex items-start space-x-4 w-[341px]">
+              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+                <img src="assets/images/icoYoga.svg" class="w-8 h-8" />
+                <img src="assets/images/Vector2.svg" class="mt-1 mb-1" />
+              </div>
+              <div class="flex-1 max-w-full">
+                <p class="font-semibold text-lg titleAlto">HOY empieza tu acceso gratuito</p>
+                <p class="text-sm textContent">Disfruta de todo el contenido Premium.</p>
+              </div>
+            </div>
+          
+            <!-- Día 3 -->
+            <div class="flex items-start space-x-4 w-[341px]">
+              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+                <img src="assets/images/icoTest2.svg" class="w-8 h-8" />
+                <img src="assets/images/Vector1.svg" class=" mt-1 mb-1" />
+              </div>
+              <div class="flex-1 max-w-full">
+                <p class="font-semibold text-lg titleAlto">DÍA 3, recordatorio</p>
+                <p class="text-sm textContent">Te enviaremos un recordatorio, informando que tu prueba está por terminar.</p>
+              </div>
+            </div>
+          
+            <!-- Día 5 -->
+            <div class="flex items-start space-x-4 w-[341px]">
+              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+                <img src="assets/images/icoTest3.svg" class="w-8 h-8" />
+              </div>
+              <div class="flex-1 max-w-full">
+                <p class="font-semibold text-lg titleAlto">DÍA 5, finaliza tu acceso</p>
+                <p class="text-sm textContent">
+                  Cancela con antelación tu acceso. A las 24hrs se cobrará el primer día de suscripción.
+                </p>
+              </div>
+            </div>
+          </div>
+          
+          
+          
+      <button class="btn-green2" (click)="openBottomSheet()"  >Empezar Prueba Gratuita</button>
+    </div>
+  
+    <div class="content-info justify-content-center" style="view-transition-name: img-transition-background-green;">
+        <div class="info">
+          <!-- Contenedor principal para organizar las columnas -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-[900px] mx-auto text-white">
+            
+            <!-- Columna izquierda con el título -->
+            <div class="md:text-left text-center">
+              <h2 class="titleObtain mb-4 w-[314px]">¿Qué obtienes con tu suscripción?</h2>
+            </div>
+            
+            <!-- Columna derecha con las viñetas -->
+            <div class="md:text-left  clasMobil">
+              <ul class=" list-disc space-y-2">
+                <li class="vinetas">Acceso a todo el contenido de Soy Zen.</li>
+                <li class="vinetas">Cancela cuando quieras.</li>
+                <li class="vinetas">Ingresa desde cualquier dispositivo móvil o computadora.</li>
+              </ul>
+
+              <button class="btn-white" (click)="openBottomSheet()"  >Empezar Prueba Gratuita</button>
+            </div>
+          </div>
+          
+          <!-- Sección para el enlace 'Por ahora no, Gracias' centrado debajo -->
+          <div class="text-center mt-68">
+            <a [routerLink]="['/home']" class="txtLater">Por ahora no, Gracias.</a>
+          </div>
+        </div>
+      </div>
+      
+  </div>
+  
+  <ng-template #modalOperator>
+   
+    <div *ngIf="isMobile" class="line-close-modal"></div>
+    <div class="temp-info" (click)="closeSheet()">
+      <app-operators></app-operators>
+    </div>
+    
+  </ng-template>

@@ -1,0 +1,24 @@
+<mat-dialog-actions class="grid modal-register">
+    <div class="grid pb-8 w-full">
+      <button *ngIf="!isMobile" class="btn justify-self-end pdl0rg10"><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
+      <div [ngClass]="isMobile ? 'main' : 'main mainDesktop'">
+        <div class="grid gap-3">
+          <h1 class="text-[24px] leading-[38px] font-medium sm:font-normal sm:text-[40px] sm:leading-[54.48px] " [ngClass]="isMobile ? 'titleOperator': 'titleDesktop' ">Selecciona una Operadora</h1>
+          <h4 class=" text-[14px] leadnig-[22px] sm:text-[16px] sm:leading-[28px] font-normal " [ngClass]="isMobile ? 'contentOperator' : 'contentOperadorDesktop' " >Selecciona tu operadora de telefonía móvil y empieza a disfrutar de todos los beneficios.</h4>
+        </div>
+    
+        <div [ngClass]="isMobile ? 'grid gap-4' : 'cardFlex grid gap-4'">
+          <div class="card" (click)="redirect('movistar')">
+            <img srcset="/assets/images/movistar.png" alt="">
+          </div>
+    
+          <div class="card" (click)="redirect('digitel')">
+            <img srcset="/assets/images/digitel.png" alt="">
+          </div>
+        </div>
+      </div>
+    
+
+    </div>
+
+  </mat-dialog-actions>

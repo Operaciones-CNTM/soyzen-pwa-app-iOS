@@ -12,6 +12,7 @@ import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 
 @Component({
   selector: 'app-videoplayer',
@@ -25,7 +26,9 @@ import { AuthService } from '@services/auth.service';
     MatDialogModule,
     MatIconModule,
     MatBottomSheetModule,
-    RouterModule
+    RouterModule,
+    ModalSubscriptionComponent
+    
   ],
   templateUrl: './videoplayer.component.html',
   styleUrls: ['./videoplayer.component.scss', './videoplayer-mobile.component.scss'],

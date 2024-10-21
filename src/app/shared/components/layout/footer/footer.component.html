@@ -18,7 +18,9 @@
   <img alt="" srcset="/assets/images/conectium.webp">
 
   <div class="grid">
+
     <span class="conditions text-center cursor-pointer" (click)="openBottomSheet()" >Términos y Condiciones</span>
+    <span *ngIf="tryandbuy" class="conditions text-center cursor-pointer" (click)="openBottomSheet()" >Términos y Condiciones del<br> Período de Prueba Gratuito</span>
     <span class="conditions text-center">©SoyZen 2024</span>
   </div>
 </div>
