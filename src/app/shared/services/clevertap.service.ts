@@ -7,13 +7,16 @@ import clevertap from "clevertap-web-sdk";
   export class ClevertapService {
     public clevertapId = '6K9-ZZK-8R7Z';
     sendEvent(name:string,data:any){
+      console.log(name, data);
       clevertap.event.push(name, data);
     }
 
     sendEventLogin(data:any){
-      clevertap.onUserLogin.push({
+      const login = {
         "Site": data
-      });
+      }
+      console.log(login);
+      clevertap.onUserLogin.push(login);
     }
 
     detectDevice() {
