@@ -5,11 +5,15 @@ import clevertap from "clevertap-web-sdk";
     providedIn: 'root'
   })
   export class ClevertapService {
-    
+    public clevertapId = '6K9-ZZK-8R7Z';
     sendEvent(name:string,data:any){
-        // event with properties
-        console.log("Clevertap => ", name, data);
-        clevertap.event.push(name, data);
+      clevertap.event.push(name, data);
+    }
+
+    sendEventLogin(data:any){
+      clevertap.onUserLogin.push({
+        "Site": data
+      });
     }
 
     detectDevice() {
