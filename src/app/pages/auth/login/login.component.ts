@@ -96,6 +96,14 @@ export default class LoginComponent implements AfterViewInit {
         next:(response)=>{
           if(response.active){
             this.router.navigate(['/home']);
+            const dataLogin = {
+              "Name": response.name,
+              "Identity": this.clevertapService.clevertapId,
+              "Email": response.email,
+              "Phone": response.phone ? `+${response.phone}` : ""
+            }
+            this.clevertapService.sendEventLogin(dataLogin);
+
             const dataClevertap = {
               timestamp: new Date(),
               user_id: response.email,
@@ -143,6 +151,14 @@ export default class LoginComponent implements AfterViewInit {
       this.authService.login({phoneNumber:`58${this.formNumber.value.code}${this.formNumber.value.phone}`}).subscribe({
         next:(response)=>{
           this.router.navigate(['/home']);
+          const dataLogin = {
+            "Name": response.name,
+            "Identity": this.clevertapService.clevertapId,
+            "Email": response.email,
+            "Phone": response.phone ? `+${response.phone}` : ""
+          }
+          this.clevertapService.sendEventLogin(dataLogin);
+          
           const dataClevertap = {
             timestamp: new Date(),
             user_id: response.phone,
