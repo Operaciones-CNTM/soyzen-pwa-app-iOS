@@ -20,7 +20,7 @@ import { PostMediaType } from '@interfaces/post';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
-
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -124,7 +124,8 @@ tryandbuy:any
   title:string = '';
   category:string = '';
 test:any
-  constructor(){
+responseTry:any
+  constructor(private appComponent: AppComponent){
     this.notifications.set(this.listNotify);
     this.routeActual.set(this.router.url);
     this.nombre.set(localStorage.getItem('name'));
@@ -134,7 +135,10 @@ test:any
     this.renderer.listen('window', 'click',(e:Event)=>{
       this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
     })
-    this.tryandbuy=localStorage.getItem('tryandbuy')
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry=tryAndBuy
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+    });
   }
 
   detectDevice() {
