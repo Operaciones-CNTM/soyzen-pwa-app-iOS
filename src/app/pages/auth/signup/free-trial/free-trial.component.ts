@@ -5,6 +5,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
+import { AppComponent } from '../../../../app.component';
 
 @Component({
   selector: 'app-free-trial',
@@ -25,9 +26,15 @@ export default class FreeTrialComponent {
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
+  responseTry:any
   private dialog = inject(MatDialog);
-  constructor(){
+  constructor(private appComponent:AppComponent){
     this.detectDevice()
+
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry=tryAndBuy
+    
+    });
     }
   openBottomSheet(): void {
     if(this.isMobile){

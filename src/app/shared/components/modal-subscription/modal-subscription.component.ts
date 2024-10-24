@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
-
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-modal-subscription',
   standalone: true,
@@ -22,10 +22,15 @@ import { environment } from '../../../../environments/environment';
 
 export class ModalSubscriptionComponent {
   tryandbuy:any
+  responseTry:any
   private dialog = inject(MatDialog);
   private router = inject(Router);
-  constructor(){
-    this.tryandbuy=localStorage.getItem('tryandbuy')
+  constructor(private appComponent: AppComponent){
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+     
+      this.responseTry=tryAndBuy
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+    });
   }
 
   close(){

@@ -6,7 +6,7 @@
     </header>
   
     <div class="top">
-        <h3 class="titlePrincipal">¡Prueba Gratis por 5 días!</h3>
+        <h3 class="titlePrincipal">¡Prueba Gratis por {{responseTry.days}} días!</h3>
         <div class="flex flex-col items-center  p-6 max-w-md mx-auto">
             <!-- Día 1 -->
             <div class="flex items-start space-x-4 w-[341px]">
@@ -27,7 +27,7 @@
                 <img src="assets/images/Vector1.svg" class=" mt-1 mb-1" />
               </div>
               <div class="flex-1 max-w-full">
-                <p class="font-semibold text-lg titleAlto">DÍA 3, recordatorio</p>
+                <p class="font-semibold text-lg titleAlto">DÍA {{responseTry.reminderDay}}, recordatorio</p>
                 <p class="text-sm textContent">Te enviaremos un recordatorio, informando que tu prueba está por terminar.</p>
               </div>
             </div>
@@ -38,7 +38,7 @@
                 <img src="assets/images/icoTest3.svg" class="w-8 h-8" />
               </div>
               <div class="flex-1 max-w-full">
-                <p class="font-semibold text-lg titleAlto">DÍA 5, finaliza tu acceso</p>
+                <p class="font-semibold text-lg titleAlto">DÍA {{responseTry.days}}, finaliza tu acceso</p>
                 <p class="text-sm textContent">
                   Cancela con antelación tu acceso. A las 24hrs se cobrará el primer día de suscripción.
                 </p>
