@@ -9,8 +9,8 @@ import { environment } from './environments/environment';
 
   clevertap.privacy.push({optOut: false}); // Set the flag to true, if the user of the device opts out of sharing their data
   clevertap.privacy.push({useIP: false});  // Set the flag to true, if the user agrees to share their IP data
-  // clevertap.init(environment.clevertap); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
-  clevertap.init('6K9-ZZK-8R7Z'); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
+  clevertap.init(environment.clevertap); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
+  // clevertap.init('6K9-ZZK-8R7Z'); // '6K9-ZZK-8R7Z' Replace with values applicable to you. Refer below
 registerSwiperElements();
 bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));

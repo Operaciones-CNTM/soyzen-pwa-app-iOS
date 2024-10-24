@@ -69,16 +69,19 @@ onChanges(){
 }
 ngOnInit() {
   // Escuchar cada vez que se navega a una nueva ruta
-  this.router.events
-    .pipe(filter(event => event instanceof NavigationEnd))
-    .subscribe(() => {
-      // Hacer la consulta cada vez que se navegue
-      this.servicioAuth.getTryandBuy().subscribe({
-        next: (response) => localStorage.setItem('tryandbuy',JSON.parse(JSON.stringify(response)).active),
-        
-        error: (err) => console.error('Error en try-and-buy:', err),
-      });
+ this.router.events
+  .pipe(filter(event => event instanceof NavigationEnd))
+  .subscribe(() => {
+    // Hacer la consulta cada vez que se navegue
+    this.servicioAuth.getTryandBuy().subscribe({
+      next: (response) => {
+        localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
+        this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
+      },
+      error: (err) => console.error('Error en try-and-buy:', err),
     });
+  });
+
 }
   public width:number = 0;
 }

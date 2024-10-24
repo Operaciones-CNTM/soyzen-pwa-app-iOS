@@ -98,7 +98,7 @@ export default class LoginComponent implements AfterViewInit {
             this.router.navigate(['/home']);
             const dataLogin = {
               "Name": response.name,
-              "Identity": response.email,
+              "Identity": response.id,
               "Email": response.email,
               "Phone": response.phone ? `+${response.phone}` : ""
             }
@@ -153,9 +153,9 @@ export default class LoginComponent implements AfterViewInit {
           this.router.navigate(['/home']);
           const dataLogin = {
             "Name": response.name,
-            "Identity": response.email,
+            "Identity": response.id,
             "Email": response.email,
-            "Phone": response.phone ? `+${response.phone}` : ""
+            "Phone": response.phone ? `"+"${response.phone}` : ""
           }
           this.clevertapService.sendEventLogin(dataLogin);
           
