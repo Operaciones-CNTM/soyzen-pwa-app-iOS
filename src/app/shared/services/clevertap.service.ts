@@ -8,7 +8,7 @@ import { environment } from "../../../environments/environment";
   export class ClevertapService {
     public clevertapId = environment.clevertap;
     sendEvent(name:string,data:any){
-      console.log(name, data);
+      console.log(name, data, environment.clevertap);
       clevertap.event.push(name, data);
     }
 
