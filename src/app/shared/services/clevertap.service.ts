@@ -1,12 +1,12 @@
 import { Injectable } from "@angular/core";
 import clevertap from "clevertap-web-sdk";
-// import { environment } from "../../../environments/environment";
+import { environment } from "../../../environments/environment";
 
 @Injectable({
     providedIn: 'root'
   })
   export class ClevertapService {
-    public clevertapId = '6K9-ZZK-8R7Z';
+    public clevertapId = environment.clevertap;
     sendEvent(name:string,data:any){
       console.log(name, data);
       clevertap.event.push(name, data);
