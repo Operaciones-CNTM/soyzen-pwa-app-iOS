@@ -11,6 +11,7 @@ import { AuthService } from '@services/auth.service';
 import { SectionService } from '@services/section.service';
 import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '../reel/reel.component';
+import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscription.component';
 
 @Component({
   selector: 'app-card',
@@ -22,7 +23,8 @@ import { ReelComponent } from '../reel/reel.component';
     RouterModule,
     VideoplayerComponent,
     AudioPlayerComponent,
-    ReelComponent
+    ReelComponent,
+    ModalSubscriptionComponent
   ],
   templateUrl: './card.component.html',
   styleUrls: ['./card.component.scss','./card-mobile.component.scss'],

@@ -4,7 +4,7 @@
 
     <div class="buttons-group">
       <button class="btn" id="login" routerLink="/auth/login" >Iniciar sesión</button>
-      <button class="btn-beige" routerLink="/premium/subscribe_operator" >Suscríbete</button>
+      <button class="btn-beige" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" >  {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}</button>
     </div>
   </header>
 

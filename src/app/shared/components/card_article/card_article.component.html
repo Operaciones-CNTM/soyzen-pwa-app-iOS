@@ -39,23 +39,7 @@
   </div>
 
   <ng-template #modalEvent>
-    <mat-dialog-actions class="grid modal-register">
-      <div class="grid pb-8 w-full">
-        <button class="btn justify-self-end "><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
-
-        <div class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
-          <span class="text-[28px] font-medium leading-[38.14px]" >Hazte Premium</span>
-
-          <span class="text-[14px] leading-[22px] font-normal">
-            Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
-          </span>
-
-          <button class="btn-gold" routerLink="/premium/subscribe_operator" (click)="close()">Suscripción Premium</button>
-        </div>
-      </div>
-
-
-    </mat-dialog-actions>
+    <app-modal-subscription></app-modal-subscription>
   </ng-template>
 
 </div>

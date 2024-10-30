@@ -1,0 +1,339 @@
+.btn-boton-logo{
+    cursor: pointer;
+  }
+  .temp-create-account-success {
+    // min-height: 100%;
+    display: flex;
+    grid-template-rows: max-content auto max-content ;
+     height: 100%;
+    overflow: inherit;
+    gap: 70px;
+    flex-direction: column;
+    align-content: center;
+    justify-content: space-between;
+    align-items: center;
+  
+    .header {
+      display: flex;
+      width: 100%;
+      justify-content: space-between;
+      align-items: center;
+    //   padding: 20px 70px;
+      padding: 32px 16px;
+      padding-bottom: 0;
+      border-bottom: 1px solid var(--Grey5, #E0E2E7);
+  
+  
+      img{
+        width: 180px;
+      }
+  
+      .close {
+        width: 40px;
+        height: 40px;
+  
+        mat-icon {
+          width: 40px;
+          height: 40px;
+          font-size: 40px;
+        }
+  
+      }
+    }
+  
+    .top {
+      justify-self: center;
+      display: grid;
+      gap: 20px;
+      padding-top: 60px;
+      align-content: center;
+      // #title{
+      //   font-size: 40px !important;
+      // }
+  
+    }
+  
+    .content-info {
+      // background-image: url('/assets/images/background_green.webp');
+      // background-repeat: no-repeat;
+      // background-size: cover;
+      // background-position: center;
+      height: 468px;
+      display: grid;
+      gap: 10px;
+      padding: 60px 30px;
+      border-top-right-radius: 40px;
+      border-top-left-radius: 40px;
+      width: 100%;
+ 
+background: url(/assets/images/bg-03g.jpeg) lightgray 50% / cover no-repeat;
+      // background: url(/assets/images/bg-03g.jpeg) lightgray 0px -44px / 100% 192.308% no-repeat;
+      grid-template-rows: auto max-content;
+  
+      .info {
+        width: 665px;
+        margin-left: auto;
+        margin-right: auto;
+
+        // display: grid;
+        // grid-template-rows: auto max-content;
+        // justify-content: center;
+      }
+  
+      * {
+        color: white;
+      }
+  
+      .btn-gold {
+        color:#2a5449;
+  background: #ede8dc;
+        width: 100%;
+        padding: 10px;
+        box-shadow: 0px 2px 6px 0px #00000040;
+  
+        
+      }
+    }
+  }
+  
+  .btn-green2{
+    display: block;
+    background-color:#2A5449;
+    color: #fff;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px;
+  }
+
+  .titleAlto{
+    color: #373A40;
+
+    font-size: 18px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 22px; 
+  }
+
+  .textContent{
+    color: #686D76;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 22px;
+  }
+
+  .titlePrincipal{
+    color: #373A40;
+    text-align: center;
+    font-size: 32px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 38px; /* 118.75% */
+  }
+
+  .titleObtain{
+    color:  #FFF;
+
+    font-size: 32px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  .vinetas{
+    color: #FFF;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+  }
+  
+  ul {
+    list-style-type: none; /* Elimina los decoradores predeterminados */
+  }
+  
+  ul li {
+    position: relative;
+    padding-left: 18px; /* Ajusta el espacio para el SVG */
+  }
+  
+  ul li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 16px;
+    height: 16px;
+    background-image: url('/assets/images/Check.svg'); /* Ruta hacia el archivo SVG */
+    background-size: contain; /* Ajusta el SVG al tamaño del contenedor */
+    background-repeat: no-repeat;
+  }
+  .mt-68{
+    margin-top: 68px;
+  }
+  .txtLater{
+    color:  #FFF;
+    text-align: center;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    text-decoration-line: underline;
+  }
+
+  .btn-white{
+    display: none;
+  }
+
+  .line-close-modal{
+    width: 82px;
+    height: 6px;
+    background: #EDEEF1;
+    margin: 5px auto;
+    top: 35px;
+    position: relative;
+    margin-bottom: 32px;
+    border-radius: 11%;
+  }
+::ng-deep{
+  .mat-bottom-sheet-container {
+  border-radius: 24px 24px 0px 0px !important;
+  }
+}
+.text-error {
+    position: inherit;
+    padding-left: 30px;
+    justify-content: flex-start;
+  
+  
+  
+  }
+  
+  .icon{
+    width: 16px;
+      height: 16px;
+      font-size: 16px;
+      margin-right: 5px;
+  }
+  
+  .ft-text{
+    font-size: 10px;
+  }
+  .wdth{
+    width: 100%;
+  }
+
+  .text-error{
+    padding-left: 14px;
+    display: flex;
+      justify-content: center;
+      align-items: center;
+      bottom: -28px;
+  }
+  .colorIcon{
+    color: var(--red) !important;
+  }
+  .input-error {
+  
+    color: var(--red);
+  }
+
+  .input-icon-right {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.mb0{
+    margin-bottom: 0;
+}
+
+.boxHe{
+    height: 161px;
+    width: 100%;
+    border-bottom: 1px solid var(--Grey5, #E0E2E7);
+  }
+  
+  .titles{
+    color:  #373A40;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 22px; /* 122.222% */
+  }
+  .content{
+    color: #686D76;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 22px; /* 157.143% */
+    margin-bottom: 16px;
+    margin-top: 5px;
+  }
+  
+  .mt14{
+    margin-top: 19px;
+  }
+  .mt67{
+    margin-top: 30px;
+  }
+  .classFoot{
+    border-top: 1px solid  #E0E2E7;
+  background:  #FFF;
+  box-shadow: 0px -6px 8px 0px rgba(0, 0, 0, 0.06);
+  padding: 24px 1.5rem;
+  width: 100%;
+  }
+  
+  .btn-green{
+    display: flex;
+      padding: 10px 0px;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+  }
+  
+  .txtTerm{
+    width: 100%;
+    margin-left: auto;
+    text-align: center;
+    margin-right: auto;
+  }
+  
+  .tipoGraf{
+  color:  #373A40;
+  text-align: center;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  }
+  .tipoGrafLink{
+    color:  #5192E9;
+    text-align: center;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+  
+    }
+  
+    .mb27{
+      margin-bottom: 27px;
+    }
+    .line-close-modal{
+        width: 82px;
+        height: 6px;
+        background: #EDEEF1;
+        margin: 5px auto;
+        top: 35px;
+        position: relative;
+        margin-bottom: 32px;
+        border-radius: 11%;
+      }
+    ::ng-deep{
+      .mat-bottom-sheet-container {
+      border-radius: 24px 24px 0px 0px !important;
+      }
+    }

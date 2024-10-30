@@ -81,7 +81,9 @@
 
   grid-template-columns: 0px auto;
 }
-
+#do_later2{
+  display: none;
+}
 @media (width < 500px)  , (max-device-width: 500px) {
   #do_later{
     display: none;

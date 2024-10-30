@@ -20,4 +20,13 @@ export class UserServiceService {
       tap(console.log),
     )
   }
+
+  
+  getTryandBuy(): Observable<User>{
+    return this.http.get<UserRequest>(`${this.urlApi}/config-global/try-and-buy`)
+    .pipe(
+      map(response => response),
+      tap(console.log),
+    )
+  }
 }
