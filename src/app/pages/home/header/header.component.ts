@@ -18,7 +18,9 @@ import AudioPlayerComponent from '../../audio-player/audio-player.component';
 import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
 import { PostMediaType } from '@interfaces/post';
 import { toSignal } from '@angular/core/rxjs-interop';
-
+import { ClevertapService } from '@shared/services/clevertap.service';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -34,7 +36,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
     VideoplayerComponent,
     AudioPlayerComponent,
     MatDialogModule,
-    ModalSubscribeAlertComponent
+    ModalSubscribeAlertComponent,
+    ModalSubscriptionComponent
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss','./header-mobile.component.scss'],
@@ -42,7 +45,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 
 export default class HeaderComponent implements AfterViewInit {
-
+tryandbuy:any
   deviceInfo:any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -62,7 +65,7 @@ export default class HeaderComponent implements AfterViewInit {
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
   private authService = inject(AuthService);
-
+  clevertapService = inject(ClevertapService);
 
   public roles = Roles;
   public role = signal<string | null>('');
@@ -115,22 +118,27 @@ export default class HeaderComponent implements AfterViewInit {
   public routeActual = signal<string>('');
   public nombre = signal<string | null>('');
   public email = signal<string | null>('');
-
+  public phone = signal<string | null>('');
   urlPlayer:string = '';
   url_img:string = '';
   title:string = '';
   category:string = '';
 test:any
-  constructor(){
+responseTry:any
+  constructor(private appComponent: AppComponent){
     this.notifications.set(this.listNotify);
     this.routeActual.set(this.router.url);
     this.nombre.set(localStorage.getItem('name'));
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
-
+    this.phone.set(localStorage.getItem('phone'));
     this.renderer.listen('window', 'click',(e:Event)=>{
       this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
     })
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry=tryAndBuy
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+    });
   }
 
   detectDevice() {
@@ -191,6 +199,13 @@ ngOnchanges(){
 
   logout(){
     localStorage.clear();
+    const dataClevertap = {
+      timestamp: new Date(),
+      user_id: this.phone() ?? this.email(),
+      device_type: this.clevertapService.detectDevice()
+    }
+
+    this.clevertapService.sendEvent("Logout", dataClevertap);
     this.router.navigate(['/'])
   }
 

@@ -1,0 +1,241 @@
+
+
+@media (max-width: 500px) , (max-device-width: 500px)  {
+    .temp-create-account-success {
+      gap: 0px;
+  justify-content: inherit;
+      .header {
+        padding: 32px 16px;
+        padding-bottom: 0;
+        border-bottom: 1px solid var(--Grey5, #E0E2E7);
+  
+        img {
+          width: 140px;
+        }
+  
+        .close {
+          display: grid;
+          place-content: center;
+          width: 30px;
+          height: 30px;
+  
+          mat-icon {
+            width: 30px;
+            height: 30px;
+            font-size: 30px;
+          }
+        }
+      }
+  
+      .top {
+        justify-self: start;
+        padding: 25px 15px 15px;
+        gap: 5px !important;
+      }
+  
+      .info {
+        /* Ajustes adicionales si es necesario */
+  
+      }
+    }
+  
+    .text-3xl {
+      font-size: 28px;
+      line-height: 38px;
+      font-weight: 500;
+    }
+  
+    h4 {
+      font-size: 14px !important;
+      line-height: 22px;
+    }
+  
+    .btn-gold {
+      width: 100%;
+      padding: 10px;
+      font-size: 14px;
+      line-height: 19.6px;
+      letter-spacing: 0.02em;
+      margin-top: 20px;
+    }
+  
+    .mt-28 {
+      margin-top: 5rem;
+    }
+  
+    /* Ajustes específicos para pantallas de 375px */
+  
+    .temp-create-account-success .content-info {
+   
+      padding: 43px 17px;
+      border-top-right-radius: 24px;
+      border-top-left-radius: 24px;
+      height: 398px;
+      background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+    
+    }
+  
+    .temp-create-account-success .content-info .info {
+      display: block; 
+    
+  }
+  .tagSpan{
+    width: 341px;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 22px;
+  }
+  
+  .temp-create-account-success {
+   
+   align-items: inherit;
+  }
+  .btn-green2[_ngcontent-ng-c2119098083] {
+  
+    border-radius: 8px;
+    padding: 10px 0px;
+  margin-top: 32px;
+  }
+
+  .temp-create-account-success[_ngcontent-ng-c3728851409] .content-info[_ngcontent-ng-c3728851409] .info[_ngcontent-ng-c3728851409] {
+     width: auto;
+   
+}
+
+.titleObtain{
+  color:  #FFF;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 22px; /* 122.222% */
+  margin-left: auto;
+    margin-right: auto;
+}
+
+.temp-create-account-success .content-info .info {
+  width: inherit;
+
+}
+
+.vinetas{
+  color:  #FFF;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+ul li {
+  position: relative;
+  padding-left: 18px; /* Ajusta el espacio para el SVG */
+}
+.clasMobil{
+  width: 345px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.btn-white{
+  width: 100%;
+  display: block;
+  border-radius: 16px;
+  border: 1px solid var(--VerdeSZ, #2A5449);
+  background: var(--White, #FFF);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #2A5449;
+  margin-top: 21px;
+  height: 55px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.mt-68{
+  margin-top: 21px;
+}
+
+.btn-green2{
+  display: none;
+}
+
+.boxHe{
+  height: 161px;
+  border-bottom: 1px solid var(--Grey5, #E0E2E7);
+}
+
+.titles{
+  color:  #373A40;
+font-size: 18px;
+font-style: normal;
+font-weight: 700;
+line-height: 22px; /* 122.222% */
+}
+.content{
+  color: #686D76;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 22px; /* 157.143% */
+  margin-bottom: 16px;
+  margin-top: 5px;
+}
+
+.mt14{
+  margin-top: 19px;
+}
+.mt67{
+  margin-top: 30px;
+}
+.classFoot{
+  border-top: 1px solid  #E0E2E7;
+background:  #FFF;
+box-shadow: 0px -6px 8px 0px rgba(0, 0, 0, 0.06);
+padding: 24px 1.5rem;
+}
+
+.btn-green{
+  display: flex;
+    padding: 10px 0px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.txtTerm{
+  width: 253px;
+  margin-left: auto;
+  text-align: center;
+  margin-right: auto;
+}
+
+.tipoGraf{
+color:  #373A40;
+text-align: center;
+font-size: 12px;
+font-style: normal;
+font-weight: 700;
+line-height: normal;
+}
+.tipoGrafLink{
+  color:  #5192E9;
+  text-align: center;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+
+  }
+
+  .mb27{
+    margin-bottom: 27px;
+  }
+  
+  }
+    @media (max-width: 415px) {
+      .temp-create-account-success .content-info {
+        height: 323px;
+        background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 0px -1.509px / 100% 155.841% no-repeat;
+  
+        // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+      }
+    }

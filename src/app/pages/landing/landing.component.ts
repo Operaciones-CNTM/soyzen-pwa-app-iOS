@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
-
+import { AppComponent } from '../../app.component';
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -14,9 +14,12 @@ import { Router, RouterModule } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingComponent {
-
+  tryandbuy:any
   private router = inject(Router);
-constructor(){
+constructor(private appComponent: AppComponent){
+  this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+    this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+  });
   // this.loadTypeformScript()
 }
   gotToHome(){

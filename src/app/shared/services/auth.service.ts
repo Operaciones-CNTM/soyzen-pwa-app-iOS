@@ -73,6 +73,9 @@ export class AuthService {
           localStorage.setItem('name', data.name);
           localStorage.setItem('programSlug', data.programSlug);
           localStorage.setItem('email', data.email);
+          if (data.phone && data.email.includes(data.phone)) {
+            localStorage.setItem('phone', data.phone);
+          }
           localStorage.setItem('role', data?.tier?.name)
           localStorage.setItem('userId', data.id.toString())
         })
@@ -173,6 +176,14 @@ export class AuthService {
           }
         })
       );
+  }
+
+  update(id:any,data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.patch<any>(`${this.urlApi}/users/${id}`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
+    }))
   }
   
 }

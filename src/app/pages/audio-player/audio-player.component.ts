@@ -12,6 +12,7 @@ import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
+import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -24,7 +25,8 @@ import { AuthService } from '@services/auth.service';
     MatIconModule,
     MatBottomSheetModule,
     MatDialogModule,
-    RouterModule
+    RouterModule,
+    ModalSubscriptionComponent
   ],
   templateUrl: './audio-player.component.html',
   styleUrls: ['./audio-player.component.scss', './audio-player-mobile.component.scss'],

@@ -93,27 +93,26 @@ mat-icon{
 }
 
 .bg-message-lock{
-  // top: 0;
+  
   position: absolute;
-  // width: 100%;
-  // height: 100%;
-  display: grid;
+
+  // display: grid;
   z-index: 9999!important;
-  // background-color: rgba(0,0,0,0.6);
+
   margin: 0 auto;
   background: white;
-  color: black;
-  width: 26vw;
+  // color: black;
+  // width: 26vw;
   height: auto;
-  z-index: 7;
+  // z-index: 7;
   left: 100vw;
   translate: calc(-50vw + -13vw);
   top: 35vh;
-  border-radius: 20px;
-  padding: 50px 20px 35px;
-  button .mat-icon{
-    color:black;
-  }
+   border-radius: 20px;
+  // padding: 50px 20px 35px;
+  // button .mat-icon{
+  //   color:black;
+  // }
 }
 
 .btn-no-outline{
@@ -164,4 +163,19 @@ app-footer{
   
   display: none !important;
 
+}
+
+.modalPremiun{
+  width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    margin-top: auto;
+    margin-bottom: auto;
+    z-index: 9999999;
+    position: absolute;
+    background: white;
+    border-radius: 20px;
+    left: 100vw;
+    translate: calc(-50vw + -13vw);
+    top: 35vh;
 }

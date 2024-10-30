@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, TemplateRef, ViewChild } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
-
+import { AppComponent } from '../../../../app.component';
 @Component({
   selector: 'app-footer',
   standalone: true,
@@ -17,10 +17,20 @@ import { MatIconModule } from '@angular/material/icon';
 })
 export class FooterComponent {
   @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
+  @ViewChild('modalInfoTerm') modalInfoTerm!: TemplateRef<any>;
   private  _bottomSheet = inject(MatBottomSheet);
-
+  tryandbuy:any
+ constructor(private appComponent: AppComponent){
+  this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+    this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+  });
+ }
   openBottomSheet(): void {
     this._bottomSheet.open(this.modalInfo);
+  }
+
+  openBottomSheet2(): void {
+    this._bottomSheet.open(this.modalInfoTerm);
   }
 
   closeSheet(): void {

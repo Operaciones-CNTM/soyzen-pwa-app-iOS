@@ -1,8 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from '@angular/platform-browser';
-
+import { UserServiceService } from '@shared/services/userService.service';
+import { environment } from '../environments/environment';
+import { BehaviorSubject, filter } from 'rxjs';
 @Component({
   selector: 'app-root',
   standalone: true,
@@ -13,7 +15,12 @@ import { DomSanitizer } from '@angular/platform-browser';
 })
 export class AppComponent {
   title = 'soyZen';
-  constructor(private matIconRegistry: MatIconRegistry,private sanitizer: DomSanitizer) {
+  private tryAndBuySubject = new BehaviorSubject<any>(null); // Guarda la respuesta
+  public tryAndBuy$ = this.tryAndBuySubject.asObservable();  // Observable al que se pueden suscribir
+  private isLoading = false;
+  public servicioAuth = inject(UserServiceService);
+  constructor(private matIconRegistry: MatIconRegistry,private sanitizer: DomSanitizer,private router: Router) {
+    
     const safeIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/cancel.svg');
     const lockIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/lock.svg');
     const facebookIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/facebook_white.svg');
@@ -28,6 +35,7 @@ export class AppComponent {
     const eye = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/eye-empty.svg');
     const eyeoff = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/eye-off.svg');
     const user = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/user.svg');
+    const smartphone = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/smartphone-device.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -42,6 +50,7 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-eye', eye);
     this.matIconRegistry.addSvgIcon('my-eyeoff', eyeoff);
     this.matIconRegistry.addSvgIcon('my-user', user);
+    this.matIconRegistry.addSvgIcon('my-smartphone', smartphone);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');
@@ -49,7 +58,30 @@ export class AppComponent {
       localStorage.setItem('role', 'guest');
     }
     document.addEventListener('contextmenu', event => event.preventDefault());
-  }
 
+    this.servicioAuth.getTryandBuy().subscribe((response:any)=>{
+      console.log('esta es la response',response)
+    })
+
+  }
+onChanges(){
+  console.log('cambio en el app componente')
+}
+ngOnInit() {
+  // Escuchar cada vez que se navega a una nueva ruta
+ this.router.events
+  .pipe(filter(event => event instanceof NavigationEnd))
+  .subscribe(() => {
+    // Hacer la consulta cada vez que se navegue
+    this.servicioAuth.getTryandBuy().subscribe({
+      next: (response) => {
+        localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
+        this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
+      },
+      error: (err) => console.error('Error en try-and-buy:', err),
+    });
+  });
+
+}
   public width:number = 0;
 }

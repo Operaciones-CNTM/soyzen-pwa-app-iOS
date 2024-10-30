@@ -38,6 +38,18 @@ export const routes: Routes = [
       {
         path:'account-success',
         loadComponent: () => import('./pages/auth/signup/create_account_success/create_account_success.component')
+      },
+   
+    ]
+  },
+  {
+    path:'auth',
+  
+    children:[
+  
+      {
+        path:'free-trial',
+        loadComponent: () => import('./pages/auth/signup/free-trial/free-trial.component')
       }
     ]
   },
@@ -55,6 +67,10 @@ export const routes: Routes = [
       {
         path:"subscribe_operator",
         loadComponent: () => import('./pages/premium/subscribe_operator/subscribe_operator.component')
+      },
+      {
+        path:"operator/:operator",
+        loadComponent: () => import('./pages/premium/operator/operator.component')
       }
     ]
   },
