@@ -57,7 +57,7 @@ export class AppComponent {
     if(!role){
       localStorage.setItem('role', 'guest');
     }
-    // document.addEventListener('contextmenu', event => event.preventDefault());
+    document.addEventListener('contextmenu', event => event.preventDefault());
 
     this.servicioAuth.getTryandBuy().subscribe((response:any)=>{
       console.log('esta es la response',response)
