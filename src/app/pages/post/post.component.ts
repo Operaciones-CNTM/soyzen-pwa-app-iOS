@@ -222,4 +222,29 @@ export default class PostComponent  implements OnInit{
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
+  goBack() {
+    // this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+        // this.previousUrl = this.currentUrl;
+        // this.currentUrl = event.url;
+       const goba=localStorage.getItem('goback')
+
+       if (goba === 'home') {
+        console.log('entro1', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      } else if (goba) {
+        console.log('entro2', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate([goba]);
+      } else {
+        console.log('entro3', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      }
+       
+
+   
+  }
+
 }

@@ -25,9 +25,13 @@
     <mat-icon [class.colorIcon]="getInputError('lastname')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
   </div>
     <div class="form-group w-full  sm:w-11/12 input-icon-right">
-      <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email"  />
-      <mat-icon [class.colorIcon]="getInputError('email')" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
+      <input type="email" [class.input-error]="getInputError('email') || errorEmail" class="input w-full" placeholder="Email" formControlName="email"  />
+      <mat-icon [class.colorIcon]="getInputError('email') || errorEmail" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
+      
+
     </div>
+    <span *ngIf="errorEmail" style="    width: 100%;" class="text-error text-error2"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> {{errorEmail}} </span> </span>
+    
 
     <div class="form-group w-full  sm:w-11/12 input-icon-right">
       <input [class.input-error]="getInputError('password')" (input)="limitPasswordInput($event)"  type="{{ passwordVisible ? 'text' : 'password' }}" class="input w-full" formControlName="password" placeholder="Contraseña">

@@ -132,6 +132,13 @@
     align-items: center;
     bottom: -28px;
 }
+.text-error2{
+  padding-left: 14px;
+  display: flex;
+    justify-content: center;
+    align-items: center;
+     bottom: 0px !important;
+}
 .colorIcon{
   color: var(--red) !important;
 }
@@ -156,6 +163,15 @@
 }
 
 .text-error {
+  position: inherit;
+  padding-left: 30px;
+  justify-content: flex-start;
+
+
+
+}
+
+.text-error2 {
   position: inherit;
   padding-left: 30px;
   justify-content: flex-start;
