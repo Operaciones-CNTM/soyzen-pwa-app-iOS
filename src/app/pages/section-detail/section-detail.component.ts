@@ -106,6 +106,8 @@ totalRow:any
     this.filter_options.set(filter_options_data);
     this.routeActive.params.subscribe(
      ({ slug }) => {
+      console.log('fallo')
+      localStorage.setItem('goback','home/section/'+slug)
       this.id = slug;
       this.sectionService.getSectionDetail(slug)
       this.sectionService.getSubCategories(slug, true);

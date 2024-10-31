@@ -17,9 +17,12 @@
     <form class="form" [formGroup]="form" >
 
       <div class="form-group input-icon-right">
-        <input type="text" class="input" [class.input-error]="getInputError('email')" formControlName="email" placeholder="Email">
-        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email')" svgIcon="my-email" ></mat-icon>
+        <input type="text" class="input" [class.input-error]="getInputError('email') || errorEmail" formControlName="email" placeholder="Email">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email') || errorEmail" svgIcon="my-email" ></mat-icon>
+        <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span>
       </div>
+
+
 
       <div class="form-group input-icon-right">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"  class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
@@ -51,7 +54,7 @@
 
           }
 
-          <span *ngIf="errMessage()" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errMessage(  )}} </span> </span>
+          <span *ngIf="errMessage() && !errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errMessage(  )}} </span> </span>
 
         </div>
       </div>

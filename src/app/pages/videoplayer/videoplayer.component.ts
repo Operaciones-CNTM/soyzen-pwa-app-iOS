@@ -105,11 +105,40 @@ export default class VideoplayerComponent {
   onChanges(){
     console.log('cambio video')
   }
-  goBack() {
-    // Verificamos si existe un historial de navegación anterior
+  // goBack() {
+  //   // Verificamos si existe un historial de navegación anterior
 
-      this.router.navigate(['/home']);
+  //     this.router.navigate(['/home']);
     
+  // }
+
+  goBack() {
+    // this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+        // this.previousUrl = this.currentUrl;
+        // this.currentUrl = event.url;
+      
+       const goba=localStorage.getItem('goback')
+       console.log('holsssssss',goba)
+       if (goba === 'home') {
+        console.log('entro1', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      } else if (goba) {
+        console.log('entro2', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate([goba]);
+      } else {
+        console.log('entro3', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      }
+        
+      // }
+    // });
+
+      // this.router.navigate(['/home']);
+   
   }
 
   onPlayerReady(api: VgApiService) {

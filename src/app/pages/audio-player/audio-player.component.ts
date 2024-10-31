@@ -10,7 +10,7 @@ import { environment } from '../../../environments/environment';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
-import { Router, RouterModule } from '@angular/router';
+import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 @Component({
@@ -231,8 +231,27 @@ export default class AudioPlayerComponent  {
     }
   }
   goBack() {
+    // this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+        // this.previousUrl = this.currentUrl;
+        // this.currentUrl = event.url;
+       const goba=localStorage.getItem('goback')
 
-      this.router.navigate(['/home']);
+       if (goba === 'home') {
+        console.log('entro1', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      } else if (goba) {
+        console.log('entro2', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate([goba]);
+      } else {
+        console.log('entro3', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      }
+       
+
    
   }
   isLock2(item: Post) {
