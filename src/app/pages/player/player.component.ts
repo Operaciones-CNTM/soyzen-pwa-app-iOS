@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import VideoplayerComponent from '../videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../audio-player/audio-player.component';
 import { SectionService } from '@services/section.service';
@@ -43,7 +43,7 @@ export class PlayerComponent {
   category:any
   next:any
   prev:any
-
+  private router= inject(Router)
   deviceInfo:any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -62,6 +62,13 @@ export class PlayerComponent {
   
       this.slugcomplete=category+'/'+subCategory+'/'+slug
       this.dataInitial()
+      this.router.events.subscribe((event) => {
+        if (event instanceof NavigationEnd) {
+          // this.previousUrl = this.currentUrl;
+          // this.currentUrl = event.url;
+          console.log('historia',event.urlAfterRedirects)
+        }
+      });
     });
     // this.route.queryParams.subscribe(params => {
     //   const type = params['type'];
@@ -100,7 +107,7 @@ export class PlayerComponent {
   dataInitial(){
     this.sectionService.getPost2(this.slugcomplete).subscribe((response: Post) => {
       this.type=response.postType.name
-      console.log('tttt',this.type)
+
       this.urlImg= this.isMobile ? response.postDetail.coverMobile :response.postDetail.coverWeb
       this.category=response.category.name
       

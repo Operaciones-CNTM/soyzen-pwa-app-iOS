@@ -19,7 +19,7 @@ import { tap } from 'rxjs';
   ],
   templateUrl: './sent_test_email.component.html',
   styleUrls: ['./sent_test_email.component.scss', './send_test_email-mobile.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  // changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SentTestEmailComponent {
 
@@ -30,6 +30,7 @@ export default class SentTestEmailComponent {
   private _snackBar = inject(MatSnackBar);
   public errMessage = signal<string | null>(null);
   public resumenData = signal<any>(null);
+  errorEmail:any
   public resumenData2 = signal<any>(null);  // Usamos una señal para almacenar el resumen
   public computedResumen = computed(() => this.resumenData());
 public computedResumentitle = computed(() => this.resumenData2());
@@ -94,11 +95,11 @@ public computedResumentitle = computed(() => this.resumenData2());
 
   save() {
 
-    if (this.emailForm.invalid) {
-      this.emailForm.markAllAsTouched();
+    // if (this.emailForm.invalid) {
+    //   this.emailForm.markAllAsTouched();
       
-      return;
-    }
+    //   return;
+    // }
 
     if (this.emailForm.valid) {
 
@@ -125,7 +126,13 @@ public computedResumentitle = computed(() => this.resumenData2());
 
         },
         error: (err) => {
+          console.log('dsfdsf',err?.error)
+          if(err?.error?.statusCode==406){
+            console.log('entramos')
+            this.errorEmail=err?.error?.message
+          }
           const errorMessage = err?.error?.message || 'Ha ocurrido un error';
+       
           this.errMessage.set(errorMessage);
           this.authService.finalLoading();
         }

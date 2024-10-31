@@ -33,6 +33,7 @@ export default class SignupComponent implements AfterViewInit{
   private authService = inject(AuthService);
   public errMessage = signal<string | null>(null);
   private _snackBar = inject(MatSnackBar);
+  errorEmail:any
   public authData = this.authService.authData;
   passwordVisible = false;
   public form = this.formBuilder.group({
@@ -85,6 +86,11 @@ export default class SignupComponent implements AfterViewInit{
           this.router.navigate(['/auth/account-success']);
         },
         error:(err) => {
+          console.log('variable',err?.error)
+          if(err?.error?.statusCode==406){
+            this.errorEmail=err?.error?.message
+          }
+         
           err?.error?.message ? this.errMessage.set(err?.error?.message) : this.errMessage.set('ha ocurrido un error');
           this.authService.finalLoading()
         },

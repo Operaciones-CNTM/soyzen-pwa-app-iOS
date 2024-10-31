@@ -15,11 +15,11 @@
 
    
     <div class="flex justify-between py-4">
-      <button class="btn" id="btn-close" routerLink="/home" >
+      <button class="btn" id="btn-close"(click)="goBack()" >
         <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px] !text-white" > arrow_back </mat-icon>
       </button>
 
-      <button class="btn close" routerLink="/home" >
+      <button class="btn close" (click)="goBack()"  >
         <mat-icon class=" !w-[40px] !h-[40px] text-[40px] !text-white font-thin material-symbols-rounded" > close </mat-icon>
       </button>
     </div>

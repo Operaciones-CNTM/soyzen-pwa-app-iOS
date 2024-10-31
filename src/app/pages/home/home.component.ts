@@ -125,6 +125,7 @@ console.log('entramos')
     this.detectDevice()
     this.loadSectionData()
     this.cdr.markForCheck(); 
+    localStorage.setItem('goback','home')
   }
 
   
@@ -407,11 +408,12 @@ console.log('entramos')
   }
 
   openDialog(item:any): void {
-   
+    console.log('eeent')
+
     if(this.isUnLock(item)){
       const postTypeName = item.posttype;  // Usa el operador opcional
 
-    
+
       if (postTypeName !== PostMediaType.ads) {
         
         console.log('tipo',item)
