@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSliderChange, MatSliderModule } from '@angular/material/slider';
@@ -7,6 +7,7 @@ import { BodyTest, TypeTest, AnswerTest } from '@interfaces/test.interface';
 import { TestService, TestServiceData } from '@services/test.service';
 import { FeelingCardComponent } from '../feeling_card/feeling_card.component';
 import { Router } from '@angular/router';
+import { TestProgressComponent } from '../test_progress/test_progress.component';
 
 @Component({
   selector: 'app-test-item',
@@ -16,7 +17,8 @@ import { Router } from '@angular/router';
     FormsModule,
     ReactiveFormsModule,
     MatSliderModule,
-    FeelingCardComponent
+    FeelingCardComponent,
+    TestProgressComponent
   ],
   templateUrl: './test-item.component.html',
   styleUrl: './test-item.component.scss',
@@ -31,6 +33,8 @@ export class TestItemComponent implements OnInit {
     this.test()!.type == this.type_test.select_single && (this.select.set(this.test()!.answers[0].id));
     this.setValueHistory()
   };
+  @Input() percentProgress:number = 0;
+  @Input() titleProgress:string = ''; 
   public selectedContent = signal('');
   public selectedImage = '';
   public type_test = TypeTest;
