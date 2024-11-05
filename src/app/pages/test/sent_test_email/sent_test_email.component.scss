@@ -28,9 +28,9 @@
       border-radius:8px;
     }
   }
-  .btn{
-    display: block;
-  }
+  // .btn{
+  //   display: block;
+  // }
   h1.claso{
     font-family: 'Noto Sans';
     font-size: 28px;
@@ -192,4 +192,21 @@
 }
 .wdth{
   width: 100%;
+}
+
+.movile{
+  display:none;
+}
+.desktop{
+  display:block;
+}
+
+.btn-gold {
+  width: 60%;
+  padding: 10px;
+  background: #EDE8DC;
+  color:#2A5449;
+  box-shadow: 0px 2px 6px 0px #00000040;
+
+  
 }
