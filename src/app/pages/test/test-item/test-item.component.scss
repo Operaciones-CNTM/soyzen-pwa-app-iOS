@@ -29,6 +29,10 @@
       width: 336px;
     }
   }
+  .list-multiple{
+    // margin: 40px 0px;
+    margin-bottom: 16px;
+  }
 }
 .content-range{
   width: 100%;
@@ -221,13 +225,7 @@
 }
 
 .list-multiple .btn-border-beige {
-  // background-color: white;
-  // outline-color: var(--beige);
-  // color: var(--beige);
-  // font-size: 14px;
-  // font-weight: 700;
-  // line-height: 21.79px;
-  // gap: 10px;
+
   background-color: white;
         outline-color: var(--beige);
         color: var(--beige);
