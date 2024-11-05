@@ -26,18 +26,6 @@
           </div>
           <div class="form-group howName fixContent">
             <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-
             <p *ngIf="formInvalid()" class="text-error">Campo requerido</p>
           </div>
           <div class="fixDown">
@@ -48,8 +36,8 @@
 
         }@else {
           @if(testConstructor()){
-            <app-test-progress class="w-full" [percent]="percent()" [title]="testConstructor()!.pillar!.name" />
-            <app-test-item (nextStepEmitter)="nextStep()" [setTest]="testConstructor()!" ></app-test-item>
+            <!-- <app-test-progress class="w-full" [percent]="percent()" [title]="testConstructor()!.pillar!.name" /> -->
+            <app-test-item (nextStepEmitter)="nextStep()" [setTest]="testConstructor()!" [percentProgress]="percent()" [titleProgress]="testConstructor()!.pillar!.name"></app-test-item>
           }
         }
 

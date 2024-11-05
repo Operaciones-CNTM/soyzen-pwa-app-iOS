@@ -40,10 +40,9 @@
 }
 
 
-.content-single{
+.content-single,.fixContent{
   width: 100%;
-  display: grid;
-  gap: 25px;
+
 
   #btn-continue{
     width: 80% ;
@@ -70,7 +69,8 @@
 
 
 .list-multiple{
-  margin: 40px 0px;
+  // margin: 40px 0px;
+  margin-top: 16px;
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
@@ -182,13 +182,7 @@
     font-size: 20px !important;
 }
 
-.list-multiple{
-  // margin: 145px 0px;
-  margin-top: 68px;
-  margin-bottom: 100px;
-  gap: 15px;
 
-}
 
 #btn-continue{
   width: 100% !important;
@@ -232,9 +226,11 @@
 .mt40 {
   margin-top: 60px !important;
 }
-
+.mt20{
+  margin-top: 20px;
+}
 .textTitleTo{
-  margin-bottom: 92px;
+  margin-top: 16px;
 }
 .textTitleTo2 {
   margin-bottom: 60px;
@@ -296,7 +292,67 @@
 .mb40px{
   margin-bottom: 40px;
 }
+.novaClassHeader{
+  //   display: flex;
+   height: 176px;
+  padding: 0px 16px 16px 16px;
+   flex-direction: column;
+   justify-content: flex-end;
+   align-items: center;
+  // gap: 10px;
+  // flex-shrink: 0;
+  // align-self: stretch;
+  // height: 60px; /* Ajusta la altura del header */
+        // background-color: #007bff;
+        // color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+         position: relative;
+        top: 0;
+        width: 100%;
+        z-index: 1000;
+  }
 
+  .fixContent{
+    display: flex;
+  // height: 400px;
+   padding: 0px 24px;
+  flex-direction: column;
+   justify-content: center;
+   align-items: center;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+  height: calc(100vh - 27rem);
+  max-height: 536px; /* Altura deseada para el contenedor */
+  .list-cards{
+    display: grid;
+    gap: 10px 40px;
+    grid-template-columns: auto auto;
+    max-width: 340px;
+    margin: auto;
+  }
+  }
+
+  .fixDown{
+    padding: 32px 16px 40px 16px;
+    flex-direction: column;
+    display: flex;
+    background: white;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    z-index: 1000;
+  }
+  .flex-content-start{
+    justify-content: flex-start !important;
+  }
+  .mt40{
+    margin-top: 40px;
+  }
 }
 
 /*fin del media query*/
