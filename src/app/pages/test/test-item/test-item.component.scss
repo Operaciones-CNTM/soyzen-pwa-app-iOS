@@ -189,13 +189,34 @@
 }
 
 .list-multiple .btn-border-beige {
+  // background-color: white;
+  // outline-color: var(--beige);
+  // color: var(--beige);
+  // font-size: 14px;
+  // font-weight: 700;
+  // line-height: 21.79px;
+  // gap: 10px;
   background-color: white;
-  outline-color: var(--beige);
-  color: var(--beige);
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 21.79px;
-  gap: 10px;
+        outline-color: var(--beige);
+        color: var(--beige);
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 21.79px;
+        gap: 10px;
+        color: var(--DunDark-SZ, #908B75);
+        text-align: center;
+        /* font-feature-settings: 'liga' off, 'clig' off; */
+        /* font-family: "Noto Sans"; */
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: normal;
+        letter-spacing: 0.14px;
+        display: flex;
+        padding: 6px 16px;
+        align-items: center;
+        gap: 10px;
+    
   
 }
 .list-multiple .btn-beige {
@@ -203,6 +224,28 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 21.79px;
+
+  // background-color: white;
+  //       outline-color: var(--beige);
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 21.79px;
+        gap: 10px;
+        // color: var(--DunDark-SZ, #908B75);
+        text-align: center;
+        /* font-feature-settings: 'liga' off, 'clig' off; */
+        /* font-family: "Noto Sans"; */
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: normal;
+        letter-spacing: 0.14px;
+        display: flex;
+        padding: 6px 16px;
+        align-items: center;
+        gap: 10px;
+    
 }
 .sinEspacing{
   margin: 10px auto 0px !important;
@@ -287,6 +330,8 @@
    margin-bottom: 17px;
   text-align: start !important;
   margin-right: auto;
+  margin-left: auto;
+
 }
 
 .mb40px{

@@ -24,7 +24,7 @@
   }
 
   .padding {
-    padding: 50px 36px;
+    padding: 30px 36px;
 }
 .padLR{
   padding: inherit;
@@ -38,7 +38,7 @@
   
 }
 .mt-27{
-  margin-top: 1.3rem;
+  margin-top: 0rem;
 }
 .content-info {
   
@@ -64,5 +64,54 @@ h1.claso {
 }
 .info h1:first-of-type {
   padding-right: 0vw !important;
+}
+.movile{
+  display:block;
+}
+.desktop{
+  display:none;
+}
+.testt{
+  position: fixed;
+  bottom: 0;
+  display: flex;
+  width: 393px;
+  height: 72px;
+  padding: 8px 16px 20px 16px;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(42, 84, 73, 0.90);
+  box-shadow: 0px -12px 22px 2px #2A5449;
+  color: white;
+
+}
+.txtQuierote{
+  color: var(--White, #FFF);
+
+font-size: 14px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+text-decoration-line: underline;
+}
+.mb60p{
+  margin-bottom: 60px;
+}
+.temp-send-test-email .separation {
+  margin-bottom: 0px;
+}
+
+.close{
+  width: 40px;
+  height: 40px;
+  mat-icon{
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+  }
+
+}
+.mla{
+  margin-left: auto;
 }
 }
