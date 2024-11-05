@@ -3,10 +3,14 @@
   <button class="btn" id="btn-close" routerLink="../">
     <mat-icon class="material-symbols-rounded font-light sm:font-extralight !w-[32px] !h-[32px] text-[32px] sm:!w-[40px] sm:!h-[40px] sm:text-[40px]"> arrow_back </mat-icon>
     <!-- <mat-icon class="material-symbols-outlined"> arrow_back </mat-icon> -->
+     
+  </button>
+  <button class="btn close movile mla" routerLink="/" >
+    <mat-icon svgIcon="my-cancel"></mat-icon>
   </button>
 
   <div class="grid gap-4 justify-items-center max-w-[410px] mx-auto content-send">
-    <img srcset="/assets/images/isotype.svg" alt="" />
+    <img srcset="/assets/images/Vector232.svg" alt="" />
 
     <h1 class=" text-lx sm:text-3xl text-center font-medium title separation">
       ¡Hemos creado tu programa especial de 5 días!
@@ -69,7 +73,7 @@
 
   <div class="content-info justify-content-center" style="view-transition-name: img-transition-background-green;">
     <div class="info">
-      <div class="grid md:gap-7 gap-3 content-center  max-w-[650px]">
+      <div class="grid md:gap-7 gap-3 content-center  max-w-[650px] mb60p">
         <h1 class=" text-[28px] sm:text-[40px] leading-[38px] font-normal txtlft claso text-magistral" [innerHtml]="computedResumentitle()" ></h1>
 
         <span class="text-[16px]  leading-[22px]  font-[500]" [innerHtml]="computedResumen()">
@@ -79,7 +83,7 @@
 
         <!-- <button class="btn-gold" routerLink="/premium" >Quiero Suscribirme</button> -->
       </div>
-
+<div class="desktop">
       <div class="grid grid-cols-2 gap-3 justify-between mt-27">
         <button class=" mtbp text-[14px] md:text-[16px]  leading-[22px]  text-black self-end sm:self-center sm:text-white underline txtQuiero justify-self-start sm:justify-self-end" id="btn-skip" [routerLink]="['/']">
           Quiero hacerlo después
@@ -88,9 +92,19 @@
           Quiero Suscribirme
         </button>
       </div>
-      
+</div>     
 
     </div>
 
   </div>
+  <div class="testt movile">
+    <div class="grid grid-cols-2 gap-3 justify-between mt-27">
+      <button class=" mtbp text-[14px] md:text-[16px]  leading-[22px]  text-black self-end sm:self-center sm:text-white underline txtQuiero justify-self-start sm:justify-self-end txtQuierote" id="btn-skip" [routerLink]="['/']">
+        Quiero hacerlo después
+      </button>
+      <button class="btn-gold justify-self-end txtBGold" [routerLink]="['/premium/subscribe_operator']">
+        Quiero Suscribirme
+      </button>
+    </div>
+</div>
 </div>
