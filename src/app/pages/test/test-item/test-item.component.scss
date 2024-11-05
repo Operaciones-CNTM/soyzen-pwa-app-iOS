@@ -16,7 +16,20 @@
   }
 
 }
-
+@media (width >= 501px) {
+  // .fixContent{
+  //   display: flex;
+  //   flex-direction: column;
+  //   justify-content: center;
+  //   width: 100%;
+  // }
+  .fixDown{
+    text-align: center;
+    #btn-continue{
+      width: 336px;
+    }
+  }
+}
 .content-range{
   width: 100%;
   display: flex;
@@ -39,7 +52,11 @@
   }
 }
 
+.fixDown{
+  width: 100%;
+  text-align: center;
 
+}
 .content-single,.fixContent{
   width: 100%;
 
@@ -100,11 +117,11 @@
   }
 }
 
-.temp-select-feeling{
-  display: grid;
-  justify-items: center;
-  height: 100%;
-  gap: 0px;
+.temp-select-feeling,.fixContent{
+  // display: grid;
+  // justify-items: center;
+  // height: 100%;
+  // gap: 0px;
   .list-cards{
     display: grid;
     gap: 10px 40px;
