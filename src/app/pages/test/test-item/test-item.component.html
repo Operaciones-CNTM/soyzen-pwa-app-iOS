@@ -3,9 +3,40 @@
 
   @case (type_test.range) {
 
+<div class="desktop">
+    <div class=" content-range animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.range ? 'mt40' : '' ">
+      <h1  class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo texting" #textElement>
+        {{ test()!.content }}
 
-<div _ngcontent-ng-c386031384="" class="content-range animate__animated animate__slideInRight animate__fast mt40" bis_skin_checked="1"><h1 _ngcontent-ng-c386031384="" class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] pdl25 textTitleTo texting"> ¿Te cuesta concentrarte durante un período de tiempo prolongado? </h1><div _ngcontent-ng-c386031384="" class="flex justify-center min-h-10 mb40px" bis_skin_checked="1"><img _ngcontent-ng-c386031384="" width="64" height="64" alt="" src="assets/images/feelings/icoNoSeguro4.png"></div><!----><div _ngcontent-ng-c386031384="" class="grid gap-1 pdl25" bis_skin_checked="1"><mat-slider _ngcontent-ng-c386031384="" class="mat-mdc-slider mdc-slider mat-primary"><input _ngcontent-ng-c386031384="" type="range" matsliderthumb="" class="mdc-slider__input ng-untouched ng-pristine ng-valid" style="padding: 0px 16px; width: calc(100% + 10px); left: -21px;" step="1" min="0" max="100" aria-valuetext="0"><div class="mdc-slider__track" bis_skin_checked="1"><div class="mdc-slider__track--inactive" bis_skin_checked="1"></div><div class="mdc-slider__track--active" bis_skin_checked="1"><div class="mdc-slider__track--active_fill" style="left: 0px; right: auto; transform-origin: left center; transform: scaleX(0.00900901);" bis_skin_checked="1"></div></div><!----></div><!----><mat-slider-visual-thumb class="mdc-slider__thumb mat-mdc-slider-visual-thumb" style="transform: translateX(3px);"><!----><div class="mdc-slider__thumb-knob" bis_skin_checked="1"></div><div matripple="" class="mat-ripple mat-mdc-focus-indicator" bis_skin_checked="1"></div></mat-slider-visual-thumb></mat-slider><div _ngcontent-ng-c386031384="" class="text-center mt-4" bis_skin_checked="1"><h2 _ngcontent-ng-c386031384="" class="text-[16px] leading-[22px] font-medium" style="position: absolute; min-width: 100px; left: 10%; transform: translateX(-20%);"> Demasiado </h2></div></div><button _ngcontent-ng-c386031384="" id="btn-continue" class="btn-green justify-self-center !py-2">Continuar</button><button _ngcontent-ng-c386031384="" id="do_later" class="btn-link">Quiero hacerlo después</button></div>
+      </h1>
 
+      <div *ngIf="feeling() as imageSource" class="flex justify-center min-h-10 mb40px">
+        <img [src]="imageSource" width="64" height="64" alt="">
+
+      </div>
+
+      <div class="grid gap-1 pdl25">
+        <mat-slider (input)="onSliderChange($event)"  >
+          <input matSliderThumb [formControl]="percent">
+        </mat-slider>
+
+        <!-- Mostrar el contenido debajo del slider -->
+
+   
+        <div class="text-center mt-4">
+          <h2 class="text-[16px] leading-[22px] font-medium"   style="position: absolute;min-width: 100px;"
+          [style.left.%]="this.percent.value < 10 ? 10 : this.percent.value" 
+          [style.transform]="calculatedTransformValue" >
+            {{selectedContent()}}
+          </h2>
+ 
+        </div>
+      </div>
+
+      <button class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()">Continuar</button>
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
+    </div>
+</div>
 
 
 
@@ -13,8 +44,8 @@
 
 
     <!--PRuyeba-->
-
-    <div class="animate__animated animate__slideInRight animate__fast novaClassHeader" [ngClass]="type_test.range ? 'mt20' : '' ">
+<div class="movile">
+    <div class=" animate__animated animate__slideInRight animate__fast novaClassHeader" [ngClass]="type_test.range ? 'mt20' : '' ">
       
         <app-test-progress class="w-full" [percent]="percentProgress" [title]="titleProgress" />
         <h1  class="text-center text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] md:mt-[51px] pdl25 textTitleTo texting" #textElement>
@@ -27,8 +58,8 @@
             <img [src]="imageSource" width="64" height="64" alt="">
 
           </div>
-          <div class="grid gap-1 pdl25 ">
-            <mat-slider (input)="onSliderChange($event)"  >
+          <div class="grid gap-1 pdl25 wdt100">
+            <mat-slider class="classbar" (input)="onSliderChange($event)"  >
               <input matSliderThumb [formControl]="percent">
             </mat-slider>
 
@@ -40,7 +71,7 @@
               [style.left.%]="this.percent.value < 20 ? 10 : this.percent.value" 
               [style.transform]="calculatedTransformValue" >
                 {{selectedContent()}}
-                {{percent.value}}
+              
               </h2>
     
             </div>
@@ -53,8 +84,8 @@
           <button class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()">Continuar</button>
           <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
         </div>
-    
-
+</div>  
+<!--Fin-->
   }
 
   @case(type_test.select_single){

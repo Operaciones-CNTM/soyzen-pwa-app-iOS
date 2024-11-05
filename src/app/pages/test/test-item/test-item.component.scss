@@ -51,11 +51,7 @@
     top: -35px;
   }
 }
-.mat-mdc-slider{
-  width: 90%;
-  margin: 0px auto -40px;
-  top: -35px;
-}
+
 .fixDown{
   width: 100%;
   text-align: center;
@@ -150,7 +146,22 @@
 #do_later{
   display: none;
 }
+.movile{
+  display:none;
+}
+.desktop{
+  display:block;
+}
 @media (width < 500px)  , (max-device-width: 500px) {
+  .wdt100,.classbar{
+    width: 100%;
+  }
+  .movile{
+    display:block;
+  }
+  .desktop{
+    display:none;
+  }
 .hei{
   height: 0px;
 }
