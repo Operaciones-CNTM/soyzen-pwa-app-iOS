@@ -1,3 +1,22 @@
+@media (width >= 501px) {
+  .novaClassHeader {
+    .imgName{
+      width: 100%;
+      text-align: center;
+      margin: auto;
+      .imgCenter{
+        margin: auto;
+        margin-bottom: 58px;
+      }
+    }
+  }
+  .fixContent{
+    margin-top: 89px;
+  }
+  .fixDown{
+    text-align: center;
+  }
+}
 @media (width < 500px)  , (max-device-width: 500px) {
 
   .temp-test {
