@@ -25,13 +25,26 @@
       <span class=" text-[28px] leading-[38.14px] sm:text-[52px] sm:leading-[70.82px] fontLetra">Programa de 5 días</span>
       <h3 class=" text-[16px] leading-[22px] sm:text-[18px] sm:leading-[32px] font-[600]">Ya puedes disfrutar de tu programa personalizado.</h3>
 
-      <button class="btn-white !text-[14px] !leading-[19.6px] sm:!text-[16px] sm:!leading-[22.4px] font-bold" id="see-program" [routerLink]="programSlug ? ['/programa',programSlug] : ['../test-constructor']"  >Ver Programa</button>
+      <button class="btn-white !text-[14px] !leading-[19.6px] sm:!text-[16px] sm:!leading-[22.4px] font-bold" id="see-program" [routerLink]="programSlug && programSlug !='null' ? ['/programa',programSlug] : ['../test-constructor']"  >Ver Programa</button>
     </div>
   </div>
 }
 @else {
-  <div class="flex items-center ml-[14px] mt-[35px]">
+
+  <div class="landing-subscribe-event">
+    <div id="center">
+      <h1 class=" text-[46px] leading-[54.48px] sm:text-[28px] sm:leading-[70.82px] sm:font-light md:text-[52px] ftSizemobile fontLetra wdt639 fontTa" >¡Despidamos el año a lo grande juntos!</h1>
+
+      <h3 class="font-semibold text-[16px] leading-[24px] sm:text-[20px] md:text-[18px] sm:leading-[32px] sm:font-semibold marginMobile font-[600] fontTa2" >Este 1º de diciembre únete a nuestro encuentro</h3>
+
+      <button class="btn-white !text-[16px] mt-3" (click)="openLink()" >Reserva tu cupo</button>
+    </div>
+
+  </div>
+
+  <!--LO DEJAMOS COMENTADO HASTA QUE TERMINE EL EVENTO-->
+  <!-- <div class="flex items-center ml-[14px] mt-[35px]">
     <span class="!font-semibold text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px] paddinsjl" >Hola</span>
     <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]"  *ngIf="name && name!='null'">, {{name}}</span>
-  </div>
+  </div> -->
 }

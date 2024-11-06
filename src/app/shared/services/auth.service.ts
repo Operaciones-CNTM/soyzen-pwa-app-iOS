@@ -166,7 +166,7 @@ export class AuthService {
       .pipe(
         tap({
           next: (resumen) => {
-            // console.log('este es el titulo',resumen.title)
+            // //console.log('este es el titulo',resumen.title)
             this.#resumenData.set(resumen.content);
             this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
           },
@@ -185,5 +185,19 @@ export class AuthService {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))
   }
+
+  signupOnboarding(data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.post<UserAuth>(`${this.urlApi}/users/onboarding`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
+    }))
+  }
+  getUser() {
+    const userId = localStorage.getItem('userId')
+    if (!userId) return;
+
+    return this.http.get<any>(`${this.urlApi}/users/${userId}`)
   
+  }
 }
