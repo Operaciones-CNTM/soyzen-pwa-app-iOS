@@ -27,7 +27,7 @@ export default class BaseLayoutComponent {
     })
   }
 ngOnChanges(){
-  console.log('hola chango')
+  //console.log('hola chango')
 }
   getComponentName() {
     // Recorremos las rutas secundarias para encontrar el nombre del componente
@@ -37,7 +37,7 @@ ngOnChanges(){
       if (route.snapshot && route.snapshot.component) {
         // Obtenemos el nombre del componente
         this.currentComponentName = (route.snapshot.component as any).name;
-        console.log('Nombre del componente actual:', this.currentComponentName);
+        //console.log('Nombre del componente actual:', this.currentComponentName);
         break;
       }
       route = route.firstChild;

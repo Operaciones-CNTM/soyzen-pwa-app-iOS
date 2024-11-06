@@ -81,7 +81,7 @@ export default class OperatorComponent {
   get mapData() {
 
     const formValue = { ...this.emailForm.value };
-    console.log(formValue);
+    //console.log(formValue);
     
     return {
       
@@ -140,7 +140,7 @@ export default class OperatorComponent {
                 horizontalPosition: 'left',
                 verticalPosition: 'bottom',
               });
-              // console.log('respuesta',response)
+              // //console.log('respuesta',response)
               localStorage.setItem('name', JSON.parse(JSON.stringify(response)).name);
               localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
               localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
@@ -170,7 +170,7 @@ export default class OperatorComponent {
         }
      
     } else {
-      console.log('Formulario no válido');
+      //console.log('Formulario no válido');
     }
   }
 

@@ -143,7 +143,7 @@ export class TestService {
       return this.http.get<any>(`${this.urlApi}/guest/bytoken/${uuidToken}`).pipe(
         tap((data)=>{
           const {name, uuidToken, ipAddress} = data;
-          console.log('resp ', data)
+          //console.log('resp ', data)
           this.#testData.update(
             value=> ({...value, loading:false, name, ip:ipAddress})
           );

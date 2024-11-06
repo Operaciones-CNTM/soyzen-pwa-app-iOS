@@ -68,7 +68,7 @@ export default class LoginComponent implements AfterViewInit {
   ngAfterViewInit(): void {
     // this.form.valueChanges.pipe(
     //   tap(()=>{
-    //     console.log('change')
+    //     //console.log('change')
     //     this.errorType.set(null)
     //   })
     // )
@@ -134,7 +134,7 @@ export default class LoginComponent implements AfterViewInit {
 
           (error.message == 'Invalid email' || error.message == "User not found") && this.errorType.set(1);
           error.message == "Invalid credentials" && this.errorType.set(2);
-          console.log(error)
+          //console.log(error)
 
         },
         complete:()=>{

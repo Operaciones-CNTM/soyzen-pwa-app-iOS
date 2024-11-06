@@ -86,7 +86,7 @@
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
             <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
-              Prueba Gratis {{responseTry.days}} días
+              Prueba Gratis {{responseTry?.days}} días
             </button>
 
           </mat-menu>
