@@ -77,7 +77,7 @@ export class CardComponent {
   
     const diffInDays = Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
     
-    // console.log('Diferencia de días:', diffInDays, 'Fecha de creación:', createdDate, 'Es nuevo (<= 2 días):', diffInDays <= 2);
+    // //console.log('Diferencia de días:', diffInDays, 'Fecha de creación:', createdDate, 'Es nuevo (<= 2 días):', diffInDays <= 2);
   
     return diffInDays <= 2;
   }
@@ -104,7 +104,7 @@ export class CardComponent {
   // }
 
   openDialog(): void {
-    // console.log('Post data:', this.post());
+    // //console.log('Post data:', this.post());
     if (this.post() && this.isUnLock()) {
       const postTypeName = this.post()?.postType?.name;  // Usa el operador opcional
       const postDetailAdsUrl = this.post()?.postDetail?.adsUrl;

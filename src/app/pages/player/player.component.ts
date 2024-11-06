@@ -54,7 +54,7 @@ export class PlayerComponent {
    
     this.route.params.subscribe(params => {
       this.detectDevice()
-      console.log('holaaaaaaaa entramos')
+      //console.log('holaaaaaaaa entramos')
       this.slug = params['slug'];  // Aquí capturamos el slug de la URL
       const category=params['category']
       const subCategory=params['subCategory']
@@ -66,13 +66,13 @@ export class PlayerComponent {
         if (event instanceof NavigationEnd) {
           // this.previousUrl = this.currentUrl;
           // this.currentUrl = event.url;
-          console.log('historia',event.urlAfterRedirects)
+          //console.log('historia',event.urlAfterRedirects)
         }
       });
     });
     // this.route.queryParams.subscribe(params => {
     //   const type = params['type'];
-    //   console.log('test',type)
+    //   //console.log('test',type)
     //   if (type === 'video') {
     //     this.isVideo = true;
     //   } else if (type === 'audio') {
@@ -91,7 +91,7 @@ export class PlayerComponent {
   }
   onChanges(){
     this.detectDevice()
-    console.log('cambio general')
+    //console.log('cambio general')
   }
   ngAfterViewInit(): void {
     // this.route.params.subscribe(params => {

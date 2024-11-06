@@ -288,7 +288,7 @@ ngOnchanges(){
   }
 
   openDialog(item:any): void {
-    // console.log('Post data:', this.post());
+    // //console.log('Post data:', this.post());
     if(this.isUnLock(item)){
     
       const postTypeName = item.posttype;  // Usa el operador opcional
@@ -304,7 +304,7 @@ ngOnchanges(){
           const itemSlug = slugParts[2]; 
           this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
         }else if(postTypeName==PostMediaType.audio || postTypeName==PostMediaType.blog){
-          console.log('entramos buscador',item)
+          //console.log('entramos buscador',item)
           const slug = item.slug; // Obtén el slug completo
           const slugParts = slug.split('/'); // Divide el slug en partes
           const category = slugParts[0]; // 'yoga'

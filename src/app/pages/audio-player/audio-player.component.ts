@@ -87,10 +87,10 @@ export default class AudioPlayerComponent  {
     return `${this.urlMedia}${this.urlPlayer}`;
   }
   onChanges(){
-    console.log('cambio audio')
+  
   }
   ngOnInit() {
-    console.log('entramos componente audio')
+    
   }
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
@@ -238,15 +238,15 @@ export default class AudioPlayerComponent  {
        const goba=localStorage.getItem('goback')
 
        if (goba === 'home') {
-        console.log('entro1', goba);
+     
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       } else if (goba) {
-        console.log('entro2', goba);
+        
         localStorage.removeItem('goback');
         this.router.navigate([goba]);
       } else {
-        console.log('entro3', goba);
+      
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       }

@@ -336,6 +336,7 @@
 }
 .mb74{
   margin-bottom: 74px;
+  margin-top: 22px;
 }
 .texting{
   width: 297px;
@@ -356,7 +357,7 @@
 
 #do_later{
   // padding: 0px 20px;
-   margin-top: 34px;
+   margin-top: 20px;
    margin-bottom: 17px;
   text-align: start !important;
   margin-right: auto;
@@ -411,7 +412,8 @@
   }
 
   .fixDown{
-    padding: 32px 16px 40px 16px;
+    padding: 32px 16px 16px 16px;
+    // padding: 32px 16px 40px 16px;
     flex-direction: column;
     display: flex;
     background: white;
