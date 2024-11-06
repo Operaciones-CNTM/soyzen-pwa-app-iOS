@@ -202,7 +202,8 @@ ngOnchanges(){
     const dataClevertap = {
       timestamp: new Date(),
       user_id: this.phone() ?? this.email(),
-      device_type: this.clevertapService.detectDevice()
+      device_type: this.clevertapService.detectDevice(),
+      user_subscription: this.role() ?? ''
     }
 
     this.clevertapService.sendEvent("Logout", dataClevertap);
