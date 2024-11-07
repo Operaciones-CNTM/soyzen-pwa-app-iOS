@@ -132,8 +132,26 @@
   @case(type_test.multiple){
 
     <!--VERSION DESKTOP-->
+  <div class="desktop">
+    <div class=" grid gap-2 animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.multiple ? 'mt40' : '' " >
+      <h1 class="text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] !justify-self-center text-center font-medium !max-w-[340px] textTitleToMultiple texting" >Selecciona los temas que te interesan</h1>
+      <h3 class="text-gray text-center text-[14px] leading-[24px] sm:text-[16px] sm:leading-[24px] textobajo" >Puedes marcar más de uno</h3>
 
 
+      <div class="list-multipleOld">
+        @for (answer of multiList; track $index) {
+          <button  [class]="isSelected(answer) ? 'btn-beige' : 'btn-border-beige'" (click)="toogleSelect(answer)" > {{answer.content}} </button>
+        }
+      </div>
+
+      <button class="justify-self-center !py-2 !w-full md:!max-w-[340px] bontmultiple"
+        [class]="multiSelected().length > 0 ? 'btn-green' : 'btn-disable' "
+        (click)="multiSelected().length > 0 && nexStep()"
+
+      id="btn-continue">Continuar</button>
+      <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
+    </div>
+  </div>
     
     <!--VERSION MOVIL-->
   <div class="movile">
