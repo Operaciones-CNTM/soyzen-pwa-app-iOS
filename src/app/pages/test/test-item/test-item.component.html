@@ -131,6 +131,12 @@
 
   @case(type_test.multiple){
 
+    <!--VERSION DESKTOP-->
+
+
+    
+    <!--VERSION MOVIL-->
+  <div class="movile">
     <div class=" grid gap-2 animate__animated animate__slideInRight animate__fast novaClassHeader" [ngClass]="type_test.multiple ? 'mt20' : '' " >
       <app-test-progress class="w-full" [percent]="percentProgress" [title]="titleProgress" />
       <h1 class="text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] !justify-self-center text-center font-medium !max-w-[340px] textTitleToMultiple texting" >Selecciona los temas que te interesan</h1>
@@ -152,6 +158,8 @@
       id="btn-continue">Continuar</button>
       <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
+
+</div>
 
   }
 

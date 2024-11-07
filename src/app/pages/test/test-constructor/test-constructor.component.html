@@ -36,7 +36,7 @@
 
         }@else {
           @if(testConstructor()){
-            <app-test-progress class="w-full" [percent]="percent()" [title]="testConstructor()!.pillar!.name" />
+            <app-test-progress class="w-full desktop" [percent]="percent()" [title]="testConstructor()!.pillar!.name" />
             <app-test-item (nextStepEmitter)="nextStep()" [setTest]="testConstructor()!" [percentProgress]="percent()" [titleProgress]="testConstructor()!.pillar!.name"></app-test-item>
           }
         }
