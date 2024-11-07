@@ -182,6 +182,27 @@
   }
 
   @case(type_test.select_icon){
+
+<!--VERSION DESKTOP-->
+<div class="desktop">
+  <div class="temp-select-feelingOld">
+    <div class="text-center mt-[20px] hei mb74">
+      <span class="text-gray2 text-[16px] font-normal" > Hola, {{testData().name}} </span>
+      <h1 class="font-medium text-[24px] leading-[38px]"> {{test()?.content}} </h1>
+    </div>
+
+    <div class="list-cards animate__animated animate__slideInRight animate__fast">
+      @for (feeling of test()?.answers; track $index) {
+        <app-feeling-card [feeling]="feeling" (click)="selectFeel(feeling)" />
+      }
+    </div>
+
+    <button class="mx-auto !py-2" [class]="selectIcon() ? 'btn-green' : 'btn-disable' " (click)="selectIcon() && nexStep()" id="btn-continue">Continuar</button>
+    <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
+  </div>
+</div>
+    <!--VERSION MOVILE-->
+    <div class="movile">
     <div class="novaClassHeader mt20">
       <app-test-progress class="w-full" [percent]="percentProgress" [title]="titleProgress" />
       <!-- <div class="temp-select-feeling"> -->
@@ -201,6 +222,8 @@
       <button class="mx-auto !py-2" [class]="selectIcon() ? 'btn-green' : 'btn-disable' " (click)="selectIcon() && nexStep()" id="btn-continue">Continuar</button>
       <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
+
+  </div>
 
   }
 }
