@@ -164,6 +164,7 @@
     display:block;
   }
   .desktop{
+
     display:none;
   }
 .hei{
@@ -173,6 +174,11 @@
   display: block;
 }
 .temp-select-feeling #btn-continue {
+  width: 100% !important;
+        margin-bottom: 0px;
+    
+}
+.temp-select-feelingOld #btn-continue {
   width: 100% !important;
         margin-bottom: 0px;
     
@@ -281,6 +287,12 @@
   margin: 10px auto 0px !important;
 }
 .temp-select-feeling .list-cards {
+ 
+  margin-top:  0px;
+  margin-bottom: 73px;
+}
+
+.temp-select-feelingOld .list-cards {
  
   margin-top:  0px;
   margin-bottom: 73px;
