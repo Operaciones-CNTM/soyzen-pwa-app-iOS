@@ -107,7 +107,8 @@ export default class LoginComponent implements AfterViewInit {
             const dataClevertap = {
               timestamp: new Date(),
               user_id: response.email,
-              device_type: this.clevertapService.detectDevice()
+              device_type: this.clevertapService.detectDevice(),
+              user_subscription: response.tier.name ?? ''
             }
 
             this.clevertapService.sendEvent("Login", dataClevertap);
@@ -163,7 +164,7 @@ export default class LoginComponent implements AfterViewInit {
             timestamp: new Date(),
             user_id: response.phone,
             device_type: this.clevertapService.detectDevice(),
-            user_subscription: this.typeLogin() === TypeLogin.movistar ? "Movistar" : "Digitel"
+            user_subscription: response.tier.name ?? ''
           }
 
           this.clevertapService.sendEvent("Login", dataClevertap);
