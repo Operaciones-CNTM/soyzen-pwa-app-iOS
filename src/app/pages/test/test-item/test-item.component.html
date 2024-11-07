@@ -160,7 +160,7 @@
       <h1 class="text-[20px] leading-[27.24px] sm:text-[24px] sm:leading-[32.69px] !justify-self-center text-center font-medium !max-w-[340px] textTitleToMultiple texting" >Selecciona los temas que te interesan</h1>
       <h3 class="text-gray text-center text-[14px] leading-[24px] sm:text-[16px] sm:leading-[24px]" >Puedes marcar más de uno</h3>
     </div>
-    <div class="fixContent flex-content-start">
+    <div class="fixContent">
       <div class="list-multiple">
         @for (answer of multiList; track $index) {
           <button  [class]="isSelected(answer) ? 'btn-beige' : 'btn-border-beige'" (click)="toogleSelect(answer)" > {{answer.content}} </button>
