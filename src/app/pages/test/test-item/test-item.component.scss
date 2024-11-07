@@ -483,3 +483,14 @@
   font-weight: 700;
   line-height: 21.79px;
 }
+
+.content-singleOld {
+  width: 100%;
+  display: grid;
+  gap: 25px;
+}
+
+.content-singleOld .list-buttons {
+  margin-top: 30px;
+  margin-bottom: 20px;
+}

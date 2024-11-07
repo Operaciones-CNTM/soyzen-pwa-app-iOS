@@ -90,6 +90,26 @@
 
   @case(type_test.select_single){
 
+<!--VERSION DESKTOP-->
+<div class="desktop">
+<div class="content-singleOld  animate__animated animate__slideInRight animate__fast" [ngClass]="type_test.select_single ? 'mt40' : '' " >
+
+  <h1 class="text-[24px] leading-[32.69px] text-center sm:text-[20px] sm:leading-[27.24px] pdl25 textTitleTo texting textTitleToSimple" > {{test()!.content}} </h1>
+
+  <div class="md:grid list-buttons justify-center gap-4 pdl25 ">
+    @for (answer of test()!.answers; track $index) {
+      <button class="mbre" [class]="select() == answer.id ? 'btn-beige' : 'btn-border-beige'" (click)="select.set(answer.id)" > {{answer.content}} </button>
+    }
+  </div>
+
+  <button  class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()" >Continuar</button>
+  <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
+</div>
+
+</div>
+
+    <!--VERSION MOBIL ABAJO-->
+    <div class="movile">
     <div class="animate__animated animate__slideInRight animate__fast novaClassHeader" [ngClass]="type_test.select_single ? 'mt20' : '' " >
       <app-test-progress class="w-full" [percent]="percentProgress" [title]="titleProgress" />
       <h1 class="text-[24px] leading-[32.69px] text-center sm:text-[20px] sm:leading-[27.24px] md:mt-[51px] pdl25 textTitleTo texting" > {{test()!.content}} </h1>
@@ -106,6 +126,7 @@
       <button  class="btn-green justify-self-center !py-2" id="btn-continue" (click)="nexStep()" >Continuar</button>
       <button  class="btn-link" id="do_later" (click)="golater()" >Quiero hacerlo después</button>
     </div>
+  </div>
   }
 
   @case(type_test.multiple){
