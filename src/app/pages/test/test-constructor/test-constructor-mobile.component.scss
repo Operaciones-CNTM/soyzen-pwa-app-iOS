@@ -113,7 +113,7 @@ padding: 0px 16px 16px 16px;
       display: flex;
       align-items: center;
       justify-content: center;
-       position: relative;
+       position: fixed;
       top: 0;
       width: 100%;
       z-index: 1000;
@@ -143,6 +143,7 @@ z-index: 1000;
 }
 .fixContent{
   display: flex;
+  margin-top: 176px;
 // height: 400px;
  padding: 0px 24px;
 flex-direction: column;
