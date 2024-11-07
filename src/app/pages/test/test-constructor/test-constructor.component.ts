@@ -85,7 +85,7 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
   }
 
   nextStep(){
-console.log('ete test data',this.testData())
+//console.log('ete test data',this.testData())
     this.testConstructor.set(null);
     const request = this.testService.saveProgressTest();
 
@@ -134,10 +134,10 @@ console.log('ete test data',this.testData())
 
   goBack(){
     if(this.step() != 0 ){
-      console.log('estp',this.step())
+      //console.log('estp',this.step())
       this.index.update(value => value-1);
       this.step.update(data => data-1)
-      // console.log('testData ', this.testData())
+      // //console.log('testData ', this.testData())
       this.testConstructor.update(value => this.testData()![this.index()]);
 
       this.setTitlePercent();
@@ -156,7 +156,7 @@ console.log('ete test data',this.testData())
     },200)
     this.testService.testProgress()?.guestAnswers.map((data:any)=>{
       isFirst && data.questionId == this.testConstructor()?.id && this.nextStep();
-      // console.log('data',data)
+      // //console.log('data',data)
       return data;
     })
   }

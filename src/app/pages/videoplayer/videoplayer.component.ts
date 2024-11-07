@@ -61,7 +61,7 @@ export default class VideoplayerComponent {
   @Output() prevMedia = new EventEmitter<boolean>();
   constructor(private location: Location, private router: Router){
     // this.activatedRoute.params.subscribe(param => {
-    //    console.log('tomaaaa',param['id'])
+    //    //console.log('tomaaaa',param['id'])
 
     //   this.sectionService.getPost(param['id']).subscribe((response:Post)=>{
      
@@ -69,7 +69,7 @@ export default class VideoplayerComponent {
     //     this.urlPlayer=response.postDetail.videoUrl
     //     this.isLock=this.isLock2(response)
     //     this.post.set(response);
-    //     console.log('este es el post',response)
+    //     //console.log('este es el post',response)
     //   })
     // })
   }
@@ -100,10 +100,10 @@ export default class VideoplayerComponent {
     return `${this.urlMedia}${this.urlPlayer}`;
   }
   ngOnInit() {
-    console.log('entramos componente video')
+    //console.log('entramos componente video')
   }
   onChanges(){
-    console.log('cambio video')
+    //console.log('cambio video')
   }
   // goBack() {
   //   // Verificamos si existe un historial de navegación anterior
@@ -119,17 +119,17 @@ export default class VideoplayerComponent {
         // this.currentUrl = event.url;
       
        const goba=localStorage.getItem('goback')
-       console.log('holsssssss',goba)
+       //console.log('holsssssss',goba)
        if (goba === 'home') {
-        console.log('entro1', goba);
+        //console.log('entro1', goba);
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       } else if (goba) {
-        console.log('entro2', goba);
+        //console.log('entro2', goba);
         localStorage.removeItem('goback');
         this.router.navigate([goba]);
       } else {
-        console.log('entro3', goba);
+        //console.log('entro3', goba);
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       }

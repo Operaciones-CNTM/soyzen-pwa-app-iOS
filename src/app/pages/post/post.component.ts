@@ -53,7 +53,7 @@ export default class PostComponent  implements OnInit{
   @Input() set setItem(item:any){
     this.post.set(item);
     this.loadSection(item.category.id)
-    console.log('veamos si no mintio',item.category)
+    //console.log('veamos si no mintio',item.category)
   };
 
   private vgPlayer:VgApiService | undefined;
@@ -139,7 +139,7 @@ export default class PostComponent  implements OnInit{
       }
 
     },(error:any)=>{
-      console.log('error',error);
+      //console.log('error',error);
       this.loading = false
 
     })
@@ -230,15 +230,15 @@ export default class PostComponent  implements OnInit{
        const goba=localStorage.getItem('goback')
 
        if (goba === 'home') {
-        console.log('entro1', goba);
+        //console.log('entro1', goba);
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       } else if (goba) {
-        console.log('entro2', goba);
+        //console.log('entro2', goba);
         localStorage.removeItem('goback');
         this.router.navigate([goba]);
       } else {
-        console.log('entro3', goba);
+        //console.log('entro3', goba);
         localStorage.removeItem('goback');
         this.router.navigate(['/home']);
       }

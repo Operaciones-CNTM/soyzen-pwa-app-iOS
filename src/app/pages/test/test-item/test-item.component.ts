@@ -67,7 +67,7 @@ export class TestItemComponent implements OnInit {
 
     public feeling = computed(() => {
       const value = this.percentSignal() || 0;
-      // console.log('chontaduro',value)
+      // //console.log('chontaduro',value)
       if (value <= 20) {
         return this.feelings_data.first;
       } else if (value <= 40) {
@@ -89,11 +89,11 @@ export class TestItemComponent implements OnInit {
     //   // Encuentra el índice del valor correspondiente en base a la ponderación
     //   const index = this.test()?.answers.findIndex((answer) => value <= answer.ponderation);
     //   const selectedAnswer = this.test()?.answers[index!];
-    //   console.log('respuesta en net ',selectedAnswer)
+    //   //console.log('respuesta en net ',selectedAnswer)
     //   this.currentSliderValue = +value; 
     //   this.calculatedTransformValue = `translateX(-${this.percent.value}%)`;
     //   if (selectedAnswer) {
-    //     console.log('testnet',selectedAnswer)
+    //     //console.log('testnet',selectedAnswer)
     //     this.selectedContent.set(selectedAnswer.content); // Actualiza el contenido mostrado debajo del slider
     //     this.percent.setValue(value);
     //     this.currentSliderValue=selectedAnswer.ponderation
@@ -180,7 +180,7 @@ ngOnChanges(){
     if (this.test()!.type == this.type_test.range) {
       const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
       this.percent.setValue(pond.ponderation)
-      console.log('esto',{value:pond.ponderation})
+      //console.log('esto',{value:pond.ponderation})
        this.onSliderChange({value:pond.ponderation});
        this.cdr.markForCheck();
     }
@@ -286,7 +286,7 @@ ngOnChanges(){
       if (this.test()!.type == this.type_test.range) {
         const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
         this.percent.setValue(pond.ponderation)
-        console.log('esto',{value:pond.ponderation})
+        //console.log('esto',{value:pond.ponderation})
          this.onSliderChange({value:pond.ponderation});
       }
       if (this.test()!.type == this.type_test.select_icon) {
@@ -317,18 +317,18 @@ ngOnChanges(){
     if (numberOfLines === 1) {
       this.isOneLine = true;
       this.isTwoLines = false;
-      console.log('esto1',this.isTwoLines)
+      //console.log('esto1',this.isTwoLines)
     } else if (numberOfLines === 2) {
       this.isOneLine = false;
       this.isTwoLines = true;
-      console.log('esto2',this.isTwoLines)
+      //console.log('esto2',this.isTwoLines)
     } else {
       this.isOneLine = false;
       this.isTwoLines = false;
-      console.log('esto3',this.isTwoLines)
+      //console.log('esto3',this.isTwoLines)
     }
 
-    console.log('esto',this.isTwoLines)
+    //console.log('esto',this.isTwoLines)
     this.cdr.detectChanges();
   }
   golater(){

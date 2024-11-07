@@ -26,7 +26,7 @@
           </div>
           <div class="form-group howName fixContent">
             <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-            <p *ngIf="formInvalid()" class="text-error">Campo requerido</p>
+            <p *ngIf="formInvalid()" class="text-error classMovile">Campo requerido</p>
           </div>
           <div class="fixDown">
             <button  class="btn-green mx-auto !py-2 btnVerde" (click)="canNext()">Continuar</button>

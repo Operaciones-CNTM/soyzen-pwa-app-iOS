@@ -86,7 +86,7 @@ export default class SignupComponent implements AfterViewInit{
           this.router.navigate(['/auth/account-success']);
         },
         error:(err) => {
-          console.log('variable',err?.error)
+          //console.log('variable',err?.error)
           if(err?.error?.statusCode==406){
             this.errorEmail=err?.error?.message
           }
