@@ -164,6 +164,7 @@
     display:block;
   }
   .desktop{
+
     display:none;
   }
 .hei{
@@ -173,6 +174,11 @@
   display: block;
 }
 .temp-select-feeling #btn-continue {
+  width: 100% !important;
+        margin-bottom: 0px;
+    
+}
+.temp-select-feelingOld #btn-continue {
   width: 100% !important;
         margin-bottom: 0px;
     
@@ -281,6 +287,12 @@
   margin: 10px auto 0px !important;
 }
 .temp-select-feeling .list-cards {
+ 
+  margin-top:  0px;
+  margin-bottom: 73px;
+}
+
+.temp-select-feelingOld .list-cards {
  
   margin-top:  0px;
   margin-bottom: 73px;
@@ -482,4 +494,106 @@
   font-size: 14px;
   font-weight: 700;
   line-height: 21.79px;
+}
+
+.content-singleOld {
+  width: 100%;
+  display: grid;
+  gap: 25px;
+}
+
+.content-singleOld .list-buttons {
+  margin-top: 30px;
+  margin-bottom: 20px;
+}
+
+.content-singleOld{
+  width: 100%;
+  display: grid;
+  gap: 25px;
+
+  #btn-continue{
+    width: 80% ;
+    margin-top: 25px;
+  }
+
+
+.list-buttons{
+  margin-top: 30px;
+  margin-bottom: 20px;
+  button{
+    border-radius: 8px;
+    font-weight: 700;
+    padding: 5px 20px !important;
+    width: 100%;
+    transition: all 0.3s;
+    -webkit-transition: all 0.3s;
+    -moz-transition: all 0.3s;
+    -ms-transition: all 0.3s;
+    -o-transition: all 0.3s;
+  }
+}
+}
+
+.list-multipleOld {
+  margin: 40px 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-evenly;
+}
+
+.list-multipleOld{
+  margin: 40px 0px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: space-evenly;
+
+  .btn-border-beige {
+    background-color: white;
+    outline-color: var(--beige);
+    color: var(--beige);
+    // padding: 8px 20px 8px 20px;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 21.79px;
+    gap: 10px;
+}
+  button{
+    transition: all ease-in-out 0.2s;
+    -webkit-transition: all ease-in-out 0.2s;
+    -moz-transition: all ease-in-out 0.2s;
+    -ms-transition: all ease-in-out 0.2s;
+    -o-transition: all ease-in-out 0.2s;
+  }
+
+  #btn-continue{
+    width: 80% ;
+    margin-top: 5px;
+  }
+}
+
+.temp-select-feelingOld{
+  display: grid;
+  justify-items: center;
+  height: 100%;
+  gap: 0px;
+  .list-cards{
+    display: grid;
+    gap: 10px 40px;
+    grid-template-columns: auto auto;
+    max-width: 340px;
+    margin: auto;
+  }
+
+  #btn-continue{
+    width: 80%  !important;
+    transition: all ease-in-out 0.2s;
+    -webkit-transition: all ease-in-out 0.2s;
+    -moz-transition: all ease-in-out 0.2s;
+    -ms-transition: all ease-in-out 0.2s;
+    -o-transition: all ease-in-out 0.2s;
+  }
+
 }
