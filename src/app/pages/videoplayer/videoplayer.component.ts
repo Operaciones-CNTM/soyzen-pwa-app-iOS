@@ -13,6 +13,7 @@ import { SectionService } from '@services/section.service';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-videoplayer',
@@ -59,7 +60,14 @@ export default class VideoplayerComponent {
   };
   @Output() nextMedia = new EventEmitter<boolean>();
   @Output() prevMedia = new EventEmitter<boolean>();
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
+  clevertapService = inject(ClevertapService);
   constructor(private location: Location, private router: Router){
+    this.email.set(localStorage.getItem('email'));
+    this.role.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
     // this.activatedRoute.params.subscribe(param => {
     //    //console.log('tomaaaa',param['id'])
 
@@ -158,6 +166,7 @@ export default class VideoplayerComponent {
       this.vgPlayer?.pause() :
       this.vgPlayer?.play();
     this.isPlaying.update(e=> !e);
+    this.sendEventClevertap()
   }
 
   stop(){
@@ -257,5 +266,21 @@ export default class VideoplayerComponent {
   }
   isLock2(item:Post){
     return !this.authService.isUnLock(item);
+  }
+
+  sendEventClevertap(){
+    if (this.isPlaying()) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest',
+        category:this.post()?.category.name,
+        title:this.post()?.title
+      }
+      console.log("Video clevertap",dataClevertap);
+      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+    }
   }
 }
