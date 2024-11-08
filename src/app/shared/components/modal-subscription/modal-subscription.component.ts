@@ -5,6 +5,7 @@ import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { AppComponent } from '../../../app.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 @Component({
   selector: 'app-modal-subscription',
   standalone: true,
@@ -23,18 +24,38 @@ import { AppComponent } from '../../../app.component';
 export class ModalSubscriptionComponent {
   tryandbuy:any
   responseTry:any
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
   private dialog = inject(MatDialog);
   private router = inject(Router);
+  clevertapService = inject(ClevertapService);
   constructor(private appComponent: AppComponent){
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
      
       this.responseTry=tryAndBuy
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
     });
+    this.email.set(localStorage.getItem('email'));
+    this.role.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
   }
 
   close(){
+    this.sendEventClevertapTryAndBuy();
     this.dialog.closeAll()
   }
-
+  sendEventClevertapTryAndBuy(){
+    if (this.tryandbuy) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest'
+      }
+      console.log("Try and buy",dataClevertap);
+      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
+    }
+  }
 }

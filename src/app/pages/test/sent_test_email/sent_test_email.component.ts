@@ -6,6 +6,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { tap } from 'rxjs';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-sent-test-email',
@@ -36,7 +37,8 @@ export default class SentTestEmailComponent {
   public resumenData2 = signal<any>(null);  // Usamos una señal para almacenar el resumen
   public computedResumen = computed(() => this.resumenData());
 public computedResumentitle = computed(() => this.resumenData2());
-
+interest:string[] = []
+clevertapService = inject(ClevertapService);
   constructor(private fb: FormBuilder) {
     this.emailForm = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
@@ -116,6 +118,7 @@ public computedResumentitle = computed(() => this.resumenData2());
         next: (value) => {
           this.resumenData.set(value.content); 
           this.resumenData2.set(value.title);  // Actualizamos la señal con el resumen
+          this.interest = value.interest;
         },
         error: (err) => {
           const errorMessage = err?.error?.message || 'Ha ocurrido un error';
@@ -197,6 +200,15 @@ public computedResumentitle = computed(() => this.resumenData2());
           localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
           localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
           localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
+          const dataClevertap = {
+            signup_date: new Date(),
+            id_name: response.firstname ?? '',
+            id_lastname: response.lastname ?? '',
+            email: response.email,
+            interest:this.interest,
+            user_subscription: response.tier.name,
+          }
+          this.sendEventClevertap(dataClevertap);
           if(JSON.parse(JSON.stringify(response)).programId>0){
             localStorage.setItem('programSlug', JSON.parse(JSON.stringify(response)).programSlug);
             this.router.navigate(['/programa',JSON.parse(JSON.stringify(response)).programSlug]);
@@ -257,4 +269,10 @@ public computedResumentitle = computed(() => this.resumenData2());
       inputField.value = inputField.value.slice(0, maxLength);
     }
   }
+
+  sendEventClevertap(dataClevertap:any){
+    
+    console.log("Post clevertap",dataClevertap);
+    this.clevertapService.sendEvent(`Registro de usuario Onboarding`, dataClevertap);
+}
 }

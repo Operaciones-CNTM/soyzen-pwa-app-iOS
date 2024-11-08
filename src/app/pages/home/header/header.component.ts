@@ -325,6 +325,18 @@ ngOnchanges(){
     }
   }
 
-
+  sendEventClevertapTryAndBuy(){
+    if (this.tryandbuy) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest'
+      }
+      console.log("Try and buy",dataClevertap);
+      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
+    }
+  }
 
 }
