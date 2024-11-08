@@ -13,6 +13,7 @@ import { SectionService } from '@services/section.service';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -81,7 +82,10 @@ export default class AudioPlayerComponent  {
 
   private timeOut:any;
   public feelSelect = signal<number | null>(null);
-
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
+  clevertapService = inject(ClevertapService);
 
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
@@ -90,7 +94,9 @@ export default class AudioPlayerComponent  {
   
   }
   ngOnInit() {
-    
+    this.email.set(localStorage.getItem('email'));
+    this.role.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
   }
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
@@ -106,6 +112,7 @@ export default class AudioPlayerComponent  {
       this.vgPlayer?.pause() :
       this.vgPlayer?.play();
     this.isPlaying.update(e=> !e);
+    this.sendEventClevertap();
   }
 
   Replay(){
@@ -256,5 +263,21 @@ export default class AudioPlayerComponent  {
   }
   isLock2(item: Post) {
     return !this.authService.isUnLock(item);
+  }
+
+  sendEventClevertap(){
+    if (this.isPlaying()) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest',
+        category:this.post()?.category.name,
+        title:this.post()?.title
+      }
+      console.log("Audio clevertap",dataClevertap);
+      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+    }
   }
  }
