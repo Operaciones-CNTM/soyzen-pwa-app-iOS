@@ -19,7 +19,7 @@
     <h3 *ngIf="!tokenUser" class="text-center font-semibold leading-[22px] second separation ftLine padLR">
       ¡Ingresa con tu email y también <b>disfrutarás</b> de un <b>acceso Freemium</b> a nuestro portal web!
     </h3>
-    <h3 *ngIf="tokenUser" class="text-center font-semibold leading-[22px] second separation ftLine padLR">Accede al programa que hemos preparado especialmente <b>para ti.</b></h3>
+    <h3 *ngIf="tokenUser" class="text-center font-semibold leading-[22px] second separation ftLine padLR">Accede al <b>programa</b> que hemos preparado especialmente <b>para ti.</b></h3>
 <ng-container [formGroup]="emailForm">
   <div *ngIf="(tokenUser && !userAct.name) || !tokenUser" class="form-group w-full  sm:w-11/12 input-icon-right">
     <input type="text" maxlength="40" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
