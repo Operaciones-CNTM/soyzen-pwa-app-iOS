@@ -156,7 +156,7 @@ export default class LoginComponent implements AfterViewInit {
             "Name": response.name,
             "Identity": response.id,
             "Email": response.email,
-            "Phone": response.phone ? `"+"${response.phone}` : ""
+            "Phone": response.phone ? `+${response.phone}` : ""
           }
           this.clevertapService.sendEventLogin(dataLogin);
           

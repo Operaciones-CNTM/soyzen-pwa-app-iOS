@@ -22,4 +22,8 @@ export class BannerComponent {
   public role = localStorage.getItem('role');
   public name = localStorage.getItem('name');
   public programSlug= localStorage.getItem('programSlug');
+
+  openLink(){
+    window.open("https://5i2obl45shl.typeform.com/to/n61HEIqH?typeform-source=www.google.com", "_blank");
+  }
  }
