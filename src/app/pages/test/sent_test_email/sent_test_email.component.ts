@@ -200,15 +200,27 @@ clevertapService = inject(ClevertapService);
           localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
           localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
           localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
+          const objeto = this.interest.reduce<Record<string, string>>((acc, valor) => {
+            acc[valor] = valor;
+            return acc;
+        }, {});
+          const dataLogin = {
+            "Name": response.name,
+            "Identity": response.id,
+            "Email": response.email,
+            "Phone": response.phone ? `+${response.phone}` : "",
+            "Interest": objeto,
+          }
+          
           const dataClevertap = {
             signup_date: new Date(),
             id_name: response.firstname ?? '',
             id_lastname: response.lastname ?? '',
             email: response.email,
-            interest:this.interest,
+            interest:this.interest.join(", "),
             user_subscription: response.tier.name,
           }
-          this.sendEventClevertap(dataClevertap);
+          this.sendEventClevertap(dataLogin,dataClevertap);
           if(JSON.parse(JSON.stringify(response)).programId>0){
             localStorage.setItem('programSlug', JSON.parse(JSON.stringify(response)).programSlug);
             this.router.navigate(['/programa',JSON.parse(JSON.stringify(response)).programSlug]);
@@ -270,9 +282,10 @@ clevertapService = inject(ClevertapService);
     }
   }
 
-  sendEventClevertap(dataClevertap:any){
+  sendEventClevertap(dataLogin:any,dataClevertap:any){
     
-    console.log("Post clevertap",dataClevertap);
+    console.log("Post clevertap",dataClevertap, dataLogin);
+    this.clevertapService.sendEventLogin(dataLogin);
     this.clevertapService.sendEvent(`Registro de usuario Onboarding`, dataClevertap);
 }
 }
