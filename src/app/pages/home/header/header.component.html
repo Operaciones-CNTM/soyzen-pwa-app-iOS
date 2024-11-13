@@ -56,7 +56,7 @@
           <button class="btn !font-semibold" id="btn-login" [routerLink]="['/auth/login']" >
             Iniciar sesión
           </button>
-          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -85,8 +85,8 @@
 
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
-              Prueba Gratis {{responseTry.days}} días
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
+              Prueba Gratis {{responseTry?.days}} días
             </button>
 
           </mat-menu>
@@ -94,7 +94,7 @@
       }
       @case (roles.REGISTER) {
         <div class="flex gap-3">
-          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -133,7 +133,7 @@
             </button>
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
               Prueba Gratis {{responseTry.days}} días
             </button>
           </mat-menu>

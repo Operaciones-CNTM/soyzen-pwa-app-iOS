@@ -60,12 +60,12 @@ export class AppComponent {
     document.addEventListener('contextmenu', event => event.preventDefault());
 
     this.servicioAuth.getTryandBuy().subscribe((response:any)=>{
-      console.log('esta es la response',response)
+
     })
 
   }
 onChanges(){
-  console.log('cambio en el app componente')
+
 }
 ngOnInit() {
   // Escuchar cada vez que se navega a una nueva ruta

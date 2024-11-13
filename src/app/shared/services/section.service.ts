@@ -107,8 +107,22 @@ export class SectionService {
     ).subscribe();
   }
 
+  getSubCategoriesConslug(id:string, isDetail:boolean = false){
+    
+   return this.http.get<any>(`${this.urlApi}/subcategories/category/slug/${id}`)
+  }
+
+  getSubCategories2(id:string, isDetail:boolean = false){
+    isDetail && this.#sectionData.update(data=> ({...data, subcategoriesDetail:[]}))
+    this.http.get<any>(`${this.urlApi}/subcategories/category/${id}`).pipe(
+      tap(
+        value => isDetail ? this.#sectionData.update(data=> ({...data, subcategoriesDetail:value})) : this.#sectionData.update(data=> ({...data, subcategories:value}))
+      )
+    ).subscribe();
+  }
+
   filterSections(id:any, idSub:any = null){
-    this.getSubCategories(id)
+    this.getSubCategories2(id)
     this.http.get<any>(`${this.urlApi}/sections/filter-by-category?category=${id}${idSub ? `&subcategory=${idSub}&page=${this.#sectionData().page ?? 1}&limit=20` : '' }`).pipe(
       tap(
         value => {
@@ -116,7 +130,9 @@ export class SectionService {
             !this.#sectionData().page && this.#sectionData.update(data=> ({...data,page: 1}))
 
             this.#sectionData.update(
-              data=> (console.log('hola',this.#sectionData().posts),{
+              data=> (
+              
+                {
                 ...data,
                 sections: [],
                 posts: this.#sectionData().page &&  this.#sectionData().page != 1 ?

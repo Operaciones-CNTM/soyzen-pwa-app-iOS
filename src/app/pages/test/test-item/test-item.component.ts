@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSliderChange, MatSliderModule } from '@angular/material/slider';
@@ -7,6 +7,7 @@ import { BodyTest, TypeTest, AnswerTest } from '@interfaces/test.interface';
 import { TestService, TestServiceData } from '@services/test.service';
 import { FeelingCardComponent } from '../feeling_card/feeling_card.component';
 import { Router } from '@angular/router';
+import { TestProgressComponent } from '../test_progress/test_progress.component';
 
 @Component({
   selector: 'app-test-item',
@@ -16,7 +17,8 @@ import { Router } from '@angular/router';
     FormsModule,
     ReactiveFormsModule,
     MatSliderModule,
-    FeelingCardComponent
+    FeelingCardComponent,
+    TestProgressComponent
   ],
   templateUrl: './test-item.component.html',
   styleUrl: './test-item.component.scss',
@@ -31,6 +33,8 @@ export class TestItemComponent implements OnInit {
     this.test()!.type == this.type_test.select_single && (this.select.set(this.test()!.answers[0].id));
     this.setValueHistory()
   };
+  @Input() percentProgress:number = 0;
+  @Input() titleProgress:string = ''; 
   public selectedContent = signal('');
   public selectedImage = '';
   public type_test = TypeTest;
@@ -63,7 +67,7 @@ export class TestItemComponent implements OnInit {
 
     public feeling = computed(() => {
       const value = this.percentSignal() || 0;
-      // console.log('chontaduro',value)
+      // //console.log('chontaduro',value)
       if (value <= 20) {
         return this.feelings_data.first;
       } else if (value <= 40) {
@@ -85,11 +89,11 @@ export class TestItemComponent implements OnInit {
     //   // Encuentra el índice del valor correspondiente en base a la ponderación
     //   const index = this.test()?.answers.findIndex((answer) => value <= answer.ponderation);
     //   const selectedAnswer = this.test()?.answers[index!];
-    //   console.log('respuesta en net ',selectedAnswer)
+    //   //console.log('respuesta en net ',selectedAnswer)
     //   this.currentSliderValue = +value; 
     //   this.calculatedTransformValue = `translateX(-${this.percent.value}%)`;
     //   if (selectedAnswer) {
-    //     console.log('testnet',selectedAnswer)
+    //     //console.log('testnet',selectedAnswer)
     //     this.selectedContent.set(selectedAnswer.content); // Actualiza el contenido mostrado debajo del slider
     //     this.percent.setValue(value);
     //     this.currentSliderValue=selectedAnswer.ponderation
@@ -176,7 +180,7 @@ ngOnChanges(){
     if (this.test()!.type == this.type_test.range) {
       const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
       this.percent.setValue(pond.ponderation)
-      console.log('esto',{value:pond.ponderation})
+      //console.log('esto',{value:pond.ponderation})
        this.onSliderChange({value:pond.ponderation});
        this.cdr.markForCheck();
     }
@@ -282,7 +286,7 @@ ngOnChanges(){
       if (this.test()!.type == this.type_test.range) {
         const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
         this.percent.setValue(pond.ponderation)
-        console.log('esto',{value:pond.ponderation})
+        //console.log('esto',{value:pond.ponderation})
          this.onSliderChange({value:pond.ponderation});
       }
       if (this.test()!.type == this.type_test.select_icon) {
@@ -313,18 +317,18 @@ ngOnChanges(){
     if (numberOfLines === 1) {
       this.isOneLine = true;
       this.isTwoLines = false;
-      console.log('esto1',this.isTwoLines)
+      //console.log('esto1',this.isTwoLines)
     } else if (numberOfLines === 2) {
       this.isOneLine = false;
       this.isTwoLines = true;
-      console.log('esto2',this.isTwoLines)
+      //console.log('esto2',this.isTwoLines)
     } else {
       this.isOneLine = false;
       this.isTwoLines = false;
-      console.log('esto3',this.isTwoLines)
+      //console.log('esto3',this.isTwoLines)
     }
 
-    console.log('esto',this.isTwoLines)
+    //console.log('esto',this.isTwoLines)
     this.cdr.detectChanges();
   }
   golater(){

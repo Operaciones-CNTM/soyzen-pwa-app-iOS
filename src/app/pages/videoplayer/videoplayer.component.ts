@@ -13,6 +13,7 @@ import { SectionService } from '@services/section.service';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-videoplayer',
@@ -59,9 +60,16 @@ export default class VideoplayerComponent {
   };
   @Output() nextMedia = new EventEmitter<boolean>();
   @Output() prevMedia = new EventEmitter<boolean>();
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
+  clevertapService = inject(ClevertapService);
   constructor(private location: Location, private router: Router){
+    this.email.set(localStorage.getItem('email'));
+    this.role.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
     // this.activatedRoute.params.subscribe(param => {
-    //    console.log('tomaaaa',param['id'])
+    //    //console.log('tomaaaa',param['id'])
 
     //   this.sectionService.getPost(param['id']).subscribe((response:Post)=>{
      
@@ -69,7 +77,7 @@ export default class VideoplayerComponent {
     //     this.urlPlayer=response.postDetail.videoUrl
     //     this.isLock=this.isLock2(response)
     //     this.post.set(response);
-    //     console.log('este es el post',response)
+    //     //console.log('este es el post',response)
     //   })
     // })
   }
@@ -100,16 +108,45 @@ export default class VideoplayerComponent {
     return `${this.urlMedia}${this.urlPlayer}`;
   }
   ngOnInit() {
-    console.log('entramos componente video')
+    //console.log('entramos componente video')
   }
   onChanges(){
-    console.log('cambio video')
+    //console.log('cambio video')
   }
-  goBack() {
-    // Verificamos si existe un historial de navegación anterior
+  // goBack() {
+  //   // Verificamos si existe un historial de navegación anterior
 
-      this.router.navigate(['/home']);
+  //     this.router.navigate(['/home']);
     
+  // }
+
+  goBack() {
+    // this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+        // this.previousUrl = this.currentUrl;
+        // this.currentUrl = event.url;
+      
+       const goba=localStorage.getItem('goback')
+       //console.log('holsssssss',goba)
+       if (goba === 'home') {
+        //console.log('entro1', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      } else if (goba) {
+        //console.log('entro2', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate([goba]);
+      } else {
+        //console.log('entro3', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      }
+        
+      // }
+    // });
+
+      // this.router.navigate(['/home']);
+   
   }
 
   onPlayerReady(api: VgApiService) {
@@ -129,6 +166,7 @@ export default class VideoplayerComponent {
       this.vgPlayer?.pause() :
       this.vgPlayer?.play();
     this.isPlaying.update(e=> !e);
+    this.sendEventClevertap()
   }
 
   stop(){
@@ -228,5 +266,21 @@ export default class VideoplayerComponent {
   }
   isLock2(item:Post){
     return !this.authService.isUnLock(item);
+  }
+
+  sendEventClevertap(){
+    if (this.isPlaying()) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest',
+        category:this.post()?.category.name,
+        title:this.post()?.title
+      }
+      console.log("Video clevertap",dataClevertap);
+      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+    }
   }
 }
