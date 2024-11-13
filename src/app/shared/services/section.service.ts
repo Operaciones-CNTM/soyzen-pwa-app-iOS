@@ -107,6 +107,11 @@ export class SectionService {
     ).subscribe();
   }
 
+  getSubCategoriesConslug(id:string, isDetail:boolean = false){
+    
+   return this.http.get<any>(`${this.urlApi}/subcategories/category/slug/${id}`)
+  }
+
   getSubCategories2(id:string, isDetail:boolean = false){
     isDetail && this.#sectionData.update(data=> ({...data, subcategoriesDetail:[]}))
     this.http.get<any>(`${this.urlApi}/subcategories/category/${id}`).pipe(
