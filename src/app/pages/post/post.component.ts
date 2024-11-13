@@ -16,6 +16,7 @@ import { Post } from '@interfaces/post';
 import { Sanitizer } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 
 @Component({
@@ -53,7 +54,7 @@ export default class PostComponent  implements OnInit{
   @Input() set setItem(item:any){
     this.post.set(item);
     this.loadSection(item.category.id)
-    console.log('veamos si no mintio',item.category)
+    //console.log('veamos si no mintio',item.category)
   };
 
   private vgPlayer:VgApiService | undefined;
@@ -71,10 +72,18 @@ export default class PostComponent  implements OnInit{
   private router = inject(Router);
   private sectionService = inject(SectionService)
   private activatedRoute = inject(ActivatedRoute);
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  // public role = signal<string | null>('');
+  clevertapService = inject(ClevertapService);
   constructor(
     private sanitizer: DomSanitizer,
 
-    ) {}
+    ) {
+      this.email.set(localStorage.getItem('email'));
+      // this.role.set( localStorage.getItem('role'));
+      this.phone.set(localStorage.getItem('phone'));
+    }
 
     detectDevice() {
       const userAgent = navigator.userAgent;
@@ -108,7 +117,7 @@ export default class PostComponent  implements OnInit{
       // this.loadPost(param['idPost'])
       // this.loadSection(param['idSection']);
     })
-
+    this.sendEventClevertap();
   }
 
   onPlayerReady(api: VgApiService) {
@@ -139,7 +148,7 @@ export default class PostComponent  implements OnInit{
       }
 
     },(error:any)=>{
-      console.log('error',error);
+      //console.log('error',error);
       this.loading = false
 
     })
@@ -222,4 +231,41 @@ export default class PostComponent  implements OnInit{
     return this.sanitizer.bypassSecurityTrustHtml(html);
   }
 
+  goBack() {
+    // this.router.events.subscribe((event) => {
+    //   if (event instanceof NavigationEnd) {
+        // this.previousUrl = this.currentUrl;
+        // this.currentUrl = event.url;
+       const goba=localStorage.getItem('goback')
+
+       if (goba === 'home') {
+        //console.log('entro1', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      } else if (goba) {
+        //console.log('entro2', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate([goba]);
+      } else {
+        //console.log('entro3', goba);
+        localStorage.removeItem('goback');
+        this.router.navigate(['/home']);
+      }
+       
+
+   
+  }
+  sendEventClevertap(){
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role ?? 'guest',
+        category:this.post()?.category.name,
+        title:this.post()?.title
+      }
+      console.log("Post clevertap",dataClevertap);
+      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+  }
 }

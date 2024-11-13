@@ -111,7 +111,7 @@ export default class HomeComponent implements AfterViewInit {
 
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
-console.log('entramos')
+//console.log('entramos')
   }
 
   detectDevice() {
@@ -125,6 +125,7 @@ console.log('entramos')
     this.detectDevice()
     this.loadSectionData()
     this.cdr.markForCheck(); 
+    localStorage.setItem('goback','home')
   }
 
   
@@ -190,12 +191,12 @@ console.log('entramos')
         if (rowCount <= 2) postsForTwoColumns.push(post);
       }
 
-      // console.log('postWidth', postWidth);
-      // console.log('post name', post.title);
+      // //console.log('postWidth', postWidth);
+      // //console.log('post name', post.title);
     }
 
     this.postsForTwoColumns=postsForTwoColumns
-    // console.log('totalWidth', totalWidth);
+    // //console.log('totalWidth', totalWidth);
 
 
 
@@ -206,7 +207,7 @@ console.log('entramos')
     }
 
     if(posts.posts.length>20 || ( posts.posts.length < 20 && !posts.page && posts.posts.length > this.postsForTwoColumns.length && this.clickco==1) &&  (posts.page! >2 ||  !posts.page   )  ){
-      // console.log('entramos')
+      // //console.log('entramos')
       this.postsForTwoColumns=[]
           this.postsForTwoColumns=posts.posts
     }
@@ -229,7 +230,7 @@ console.log('entramos')
       this.searchInvestigator(e)
     });
     this.cdr.detectChanges();
-    console.log('entramos 232')
+    //console.log('entramos 232')
   }
   scrollToChip(elementId: string, isCategory: boolean = false) {
     // setTimeout(() => {
@@ -390,7 +391,7 @@ console.log('entramos')
     this.showSearch.set(false);
   }
   // enableEditing() {
-  //   console.log('holaa')
+  //   //console.log('holaa')
   //   this.isEditing = true;
   // }
   enableEditing() {
@@ -407,14 +408,15 @@ console.log('entramos')
   }
 
   openDialog(item:any): void {
-   
+    //console.log('eeent')
+
     if(this.isUnLock(item)){
       const postTypeName = item.posttype;  // Usa el operador opcional
 
-    
+
       if (postTypeName !== PostMediaType.ads) {
         
-        console.log('tipo',item)
+        //console.log('tipo',item)
         // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
         if(postTypeName==PostMediaType.video){
           const slug = item.slug; // Obtén el slug completo
@@ -424,7 +426,7 @@ console.log('entramos')
           const itemSlug = slugParts[2]; 
           this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
         }else if(postTypeName==PostMediaType.audio || postTypeName == PostMediaType.blog){
-          console.log('menu');
+          //console.log('menu');
           const slug = item.slug; // Obtén el slug completo
           const slugParts = slug.split('/'); // Divide el slug en partes
           const category = slugParts[0]; // 'yoga'

@@ -1,11 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
 import { AppComponent } from '../../../../app.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-free-trial',
@@ -23,10 +24,14 @@ import { AppComponent } from '../../../../app.component';
 export default class FreeTrialComponent {
   @ViewChild('modalOperator') modalInfo!: TemplateRef<any>;
   private  _bottomSheet = inject(MatBottomSheet);
+  clevertapService = inject(ClevertapService);
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
   responseTry:any
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
   private dialog = inject(MatDialog);
   constructor(private appComponent:AppComponent){
     this.detectDevice()
@@ -35,6 +40,9 @@ export default class FreeTrialComponent {
       this.responseTry=tryAndBuy
     
     });
+    this.email.set(localStorage.getItem('email'));
+    this.role.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
     }
   openBottomSheet(): void {
     if(this.isMobile){
@@ -60,5 +68,18 @@ export default class FreeTrialComponent {
     this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
     this.isTablet = /iPad|Tablet/i.test(userAgent);
     this.isDesktop = !this.isMobile && !this.isTablet;
+  }
+
+  sendEventClevertapTryAndBuy(){
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest'
+      }
+      console.log("Try and buy",dataClevertap)
+    
+    this.clevertapService.sendEvent("Try And Buy", dataClevertap);
   }
 }

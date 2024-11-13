@@ -95,7 +95,7 @@ totalRow:any
   private id:string = '';
   public showLoadMoreButton: boolean = false;
   postsForTwoColumns:any=[]
-
+categoryAct:any
   urlPlayer:string = '';
   url_img:string = '';
   title:string = '';
@@ -106,6 +106,8 @@ totalRow:any
     this.filter_options.set(filter_options_data);
     this.routeActive.params.subscribe(
      ({ slug }) => {
+      //console.log('fallo')
+      localStorage.setItem('goback','home/section/'+slug)
       this.id = slug;
       this.sectionService.getSectionDetail(slug)
       this.sectionService.getSubCategories(slug, true);
@@ -126,6 +128,10 @@ totalRow:any
   }
   ngOnInit(){
     this.detectDevice()
+    this.sectionService.getSubCategoriesConslug(this.id).subscribe((response:any)=>{
+      console.log('esto eh',response)
+      this.categoryAct=response[0].category.id
+    })
   }
 
   @HostListener('window:resize', ['$event'])
@@ -185,12 +191,12 @@ totalRow:any
         if (rowCount <= 2) postsForTwoColumns.push(post);
       }
 
-      // console.log('postWidth', postWidth);
-      // console.log('post name', post.title);
+      // //console.log('postWidth', postWidth);
+      // //console.log('post name', post.title);
     }
-    // console.log('este es el psot',postsForTwoColumns)
+    // //console.log('este es el psot',postsForTwoColumns)
     this.postsForTwoColumns=postsForTwoColumns
-    // console.log('totalWidth', totalWidth);
+    // //console.log('totalWidth', totalWidth);
     
     if (this.isMobile) {
       this.showLoadMoreButton = rowCount > 4;
@@ -256,7 +262,7 @@ totalRow:any
       return;
     }
 
-    this.sectionService.searchPosts(data, this.id).subscribe((res) => {
+    this.sectionService.searchPosts(data, this.categoryAct).subscribe((res) => {
       const formattedData = res.map((item:any) => {
         const searchTerms = [data]; // Replace with actual search terms
         item.title = item.title.replace(new RegExp(searchTerms.join('|'), 'gi'), (match:any) => `<b class="text-[14px] leading-[19.07px]">${match}</b>`);

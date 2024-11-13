@@ -1,7 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AppComponent } from '../../app.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -16,10 +17,17 @@ import { AppComponent } from '../../app.component';
 export class LandingComponent {
   tryandbuy:any
   private router = inject(Router);
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
+  clevertapService = inject(ClevertapService);
 constructor(private appComponent: AppComponent){
   this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
     this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
   });
+  this.email.set(localStorage.getItem('email'));
+  this.role.set( localStorage.getItem('role'));
+  this.phone.set(localStorage.getItem('phone'));
   // this.loadTypeformScript()
 }
   gotToHome(){
@@ -34,5 +42,19 @@ constructor(private appComponent: AppComponent){
     script.src = 'https://embed.typeform.com/next/embed.js';
     script.async = true;
     document.body.appendChild(script);
+  }
+
+  sendEventClevertapTryAndBuy(){
+    if (this.tryandbuy) {
+      const userId= this.phone() ?? this.email()
+        const dataClevertap = {
+        timestamp: new Date(),
+        user_id: userId ?? '',
+        device_type: this.clevertapService.detectDevice(),
+        user_subscription: this.role() ?? 'guest'
+      }
+      console.log("Try and buy",dataClevertap);
+      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
+    }
   }
 }

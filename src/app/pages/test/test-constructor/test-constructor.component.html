@@ -1,6 +1,6 @@
 <div class="temp-test">
 
-  <div class="flex ">
+  <div class="flex movileFlex">
     <button class="btn mt-[35px]" id="btn-close" (click)="goBack()">
       <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back </mat-icon>
       
@@ -14,24 +14,30 @@
 
         @if(!testDataService().name){
 
-          <div class="content animate__animated animate__slideInRight animate__fast">
-            <img srcset="/assets/images/isotype.svg" alt="" />
+          <div class="content animate__animated animate__slideInRight animate__fast novaClassHeader">
+            <div class="imgName">
+              <img class="imgCenter" srcset="/assets/images/isotype.svg" alt="" />
 
-            <span class="text-[24px] leading-[38px] sm:text-[28px] sm:leading-[38px] titeHola" >Cómo te llamas...</span>
-            <div class="form-group howName">
-              <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
-              <p *ngIf="formInvalid()" class="text-error">Campo requerido</p>
+              <span class="text-[24px] leading-[38px] sm:text-[28px] sm:leading-[38px] titeHola" >Cómo te llamas...</span>
             </div>
 
+
+
+          </div>
+          <div class="form-group howName fixContent">
+            <input type="text" class="input-plane" (keypress)="allowOnlyLetters($event)" [formControl]="name" placeholder="Nombre" />
+            <p *ngIf="formInvalid()" class="text-error classMovile">Campo requerido</p>
+          </div>
+          <div class="fixDown">
+            <button  class="btn-green mx-auto !py-2 btnVerde" (click)="canNext()">Continuar</button>
+            <button  class="btn-link" id="do_later2" (click)="golater()" >Quiero hacerlo después</button>
           </div>
 
-          <button  class="btn-green mx-auto !py-2 btnVerde" (click)="canNext()">Continuar</button>
-          <button  class="btn-link" id="do_later2" (click)="golater()" >Quiero hacerlo después</button>
 
         }@else {
           @if(testConstructor()){
-            <app-test-progress class="w-full" [percent]="percent()" [title]="testConstructor()!.pillar!.name" />
-            <app-test-item (nextStepEmitter)="nextStep()" [setTest]="testConstructor()!" ></app-test-item>
+            <app-test-progress class="w-full desktop" [percent]="percent()" [title]="testConstructor()!.pillar!.name" />
+            <app-test-item (nextStepEmitter)="nextStep()" [setTest]="testConstructor()!" [percentProgress]="percent()" [titleProgress]="testConstructor()!.pillar!.name"></app-test-item>
           }
         }
 
