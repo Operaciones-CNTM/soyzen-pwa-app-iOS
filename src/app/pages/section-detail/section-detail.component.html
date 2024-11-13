@@ -131,11 +131,19 @@
     <section class="filter-option m-auto mb-[35px]">
       
       <swiper-container
+      
         slides-per-view="auto"
         speed="500"
         loop="false"
         freemode="true"
         class="overflow-auto"
+        free-mode="true"
+        long-swipes="true"
+        long-swipes-ratio="0.1"
+        long-swipes-ms="300"
+        touch-ratio="1.5"
+        threshold="10"
+        draggable="true"
       >
         <swiper-slide>
           <mat-chip-listbox>
