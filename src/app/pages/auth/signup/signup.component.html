@@ -41,7 +41,7 @@
         <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
         <div>
 
-          @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
+          @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('firstname', 'required') || getTypeError('lastname', 'required')){
             <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
           }@else {
             <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
