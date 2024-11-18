@@ -28,7 +28,7 @@ constructor(private appComponent: AppComponent){
   this.email.set(localStorage.getItem('email'));
   this.role.set( localStorage.getItem('role'));
   this.phone.set(localStorage.getItem('phone'));
-  // this.loadTypeformScript()
+  this.loadTypeformScript()
 }
   gotToHome(){
 
@@ -37,6 +37,7 @@ constructor(private appComponent: AppComponent){
       window.location.reload();
     });
   }
+  
   loadTypeformScript() {
     const script = document.createElement('script');
     script.src = 'https://embed.typeform.com/next/embed.js';
