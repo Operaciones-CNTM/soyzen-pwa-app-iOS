@@ -17,6 +17,18 @@
     <form class="form" [formGroup]="form" >
 
       <div class="form-group input-icon-right">
+        <input type="text" class="input" [class.input-error]="getInputError('firstname') " formControlName="firstname" (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)" placeholder="Nombre">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('firstname') " svgIcon="my-user" ></mat-icon>
+        <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
+      </div>
+
+      <div class="form-group input-icon-right">
+        <input type="text" class="input" [class.input-error]="getInputError('lastname') " (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)" formControlName="lastname" placeholder="Apellido">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('lastname') " svgIcon="my-user" ></mat-icon>
+        <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
+      </div>
+
+      <div class="form-group input-icon-right">
         <input type="text" class="input" [class.input-error]="getInputError('email') || errorEmail" formControlName="email" placeholder="Email">
         <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email') || errorEmail" svgIcon="my-email" ></mat-icon>
         <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span>
