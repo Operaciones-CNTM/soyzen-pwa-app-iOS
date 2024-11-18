@@ -38,6 +38,8 @@ export default class SignupComponent implements AfterViewInit{
   passwordVisible = false;
   public form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
+    firstname: [null,Validators.required],
+    lastname: [null,Validators.required],
     password: [null, [Validators.required,  Validators.minLength(6)]]
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
@@ -78,7 +80,7 @@ export default class SignupComponent implements AfterViewInit{
             verticalPosition: 'bottom',
           });
 
-          localStorage.setItem('name', JSON.parse(JSON.stringify(value)).name);
+          localStorage.setItem('name', JSON.parse(JSON.stringify(value)).firstname);
           localStorage.setItem('token', JSON.parse(JSON.stringify(value)).token);
           localStorage.setItem('email', JSON.parse(JSON.stringify(value)).email);
           localStorage.setItem('role', JSON.parse(JSON.stringify(value))?.tier?.name)
@@ -114,5 +116,26 @@ export default class SignupComponent implements AfterViewInit{
   }
   getInputError(field: any){
     return this.form.get(field)?.invalid && this.form.get(field)?.touched
+  }
+
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+
+    // Verificar si la tecla presionada no es una letra (mayúscula o minúscula)
+    const isLetter = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+$/.test(inputChar);
+
+    if (!isLetter && event.key !== 'Backspace') { // Si no es letra y no es la tecla de retroceso
+      event.preventDefault(); // Evitar que se escriba
+      return false;
+    }
+    return true;
+  }
+  limitInputLength(event: any) {
+    const maxLength = 40;
+    const inputField = event.target;
+    
+    if (inputField.value.length > maxLength) {
+      inputField.value = inputField.value.slice(0, maxLength);
+    }
   }
 }
