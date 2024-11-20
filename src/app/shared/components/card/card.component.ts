@@ -199,4 +199,15 @@ export class CardComponent {
     }
 }
 
+limitText(text: string,type:string): string {
+
+  let limit;
+  if(type=='video'){
+    limit=48
+  }else{
+    limit=55
+  }
+  return text.length > limit ? text.substring(0, limit) + '...' : text;
+}
+
  }
