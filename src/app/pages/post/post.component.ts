@@ -17,6 +17,7 @@ import { Sanitizer } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { StripHtmlPipe } from '@shared/pipe/stripHtml.pipe';
 
 
 @Component({
@@ -32,6 +33,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
     VgControlsModule,
     VgOverlayPlayModule,
     VgBufferingModule,
+    StripHtmlPipe
   ],
   templateUrl: './post.component.html',
   styleUrls: ['./post.component.scss','./post-mobile.component.scss'],
