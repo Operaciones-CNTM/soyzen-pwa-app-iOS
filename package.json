@@ -21,6 +21,7 @@
     "@angular/platform-browser-dynamic": "^17.1.0",
     "@angular/router": "^17.1.0",
     "@types/clevertap-web-sdk": "^1.1.12",
+    "@types/web-push": "^3.6.4",
     "@videogular/ngx-videogular": "^8.0.0",
     "animate.css": "^4.1.1",
     "clevertap-web-sdk": "^1.11.2",
@@ -28,6 +29,7 @@
     "rxjs": "~7.8.0",
     "swiper": "^11.0.7",
     "tslib": "^2.3.0",
+    "web-push": "^3.6.7",
     "zone.js": "~0.14.3"
   },
   "devDependencies": {

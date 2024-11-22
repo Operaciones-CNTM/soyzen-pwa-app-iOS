@@ -27,7 +27,8 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/clevertap_sw.js"
             ],
             "styles": [
               "node_modules/@videogular/ngx-videogular/fonts/videogular.css",
@@ -100,7 +101,8 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
-              "src/assets"
+              "src/assets",
+              "src/clevertap_sw.js"
             ],
             "styles": [
               "src/styles.scss"

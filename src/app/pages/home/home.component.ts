@@ -122,9 +122,10 @@ export default class HomeComponent implements AfterViewInit {
     this.isDesktop = !this.isMobile && !this.isTablet;
   }
   ngOnInit(){
-    this.detectDevice()
-    this.loadSectionData()
+    this.detectDevice();
+    this.loadSectionData();
     this.cdr.markForCheck(); 
+    this.loadTaboolaScript();
     localStorage.setItem('goback','home')
   }
 
@@ -445,5 +446,18 @@ export default class HomeComponent implements AfterViewInit {
       });
     }
   }
-
+  loadTaboolaScript(): void {
+    const script = this.renderer.createElement('script');
+    script.type = 'text/javascript';
+    script.text = `
+      window._taboola = window._taboola || [];
+      _taboola.push({
+        mode: 'alternating-thumbnails-a',
+        container: 'taboola-below-article-thumbnails',
+        placement: 'Below Article Thumbnails',
+        target_type: 'mix'
+      });
+    `;
+    this.renderer.appendChild(document.body, script);
+  }
 }
