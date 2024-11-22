@@ -85,33 +85,8 @@
     </div>
 
 
-      <p class="text-[16px] leading-[24px] font-normal" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
-      <!-- <p class="text-[16px] leading-[24px] font-normal" [innerHTML]="transform(post()?.postDetail?.content)"></p>
-      <div class="text-[16px] leading-[24px] font-normal" [innerHTML]="post()?.postDetail?.content"></div> -->
-
-
-
-    <!-- <span class="text-[16px] leading-[24px] font-bold" >¿Cómo afecta el estrés a la salud mental?</span>
-
-    <p class="text-[16px] leading-[24px] font-normal" >
-      El estrés crónico puede tener efectos negativos en nuestra salud mental. Por ejemplo, puede aumentar el riesgo de ansiedad, depresión y trastornos del sueño. También distorsiona nuestra capacidad para concentrarnos y tomar decisiones, lo cual reduce la productividad en el trabajo y nuestras relaciones interpersonales.
-    </p>
-
-
-    <p class="text-[16px] leading-[24px] font-normal" >
-      El estrés también afecta nuestra autoestima y nuestra capacidad para manejar situaciones desafiantes. Cuando estamos estresados, podemos ser más críticos con nosotros mismos, lo que puede hacer que nos sintamos inseguros y sin valor. También podemos sentirnos abrumados por nuestras responsabilidades, lo que puede hacer que evitemos enfrentar situaciones difíciles y nos sintamos atrapados en un ciclo de ansiedad.
-    </p>
-
-    <span class="text-[16px] leading-[24px] font-bold" >¿Cómo afecta el estrés a la salud física?</span>
-
-    <p class="text-[16px] leading-[24px] font-normal" >
-      El estrés crónico también puede tener efectos negativos en nuestra salud física. Por ejemplo, aumenta el riesgo de enfermedades cardiovasculares, diabetes y obesidad; o perjudica nuestro sistema inmunológico, lo que puede hacer que seamos más propensos a enfermarnos y tardemos más en recuperarnos de las enfermedades.
-    </p>
-
-    <p class="text-[16px] leading-[24px] font-normal" >
-      Cuando estamos estresados, nuestro cuerpo libera hormonas como el cortisol, que pueden afectar nuestra digestión y causar problemas estomacales.
-    </p>
- -->
+      <p [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
+      
    <div *ngIf="section" class="pt-4"> </div>
     <div *ngIf="section"  class="flex justify-between mt-7">
       <div class="grid gap-1" (click)="goToPreviousPost()">
