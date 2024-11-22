@@ -83,5 +83,48 @@ ngOnInit() {
   });
 
 }
+
+ngAfterViewInit(){
+  this.registerServiceWorker();
+  this.requestNotificationPermission();
+}
+
+registerServiceWorker() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/clevertap_sw.js')
+        .then(registration => {
+          console.log('Service Worker registration successful with scope: ', registration.scope);
+        })
+        .catch(err => {
+          console.log('Service Worker registration failed: ', err);
+        });
+    });
+  }
+}
+
+requestNotificationPermission() {
+  if ('Notification' in window) {
+    Notification.requestPermission().then(permission => {
+      if (permission !== 'granted') {
+        this.showNotificationPrompt();
+      }
+    });
+  }
+}
+
+showNotificationPrompt() {
+  const result = confirm(
+    "Would you like to receive notifications?\n\n" +
+    "We promise not to spam you.\n\n" +
+    "Click OK to enable, Cancel to decline."
+  );
+
+  if (result) {
+    console.log('User accepted notifications');
+  } else {
+    console.log('User rejected notifications');
+  }
+}
   public width:number = 0;
 }
