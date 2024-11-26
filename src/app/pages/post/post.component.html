@@ -85,7 +85,7 @@
     </div>
 
 
-      <p [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
+      <p class="no-global-styles" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
       
    <div *ngIf="section" class="pt-4"> </div>
     <div *ngIf="section"  class="flex justify-between mt-7">
