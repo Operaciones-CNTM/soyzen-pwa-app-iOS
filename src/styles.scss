@@ -47,3 +47,12 @@ vg-player {
   height: initial !important;
 
 }
+
+.no-global-styles * {
+  all: revert; /* Reinicia todos los estilos heredados */
+  display: revert; /* Vuelve a aplicar las propiedades por defecto de los elementos HTML */
+}
+
+.no-global-styles img {
+  max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
+}
