@@ -86,7 +86,7 @@ ngOnInit() {
 
 ngAfterViewInit(){
   this.registerServiceWorker();
-  this.requestNotificationPermission();
+  // this.requestNotificationPermission();
 }
 
 registerServiceWorker() {
