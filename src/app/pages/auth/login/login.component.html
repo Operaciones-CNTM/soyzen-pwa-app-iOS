@@ -1,7 +1,7 @@
 <div class="temp-login animate__animated animate__fadeIn ">
 
   <header class="header">
-    <img routerLink="/home" srcset="/assets/images/head_logo.webp" alt="">
+    <img routerLink="/home" srcset="/assets/images/logozen.svg" alt="">
 
     <button class="btn close" routerLink="/" >
       <mat-icon svgIcon="my-cancel"></mat-icon>
@@ -93,10 +93,10 @@
 
 
 
-    <!-- <div class="flex justify-center">
-      <h4 class="text-center font-medium txt-tmn coltxt">¿Olvidaste tu contraseña?</h4>
-      <button class="underline font-medium ml-2 txt-tmn separation coltxt" > CLICK AQUÍ</button>
-    </div> -->
+    <div class="flex justify-center">
+      <h4 class="text-center font-medium txt-tmn coltxt" >¿Olvidaste tu contraseña?</h4>
+      <button class="underline font-medium ml-2 txt-tmn separation coltxt" [routerLink]="['/auth/recovery']" > CLICK AQUÍ</button>
+    </div>
 
     <mat-divider class="margen"></mat-divider>
 
@@ -128,7 +128,7 @@
 
       <div class="flex justify-center">
         <h4 class="text-cente txt-tmn txtDown">No tengo cuenta,</h4>
-          <button id="signup" class="txt-tmn txtDown600"  routerLink="/auth/signup">REGISTRARME</button>
+          <button id="signup" class="txt-tmn txtDown600"  [routerLink]="['/auth/signup']">REGISTRARME</button>
       </div>
     </div>
 
