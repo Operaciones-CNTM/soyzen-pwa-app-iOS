@@ -9,9 +9,9 @@
 
     <div class="content">
      
-        <h1 class=" text-xl sm:text-3xl font-medium txt-reg pTitle">Recuperar contraseña</h1>
+        <h1 class=" text-xl sm:text-3xl font-medium txt-reg pTitle">Restablecer Contraseña</h1>
 
-        <h3 class="text-gray-dark pSubtitle">Ingresa tu correo electrónico para recibir el link de recuperación de tu contraseña
+        <h3 class="text-gray-dark pSubtitle">Ingresa tu email para recibir el link de recuperación de contraseña.
         </h3>
 
 
@@ -38,7 +38,7 @@
 
             <!-- Mensaje de error desde el servidor -->
             <div class="error-message" *ngIf="errMessage()">
-                <span>{{ errMessage() }}</span>
+                <span><mat-icon class="icon">error_outline</mat-icon> {{ errMessage() }}</span>
             </div>
 
 
@@ -46,7 +46,7 @@
                 [class]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading? 'btn-disabled': ''"
                 [disabled]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading"
                 (click)="signup()">
-                Enviar código
+                Enviar
                 <mat-icon style=" margin-top: -4px; margin-left: 10px;" *ngIf="authData().loading"
                     class="material-symbols-rounded animate-spin">progress_activity</mat-icon> </button>
             <!-- routerLink="/auth/account-success"  -->

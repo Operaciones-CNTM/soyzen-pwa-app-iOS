@@ -100,12 +100,12 @@ export default class RecoveryComponent implements AfterViewInit {
         err?.error?.message
           ? this.errMessage.set(err?.error?.message)
           : this.errMessage.set("ha ocurrido un error");
-        this._snackBar.open(messa, "", {
-          duration: 5000,
-          horizontalPosition: "left",
-          verticalPosition: "bottom",
-          panelClass: "snack-red",
-        });
+        // this._snackBar.open(messa, "", {
+        //   duration: 5000,
+        //   horizontalPosition: "left",
+        //   verticalPosition: "bottom",
+        //   panelClass: "snack-red",
+        // });
         this.authService.finalLoading();
       },
     });

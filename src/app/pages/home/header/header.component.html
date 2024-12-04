@@ -1,5 +1,5 @@
 <div class="temp-header">
-  <img class="btn-boton-logo" id="logo" srcset="/assets/images/logozen.svg" alt="" routerLink="/home">
+  <img class="btn-boton-logo" id="logo" srcset="/assets/images/logozen.svg" alt="Logo soyzen" routerLink="/home">
   <div class="content-search" *ngIf="showInput()">
 
     <div class="input-icon-right search">
@@ -26,7 +26,7 @@
       @for (item of listSearch(); track $index) {
         <div class="item-result" (click)="openDialog(item)" >
           <div class="img">
-            <img [src]="getImage(item.thumbnail)" alt="">
+            <img [src]="getImage(item.thumbnail)" alt="{{item.title}}">
           </div>
 
           <div class="grid">
@@ -38,7 +38,7 @@
 
       @if(listSearch().length == 0){
         <div class="p-4 grid gap-1 justify-items-center">
-          <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="" routerLink="/home">
+          <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" routerLink="/home">
           <div class="flex">
             <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
             <span class="font-medium">No se encontraron resultados</span>
@@ -62,7 +62,7 @@
 
           <button class="btn-user-menu" [matMenuTriggerFor]="menu">
             <mat-icon class="material-symbols-rounded text-gold iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="">
+            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
           </button>
 
           <mat-menu #menu="matMenu" class="mtp14">
@@ -100,7 +100,7 @@
 
           <button class="btn-user-menu" [matMenuTriggerFor]="menu">
             <mat-icon class="material-symbols-rounded text-gold  iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="">
+            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
           </button>
 
           <mat-menu #menu="matMenu" class="mtp14">
@@ -166,7 +166,7 @@
 
                 @if(authData().notifications.length == 0){
                   <div class="grid justify-items-center content-center centrar content-notification">
-                    <img src="/assets/images/notify/logo_notify.png" alt="">
+                    <img src="/assets/images/notify/logo_notify.png" alt="notificación">
                     <span class="text-[14px] leading-[19.07px] font-semibold" >Aún no tienes <br/>
                       notificaciones</span>
                   </div>
@@ -198,7 +198,7 @@
 
               @if(authData().notifications.length == 0){
                 <div class="grid justify-items-center content-center centrar content-notification">
-                  <img src="/assets/images/notify/logo_notify.png" alt="">
+                  <img src="/assets/images/notify/logo_notify.png" alt="notificación">
                   <span class="text-[14px] leading-[19.07px] font-semibold" >Aún no tienes <br/>
                     notificaciones</span>
                 </div>
@@ -214,7 +214,7 @@
 
           <button class="btn-user-menu" [matMenuTriggerFor]="menu">
             <mat-icon class="material-symbols-rounded text-gold iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="">
+            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
           </button>
           <mat-menu #menu="matMenu" class="mtp14">
             <div class="menu-data-user">

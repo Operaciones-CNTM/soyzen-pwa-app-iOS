@@ -1,5 +1,5 @@
 <div class="temp-section-home animate__animated animate__fadeIn">
-  <img [srcset]="getImg()" class="bg-img" alt="">
+  <img [srcset]="getImg()" class="bg-img" alt="{{section()?.name}}">
   <div class="grid spacing-title-sections">
     <div class="flex w-full justify-between">
       <span class=" text-[20px] leading-[28px] font-semibold sm:text-[24px] sm:font-medium" [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colortitlegray' : 'colorwhite' "> {{section()?.name}} </span>
@@ -64,7 +64,7 @@
     <div [ngClass]="screenWidth < '600' ?'grid' : 'm-auto  max-w-[900px]' ">
       <div class="content-ads">
         <a [href]="section()?.hasAds && section()?.url_ads ? section()?.url_ads :'#'" target="_blank">
-        <img class=" imgAds" [srcset]="screenWidth < '600' ? getImg2( section()?.adsMobile  ): getImg2( section()?.ads  )" alt="">
+        <img class=" imgAds" [srcset]="screenWidth < '600' ? getImg2( section()?.adsMobile  ): getImg2( section()?.ads  )" alt="publicidad">
       </a>
       </div>
       <span class="text-end text-[12px] adsDisplay">Publicidad</span>

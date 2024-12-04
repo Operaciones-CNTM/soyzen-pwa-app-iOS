@@ -12,7 +12,7 @@
       class="justify-self-center"
       *ngIf="sectionData().iconSection"
       [srcset]="getImg(sectionData().iconSection)"
-      alt=""
+      alt="{{ sectionData().nameSection }}"
     />
     <p class="txtP">Programa especial de 5 días</p>
     <span class="text-[24px] leading-[32px] font-medium text-center mtb text-magistral">
@@ -72,7 +72,7 @@
             @for (item of listSearch(); track $index) {
               <div class="item-result" (click)="openPost(item)">
                 <div class="img">
-                  <img [src]="getImg(item.thumbnail)" alt="">
+                  <img [src]="getImg(item.thumbnail)" alt="{{item.category}}">
                 </div>
   
                 <div class="grid">
@@ -84,7 +84,7 @@
   
             @if(listSearch().length == 0){
               <div class="p-4 grid gap-1 justify-items-center">
-                <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="" routerLink="/home">
+                <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" routerLink="/home">
                 <div class="flex">
                   <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
                   <span class="font-medium">No se encontraron resultados</span>
@@ -100,7 +100,7 @@
           @for (item of listSearch(); track $index) {
           <div class="item-result" (click)="openPost(item)">
             <div class="img">
-              <img [src]="getImage(item.thumbnail)" alt="" />
+              <img [src]="getImage(item.thumbnail)" alt="{{ item.category }}" />
             </div>
 
             <div class="grid">
@@ -116,7 +116,7 @@
           </div>
           } @if(listSearch().length == 0){
           <div class="p-4 grid gap-1 justify-items-center">
-            <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="" routerLink="/home" />
+            <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" routerLink="/home" />
             <div class="flex">
               <mat-icon class="material-symbols-rounded font-light"
                 >info</mat-icon
@@ -210,7 +210,7 @@
       </div>
 
       <div class="img">
-        <img [srcset]="getImg(item.image)" alt="" />
+        <img [srcset]="getImg(item.image)" alt="{{item.title!}}" />
       </div>
     </div>
     } }
