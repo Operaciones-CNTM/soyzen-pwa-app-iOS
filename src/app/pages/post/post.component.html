@@ -39,7 +39,7 @@
 
       <div class="flex gap-2">
         <div class="avatar mobileAvatar">
-          <img [src]="getImg2(post()?.user?.image)" alt="">
+          <img [src]="getImg2(post()?.user?.image)" alt="{{post()?.user?.name}}">
         </div>
         <div class="grid content-center clasConter">
           <span class="text-[18px] sm:text-[16px] leading-[22px] font-semibold txtpeq1" >{{post()?.user?.name}}</span>
