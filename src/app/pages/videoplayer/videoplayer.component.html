@@ -118,7 +118,7 @@
       <div class="flex justify-around pb-[50px] pt-[15px] content-flex-feel">
         @for (item of post()?.feedbacks; track $index) {
           <button class="grid justify-items-center p-[5px]" mat-dialog-close="true" [class.feel-select]="feelSelect() == item.id" (click)="setFeedback(item.id,item.title)">
-            <img [src]="getImg(item.image)" alt="">
+            <img [src]="getImg(item.image)" alt="{{item.title}}">
             <span class="text-[12px] leading-[16.34px] font-normal" > {{item.title}} </span>
           </button>
         }
@@ -152,7 +152,7 @@
     </button>
 
     <button class="flex justify-items-center items-center gap-2" >
-      <img src="/assets/images/feelings/sin_animos_card.svg" alt="">
+      <img src="/assets/images/feelings/sin_animos_card.svg" alt="Sin animos">
       <span class="text-[16px] leading-[21.79px] font-semibold !text-[#686D76]" >Sin ánimos</span>
     </button>
 

@@ -52,7 +52,7 @@
           @for (item of listSearch(); track $index) {
             <div class="item-result" (click)="openDialog(item)">
               <div class="img">
-                <img [src]="getImg(item.thumbnail)" alt="">
+                <img [src]="getImg(item.thumbnail)" alt="{{item.title}}">
               </div>
 
               <div class="grid">
@@ -64,7 +64,7 @@
 
           @if(listSearch().length == 0){
             <div class="p-4 grid gap-1 justify-items-center">
-              <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logozen.svg" width="150" alt="">
+              <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen">
               <div class="flex">
                 <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
                 <span class="font-medium">No se encontraron resultados</span>
@@ -163,18 +163,7 @@
           <app-skeleton-section class="overflow-hidden" />
         }
       }
-      <!-- @if(item?.hasAds){
-        <div class="section-ad">
-          <div class="grid m-auto  max-w-[900px]">
-            <div class="content-ads">
-              <a [href]="item.url_ads ? item.url_ads :'#'">
-              <img [srcset]="getImg(item.ads)" alt="">
-            </a>
-            </div>
-            <span class="text-end text-[12px]">Publicidad</span>
-          </div>
-        </div>
-      } -->
+ 
     }
 
     <div *ngIf="sectionData().posts.length > 0"  class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
@@ -233,110 +222,12 @@
       </div>
     </div>
 
-    <!-- <div class="content-list-cards sm:max-w-[90%] px-2 gap-6  sm:pl-4 " [ngClass]="sectionData().posts.length > 0 ? 'paddinEspace' : '' ">
-    @for (item of sectionData().posts; track $index) {
-      <app-card
-        isList="true"
-        [index]="$index"
-        [setPosts]="sectionData().posts!"
-        *ngIf="item.postType?.name!='blog' "
-          [setPost]="item"
-          textColor="#373A40"
-        />
-        <app-card-article
-        isList="true"
-        *ngIf="item.postType?.name==='blog' "
-        [category]="item.category.name!"
-        [idPost]="item.id"
-        [time]="item.duration!"
-        [title]="item.title!"
-        [isLock]="!isUnLock(item)"
-        [url_img]="item.postDetail!.thumbnail"
-        [user]="item.user!"
-        [type]="item.postType.name!"
-      />
-    }
-      page
-    </div>
-    <div class="grid place-content-center p-4" *ngIf="sectionData().posts.length > 0 && sectionData().page"  >
-      <button class="btn-border-green !text-[16px] !font-bold  !px-10 !py-3" (click)="loadpaginate()">
-        Cargar Más Meditaciones
-      </button>
-    </div> -->
 
-    <!-- <app-peace-mind /> -->
-    <!-- <app-zen-today-list /> -->
-<!--
-    @defer(on viewport){
-    <app-zen-today-list />
-    }@placeholder () {
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <app-collaborators />
-    }@placeholder () {
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <app-taroscope />
-    }@placeholder () {
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <app-yogui-life />
-    }@placeholder (){
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <div class="section-ad">
-        <div class="grid m-auto  max-w-[900px]">
-          <div class="content-ads">
-            <img srcset="/assets/images/test/ad.jpg" alt="">
-          </div>
-          <span class="text-end text-[12px]">Publicidad</span>
-        </div>
-
-      </div>
-    }@placeholder (){
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <app-meditation />
-    }@placeholder () {
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
-      <app-peace-mind />
-    }@placeholder () {
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-
-    @defer(on viewport){
-      <div class="section-ad">
-        <div class="grid m-auto  max-w-[900px]">
-          <div class="content-ads">
-            <img srcset="/assets/images/test/ad.jpg" alt="">
-          </div>
-          <span class="text-end text-[12px]">Publicidad</span>
-        </div>
-
-      </div>
-    }@placeholder (){
-      <app-skeleton-section class="overflow-hidden" />
-    }
-
-    @defer(on viewport){
+    <!-- @defer(on viewport){
       <app-digital-library />
     }@placeholder () {
       <app-skeleton-section class="overflow-hidden" />
-    } -->
+    }  -->
     <!-- <app-digital-library /> -->
   </div>
   <div id="taboola-below-article-thumbnails"></div>

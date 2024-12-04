@@ -1,6 +1,6 @@
 <div class="content-card  animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList" >
   <div class="card " [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' " (click)="openDialog()">
-    <img  [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "   [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="">
+    <img  [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "   [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="{{post()!.title}}">
     <div class="body" [ngClass]=" post()?.postType?.name==='audio' ? 'audioBack' : 'videoAdsBack' ">
 
       <div class="flex justify-between">
@@ -31,7 +31,7 @@
 
   <div class="avatar-info" *ngIf="!isList">
     <div class="avatar" *ngIf="post()?.postType?.name != postTypes.ads">
-      <img [src]=" getImg(post()!.user.image) " alt="">
+      <img [src]=" getImg(post()!.user.image) " alt="{{post()!.title}}">
     </div>
 
     <div class="grid mt-2">

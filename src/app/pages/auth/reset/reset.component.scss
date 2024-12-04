@@ -381,6 +381,13 @@ padding-right: 16px;
     display:none;
   }
 
+  .btn-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #E0E2E7;
+    font-weight: 700;
+}
+
   @media (width < 500px) , (max-device-width: 500px) {
     .temp-signup .header {
   

@@ -5,7 +5,7 @@
   <button (click)="loadUser(userId() - 1)" >Atras</button>
   <h1>{{fullName()}}</h1>
 
-  <img [src]="currentUser()?.avatar" alt="">
+  <img [src]="currentUser()?.avatar" alt="{{fullName()}}">
 
 </div>
 
