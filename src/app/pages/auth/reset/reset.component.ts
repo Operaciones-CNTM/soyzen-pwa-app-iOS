@@ -54,7 +54,7 @@ export default class ResetComponent implements OnInit {
           "",
           [
             Validators.required,
-            Validators.minLength(6),
+            Validators.minLength(8),
             Validators.pattern(
               "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d.*\\-_]+$"
             ),
@@ -109,7 +109,7 @@ export default class ResetComponent implements OnInit {
 
   hasMinLength(): boolean {
     const value = this.passwordForm.get("password")?.value || "";
-    return value.length >= 6;
+    return value.length >= 8;
   }
 
   hasNoSpaces(): boolean {
@@ -139,7 +139,7 @@ export default class ResetComponent implements OnInit {
     this.hasNoSpacesValid = !/\s/.test(value);
     this.hasNumberValid = /\d/.test(value);
 
-    console.log('veamos',this.hasUpperLowerCaseValid)
+
   }
 
   // resetpass
