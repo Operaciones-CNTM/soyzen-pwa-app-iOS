@@ -15,6 +15,7 @@ import { environment } from './environments/environment';
     bodyText: "Activa las notificaciones y no te pierdas nada.",// personalizar mensaje
     okButtonText: "Si", // personalizar mensaje
     rejectButtonText: "No",// personalizar mensaje
+    okButtonColor: "#2A5449", // Color del botón aceptar (verde en este caso)
   });
 registerSwiperElements();
 bootstrapApplication(AppComponent, appConfig)
