@@ -10,6 +10,8 @@
 <ng-container *ngIf="sectionData()">
     <img
       class="justify-self-center"
+      width="80"
+      height="80"
       *ngIf="sectionData().iconSection"
       [srcset]="getImg(sectionData().iconSection)"
       alt="{{ sectionData().nameSection }} "
