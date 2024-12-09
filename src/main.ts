@@ -11,9 +11,9 @@ import { environment } from './environments/environment';
   clevertap.privacy.push({useIP: false});  // Set the flag to true, if the user agrees to share their IP data
   clevertap.init(environment.clevertap); // Replace with values applicable to you. Refer below
   clevertap.notifications.push({
-    titleText: "Would you like to receive notifications?",// personalizar mensaje
-    bodyText: "We promise not to spam you.",// personalizar mensaje
-    okButtonText: "Yes", // personalizar mensaje
+    titleText: "¿Deseas recibir notificaciones de Soy Zen?",// personalizar mensaje
+    bodyText: "Activa las notificaciones y no te pierdas nada.",// personalizar mensaje
+    okButtonText: "Si", // personalizar mensaje
     rejectButtonText: "No",// personalizar mensaje
   });
 registerSwiperElements();
