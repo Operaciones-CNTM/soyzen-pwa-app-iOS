@@ -135,7 +135,7 @@ export default class ResetComponent implements OnInit {
 
     // Actualiza las propiedades con los resultados de las validaciones
     this.hasUpperLowerCaseValid = /[a-z]/.test(value) && /[A-Z]/.test(value);
-    this.hasMinLengthValid = value.length >= 6;
+    this.hasMinLengthValid = value.length >= 8;
     this.hasNoSpacesValid = !/\s/.test(value);
     this.hasNumberValid = /\d/.test(value);
 
