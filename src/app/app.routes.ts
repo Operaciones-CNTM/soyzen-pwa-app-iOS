@@ -39,6 +39,32 @@ export const routes: Routes = [
         path:'account-success',
         loadComponent: () => import('./pages/auth/signup/create_account_success/create_account_success.component')
       },
+      {
+        path:'forget-password',
+        loadComponent: () => import('./pages/auth/forgot-password/forgot-password.component')
+      },
+      {
+        path:'recovery',
+        loadComponent: () => import('./pages/auth/recovery/recovery.component')
+      },
+      {
+        path:'reset-password',
+        loadComponent: () => import('./pages/auth/reset/reset.component')
+      },
+      {
+        path:'reset-password/:token',
+        loadComponent: () => import('./pages/auth/reset/reset.component')
+      },
+      {
+        path:'success-reset',
+       
+        loadComponent: () => import('./pages/auth/email-sent/email-sent.component')
+      },
+      {
+        path:'email-sent',
+   
+        loadComponent: () => import('./pages/auth/check-email/check-email.component')
+      },
    
     ]
   },

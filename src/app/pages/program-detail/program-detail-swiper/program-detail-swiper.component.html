@@ -1,5 +1,5 @@
 <div class="temp-section-home animate__animated animate__fadeIn">
-  <img *ngIf="getImg() " [srcset]="getImg()   " class="bg-img" [ngClass]="section()?.title==='Recientes' ? 'bg-fill' : '' " alt="">
+  <img *ngIf="getImg() " [srcset]="getImg()   " class="bg-img" [ngClass]="section()?.title==='Recientes' ? 'bg-fill' : '' " alt="{{section()?.title}}">
   <div class="grid spacing-title-sections">
     <div class="flex w-full justify-between">
   

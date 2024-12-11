@@ -122,9 +122,14 @@ export default class HomeComponent implements AfterViewInit {
     this.isDesktop = !this.isMobile && !this.isTablet;
   }
   ngOnInit(){
-    this.detectDevice()
-    this.loadSectionData()
+    this.detectDevice();
+    this.loadSectionData();
     this.cdr.markForCheck(); 
+    /** Taboola Start */ 
+    // this.loadTaboolaScriptHead();
+    // this.loadTaboolaScript();
+    // this.loadTaboolaScriptFlush();
+    /** Taboola End */ 
     localStorage.setItem('goback','home')
   }
 
@@ -445,5 +450,51 @@ export default class HomeComponent implements AfterViewInit {
       });
     }
   }
+  loadTaboolaScript(): void {
+    const script = this.renderer.createElement('script');
+    script.type = 'text/javascript';
+    script.text = `
+      window._taboola = window._taboola || [];
+      _taboola.push({
+        mode: 'alternating-thumbnails-a',
+        container: 'taboola-below-article-thumbnails',
+        placement: 'Below Article Thumbnails',
+        target_type: 'mix'
+      });
+    `;
+    this.renderer.appendChild(document.body, script);
+  }
 
+  loadTaboolaScriptFlush(): void {
+    const script = this.renderer.createElement('script');
+    script.type = 'text/javascript';
+    script.text = `
+      window._taboola = window._taboola || [];
+      _taboola.push({flush: true});
+    `;
+    this.renderer.appendChild(document.body, script);
+  }
+
+  loadTaboolaScriptHead(): void {
+    const script = this.renderer.createElement('script');
+    script.type = 'text/javascript';
+    script.text = `
+      window._taboola = window._taboola || [];
+  _taboola.push({article:'auto'});
+  !function (e, f, u, i) {
+    if (!document.getElementById(i)){
+      e.async = 1;
+      e.src = u;
+      e.id = i;
+      f.parentNode.insertBefore(e, f);
+    }
+  }(document.createElement('script'),
+  document.getElementsByTagName('script')[0],
+  '//cdn.taboola.com/libtrc/androvent/loader.js',
+  'tb_loader_script');
+  if(window.performance && typeof window.performance.mark == 'function')
+    {window.performance.mark('tbl_ic');}
+    `;
+    this.renderer.appendChild(document.head, script);
+  }
 }

@@ -199,4 +199,28 @@ export class CardComponent {
     }
 }
 
+limitText(text: string, type: string): string {
+  let limit: number;
+
+  if (type === 'video') {
+    limit = 48;
+  } else if (type === 'audio') {
+    limit = 35;
+  }else{
+    limit = 54;
+  }
+
+  if (!text) {
+    return '';
+  }
+
+  // Asegurarnos de que el texto truncado (con '...') tiene exactamente `limit` caracteres
+  if (text.length > limit) {
+    const adjustedLimit = limit - 3; // Reservamos espacio para los '...'
+    return text.substring(0, adjustedLimit) + '...';
+  }
+
+  return text;
+}
+
  }

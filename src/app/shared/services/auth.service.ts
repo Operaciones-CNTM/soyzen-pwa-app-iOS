@@ -200,4 +200,20 @@ export class AuthService {
     return this.http.get<any>(`${this.urlApi}/users/${userId}`)
   
   }
+
+  resetpass(data:any){
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.post<any>(`${this.urlApi}/users/reset-password`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
+    }))
+  }
+
+  resetPassword(data:any){
+    this.#authData.update(value => ({ ...value, loading: true }));
+    data = { ...data }
+    return this.http.put<any>(`${this.urlApi}/users/reset-password`, data).pipe(tap(() => {
+      this.#authData.update(value => ({ ...value, loading: false }));
+    }))
+  }
 }

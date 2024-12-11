@@ -1,6 +1,6 @@
 <div class="content-card  animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList" >
   <div class="card " [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' " (click)="openDialog()">
-    <img  [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "   [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="">
+    <img  [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "   [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="{{post()!.title}}">
     <div class="body" [ngClass]=" post()?.postType?.name==='audio' ? 'audioBack' : 'videoAdsBack' ">
 
       <div class="flex justify-between">
@@ -15,10 +15,10 @@
   
       </div>
 
-      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow" > {{post()!.postType.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología' || (post()!.category && post()!.category.name==='Astrología') ? '' : post()!.title}} </h2>
+      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow" > {{post()!.postType.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología' || (post()!.category && post()!.category.name==='Astrología') ? '' : limitText(post()!.title,post()!.postType.name)}} </h2>
 
       <div class="flex justify-between px-1 items-center hgt" >
-        <p style="    width: 90%;"  > {{post()?.postType?.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología'  ? post()!.title : post()!.category ? post()!.category.name : post()!.subcategory.name }}  </p>
+        <p style="    width: 90%;"  > {{post()?.postType?.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología'  ? limitText(post()!.title,post()!.postType.name) : post()!.category ? post()!.category.name : post()!.subcategory.name }}     </p>
 
         @if(!isUnLock() && post()?.postType?.name != postTypes.ads){
           <mat-icon  class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]" svgIcon="my-lock" ></mat-icon>
@@ -31,7 +31,7 @@
 
   <div class="avatar-info" *ngIf="!isList">
     <div class="avatar" *ngIf="post()?.postType?.name != postTypes.ads">
-      <img [src]=" getImg(post()!.user.image) " alt="">
+      <img [src]=" getImg(post()!.user.image) " alt="{{post()!.title}}">
     </div>
 
     <div class="grid mt-2">

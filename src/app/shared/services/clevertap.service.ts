@@ -12,13 +12,14 @@ import { environment } from "../../../environments/environment";
         console.log("Event push",name, data);
         clevertap.event.push(name, data);
       }, 2000);
+      
     }
 
     sendEventLogin(data:any){
       const login = {
         "Site": data
       }
-      //console.log(login);
+      console.log("Event onUserLogin",login);
       clevertap.onUserLogin.push(login);
     }
 

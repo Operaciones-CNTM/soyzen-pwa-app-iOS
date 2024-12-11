@@ -1,7 +1,7 @@
 <div class="temp-login animate__animated animate__fadeIn ">
 
   <header class="header">
-    <img routerLink="/home" srcset="/assets/images/head_logo.webp" alt="">
+    <img routerLink="/home" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
 
     <button class="btn close" routerLink="/" >
       <mat-icon svgIcon="my-cancel"></mat-icon>
@@ -93,10 +93,10 @@
 
 
 
-    <!-- <div class="flex justify-center">
-      <h4 class="text-center font-medium txt-tmn coltxt">¿Olvidaste tu contraseña?</h4>
-      <button class="underline font-medium ml-2 txt-tmn separation coltxt" > CLICK AQUÍ</button>
-    </div> -->
+    <div class="flex justify-center">
+      <h4 class="text-center font-medium txt-tmn coltxt" >¿Olvidaste tu contraseña?</h4>
+      <button class="underline font-medium ml-2 txt-tmn separation coltxt" [routerLink]="['/auth/recovery']" > CLICK AQUÍ</button>
+    </div>
 
     <mat-divider class="margen"></mat-divider>
 
@@ -105,30 +105,30 @@
 
       <div class="btn-group-media" style="display:none">
         <button class="btn" >
-          <img srcset="/assets/images/google_icon.svg" alt="">
+          <img srcset="/assets/images/google_icon.svg" alt="google">
         </button>
 
         <button class="btn" >
-          <img srcset="/assets/images/facebook_icon.svg" alt="">
+          <img srcset="/assets/images/facebook_icon.svg" alt="facebook">
         </button>
 
         <button class="btn" >
-          <img srcset="/assets/images/apple_icon.svg" alt="">
+          <img srcset="/assets/images/apple_icon.svg" alt="apple">
         </button>
       </div>
       <div class="flex  gap-3 justify-center">
         <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center" [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)" >
-          <img srcset="/assets/images/movistar.png"  class="max-w-[140px] sm:max-w-[180px] imgMovistar "  alt="">
+          <img srcset="/assets/images/movistar.png"  class="max-w-[140px] sm:max-w-[180px] imgMovistar "  alt="movistar">
         </button>
 
         <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center" [class.typeNumberSelect]="typeLogin() == typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)" >
-          <img srcset="/assets/images/digitel.png" class="max-w-[120px] !pt-[10px] imgDigitel" alt="">
+          <img srcset="/assets/images/digitel.png" class="max-w-[120px] !pt-[10px] imgDigitel" alt="digitel">
         </button>
       </div>
 
       <div class="flex justify-center">
         <h4 class="text-cente txt-tmn txtDown">No tengo cuenta,</h4>
-          <button id="signup" class="txt-tmn txtDown600"  routerLink="/auth/signup">REGISTRARME</button>
+          <button id="signup" class="txt-tmn txtDown600"  [routerLink]="['/auth/signup']">REGISTRARME</button>
       </div>
     </div>
 
