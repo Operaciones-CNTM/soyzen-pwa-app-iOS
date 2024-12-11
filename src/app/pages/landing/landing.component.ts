@@ -28,7 +28,7 @@ constructor(private appComponent: AppComponent){
   this.email.set(localStorage.getItem('email'));
   this.role.set( localStorage.getItem('role'));
   this.phone.set(localStorage.getItem('phone'));
-  this.loadTypeformScript()
+  // this.loadTypeformScript()
 }
   gotToHome(){
 
