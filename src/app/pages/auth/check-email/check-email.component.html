@@ -1,0 +1,36 @@
+<div class="temp-signup animate__animated animate__fadeIn ">
+
+    <header class="header">
+        <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
+        <button class="btn close" routerLink="/" >
+            <mat-icon svgIcon="my-cancel"></mat-icon>
+          </button>
+    </header>
+
+    <div class="content">
+        <div class="content-back-close">
+            <button class="btn btn-back" id="btn-back">
+                <mat-icon svgIcon="my-back" (click)="goBack()"> </mat-icon>
+            </button>
+            <button class="btn btn-close" routerLink="/">
+                <mat-icon svgIcon="my-close"> </mat-icon>
+            </button>
+        </div>
+        <img class="mlamra" src="/assets/images/icoMeditacion2x.png" width="80" height="80" alt="Icono meditación"/>
+        <h1 class=" text-xl sm:text-3xl font-medium txt-reg mtp40">Revisa tu correo</h1>
+
+        <h3 class="text-gray-dark textbox mbt40">Te enviamos un mensaje con el link para que puedas restablecer tu contraseña.
+        </h3>
+
+
+        <!-- <button class="btn-transparent" id="btn-signup" (click)="goToHome()" >Ir al home </button> -->
+        <button class="btn-green btn2" id="btn-signup"
+      
+        (click)="goToHome()" >
+        Ir al Inicio
+      </button>
+        <!-- <button class="btn-grape btn2" id="btn-signup" (click)="goToLogin()" >Ir al Inicio</button> -->
+
+    </div>
+
+</div>
