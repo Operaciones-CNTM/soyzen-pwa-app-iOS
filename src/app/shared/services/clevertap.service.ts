@@ -7,20 +7,24 @@ import { environment } from "../../../environments/environment";
   })
   export class ClevertapService {
     public clevertapId = environment.clevertap;
+    private token = localStorage.getItem('token');
     sendEvent(name:string,data:any){
-      setTimeout(() => {
-        console.log("Event push",name, data);
-        clevertap.event.push(name, data);
-      }, 2000);
-      
+      if(this.token){
+        setTimeout(() => {
+          console.log("Event push",name, data);
+          clevertap.event.push(name, data);
+        }, 2000);
+      }
     }
 
     sendEventLogin(data:any){
-      const login = {
-        "Site": data
+      if(this.token){
+        const login = {
+          "Site": data
+        }
+        console.log("Event onUserLogin",login);
+        clevertap.onUserLogin.push(login);
       }
-      console.log("Event onUserLogin",login);
-      clevertap.onUserLogin.push(login);
     }
 
     detectDevice() {
