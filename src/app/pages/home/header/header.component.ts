@@ -198,7 +198,6 @@ ngOnchanges(){
   }
 
   logout(){
-    localStorage.clear();
     const dataClevertap = {
       timestamp: new Date(),
       user_id: this.phone() ?? this.email(),
@@ -207,6 +206,8 @@ ngOnchanges(){
     }
 
     this.clevertapService.sendEvent("Logout", dataClevertap);
+    localStorage.clear();
+    
     this.router.navigate(['/'])
   }
 
