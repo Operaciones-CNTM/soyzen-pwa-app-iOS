@@ -22,5 +22,7 @@ export interface Collaborators {
   email?: string;
   phone?:string;
   image?:    any;
+  category?:any;
+
 
 }
