@@ -97,7 +97,7 @@ export default class LoginComponent implements AfterViewInit {
           if(response.active){
             this.router.navigate(['/home']);
             const dataLogin = {
-              "Name": response.name,
+              "Name": response.name ?? `${response.firstname} ${response.lastname}`,
               "Identity": response.id,
               "Email": response.email,
               "Phone": response.phone ? `+${response.phone}` : ""
@@ -153,7 +153,7 @@ export default class LoginComponent implements AfterViewInit {
         next:(response)=>{
           this.router.navigate(['/home']);
           const dataLogin = {
-            "Name": response.name,
+            "Name": response.name ?? `${response.firstname} ${response.lastname}`,
             "Identity": response.id,
             "Email": response.email,
             "Phone": response.phone ? `+${response.phone}` : ""
