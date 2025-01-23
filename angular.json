@@ -29,7 +29,8 @@
               "src/favicon.ico",
               "src/assets",
               "src/clevertap_sw.js",
-              "src/manifest.webmanifest"
+              "src/manifest.webmanifest",
+              "src/robots.txt"  
             ],
             "styles": [
               "node_modules/@videogular/ngx-videogular/fonts/videogular.css",

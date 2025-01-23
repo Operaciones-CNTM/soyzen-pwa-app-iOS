@@ -9,7 +9,7 @@ import { environment } from "../../../environments/environment";
     public clevertapId = environment.clevertap;
     private token = localStorage.getItem('token');
     sendEvent(name:string,data:any){
-      if(this.token){
+      if(this.token || name === 'Login'){
         setTimeout(() => {
           console.log("Event push",name, data);
           clevertap.event.push(name, data);
@@ -18,13 +18,11 @@ import { environment } from "../../../environments/environment";
     }
 
     sendEventLogin(data:any){
-      if(this.token){
         const login = {
           "Site": data
         }
         console.log("Event onUserLogin",login);
         clevertap.onUserLogin.push(login);
-      }
     }
 
     detectDevice() {
