@@ -40,7 +40,8 @@ export default class SignupComponent implements AfterViewInit{
     email: [null, [Validators.required, Validators.email]],
     firstname: [null,Validators.required],
     lastname: [null,Validators.required],
-    password: [null, [Validators.required,  Validators.minLength(6)]]
+    password: [null, [Validators.required,  Validators.minLength(6)]],
+    name: [''],
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
   private  _bottomSheet = inject(MatBottomSheet);
@@ -70,7 +71,7 @@ export default class SignupComponent implements AfterViewInit{
       this.form.markAllAsTouched();
       return;
     }
-
+    this.form.controls['name'].setValue(this.form.controls['firstname'].value + ' ' + this.form.controls['lastname'].value)
     this.authService.signup(this.form.value).subscribe(
       {
         next:(value) => {
