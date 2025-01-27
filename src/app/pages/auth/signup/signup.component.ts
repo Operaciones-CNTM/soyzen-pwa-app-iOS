@@ -157,8 +157,8 @@ export default class SignupComponent implements AfterViewInit{
   }
   sendEventClevertap(dataLogin:any,dataClevertap:any){
     
-    console.log("Post clevertap",dataClevertap, dataLogin);
+    console.log("Register clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
-    this.clevertapService.sendEvent(`Registro de usuario Onboarding`, dataClevertap);
+    this.clevertapService.sendEvent(`Login`, dataClevertap);
   }
 }
