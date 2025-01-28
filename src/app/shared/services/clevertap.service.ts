@@ -7,10 +7,10 @@ import { environment } from "../../../environments/environment";
   })
   export class ClevertapService {
     public clevertapId = environment.clevertap;
-    private token = localStorage.getItem('token');
     sendEvent(name:string,data:any){
-      console.log("Event push",name, data);
-      if(this.token || name === 'Login'){
+      const token = localStorage.getItem('token');
+      console.log("Event push",name, data, !!token);
+      if(token || name === 'Login'){
         setTimeout(() => {
           console.log("Event push",name, data);
           clevertap.event.push(name, data);
