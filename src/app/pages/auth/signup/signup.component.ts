@@ -87,11 +87,14 @@ export default class SignupComponent implements AfterViewInit{
           localStorage.setItem('email', JSON.parse(JSON.stringify(value)).email);
           localStorage.setItem('role', JSON.parse(JSON.stringify(value))?.tier?.name);
           localStorage.setItem('userId', JSON.parse(JSON.stringify(value)).id.toString());
-          const dataLogin = {
+          const dataLogin: any = {
             "Name": value.name ?? `${value.firstname} ${value.lastname}`,
             "Identity": value.id,
             "Email": value.email,
-            "Phone": value.phone ? `+${value.phone}` : ""
+          }
+          
+          if (value.phone) {
+            dataLogin.Phone = `+${value.phone}`;
           }
           
           const dataClevertap = {
