@@ -32,6 +32,7 @@ import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import SwiperCore, { Swiper } from 'swiper';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { LocationService } from '../../shared/services/location.service';
 
 @Component({
   selector: 'app-home',
@@ -110,9 +111,14 @@ export default class HomeComponent implements AfterViewInit {
   taboolaScriptLoaded = false;
   public epomScriptLoaded = false;
   scriptLoaded = false;
-  constructor(private cdr: ChangeDetectorRef){
+
+  isVenezuela: boolean = false;
+  countryName: string = '';
+
+  constructor(private cdr: ChangeDetectorRef, private locationService: LocationService){
     // this.filter_options.set(filter_options_data);
 //console.log('entramos')
+    this.checkLocation();
   }
 
   detectDevice() {
@@ -524,5 +530,28 @@ export default class HomeComponent implements AfterViewInit {
     script.src = 'https://embed.typeform.com/next/embed.js';
     script.async = true;
     document.body.appendChild(script);
+  private checkLocation(): void {
+    this.locationService.getIpInfo().subscribe({
+      next: (response) => {
+        this.isVenezuela = response.country_code === 'VE';
+        this.countryName = response.country_name;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.isVenezuela = false;
+        this.countryName = 'No detectado';
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  shouldShowSection(section: any): boolean {
+    // Verificamos si la sección tiene una categoría con id 8 (Astrología)
+    if (section?.category?.id === 8 || 
+        section?.category?.name?.toLowerCase() === 'astrología' ||
+        section?.category?.slug?.includes('astrologia')) {
+      return this.isVenezuela;
+    }
+    return true;
   }
 }
