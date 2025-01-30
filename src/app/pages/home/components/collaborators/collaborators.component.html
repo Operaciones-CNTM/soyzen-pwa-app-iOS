@@ -24,7 +24,7 @@
     <swiper-slide *ngFor="let item of section()?.collaborators">
       <div class="content-collab">
         <div class="avatar">
-          <img [srcset]="getImg(item?.image)" alt="{{item.name}}" />
+          <a [routerLink]="['/home/section',item?.category?.slug]"> <img [srcset]="getImg(item?.image)" alt="{{item.name}}" /></a>
         </div>
         <span class="font-semibold text-[14px] ">{{item.name}}</span>
       </div>
