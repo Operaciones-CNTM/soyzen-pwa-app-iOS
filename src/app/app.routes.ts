@@ -148,7 +148,7 @@ export const routes: Routes = [
         path:'videoplayer',
         loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
-    
+      
 
     ]
   },
@@ -165,6 +165,10 @@ export const routes: Routes = [
       {
         path:'programa/:slug',
         loadComponent: () => import('./pages/program-detail/program-detail.component')
+      },
+      {
+        path:'landings/2025/test-amor',
+        loadComponent: () => import('./pages/typeform/typeform.component')
       },
     ]
   },
