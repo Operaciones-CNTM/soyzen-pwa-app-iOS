@@ -70,7 +70,7 @@ export class AuthService {
             localStorage.setItem('token', data.token);
           }
 
-          localStorage.setItem('name', data.name);
+          localStorage.setItem('name', data.firstname);
           localStorage.setItem('programSlug', data.programSlug);
           localStorage.setItem('email', data.email);
           if (data.phone && data.email.includes(data.phone)) {

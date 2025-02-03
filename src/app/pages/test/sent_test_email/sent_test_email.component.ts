@@ -204,12 +204,14 @@ clevertapService = inject(ClevertapService);
             acc[valor] = valor;
             return acc;
         }, {});
-          const dataLogin = {
-            "Name": response.name,
+          const dataLogin: any = {
+            "Name": response.name ?? `${response.firstname} ${response.lastname}`,
             "Identity": response.id,
             "Email": response.email,
-            "Phone": response.phone ? `+${response.phone}` : "",
-            "Interest": objeto,
+          }
+          
+          if (response.phone) {
+            dataLogin.Phone = `+${response.phone}`;
           }
           
           const dataClevertap = {
@@ -287,5 +289,5 @@ clevertapService = inject(ClevertapService);
     console.log("Post clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
     this.clevertapService.sendEvent(`Registro de usuario Onboarding`, dataClevertap);
-}
+  }
 }

@@ -92,11 +92,14 @@ export default class ForgotPasswordComponent {
         next:(response)=>{
           if(response.active){
             this.router.navigate(['/home']);
-            const dataLogin = {
-              "Name": response.name,
+            const dataLogin: any = {
+              "Name": response.name ?? `${response.firstname} ${response.lastname}`,
               "Identity": response.id,
               "Email": response.email,
-              "Phone": response.phone ? `+${response.phone}` : ""
+            }
+            
+            if (response.phone) {
+              dataLogin.Phone = `+${response.phone}`;
             }
             this.clevertapService.sendEventLogin(dataLogin);
 
@@ -148,11 +151,14 @@ export default class ForgotPasswordComponent {
       this.authService.login({phoneNumber:`58${this.formNumber.value.code}${this.formNumber.value.phone}`}).subscribe({
         next:(response)=>{
           this.router.navigate(['/home']);
-          const dataLogin = {
-            "Name": response.name,
+          const dataLogin: any = {
+            "Name": response.name ?? `${response.firstname} ${response.lastname}`,
             "Identity": response.id,
             "Email": response.email,
-            "Phone": response.phone ? `+${response.phone}` : ""
+          }
+          
+          if (response.phone) {
+            dataLogin.Phone = `+${response.phone}`;
           }
           this.clevertapService.sendEventLogin(dataLogin);
           
