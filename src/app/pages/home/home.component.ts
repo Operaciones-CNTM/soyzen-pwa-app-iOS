@@ -108,7 +108,7 @@ export default class HomeComponent implements AfterViewInit {
   clickco=0
   public showLoadMoreButton: boolean = false;
   postsForTwoColumns:any=[]
-
+  taboolaScriptLoaded = false;
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
 //console.log('entramos')
@@ -126,9 +126,11 @@ export default class HomeComponent implements AfterViewInit {
     this.loadSectionData();
     this.cdr.markForCheck(); 
     /** Taboola Start */ 
-    this.loadTaboolaScriptHead();
-    this.loadTaboolaScript();
-    this.loadTaboolaScriptFlush();
+    if(this.taboolaScriptLoaded){
+      this.loadTaboolaScriptHead();
+      this.loadTaboolaScript();
+      this.loadTaboolaScriptFlush();
+    }
     /** Taboola End */ 
     localStorage.setItem('goback','home')
   }
