@@ -8,6 +8,7 @@ import { AuthService } from '@services/auth.service';
 import { tap } from 'rxjs';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-signup',
@@ -27,7 +28,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 })
 export default class SignupComponent implements AfterViewInit{
   @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
-
+  private clevertapService = inject(ClevertapService);
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -40,7 +41,8 @@ export default class SignupComponent implements AfterViewInit{
     email: [null, [Validators.required, Validators.email]],
     firstname: [null,Validators.required],
     lastname: [null,Validators.required],
-    password: [null, [Validators.required,  Validators.minLength(6)]]
+    password: [null, [Validators.required,  Validators.minLength(6)]],
+    name: [''],
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
   private  _bottomSheet = inject(MatBottomSheet);
@@ -70,7 +72,7 @@ export default class SignupComponent implements AfterViewInit{
       this.form.markAllAsTouched();
       return;
     }
-
+    this.form.controls['name'].setValue(this.form.controls['firstname'].value + ' ' + this.form.controls['lastname'].value)
     this.authService.signup(this.form.value).subscribe(
       {
         next:(value) => {
@@ -83,8 +85,26 @@ export default class SignupComponent implements AfterViewInit{
           localStorage.setItem('name', JSON.parse(JSON.stringify(value)).firstname);
           localStorage.setItem('token', JSON.parse(JSON.stringify(value)).token);
           localStorage.setItem('email', JSON.parse(JSON.stringify(value)).email);
-          localStorage.setItem('role', JSON.parse(JSON.stringify(value))?.tier?.name)
-          localStorage.setItem('userId', JSON.parse(JSON.stringify(value)).id.toString())
+          localStorage.setItem('role', JSON.parse(JSON.stringify(value))?.tier?.name);
+          localStorage.setItem('userId', JSON.parse(JSON.stringify(value)).id.toString());
+          const dataLogin: any = {
+            "Name": value.name ?? `${value.firstname} ${value.lastname}`,
+            "Identity": value.id,
+            "Email": value.email,
+          }
+          
+          if (value.phone) {
+            dataLogin.Phone = `+${value.phone}`;
+          }
+          
+          const dataClevertap = {
+            signup_date: new Date(),
+            id_name: value.firstname ?? '',
+            id_lastname: value.lastname ?? '',
+            email: value.email,
+            user_subscription: value.tier.name,
+          }
+          this.sendEventClevertap(dataLogin,dataClevertap);
           this.router.navigate(['/auth/account-success']);
         },
         error:(err) => {
@@ -137,5 +157,11 @@ export default class SignupComponent implements AfterViewInit{
     if (inputField.value.length > maxLength) {
       inputField.value = inputField.value.slice(0, maxLength);
     }
+  }
+  sendEventClevertap(dataLogin:any,dataClevertap:any){
+    
+    console.log("Register clevertap",dataClevertap, dataLogin);
+    this.clevertapService.sendEventLogin(dataLogin);
+    this.clevertapService.sendEvent(`Login`, dataClevertap);
   }
 }

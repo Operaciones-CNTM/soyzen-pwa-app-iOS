@@ -126,9 +126,9 @@ export default class HomeComponent implements AfterViewInit {
     this.loadSectionData();
     this.cdr.markForCheck(); 
     /** Taboola Start */ 
-    // this.loadTaboolaScriptHead();
-    // this.loadTaboolaScript();
-    // this.loadTaboolaScriptFlush();
+    this.loadTaboolaScriptHead();
+    this.loadTaboolaScript();
+    this.loadTaboolaScriptFlush();
     /** Taboola End */ 
     localStorage.setItem('goback','home')
   }
