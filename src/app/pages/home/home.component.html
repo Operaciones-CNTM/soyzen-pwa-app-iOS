@@ -92,6 +92,7 @@
         touch-ratio="1.5"
         threshold="10"
         draggable="true"
+        init="false"
       >
         <swiper-slide>
           <mat-chip-listbox #chipListTop>
@@ -126,6 +127,7 @@
         threshold="10"
         draggable="true"
       >
+      <!--filtrado por subcategorias-->
         <swiper-slide>
           <mat-chip-listbox #chipListBottom>
             @for (filter_option of sectionData().subcategories; track $index) {
@@ -165,59 +167,52 @@
       }
  
     }
-
-    <div *ngIf="sectionData().posts.length > 0"  class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
-
-      <div
-        class="content-list-cards"
-        *ngIf="showLoadMoreButton2"
-      >
-
-        @for (item of postsForTwoColumns; track $index) {
-        <app-card
-          [setPosts]="sectionData().posts!"
-          [index]="$index"
-          isList="true"
-          [isLock]="!isUnLock(item)"
-          [titleSection]="sectionData().nameSection"
-          [textColor]="
-            sectionData().sectionDetail?.color == '' ||
-            !sectionData().sectionDetail?.color
-              ? '#373A40'
-              : sectionData().sectionDetail?.color
-          "
-          *ngIf="item.postType?.name != 'blog'"
-          [setPost]="item"
-        />
-     
-        <app-card-article
-          isList="true"
-          *ngIf="item.postType?.name === 'blog'"
-          [category]="item.category ? item.category.name! : ''"
-          [idPost]="item.id"
-          [slug]="item.slug"
-          [time]="item.duration!"
-          [title]="item.title!"
-          [url_img]="item.postDetail!.thumbnail"
-          [user]="item.user!"
-          [isLock]="!isUnLock(item)"
-          [setPosts]="sectionData().posts!"
-          [setPost]="item"
-          [type]="item.postType ? item.postType.name! : ''"
-        />
+<!--paginacion-->
+    <div *ngIf="sectionData().posts.length > 0" class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
+      <div class="content-list-cards">
+        @for (item of sectionData().posts; track $index) {
+          <app-card
+            [setPosts]="sectionData().posts!"
+            [index]="$index"
+            isList="true"
+            [isLock]="!isUnLock(item)"
+            [titleSection]="sectionData().nameSection"
+            [textColor]="
+              sectionData().sectionDetail?.color == '' ||
+              !sectionData().sectionDetail?.color
+                ? '#373A40'
+                : sectionData().sectionDetail?.color
+            "
+            *ngIf="item.postType?.name != 'blog'"
+            [setPost]="item"
+          />
+       
+          <app-card-article
+            isList="true"
+            *ngIf="item.postType?.name === 'blog'"
+            [category]="item.category ? item.category.name! : ''"
+            [idPost]="item.id"
+            [slug]="item.slug"
+            [time]="item.duration!"
+            [title]="item.title!"
+            [url_img]="item.postDetail!.thumbnail"
+            [user]="item.user!"
+            [isLock]="!isUnLock(item)"
+            [setPosts]="sectionData().posts!"
+            [setPost]="item"
+            [type]="item.postType ? item.postType.name! : ''"
+          />
         }
       </div>
-      <div
+
+      <!-- Botón de cargar más -->
+      <div 
         class="grid place-content-center p-4"
-        *ngIf="
-          sectionData().posts.length > 0 && (sectionData().page || sectionData().posts.length> postsForTwoColumns.length  )
-        "
-      >
+        *ngIf="showLoadMoreButton">
         <button
           class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8"
-          (click)="loadpaginate()"
-        >
-          Cargar Más Meditaciones
+          (click)="loadpaginate()">
+          Ver más
         </button>
       </div>
     </div>
