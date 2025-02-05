@@ -1,0 +1,124 @@
+<div class="profile-form-container">
+  <div class="form-header">
+    <h2>Datos Personales</h2>
+  </div>
+
+  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-content">
+    <div class="form-group">
+      <label>Nombre</label>
+      <div class="input-container">
+        <input 
+          type="text" 
+          formControlName="firstname"
+          (keypress)="allowOnlyLetters($event)"
+          class="input"
+          placeholder="Nombre"
+        >
+        <button 
+          type="button" 
+          class="clear-button" 
+          *ngIf="profileForm.get('firstname')?.value"
+          (click)="clearField('firstname')"
+        >
+          <mat-icon svgIcon="my-delete-circle"></mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Apellido</label>
+      <div class="input-container">
+        <input 
+          type="text" 
+          formControlName="lastname"
+          (keypress)="allowOnlyLetters($event)"
+          class="input"
+          placeholder="Apellido"
+        >
+        <button 
+          type="button" 
+          class="clear-button" 
+          *ngIf="profileForm.get('lastname')?.value"
+          (click)="clearField('lastname')"
+        >
+        <mat-icon svgIcon="my-delete-circle"></mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Fecha de Nacimiento</label>
+      <div class="input-container">
+        <input 
+          type="date" 
+          formControlName="birthdate"
+          class="input"
+          placeholder="DD/MM/AAAA"
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Sexo</label>
+      <mat-radio-group formControlName="gender" class="gender-group">
+        <mat-radio-button value="F">Femenino</mat-radio-button>
+        <mat-radio-button value="M">Masculino</mat-radio-button>
+      </mat-radio-group>
+    </div>
+
+    <div class="form-group">
+      <label>Email</label>
+      <div class="input-container">
+        <input 
+          type="email" 
+          formControlName="email"
+          class="input"
+          placeholder="Email"
+        >
+        <button 
+          type="button" 
+          class="clear-button" 
+          *ngIf="profileForm.get('email')?.value && isGuestEmail"
+          (click)="clearField('email')"
+        >
+          <mat-icon svgIcon="my-delete-circle"></mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Número de Teléfono</label>
+      <div class="phone-container">
+        <mat-form-field floatLabel="always">
+          <mat-select formControlName="phonePrefix">
+            @for (item of codePhoneList(); track $index) {
+              <mat-option [value]="item.value"> {{item.code}} </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <div class="input-container">
+          <input 
+            type="text" 
+            formControlName="phone"
+            class="input"
+            [maxlength]="7"
+            onlyNumber
+            placeholder="Ej: 1234567"
+          >
+          <button 
+            type="button" 
+            class="clear-button" 
+            *ngIf="profileForm.get('phone')?.value && !userData.phone"
+            (click)="clearField('phone')"
+          >
+            <mat-icon svgIcon="my-delete-circle"></mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="submit-button">
+      Guardar
+    </button>
+  </form>
+</div>

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { User, UserRequest } from '../interfaces/user-request.interface';
+import { User, UserAuth, UserRequest } from '../interfaces/user-request.interface';
 import { Observable, map, pipe, tap } from 'rxjs';
 
 @Injectable({
@@ -13,10 +13,10 @@ export class UserServiceService {
   private urlApi = environment.apiUrl;
 
 
-  getUsersById(  id: number): Observable<User>{
-    return this.http.get<UserRequest>(`${this.urlApi}/users/${id}`)
+  getUsersById(  id: number): Observable<UserAuth>{
+    return this.http.get<UserAuth>(`${this.urlApi}/users/${id}`)
     .pipe(
-      map(response => response.data),
+      map(response => response),
       tap(console.log),
     )
   }
