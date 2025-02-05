@@ -50,10 +50,12 @@
       <label>Fecha de Nacimiento</label>
       <div class="input-container">
         <input 
-          type="date" 
+          type="text" 
           formControlName="birthdate"
           class="input"
           placeholder="DD/MM/AAAA"
+          [maxlength]="10"
+          (input)="formatDate($event)"
         >
       </div>
     </div>
@@ -105,6 +107,11 @@
             onlyNumber
             placeholder="Ej: 1234567"
           >
+          <mat-icon 
+            class="input-icon material-symbols-rounded" 
+            svgIcon="my-smartphone"
+            *ngIf="!profileForm.get('phone')?.value"
+          ></mat-icon>
           <button 
             type="button" 
             class="clear-button" 

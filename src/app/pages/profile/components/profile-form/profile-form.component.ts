@@ -29,6 +29,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   @Input() userData!: UserAuth;
   
   private formBuilder = inject(FormBuilder);
+  private phonePrefix: string = '';
+  private phoneNumber: string = '';
 
   profileForm = this.formBuilder.group({
     firstname: ['', [Validators.maxLength(40)]],
@@ -49,6 +51,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   ]);
 
   ngOnInit() {
+    this.extractPhoneData();
     this.loadProfileData();
     this.checkEmailRestrictions();
   }
@@ -62,16 +65,13 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   private loadProfileData() {
     if (this.userData) {
-      // Extraer el prefijo y número del teléfono
-      let phonePrefix = '';
-      let phoneNumber = '';
-      
-      if (this.userData.phone) {
-        // Asumiendo que el teléfono viene en formato: 58XXXXXXXXXX
-        const fullPhone = this.userData.phone;
-        if (fullPhone.length >= 4) {
-          phonePrefix = fullPhone.substring(2, 6); // Obtener 0412, 0414, etc
-          phoneNumber = fullPhone.substring(6); // Obtener el resto del número
+      // Modificar el formato de la fecha si existe
+      let formattedDate = this.userData.birthdate;
+      if (formattedDate) {
+        // Asumiendo que la fecha viene en formato YYYY-MM-DD
+        const parts = formattedDate.split('-');
+        if (parts.length === 3) {
+          formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
         }
       }
 
@@ -79,9 +79,9 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         firstname: this.userData.firstname || '',
         lastname: this.userData.lastname || '',
         email: this.userData.email || '',
-        phonePrefix: phonePrefix || '0412',
-        phone: phoneNumber || '',
-        birthdate: this.userData.birthdate || '',
+        phonePrefix: this.phonePrefix || '412',
+        phone: this.phoneNumber || '',
+        birthdate: formattedDate || '',
         gender: this.userData.gender || ''
       });
     }
@@ -120,12 +120,53 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     }
   }
 
+  formatDate(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    let value = input.value.replace(/\D/g, ''); // Elimina todo excepto números
+    
+    if (value.length > 0) {
+      // Formatea DD
+      if (value.length >= 2) {
+        const day = parseInt(value.substring(0, 2));
+        if (day > 31) value = '31' + value.substring(2);
+        value = value.substring(0, 2) + '/' + value.substring(2);
+      }
+      
+      // Formatea MM
+      if (value.length >= 5) {
+        const month = parseInt(value.substring(3, 5));
+        if (month > 12) value = value.substring(0, 3) + '12' + value.substring(5);
+        value = value.substring(0, 5) + '/' + value.substring(5);
+      }
+      
+      // Limita el año
+      if (value.length >= 8) {
+        const year = parseInt(value.substring(6));
+        const currentYear = new Date().getFullYear();
+        if (year > currentYear) {
+          value = value.substring(0, 6) + currentYear.toString();
+        }
+      }
+    }
+
+    // Actualiza el valor en el formulario
+    this.profileForm.patchValue({
+      birthdate: value
+    }, { emitEvent: false });
+  }
+
   onSubmit() {
     if (this.profileForm.valid) {
-      // Construir el objeto de actualización
+      // Convertir la fecha al formato YYYY-MM-DD antes de enviar
+      let birthdate = this.profileForm.value.birthdate;
+      if (birthdate) {
+        const [day, month, year] = birthdate.split('/');
+        birthdate = `${year}-${month}-${day}`;
+      }
+
       const updateData = {
         ...this.profileForm.value,
-        // Combinar prefijo y número de teléfono si ambos existen
+        birthdate,
         phone: this.profileForm.value.phonePrefix && this.profileForm.value.phone ? 
           `58${this.profileForm.value.phonePrefix}${this.profileForm.value.phone}` : 
           this.userData.phone
@@ -133,6 +174,16 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
       console.log('Datos a actualizar:', updateData);
       // TODO: Implementar llamada al servicio de actualización
+    }
+  }
+
+  private extractPhoneData() {
+    if (this.userData?.phone) {
+      const fullPhone = this.userData.phone;
+      if (fullPhone.length >= 4) {
+        this.phonePrefix = fullPhone.substring(2, 6);
+        this.phoneNumber = fullPhone.substring(6);
+      }
     }
   }
 }
