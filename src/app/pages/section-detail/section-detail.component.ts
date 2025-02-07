@@ -369,15 +369,23 @@ categoryAct:any
   }
 
 
-  selectSubCategory(id:number | null){
+  selectSubCategory(id: number | null) {
+    console.log('Selecting subcategory:', id);
     this.subcategorySelect.set(id);
-    this.sectionService.clearPostDetail()
-    id ?  this.sectionService.getPostDetail(id) : this.sectionService.getSectionDetail(id);
+    this.sectionService.clearPostDetail();
+    
+    if(id) {
+      this.sectionService.getPostDetail(id);
+    } else {
+      this.sectionService.getSectionDetail(this.id);
+    }
   }
 
 
-  loadpaginate(){
-    this.sectionService.getPostDetail(this.subcategorySelect());
+  loadpaginate() {
+    if (this.subcategorySelect()) {
+      this.sectionService.getPostDetail(this.subcategorySelect());
+    }
   }
 
   removeFilter(){
@@ -390,9 +398,8 @@ categoryAct:any
   }
 
     get showLoadMoreButton2() {
-    // Llama a calculateRows() para determinar si mostrar el botón de carga
-    this.calculateRows();
-    return true;
+    const posts = this.sectionData();
+    return posts.postsDetail?.length > 0 && posts.postsDetail.length < posts.total;
   }
 
   closeFilterModal(){
