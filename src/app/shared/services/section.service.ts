@@ -274,30 +274,37 @@ export class SectionService {
     );
   }
 
-  getPostDetail(id:any){
-    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${this.#sectionData().pageDetail ?? 1}&perPage=20`).pipe(
-      tap((value)=>{
+  getPostDetail(id: any) {
+    const isMobile = window.innerWidth <= 768;
+    const perPage = isMobile ? 8 : 12;
 
-        !this.#sectionData().pageDetail && this.#sectionData.update(data=> ({...data,pageDetail: 1}))
-            let filter = value.content;
-            // filter = filter.flat()
-            this.#sectionData.update(
-              data=> ({
-                ...data,
-                sectionDetail: null,
-                postsDetail: this.#sectionData().pageDetail &&  this.#sectionData().pageDetail != 1 ?
-                [...this.#sectionData().postsDetail, ...filter] : filter,
-                pageDetail:this.#sectionData().pageDetail ?? 1}
-              ))
+    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${this.#sectionData().pageDetail ?? 1}&perPage=${perPage}`).pipe(
+      tap((value) => {
+        console.log('Response API:', value);
+        
+        if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
+          // Primera carga
+          this.#sectionData.update(data => ({
+            ...data,
+            pageDetail: 1,
+            postsDetail: value.content,
+            total: value.total,
+            sectionDetail: null
+          }));
 
-            if(value.total > (this.#sectionData().pageDetail! * 10)){
-              this.#sectionData.update(data=> ({...data,pageDetail: this.#sectionData().pageDetail! + 1}))
-            }else{
-              this.#sectionData.update(data=> ({...data,pageDetail: null}))
-            }
-
+          // Si hay más páginas disponibles
+          if (value.content.length < value.total) {
+            this.#sectionData.update(data => ({...data, pageDetail: 2}));
+          }
+        } else {
+          // Cargar más posts
+          this.#sectionData.update(data => ({
+            ...data,
+            postsDetail: [...data.postsDetail, ...value.content],
+            pageDetail: value.total <= ((value.page + 1) * perPage) ? null : data.pageDetail! + 1
+          }));
+        }
       })
-
     ).subscribe();
   }
 
