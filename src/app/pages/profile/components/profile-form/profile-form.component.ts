@@ -35,7 +35,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   profileForm = this.formBuilder.group({
     firstname: ['', [Validators.maxLength(40)]],
     lastname: ['', [Validators.maxLength(40)]],
-    email: ['', [Validators.email]],
+    email: ['', [Validators.required, Validators.email, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')]],
     phonePrefix: [''],
     phone: [''],
     birthdate: [''],
@@ -50,10 +50,16 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     {code:'0424',value:'424'}
   ]);
 
+  public hasFormChanges = signal<boolean>(false);
+
   ngOnInit() {
     this.extractPhoneData();
     this.loadProfileData();
     this.checkEmailRestrictions();
+    
+    this.profileForm.valueChanges.subscribe(() => {
+      this.checkFormChanges();
+    });
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -65,10 +71,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   private loadProfileData() {
     if (this.userData) {
-      // Modificar el formato de la fecha si existe
       let formattedDate = this.userData.birthdate;
       if (formattedDate) {
-        // Asumiendo que la fecha viene en formato YYYY-MM-DD
         const parts = formattedDate.split('-');
         if (parts.length === 3) {
           formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
@@ -76,14 +80,17 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       }
 
       this.profileForm.patchValue({
-        firstname: this.userData.firstname || '',
-        lastname: this.userData.lastname || '',
+        firstname: this.validateMaxLength(this.userData.firstname, 40) || '',
+        lastname: this.validateMaxLength(this.userData.lastname, 40) || '',
         email: this.userData.email || '',
         phonePrefix: this.phonePrefix || '412',
         phone: this.phoneNumber || '',
         birthdate: formattedDate || '',
         gender: this.userData.gender || ''
       });
+
+      this.profileForm.markAsPristine();
+      this.hasFormChanges.set(false);
     }
   }
 
@@ -93,9 +100,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     
     if (email && !this.isGuestEmail) {
       this.profileForm.get('email')?.disable();
+    } else {
+      this.profileForm.get('email')?.enable();
     }
 
-    // Si hay teléfono registrado, deshabilitar los campos de teléfono
     if (this.userData.phone) {
       this.profileForm.get('phonePrefix')?.disable();
       this.profileForm.get('phone')?.disable();
@@ -103,7 +111,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   clearField(fieldName: string) {
-    // No permitir limpiar campos bloqueados
     if ((fieldName === 'email' && !this.isGuestEmail) || 
         (fieldName.includes('phone') && this.userData.phone)) {
       return;
@@ -111,35 +118,33 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     this.profileForm.get(fieldName)?.setValue('');
   }
 
-  allowOnlyLetters(event: KeyboardEvent) {
+  allowOnlyLetters(event: KeyboardEvent, maxLength: number = 40) {
+    const input = event.target as HTMLInputElement;
     const pattern = /[a-zA-Z\s]/;
     const inputChar = String.fromCharCode(event.charCode);
 
-    if (!pattern.test(inputChar)) {
+    if (!pattern.test(inputChar) || input.value.length >= maxLength) {
       event.preventDefault();
     }
   }
 
   formatDate(event: Event): void {
     const input = event.target as HTMLInputElement;
-    let value = input.value.replace(/\D/g, ''); // Elimina todo excepto números
+    let value = input.value.replace(/\D/g, '');
     
     if (value.length > 0) {
-      // Formatea DD
       if (value.length >= 2) {
         const day = parseInt(value.substring(0, 2));
         if (day > 31) value = '31' + value.substring(2);
         value = value.substring(0, 2) + '/' + value.substring(2);
       }
       
-      // Formatea MM
       if (value.length >= 5) {
         const month = parseInt(value.substring(3, 5));
         if (month > 12) value = value.substring(0, 3) + '12' + value.substring(5);
         value = value.substring(0, 5) + '/' + value.substring(5);
       }
       
-      // Limita el año
       if (value.length >= 8) {
         const year = parseInt(value.substring(6));
         const currentYear = new Date().getFullYear();
@@ -149,7 +154,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       }
     }
 
-    // Actualiza el valor en el formulario
     this.profileForm.patchValue({
       birthdate: value
     }, { emitEvent: false });
@@ -157,7 +161,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   onSubmit() {
     if (this.profileForm.valid) {
-      // Convertir la fecha al formato YYYY-MM-DD antes de enviar
       let birthdate = this.profileForm.value.birthdate;
       if (birthdate) {
         const [day, month, year] = birthdate.split('/');
@@ -185,5 +188,56 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         this.phoneNumber = fullPhone.substring(6);
       }
     }
+  }
+
+  private checkFormChanges() {
+    if (!this.userData) return;
+
+    const currentValues = this.profileForm.value;
+    const originalValues = {
+      firstname: this.userData.firstname || '',
+      lastname: this.userData.lastname || '',
+      email: this.userData.email || '',
+      phonePrefix: this.phonePrefix || '412',
+      phone: this.phoneNumber || '',
+      birthdate: this.userData.birthdate ? this.formatDateToDisplay(this.userData.birthdate) : '',
+      gender: this.userData.gender || ''
+    };
+
+    const hasChanges = Object.keys(currentValues).some(key => {
+      return currentValues[key as keyof typeof currentValues] !== originalValues[key as keyof typeof originalValues];
+    });
+
+    this.hasFormChanges.set(hasChanges);
+  }
+
+  private formatDateToDisplay(date: string): string {
+    if (!date) return '';
+    const parts = date.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return date;
+  }
+
+  private validateMaxLength(value: string | null | undefined, maxLength: number): string {
+    if (!value) return '';
+    return value.slice(0, maxLength);
+  }
+
+  // Agregar getter para facilitar la validación en el template
+  get emailControl() {
+    return this.profileForm.get('email');
+  }
+
+  // Agregar método para obtener mensaje de error
+  getEmailErrorMessage(): string {
+    if (this.emailControl?.hasError('required')) {
+      return 'El correo electrónico es requerido';
+    }
+    if (this.emailControl?.hasError('email') || this.emailControl?.hasError('pattern')) {
+      return 'Formato de correo electrónico inválido';
+    }
+    return '';
   }
 }

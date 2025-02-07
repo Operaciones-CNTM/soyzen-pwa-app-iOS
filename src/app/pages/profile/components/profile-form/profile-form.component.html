@@ -10,9 +10,10 @@
         <input 
           type="text" 
           formControlName="firstname"
-          (keypress)="allowOnlyLetters($event)"
+          (keypress)="allowOnlyLetters($event, 40)"
           class="input"
           placeholder="Nombre"
+          maxlength="40"
         >
         <button 
           type="button" 
@@ -31,9 +32,10 @@
         <input 
           type="text" 
           formControlName="lastname"
-          (keypress)="allowOnlyLetters($event)"
+          (keypress)="allowOnlyLetters($event, 40)"
           class="input"
           placeholder="Apellido"
+          maxlength="40"
         >
         <button 
           type="button" 
@@ -86,6 +88,9 @@
           <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
       </div>
+      <div class="error-message" *ngIf="emailControl?.invalid && emailControl?.touched">
+        {{ getEmailErrorMessage() }}
+      </div>
     </div>
 
     <div class="form-group">
@@ -124,7 +129,11 @@
       </div>
     </div>
 
-    <button type="submit" class="submit-button">
+    <button 
+      type="submit" 
+      class="submit-button"
+      [disabled]="!hasFormChanges()"
+    >
       Guardar
     </button>
   </form>

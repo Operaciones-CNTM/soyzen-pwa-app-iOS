@@ -281,3 +281,17 @@ input[type=radio]:checked {
   width: 0px !important;
 
 }
+
+// Agregar estilos para el mensaje de error
+.error-message {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.input-container {
+  .input.ng-invalid.ng-touched {
+    border-color: #f44336;
+  }
+}
