@@ -278,7 +278,10 @@ export class SectionService {
     const isMobile = window.innerWidth <= 768;
     const perPage = isMobile ? 8 : 12;
 
-    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${this.#sectionData().pageDetail ?? 1}&perPage=${perPage}`).pipe(
+    const currentPage = this.#sectionData().pageDetail ?? 1;
+    console.log('Current page:', currentPage);
+
+    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
       tap((value) => {
         console.log('Response API:', value);
         
@@ -292,17 +295,18 @@ export class SectionService {
             sectionDetail: null
           }));
 
-          // Si hay más páginas disponibles
           if (value.content.length < value.total) {
             this.#sectionData.update(data => ({...data, pageDetail: 2}));
           }
         } else {
-          // Cargar más posts
-          this.#sectionData.update(data => ({
-            ...data,
-            postsDetail: [...data.postsDetail, ...value.content],
-            pageDetail: value.total <= ((value.page + 1) * perPage) ? null : data.pageDetail! + 1
-          }));
+          this.#sectionData.update(data => {
+            const totalPostsAfterUpdate = data.postsDetail.length + value.content.length;
+            return {
+              ...data,
+              postsDetail: [...data.postsDetail, ...value.content],
+              pageDetail: totalPostsAfterUpdate < value.total ? data.pageDetail! + 1 : null
+            };
+          });
         }
       })
     ).subscribe();
@@ -342,8 +346,13 @@ export class SectionService {
     }));
   }
 
-  clearPostDetail(){
-    this.#sectionData.update(value=> ({...value, postsDetail:[], pageDetail:null}))
+  clearPostDetail() {
+    this.#sectionData.update(value => ({
+      ...value, 
+      postsDetail: [], 
+      pageDetail: null,
+      total: 0
+    }));
   }
   getPost2(id:string){
     const encodedId = encodeURIComponent(id);
