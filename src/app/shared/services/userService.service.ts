@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { User, UserRequest } from '../interfaces/user-request.interface';
+import { User, UserAuth, UserRequest } from '../interfaces/user-request.interface';
 import { Observable, map, pipe, tap } from 'rxjs';
 
 @Injectable({
@@ -13,14 +13,17 @@ export class UserServiceService {
   private urlApi = environment.apiUrl;
 
 
-  getUsersById(  id: number): Observable<User>{
-    return this.http.get<UserRequest>(`${this.urlApi}/users/${id}`)
-    .pipe(
-      map(response => response.data),
-      tap(console.log),
-    )
+  getUsersById(  id: number): Observable<UserAuth>{
+    return this.http.get<UserAuth>(`${this.urlApi}/users/${id}`)
   }
 
+  updateUser(id: number, userData: Partial<UserAuth>): Observable<UserAuth> {
+    return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, userData)
+      .pipe(
+        map(response => response),
+        tap(response => console.log('Usuario actualizado:', response))
+      );
+  }
   
   getTryandBuy(): Observable<User>{
     return this.http.get<UserRequest>(`${this.urlApi}/config-global/try-and-buy`)
