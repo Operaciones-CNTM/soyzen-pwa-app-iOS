@@ -1,4 +1,4 @@
-import { Component, Input, OnChanges, OnInit, SimpleChanges, inject, signal } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -8,6 +8,8 @@ import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { UserAuth } from '@shared/interfaces/user-request.interface';
 import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
+import { UserServiceService } from '@shared/services/userService.service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-profile-form',
@@ -27,19 +29,21 @@ import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
 })
 export class ProfileFormComponent implements OnInit, OnChanges {
   @Input() userData!: UserAuth;
-  
+  @Output() loadProfile = new EventEmitter<void>();
   private formBuilder = inject(FormBuilder);
   private phonePrefix: string = '';
   private phoneNumber: string = '';
+  private userService = inject(UserServiceService);
+  private snackBar = inject(MatSnackBar);
 
   profileForm = this.formBuilder.group({
-    firstname: ['', [Validators.maxLength(40)]],
-    lastname: ['', [Validators.maxLength(40)]],
+    firstname: ['', [Validators.maxLength(40), Validators.required]],
+    lastname: ['', [Validators.maxLength(40), Validators.required]],
     email: ['', [Validators.required, Validators.email, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')]],
-    phonePrefix: [''],
-    phone: [''],
-    birthdate: [''],
-    gender: ['']
+    phonePrefix: ['', [Validators.required]],
+    phone: ['', [Validators.required]],
+    birthdate: ['', [Validators.required]],
+    gender: ['', [Validators.required]]
   });
 
   isGuestEmail = false;
@@ -53,45 +57,57 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   public hasFormChanges = signal<boolean>(false);
 
   ngOnInit() {
-    this.extractPhoneData();
-    this.loadProfileData();
-    this.checkEmailRestrictions();
-    
     this.profileForm.valueChanges.subscribe(() => {
       this.checkFormChanges();
     });
   }
 
   ngOnChanges(changes: SimpleChanges) {
-    if (changes['userData'] && this.userData) {
+    if (changes['userData']?.currentValue) {
+      console.log('userData changed:', this.userData);
       this.loadProfileData();
-      this.checkEmailRestrictions();
     }
   }
 
   private loadProfileData() {
-    if (this.userData) {
-      let formattedDate = this.userData.birthdate;
-      if (formattedDate) {
-        const parts = formattedDate.split('-');
-        if (parts.length === 3) {
-          formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
-        }
+    if (!this.userData) return;
+
+    // Extraemos los datos del teléfono
+    this.extractPhoneData();
+
+    // Formateamos la fecha
+    let formattedDate = '';
+    if (this.userData.birthdate) {
+      // Extraemos solo la parte de la fecha (YYYY-MM-DD)
+      const dateOnly = this.userData.birthdate.split('T')[0];
+      const parts = dateOnly.split('-');
+      if (parts.length === 3) {
+        formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
       }
-
-      this.profileForm.patchValue({
-        firstname: this.validateMaxLength(this.userData.firstname, 40) || '',
-        lastname: this.validateMaxLength(this.userData.lastname, 40) || '',
-        email: this.userData.email || '',
-        phonePrefix: this.phonePrefix || '412',
-        phone: this.phoneNumber || '',
-        birthdate: formattedDate || '',
-        gender: this.userData.gender || ''
-      });
-
-      this.profileForm.markAsPristine();
-      this.hasFormChanges.set(false);
     }
+
+    // Actualizamos el formulario con todos los valores
+    this.profileForm.patchValue({
+      firstname: this.validateMaxLength(this.userData.firstname, 40) || '',
+      lastname: this.validateMaxLength(this.userData.lastname, 40) || '',
+      email: this.userData.email || '',
+      phonePrefix: this.phonePrefix || '412',
+      phone: this.phoneNumber || '',
+      birthdate: formattedDate,
+      gender: this.userData.gender || ''
+    }, { emitEvent: false });
+
+    // Aplicamos las restricciones después de cargar los datos
+    this.checkEmailRestrictions();
+    
+    // Reseteamos el estado del formulario
+    this.profileForm.markAsPristine();
+    this.hasFormChanges.set(false);
+
+    // Forzamos la detección de cambios
+    setTimeout(() => {
+      this.checkFormChanges();
+    });
   }
 
   private checkEmailRestrictions() {
@@ -159,33 +175,69 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     }, { emitEvent: false });
   }
 
-  onSubmit() {
+  async onSubmit() {
     if (this.profileForm.valid) {
-      let birthdate = this.profileForm.value.birthdate;
-      if (birthdate) {
-        const [day, month, year] = birthdate.split('/');
-        birthdate = `${year}-${month}-${day}`;
+      try {
+        let birthdate = this.profileForm.value.birthdate ?? '';
+        if (birthdate) {
+          const [day, month, year] = birthdate.split('/');
+          birthdate = `${year}-${month}-${day}`;
+        }
+
+        const updateData: Partial<UserAuth> = {
+          ...this.userData,
+          firstname: this.profileForm.value.firstname || '',
+          lastname: this.profileForm.value.lastname || '',
+          email: this.profileForm.value.email || this.userData.email,
+          birthdate: birthdate,
+          gender: this.profileForm.value.gender || '',
+          phone: this.profileForm.value.phonePrefix && this.profileForm.value.phone ? 
+            `58${this.profileForm.value.phonePrefix}${this.profileForm.value.phone}` : 
+            this.userData.phone
+        };
+
+        const response = await this.userService.updateUser(this.userData.id, updateData).toPromise();
+        
+        if (response) {
+          this.snackBar.open('Perfil actualizado exitosamente', 'Cerrar', {
+            duration: 3000,
+            horizontalPosition: 'center',
+            verticalPosition: 'top',
+          });
+          
+          // Actualizar el formulario con los nuevos datos
+          this.userData = response;
+          this.loadProfile.emit();
+          this.hasFormChanges.set(false);
+        }
+      } catch (error) {
+        console.error('Error al actualizar el perfil:', error);
+        this.snackBar.open('Error al actualizar el perfil', 'Cerrar', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'top',
+        });
       }
-
-      const updateData = {
-        ...this.profileForm.value,
-        birthdate,
-        phone: this.profileForm.value.phonePrefix && this.profileForm.value.phone ? 
-          `58${this.profileForm.value.phonePrefix}${this.profileForm.value.phone}` : 
-          this.userData.phone
-      };
-
-      console.log('Datos a actualizar:', updateData);
-      // TODO: Implementar llamada al servicio de actualización
     }
   }
 
   private extractPhoneData() {
     if (this.userData?.phone) {
       const fullPhone = this.userData.phone;
-      if (fullPhone.length >= 4) {
-        this.phonePrefix = fullPhone.substring(2, 6);
-        this.phoneNumber = fullPhone.substring(6);
+      // Eliminamos el prefijo del país (58) si existe
+      const phoneWithoutCountry = fullPhone.startsWith('58') ? fullPhone.substring(2) : fullPhone;
+      
+      if (phoneWithoutCountry.length >= 4) {
+        // Extraemos los primeros 3 dígitos para el prefijo
+        this.phonePrefix = phoneWithoutCountry.substring(0, 3);
+        // El resto es el número de teléfono
+        this.phoneNumber = phoneWithoutCountry.substring(3);
+        
+        console.log('Phone data extracted:', {
+          original: fullPhone,
+          prefix: this.phonePrefix,
+          number: this.phoneNumber
+        });
       }
     }
   }
@@ -213,7 +265,9 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   private formatDateToDisplay(date: string): string {
     if (!date) return '';
-    const parts = date.split('-');
+    // Extraemos solo la parte de la fecha (YYYY-MM-DD)
+    const dateOnly = date.split('T')[0];
+    const parts = dateOnly.split('-');
     if (parts.length === 3) {
       return `${parts[2]}/${parts[1]}/${parts[0]}`;
     }

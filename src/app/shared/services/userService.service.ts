@@ -15,12 +15,15 @@ export class UserServiceService {
 
   getUsersById(  id: number): Observable<UserAuth>{
     return this.http.get<UserAuth>(`${this.urlApi}/users/${id}`)
-    .pipe(
-      map(response => response),
-      tap(console.log),
-    )
   }
 
+  updateUser(id: number, userData: Partial<UserAuth>): Observable<UserAuth> {
+    return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, userData)
+      .pipe(
+        map(response => response),
+        tap(response => console.log('Usuario actualizado:', response))
+      );
+  }
   
   getTryandBuy(): Observable<User>{
     return this.http.get<UserRequest>(`${this.urlApi}/config-global/try-and-buy`)
