@@ -38,6 +38,7 @@ export class AppComponent {
     const smartphone = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/smartphone-device.svg');
     const checkCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/check-circled-outline.svg');
     const cancelCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel-circle.svg');
+    const deleteCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/delete-circled-outline.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -55,6 +56,7 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-smartphone', smartphone);
     this.matIconRegistry.addSvgIcon('my-check-circle', checkCircle);
     this.matIconRegistry.addSvgIcon('my-cancel-circle', cancelCircle);
+    this.matIconRegistry.addSvgIcon('my-delete-circle', deleteCircle);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');

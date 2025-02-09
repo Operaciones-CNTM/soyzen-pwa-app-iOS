@@ -1,0 +1,297 @@
+.profile-form-container {
+  width: 100%;
+  border-radius: 40px 40px 0px 0px;
+  background: var(--LightGrey, #EDEEF1);
+  padding-bottom: 40px;
+  padding-top: 40px;
+  position: relative;
+}
+
+.form-header {
+  background-color: #005245;
+  padding: 6px 24px;
+  border-radius: 8px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  margin: -20px auto 32px;
+
+  h2 {
+    color: #FFF;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Noto Sans";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: normal;
+    letter-spacing: 0.14px;
+    margin: 0;
+    white-space: nowrap;
+  }
+}
+
+.form-content {
+  padding: 0 32px 32px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.form-group {
+  margin-bottom: 32px;
+
+  label {
+    display: block;
+    color: #686D76;
+    font-size: 14px;
+    font-weight: 400;
+    margin-bottom: 8px;
+  }
+}
+
+.input-container {
+  position: relative;
+  width: 100%;
+
+  .input-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #686D76;
+    font-size: 18px;
+  }
+
+  .input {
+    padding-right: 40px;
+  }
+}
+
+.input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #E8E8E8;
+  border-radius: 8px;
+  color: var(--BrunswickGreen-SZ, #2A5449);
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: normal;
+  background: #FFFFFF;
+
+  &::placeholder {
+    color: #A0A3BD;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #005245;
+  }
+
+  &:disabled {
+    background: #F8F8F8;
+    color: #686D76;
+  }
+}
+
+.clear-button {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+
+  mat-icon {
+    color: #686D76;
+    font-size: 18px;
+  }
+}
+
+.gender-group {
+  display: flex;
+  gap: 24px;
+
+  ::ng-deep .mat-mdc-radio-button {
+    height: 24px;
+    
+    .mdc-form-field {
+      color: #1C1C28;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      height: 100%;
+    }
+
+    .mdc-radio {
+      padding: 0;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      
+      .mdc-radio__background {
+        border-color: #686D76;
+        width: 20px;
+        height: 20px;
+        background-color: transparent;
+      }
+
+      .mdc-radio__outer-circle {
+        border-width: 2px;
+      }
+
+      .mdc-radio__inner-circle {
+        width: 20px;
+        height: 20px;
+      }
+    }
+
+    &.mat-mdc-radio-checked {
+      .mdc-form-field {
+        color: var(--BrunswickGreen-SZ, #2A5449);
+        font-weight: 700;
+      }
+
+      .mdc-radio__background {
+        border-color: var(--BrunswickGreen-SZ, #2A5449);
+      }
+      
+      .mdc-radio__inner-circle {
+        background-color: var(--BrunswickGreen-SZ, #2A5449);
+        transform: scale(.5);
+      }
+    }
+  }
+}
+
+.phone-container {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+
+  ::ng-deep mat-form-field {
+    width: 120px;
+    margin-top: 0;
+
+    .mat-mdc-text-field-wrapper {
+      background-color: transparent;
+      padding: 0;
+    }
+
+    .mat-mdc-form-field-flex {
+      border: 1px solid #E8E8E8;
+      border-radius: 8px;
+      height: 50px;
+      padding: 12px;
+      background: #FFFFFF;
+      align-items: center;
+    }
+
+    .mdc-line-ripple {
+      display: none;
+    }
+
+    .mat-mdc-form-field-infix {
+      padding: 0;
+      border-top: none;
+      min-height: unset;
+    }
+
+    .mat-mdc-select-value {
+      color: var(--BrunswickGreen-SZ, #2A5449);
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+    }
+
+    .mat-mdc-select-arrow-wrapper {
+      transform: translateY(0);
+    }
+
+    .mat-mdc-select-arrow {
+      color: #686D76;
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+      display: none;
+    }
+
+    &.mat-focused {
+      .mat-mdc-form-field-flex {
+        border-color: #005245;
+      }
+    }
+  }
+
+  .input-container {
+    flex: 1;
+  }
+}
+
+.submit-button {
+  width: 100%;
+  padding: 16px;
+  background-color: #005245;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: 32px;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background-color: darken(#005245, 5%);
+  }
+
+  &:disabled {
+    background-color: #E8E8E8;
+    color: #686D76;
+    cursor: not-allowed;
+  }
+}
+.input, .input-rounded {
+
+  outline: none;
+}
+.mat-mdc-radio-button.mat-accent {
+
+  --mdc-radio-selected-icon-color: #2A5449;
+}
+
+.mdc-radio__outer-circle {
+
+  width: 20px !important;
+  height: 20px !important;
+
+}
+.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
+
+  width: 20px;
+  height: 20px;
+}
+
+input[type=radio]:checked {
+  width: 0px !important;
+
+}
+
+// Agregar estilos para el mensaje de error
+.error-message {
+  color: #f44336;
+  font-size: 12px;
+  margin-top: 4px;
+  min-height: 16px;
+}
+
+.input-container {
+  .input.ng-invalid.ng-touched {
+    border-color: #f44336;
+  }
+}
