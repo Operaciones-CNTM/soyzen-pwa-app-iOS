@@ -1,6 +1,6 @@
 
 export interface UserRequest {
-  data:    User;
+  data:    UserAuth;
   support: Support;
 }
 
@@ -34,6 +34,8 @@ export interface UserAuth {
   programSlug: string;
   firstname:string;
   lastname:string;
+  birthdate:string;
+  gender:string;
 }
 
 export interface Tier {
