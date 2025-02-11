@@ -228,10 +228,11 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       const phoneWithoutCountry = fullPhone.startsWith('58') ? fullPhone.substring(2) : fullPhone;
       
       if (phoneWithoutCountry.length >= 4) {
+        const phoneWithoutCountryAndPrefix = fullPhone.startsWith('0') ? fullPhone.substring(1) : fullPhone;
         // Extraemos los primeros 3 dígitos para el prefijo
-        this.phonePrefix = phoneWithoutCountry.substring(0, 3);
+        this.phonePrefix = phoneWithoutCountryAndPrefix.substring(0, 3);
         // El resto es el número de teléfono
-        this.phoneNumber = phoneWithoutCountry.substring(3);
+        this.phoneNumber = phoneWithoutCountryAndPrefix.substring(3);
         
         console.log('Phone data extracted:', {
           original: fullPhone,
