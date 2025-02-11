@@ -125,6 +125,12 @@
       display: flex;
       align-items: center;
       height: 100%;
+
+      &:hover {
+        .mdc-radio__background {
+          border-color: var(--BrunswickGreen-SZ, #2A5449) !important;
+        }
+      }
     }
 
     .mdc-radio {
@@ -133,20 +139,36 @@
       display: flex;
       align-items: center;
       
+      &:hover {
+        .mdc-radio__background {
+          border-color: var(--BrunswickGreen-SZ, #2A5449);
+        }
+      }
+      
       .mdc-radio__background {
         border-color: #686D76;
         width: 20px;
         height: 20px;
         background-color: transparent;
+        transition: border-color 0.3s ease;
       }
 
       .mdc-radio__outer-circle {
         border-width: 2px;
+        min-width: 20px;
       }
 
       .mdc-radio__inner-circle {
         width: 20px;
         height: 20px;
+        min-width: 20px !important;
+        min-height: 20px !important;
+      }
+    }
+
+    &:hover {
+      .mdc-radio__background {
+        border-color: var(--BrunswickGreen-SZ, #2A5449);
       }
     }
 
@@ -261,20 +283,30 @@
   outline: none;
 }
 .mat-mdc-radio-button.mat-accent {
-
   --mdc-radio-selected-icon-color: #2A5449;
+  --mdc-radio-selected-hover-icon-color: #2A5449;
+  --mdc-radio-unselected-hover-icon-color: #2A5449;
+  --mdc-radio-unselected-icon-color: #686D76;
+  --mdc-radio-selected-focus-icon-color: #2A5449;
+  --mdc-radio-unselected-focus-icon-color: #2A5449;
+  --mdc-radio-selected-pressed-icon-color: #2A5449;
+  --mdc-radio-unselected-pressed-icon-color: #2A5449;
+  --mat-radio-checked-ripple-color: #2A5449;
 }
 
 .mdc-radio__outer-circle {
 
   width: 20px !important;
   height: 20px !important;
-
+  min-width: 20px !important;
+  min-height: 20px !important;
 }
 .mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
 
   width: 20px;
   height: 20px;
+  min-width: 20px !important;
+  min-height: 20px !important;
 }
 
 input[type=radio]:checked {

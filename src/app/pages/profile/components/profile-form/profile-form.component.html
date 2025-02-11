@@ -59,6 +59,14 @@
           [maxlength]="10"
           (input)="formatDate($event)"
         >
+        <button 
+          type="button" 
+          class="clear-button" 
+          *ngIf="profileForm.get('birthdate')?.value"
+          (click)="clearField('birthdate')"
+        >
+          <mat-icon svgIcon="my-delete-circle"></mat-icon>
+        </button>
       </div>
     </div>
 

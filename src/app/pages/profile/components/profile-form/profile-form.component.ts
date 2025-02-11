@@ -37,13 +37,13 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private snackBar = inject(MatSnackBar);
 
   profileForm = this.formBuilder.group({
-    firstname: ['', [Validators.maxLength(40), Validators.required]],
-    lastname: ['', [Validators.maxLength(40), Validators.required]],
-    email: ['', [Validators.required, Validators.email, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')]],
-    phonePrefix: ['', [Validators.required]],
-    phone: ['', [Validators.required]],
-    birthdate: ['', [Validators.required]],
-    gender: ['', [Validators.required]]
+    firstname: ['', [Validators.maxLength(40)]],
+    lastname: ['', [Validators.maxLength(40)]],
+    email: ['', [Validators.email, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')]],
+    phonePrefix: [''],
+    phone: [''],
+    birthdate: [''],
+    gender: ['']
   });
 
   isGuestEmail = false;
