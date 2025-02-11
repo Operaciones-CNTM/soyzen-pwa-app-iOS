@@ -185,7 +185,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         }
 
         const updateData: Partial<UserAuth> = {
-          ...this.userData,
+          
           firstname: this.profileForm.value.firstname || '',
           lastname: this.profileForm.value.lastname || '',
           email: this.profileForm.value.email || this.userData.email,
