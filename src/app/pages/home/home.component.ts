@@ -107,7 +107,7 @@ export default class HomeComponent implements AfterViewInit {
   category:string = '';
   clickco=0
   postsForTwoColumns:any=[]
-  taboolaScriptLoaded = true;
+  taboolaScriptLoaded = false;
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
 //console.log('entramos')
