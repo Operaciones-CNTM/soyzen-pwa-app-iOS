@@ -279,7 +279,7 @@ ngOnchanges(){
   }
 
   showInput(){
-    return !this.routeActual().includes('section') && !this.routeActual().includes('programa')
+    return !this.routeActual().includes('section') && !this.routeActual().includes('programa')&& !this.routeActual().includes('profile')
   }
 
   openNotify(){

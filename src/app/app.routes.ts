@@ -170,6 +170,10 @@ export const routes: Routes = [
         path:'landings/2025/test-amor',
         loadComponent: () => import('./pages/typeform/typeform.component')
       },
+      {
+        path:'profile',
+        loadComponent: () => import('./pages/profile/profile.component')
+      },
     ]
   },
   {

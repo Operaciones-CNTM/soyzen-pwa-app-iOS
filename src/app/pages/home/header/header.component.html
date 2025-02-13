@@ -109,10 +109,10 @@
               <span class="text-[12px] font-normal leading-[16.34px] text-[#9FA4AE]" >{{email()}}</span>
             </div>
             <mat-divider />
-            <!-- <button mat-menu-item>
+            <button mat-menu-item [routerLink]="['/profile']">
               <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
-            </button> -->
+            </button>
             <!-- <button mat-menu-item>
               <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
@@ -172,6 +172,10 @@
                   </div>
                 }
               </div>
+              <!-- <button mat-menu-item [routerLink]="['/profile']">
+                <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
+                <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
+              </button> -->
             </mat-menu>
           </button>
 
@@ -230,6 +234,10 @@
               <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
             </button> -->
+            <button mat-menu-item [routerLink]="['/profile']">
+              <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
+              <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
+            </button>
             <button mat-menu-item (click)="openAlertSubscribe()">
               <mat-icon class="material-symbols-rounded font-light" >check_circle</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Manejar Suscripción </span>
