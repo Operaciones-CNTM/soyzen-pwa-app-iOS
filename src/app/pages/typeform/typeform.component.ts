@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, inject, Renderer2 } from '@angular/core';
+import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 
 @Component({
   selector: 'app-typeform',
@@ -9,7 +9,6 @@ import { AfterViewInit, Component, CUSTOM_ELEMENTS_SCHEMA, inject, Renderer2 } f
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
 export default class TypeformComponent implements AfterViewInit  {
-  private renderer = inject(Renderer2);
   ngAfterViewInit(): void {
     this.loadTypeform();
   }

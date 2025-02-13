@@ -68,7 +68,7 @@
               <mat-icon class="material-symbols-rounded font-light" >close</mat-icon>
             </button>
           </div>
-  
+
           <div class="body-filter grid-content-scroll">
             @for (item of listSearch(); track $index) {
               <div class="item-result" (click)="openPost(item)">
@@ -149,6 +149,7 @@
       >
         <swiper-slide>
           <mat-chip-listbox>
+              <!--Filtrado de posts-->
             @for (filter_option of sectionData().subcategoriesDetail; track
             $index) {
 
@@ -218,24 +219,16 @@
       </div>
     </div>
     } }
-      <div *ngIf="sectionData().postsDetail.length > 0"  class="sm:w-[90%] m-auto grid py-9 px-3">
-        <div
-          class="content-list-cards"
-          *ngIf="showLoadMoreButton2"
-        >
-        
-          @for (item of postsForTwoColumns; track $index) {
+    <!--paginacion-->
+    <div *ngIf="sectionData().postsDetail.length > 0" class="sm:w-[90%] m-auto grid py-9 px-3">
+      <div class="content-list-cards">
+        @for (item of sectionData().postsDetail; track $index) {
           <app-card
             [setPosts]="sectionData().postsDetail!"
             [index]="$index"
             isList="true"
             [titleSection]="sectionData().nameSection"
-            [textColor]="
-              sectionData().sectionDetail?.color == '' ||
-              !sectionData().sectionDetail?.color
-                ? '#373A40'
-                : sectionData().sectionDetail?.color
-            "
+            [textColor]="sectionData().sectionDetail?.color || '#373A40'"
             *ngIf="item.postType?.name != 'blog'"
             [setPost]="item"
             [slug]="item.slug"
@@ -254,26 +247,18 @@
             [setPost]="item"
             [type]="item.postType ? item.postType.name! : ''"
           />
-          }
-        </div>
-        <div
-          class="grid place-content-center p-4"
-          *ngIf="isShow"
-        >
-          <button
-            class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8"
-            (click)="loadpaginate()"
-          >
-            Cargar Más Meditaciones
-          </button>
-        </div>
-<!--         
-      <div class="grid place-content-center p-4" *ngIf="isShow" >
-        <button class="btn-border-green !text-[16px] !font-bold  !px-10 !py-3" (click)="loadpaginate()">
-          Cargar Más Meditaciones2
-        </button>
-      </div>  -->
+        }
       </div>
+      
+      <!-- Ver más button -->
+      <div class="grid place-content-center p-4" *ngIf="showLoadMoreButton2">
+        <button 
+          class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8" 
+          (click)="loadpaginate()">
+          Ver más
+        </button>
+      </div>
+    </div>
     </ng-container>
   </div> <!--LLEGA HASTA AQUI-->
   <!-- <div class="grid place-content-center p-4" *ngIf="showLoadMoreButton">

@@ -27,6 +27,7 @@ export interface SectionServiceData {
   nameSection: string | null;
   iconSection: string | null;
   colorSection: string | null;
+  total: number;
 }
 
 
@@ -59,6 +60,7 @@ export class SectionService {
     pageDetail: null,
     posts: [],
     page: null,
+    total: 0,
     nameSection:'',
     iconSection:'',
     colorSection:'',
@@ -121,37 +123,46 @@ export class SectionService {
     ).subscribe();
   }
 
-  filterSections(id:any, idSub:any = null){
-    this.getSubCategories2(id)
-    this.http.get<any>(`${this.urlApi}/sections/filter-by-category?category=${id}${idSub ? `&subcategory=${idSub}&page=${this.#sectionData().page ?? 1}&limit=20` : '' }`).pipe(
-      tap(
-        value => {
-          if(idSub){
-            !this.#sectionData().page && this.#sectionData.update(data=> ({...data,page: 1}))
+  filterSections(id:any, idSub:any = null) {
+    this.getSubCategories2(id);
+    
+    const isMobile = window.innerWidth <= 768;
+    const perPage = isMobile ? 8 : 12;
+    
+    const url = idSub ? 
+      `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${perPage}` :
+      `${this.urlApi}/sections/filter-by-category?category=${id}`;
 
-            this.#sectionData.update(
-              data=> (
-              
-                {
-                ...data,
-                sections: [],
-                posts: this.#sectionData().page &&  this.#sectionData().page != 1 ?
-                [...this.#sectionData().posts, ...value.posts] : value.posts,
-                page:this.#sectionData().page ?? 1}
-              ))
-
-            if(value.totalRecordsCount > (this.#sectionData().page! * 2)){
-              this.#sectionData.update(data=> ({...data,page: this.#sectionData().page! + 1}))
-            }else{
-              this.#sectionData.update(data=> ({...data,page: null}))
-            }
-
-          }else{
-            this.#sectionData.update(data=> ({...data, sections: value.sections, posts:[], page: null}))
-
+    this.http.get<any>(url).pipe(
+      tap(value => {
+        if(idSub) {
+          if(!this.#sectionData().page || this.#sectionData().page === 1) {
+            this.#sectionData.update(data => ({
+              ...data, 
+              page: 1,
+              posts: value.content,
+              total: value.total,
+              sections: []
+            }));
+            this.#sectionData.update(data => ({...data, page: 2}));
+          } else {
+            this.#sectionData.update(data => ({
+              ...data,
+              posts: [...data.posts, ...value.content],
+              page: data.page! + 1,
+              sections: []
+            }));
           }
+        } else {
+          this.#sectionData.update(data => ({
+            ...data,
+            sections: value.sections,
+            posts: [],
+            page: 1,
+            total: 0
+          }));
         }
-      )
+      })
     ).subscribe();
   }
 
@@ -263,30 +274,41 @@ export class SectionService {
     );
   }
 
-  getPostDetail(id:any){
-    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${this.#sectionData().pageDetail ?? 1}&perPage=20`).pipe(
-      tap((value)=>{
+  getPostDetail(id: any) {
+    const isMobile = window.innerWidth <= 768;
+    const perPage = isMobile ? 8 : 12;
 
-        !this.#sectionData().pageDetail && this.#sectionData.update(data=> ({...data,pageDetail: 1}))
-            let filter = value.content;
-            // filter = filter.flat()
-            this.#sectionData.update(
-              data=> ({
-                ...data,
-                sectionDetail: null,
-                postsDetail: this.#sectionData().pageDetail &&  this.#sectionData().pageDetail != 1 ?
-                [...this.#sectionData().postsDetail, ...filter] : filter,
-                pageDetail:this.#sectionData().pageDetail ?? 1}
-              ))
+    const currentPage = this.#sectionData().pageDetail ?? 1;
+    console.log('Current page:', currentPage);
 
-            if(value.total > (this.#sectionData().pageDetail! * 10)){
-              this.#sectionData.update(data=> ({...data,pageDetail: this.#sectionData().pageDetail! + 1}))
-            }else{
-              this.#sectionData.update(data=> ({...data,pageDetail: null}))
-            }
+    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
+      tap((value) => {
+        console.log('Response API:', value);
+        
+        if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
+          // Primera carga
+          this.#sectionData.update(data => ({
+            ...data,
+            pageDetail: 1,
+            postsDetail: value.content,
+            total: value.total,
+            sectionDetail: null
+          }));
 
+          if (value.content.length < value.total) {
+            this.#sectionData.update(data => ({...data, pageDetail: 2}));
+          }
+        } else {
+          this.#sectionData.update(data => {
+            const totalPostsAfterUpdate = data.postsDetail.length + value.content.length;
+            return {
+              ...data,
+              postsDetail: [...data.postsDetail, ...value.content],
+              pageDetail: totalPostsAfterUpdate < value.total ? data.pageDetail! + 1 : null
+            };
+          });
+        }
       })
-
     ).subscribe();
   }
 
@@ -315,11 +337,22 @@ export class SectionService {
   }
 
   clearPosts(){
-    this.#sectionData.update(value=> ({...value, posts:[], page:null}))
+    this.#sectionData.update(value=> ({
+      ...value, 
+      posts: [], 
+      page: 1,
+      total: 0,
+      sections: []
+    }));
   }
 
-  clearPostDetail(){
-    this.#sectionData.update(value=> ({...value, postsDetail:[], pageDetail:null}))
+  clearPostDetail() {
+    this.#sectionData.update(value => ({
+      ...value, 
+      postsDetail: [], 
+      pageDetail: null,
+      total: 0
+    }));
   }
   getPost2(id:string){
     const encodedId = encodeURIComponent(id);

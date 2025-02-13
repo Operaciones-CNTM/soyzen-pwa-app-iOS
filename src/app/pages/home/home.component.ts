@@ -106,7 +106,6 @@ export default class HomeComponent implements AfterViewInit {
   title:string = '';
   category:string = '';
   clickco=0
-  public showLoadMoreButton: boolean = false;
   postsForTwoColumns:any=[]
   taboolaScriptLoaded = false;
   constructor(private cdr: ChangeDetectorRef){
@@ -207,12 +206,6 @@ export default class HomeComponent implements AfterViewInit {
 
 
 
-    if (this.isMobile) {
-      this.showLoadMoreButton = rowCount > 4;
-    }else{
-      this.showLoadMoreButton = rowCount > 2;
-    }
-
     if(posts.posts.length>20 || ( posts.posts.length < 20 && !posts.page && posts.posts.length > this.postsForTwoColumns.length && this.clickco==1) &&  (posts.page! >2 ||  !posts.page   )  ){
       // //console.log('entramos')
       this.postsForTwoColumns=[]
@@ -232,7 +225,16 @@ export default class HomeComponent implements AfterViewInit {
 
 
   ngAfterViewInit(): void {
-    const swiperElement = this.swiperRef?.nativeElement as HTMLElement;
+    const swiperEl = this.swiperRef?.nativeElement;
+    if (swiperEl) {
+      Object.assign(swiperEl, {
+        injectStyles: [
+          `.swiper-wrapper { display: flex; }`
+        ],
+      });
+      swiperEl.initialize();
+    }
+
     this.inputSubject.pipe(debounceTime(500)).subscribe((e:any) => {
       this.searchInvestigator(e)
     });
@@ -240,20 +242,24 @@ export default class HomeComponent implements AfterViewInit {
     //console.log('entramos 232')
   }
   scrollToChip(elementId: string, isCategory: boolean = false) {
-    // setTimeout(() => {
+    setTimeout(() => {
       const selectedChip = document.getElementById(elementId);
-      // if (selectedChip) {
-        // const parentElement = selectedChip.parentElement;
-        // if (parentElement) {
-        //   if (isCategory) {
-            // this.swiperRef?.nativeElement?.slidePrev();
-            this.swiperRef?.nativeElement?.slideTo(0, 500); // Scroll to the first slide
-        //   } else {
-        //     selectedChip.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
-        //   }
-        // }
-      // }
-    // }, 0);
+      if (selectedChip) {
+        if (isCategory) {
+          // Para Swiper en Angular 17
+          const swiperEl = this.swiperRef?.nativeElement;
+          if (swiperEl) {
+            swiperEl.swiper.slideTo(0);
+          }
+        } else {
+          selectedChip.scrollIntoView({ 
+            behavior: 'smooth', 
+            block: 'nearest', 
+            inline: 'start' 
+          });
+        }
+      }
+    }, 0);
   }
 
   searchInvestigator(data:any) {
@@ -303,16 +309,25 @@ export default class HomeComponent implements AfterViewInit {
 
   selectSubCategory(id:number | null){
     this.sectionService.setIdSubCategoryHomeFilter(id);
-    this.sectionService.clearPosts()
-    id ?  this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter,id) : this.sectionService.getSections();
-    this.scrollToChip('chip-category-' + this.sectionData().idCategoryHomeFilter,true);
+    this.sectionService.clearPosts();
+    if (id) {
+      this.sectionService.filterSections(
+        this.sectionData().idCategoryHomeFilter,
+        id
+      );
+    } else {
+      this.sectionService.getSections();
+    }
+    this.scrollToChip('chip-category-' + this.sectionData().idCategoryHomeFilter, true);
   }
 
-  loadpaginate(clickt?: any){
-    this.clickco=1
-    this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter,this.sectionData().idSubCategoryHomeFilter);
-    const post=this.sectionData()
-
+  loadpaginate() {
+    if (this.sectionData().idSubCategoryHomeFilter) {
+      this.sectionService.filterSections(
+        this.sectionData().idCategoryHomeFilter,
+        this.sectionData().idSubCategoryHomeFilter
+      );
+    }
   }
 
   removeFilter(){
@@ -386,12 +401,6 @@ export default class HomeComponent implements AfterViewInit {
   }
   close(){
     this.dialog.closeAll()
-  }
-
-  get showLoadMoreButton2() {
-    // Llama a calculateRows() para determinar si mostrar el botón de carga
-    this.calculateRows();
-    return true;
   }
 
   closeFilterModal(){
@@ -498,5 +507,13 @@ export default class HomeComponent implements AfterViewInit {
     {window.performance.mark('tbl_ic');}
     `;
     this.renderer.appendChild(document.head, script);
+  }
+
+  get showLoadMoreButton() {
+    const posts = this.sectionData().posts;
+    const total = this.sectionData().total;
+    
+    // Mostrar botón mientras no hayamos cargado todos los posts
+    return posts.length > 0 && posts.length < total;
   }
 }
