@@ -1,0 +1,14 @@
+<div class="fullscreen-dialog">
+  <div class="dialog-content">
+    <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+    <h2 class="motivation-quote">"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."</h2>
+
+    <button class="close-preview" (click)="closeAndNavigate()">
+      <mat-icon svgIcon="my-cancelClosito"></mat-icon>
+    </button>
+    <button id="share" class="share-btn" (click)="dialogRef.close(); onShare.emit()">
+      Compartir
+      <mat-icon svgIcon="my-share-android"></mat-icon>
+    </button>
+  </div>
+</div> 

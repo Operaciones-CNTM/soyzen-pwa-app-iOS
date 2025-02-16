@@ -3,6 +3,7 @@ import { LandingComponent } from './pages/landing/landing.component';
 import { authGuard, unauthGuard } from '@shared/guards/auth.guard';
 import { PhoneNumberComponent } from './pages/phone-number/phone-number.component';
 import { PlayerComponent } from './pages/player/player.component';
+import { BannerComponent } from './pages/home/banner/banner.component';
 
 export const routes: Routes = [
 
@@ -175,6 +176,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile.component')
       },
     ]
+  },
+  {
+    path: 'motivacion-diaria',
+    component: BannerComponent
   },
   {
     path: ':encodedPhoneNumber',
