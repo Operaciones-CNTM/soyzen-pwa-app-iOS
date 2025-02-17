@@ -1,0 +1,19 @@
+<div class="share-dialog">
+  <div class="dialog-header">
+    <h2>Compartir</h2>
+    <button class="close-button" (click)="dialogRef.close()">
+      <mat-icon svgIcon="my-cancelClose"></mat-icon>
+    </button>
+  </div>
+  <p class="subtitle">Comparte tu Motivación Diaria y llena de inspiración a tus amigos.</p>
+  <div class="link-container">
+    <div class="input-wrapper">
+      <mat-icon svgIcon="my-link"></mat-icon>
+      <input type="text" [value]="shareUrl" readonly class="share-link" #linkInput>
+    </div>
+    <button class="copy-button" (click)="copyLink()">
+      {{ copySuccess ? 'Copiado!' : 'Copiar Enlace' }}
+    </button>
+  </div>
+  <span class="copy-message" [class.show]="copySuccess">¡Enlace copiado!</span>
+</div> 
