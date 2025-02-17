@@ -1,0 +1,35 @@
+.share-sheet {
+  padding: 16px;
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  justify-items: center;
+}
+
+.share-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  img {
+    width: 55px;
+    height: 88px;
+    object-fit: contain;
+  }
+
+  span {
+    color: var(--DarkGrey, #373A40);
+    text-align: center;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+  }
+} 

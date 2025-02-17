@@ -70,4 +70,23 @@
             font-weight: 600;
             line-height: 22px; /* 137.5% */
           }
+
+          .daily-motivation-banner {
+            min-height: 300px;
+          }
+
+          .motivation-quote {
+            font-size: 24px;
+            padding: 0 10px;
+          }
+
+          .share-buttons {
+            flex-direction: row;
+            gap: 8px;
+          }
+
+          .share-btn, .expand-btn {
+            padding: 6px 16px;
+            font-size: 14px;
+          }
 }
