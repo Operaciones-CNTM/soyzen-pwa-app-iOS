@@ -82,3 +82,15 @@ vg-player {
     background-color: rgba(0, 0, 0, 0.32) !important;
   }
 }
+
+.mat-dialog-container {
+  overflow: hidden !important;
+}
+
+.cdk-global-overlay-wrapper {
+  overflow: hidden !important;
+}
+
+.cdk-overlay-container {
+  overflow: hidden !important;
+}
