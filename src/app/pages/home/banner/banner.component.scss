@@ -171,8 +171,8 @@ line-height: 32px; /* 177.778% */
   align-items: center;
   gap: 40px;
   flex-shrink: 0;
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('/assets/images/daily-web.jpeg') lightgray 50% / cover no-repeat;
-  background-position: center;
+  background-position: center !important;
+  background-size: cover !important;
   margin: 0 auto;
   max-width: 1920px;
 
