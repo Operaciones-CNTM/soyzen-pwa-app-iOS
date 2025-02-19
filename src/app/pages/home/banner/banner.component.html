@@ -9,10 +9,10 @@
     </div>
   </div> -->
 
-  <div class="daily-motivation-banner">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."</h2>
+      <h2 class="motivation-quote">"{{quote}}"</h2>
       <div class="share-buttons">
         <button class="share-btn" id="share" (click)="onShare()">
           Compartir
@@ -27,10 +27,10 @@
 }
 @else if(role == roles.REGISTER){
   <!-- <div class="landing-freemium">... </div> -->
-  <div class="daily-motivation-banner">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."</h2>
+      <h2 class="motivation-quote">"{{quote}}"</h2>
       <div class="share-buttons">
         <button class="share-btn" id="share" (click)="onShare()">
           Compartir
@@ -44,10 +44,10 @@
   </div>
 }
 @else {
-  <div class="daily-motivation-banner">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."</h2>
+      <h2 class="motivation-quote">"{{quote}}"</h2>
       <div class="share-buttons">
         <button class="share-btn" id="share" (click)="onShare()">
           Compartir
@@ -64,6 +64,8 @@
 <!-- Preview Modal para móvil -->
 <app-preview-mobile 
   *ngIf="showPreview" 
+  [quote]="quote"
+  [backgroundImage]="backgroundImage"
   (close)="showPreview = false"
   (share)="openShareSheet()"
 ></app-preview-mobile>

@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, Output, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 
@@ -10,6 +10,8 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrls: ['./preview-mobile.component.scss']
 })
 export class PreviewMobileComponent {
+  @Input() quote: string = '';
+  @Input() backgroundImage: string = '';
   @Output() close = new EventEmitter<void>();
   @Output() share = new EventEmitter<void>();
 
