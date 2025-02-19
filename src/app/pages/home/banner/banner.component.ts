@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { Roles } from '@services/auth.service';
@@ -10,6 +10,7 @@ import { ShareDialogComponent } from './share-dialog/share-dialog.component';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-sheet.component';
 import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
+import { DailyMotivationService } from '@services/daily-motivation.service';
 
 @Component({
   selector: 'app-banner',
@@ -32,25 +33,37 @@ export class BannerComponent implements OnInit {
   public name = localStorage.getItem('name');
   public programSlug= localStorage.getItem('programSlug');
   showPreview = false;
+  quote: string = '';
+  backgroundImage: string = '';
 
   constructor(
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private dailyMotivationService: DailyMotivationService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit() {
-    // Si la ruta es /motivacion-diaria, abrimos el modal
+    this.loadDailyMotivation();
     if (this.router.url === '/motivacion-diaria') {
       this.openFullscreen();
     }
   }
 
-  private getQuoteBySlug(slug: string): string {
-    // Aquí podrías tener un mapeo de slugs a frases
-    // o hacer una llamada a una API
-    return '"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."';
+  loadDailyMotivation() {
+    this.dailyMotivationService.getDailyMotivation().subscribe({
+      next: (response) => {
+        this.quote = response.phrase.content;
+        this.backgroundImage = response.image.imageUrl;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading daily motivation:', error);
+        this.cdr.detectChanges();
+      }
+    });
   }
 
   openFullscreen(quote?: string) {
@@ -60,7 +73,10 @@ export class BannerComponent implements OnInit {
       height: '100%',
       width: '100%',
       panelClass: 'fullscreen-dialog-container',
-      data: { quote }
+      data: { 
+        quote: this.quote,
+        backgroundImage: this.backgroundImage
+      }
     });
   }
 
