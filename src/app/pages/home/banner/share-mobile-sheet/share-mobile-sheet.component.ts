@@ -45,14 +45,13 @@ export class ShareMobileSheetComponent {
             // Crear archivo para compartir
             const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
 
-            // Usar Web Share API
-            if (navigator.share) {
+            // Verificar específicamente si podemos compartir archivos
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
               await navigator.share({
-                files: [file],
-                title: 'Motivación Diaria - SoyZen'
+                files: [file]  // Solo compartir el archivo, sin título ni texto
               });
             } else {
-              // Fallback: descargar la imagen
+              // Si no podemos compartir archivos, descargar la imagen
               const link = document.createElement('a');
               link.href = URL.createObjectURL(blob);
               link.download = 'soyzen-motivation.png';
