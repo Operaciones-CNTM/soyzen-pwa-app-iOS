@@ -24,11 +24,23 @@ export class ShareMobileSheetComponent {
         throw new Error('Preview element not found');
       }
 
-      // 1. Capturar directamente con html2canvas
+      // 1. Primero cargar la imagen con CORS habilitado
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      
+      await new Promise((resolve, reject) => {
+        img.onload = resolve;
+        img.onerror = reject;
+        // Agregar timestamp para evitar cache
+        img.src = `${this.data.backgroundImage}?t=${Date.now()}`;
+      });
+
+      // 2. Capturar con html2canvas
       const canvas = await html2canvas(previewElement, {
         useCORS: true,
-        allowTaint: true,
-        logging: true // Habilitamos logging para debug
+        allowTaint: false,
+        logging: true,
+        proxy: environment.urlMedia // Usar proxy para las imágenes
       });
 
       // 2. Convertir a blob
