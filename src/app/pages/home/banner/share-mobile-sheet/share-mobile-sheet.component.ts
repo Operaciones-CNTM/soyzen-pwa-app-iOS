@@ -24,66 +24,43 @@ export class ShareMobileSheetComponent {
         throw new Error('Preview element not found');
       }
 
-      // 1. Asegurarnos que la imagen de fondo está cargada
-      const backgroundImage = new Image();
-      backgroundImage.crossOrigin = 'anonymous';
-      await new Promise((resolve, reject) => {
-        backgroundImage.onload = resolve;
-        backgroundImage.onerror = reject;
-        backgroundImage.src = this.data.backgroundImage;
-      });
-
-      // 2. Crear un canvas temporal con las dimensiones exactas
-      const tempCanvas = document.createElement('canvas');
-      const ctx = tempCanvas.getContext('2d');
-      tempCanvas.width = previewElement.offsetWidth;
-      tempCanvas.height = previewElement.offsetHeight;
-
-      // 3. Dibujar la imagen de fondo
-      ctx?.drawImage(backgroundImage, 0, 0, tempCanvas.width, tempCanvas.height);
-
-      // 4. Capturar el contenido
-      let resultCanvas = await html2canvas(previewElement, {
+      // 1. Capturar directamente con html2canvas
+      const canvas = await html2canvas(previewElement, {
         useCORS: true,
         allowTaint: true,
-        logging: false
+        logging: true // Habilitamos logging para debug
       });
 
-      // Usar el canvas temporal que ya tiene el fondo
-      ctx?.drawImage(resultCanvas, 0, 0);
-      resultCanvas = tempCanvas;
+      // 2. Convertir a blob
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        try {
+          canvas.toBlob((b) => {
+            if (b) resolve(b);
+            else reject(new Error('Failed to create blob'));
+          }, 'image/png');
+        } catch (e) {
+          reject(e);
+        }
+      });
+
+      // 3. Crear archivo
+      const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
 
       switch(platform) {
         case 'whatsapp':
         case 'instagram':
-          try {
-            const blob = await new Promise<Blob>((resolve) => {
-              resultCanvas.toBlob((blob) => resolve(blob!), 'image/png', 1.0);
-            });
-
-            const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
-
-            if (navigator.share && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                title: 'Compartir en WhatsApp',
-                text: 'Motivación Diaria - SoyZen',
-                url: 'whatsapp://send'
-              });
-            } else {
-              const link = document.createElement('a');
-              link.href = URL.createObjectURL(blob);
-              link.download = 'soyzen-motivation.png';
-              link.click();
-
-              setTimeout(() => {
-                window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
-              }, 500);
-            }
-          } catch (shareError) {
-            console.error('Error sharing:', shareError);
-            alert('No se pudo compartir la imagen. Por favor, intenta de nuevo.');
+          if (!navigator.share) {
+            throw new Error('Web Share API no está disponible');
           }
+
+          if (!navigator.canShare({ files: [file] })) {
+            throw new Error('No se puede compartir archivos');
+          }
+
+          await navigator.share({
+            files: [file],
+            title: platform === 'whatsapp' ? 'Compartir en WhatsApp' : 'Compartir en Instagram'
+          });
           break;
 
         case 'facebook':
@@ -94,10 +71,18 @@ export class ShareMobileSheetComponent {
           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(this.data.quote)}&url=${encodeURIComponent(window.location.origin + '/motivacion-diaria')}`);
           break;
       }
-    } catch (error: unknown) {
-      console.error('Error al compartir:', error);
-      alert('Error al compartir. Por favor intenta de nuevo.');
+
+    } catch (error) {
+      console.error('Error detallado:', error);
+      
+      // Mostrar mensaje más específico
+      if (error instanceof Error) {
+        alert(`Error: ${error.message}`);
+      } else {
+        alert('Error al compartir. Por favor intenta de nuevo.');
+      }
     }
+    
     this.bottomSheetRef.dismiss();
   }
 
