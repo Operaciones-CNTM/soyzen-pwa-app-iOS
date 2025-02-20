@@ -24,39 +24,49 @@ export class ShareMobileSheetComponent {
         throw new Error('Preview element not found');
       }
 
-      // 1. Crear un canvas con las dimensiones del elemento
+      // 1. Cargar la imagen usando fetch con no-cors
+      const response = await fetch(this.data.backgroundImage, {
+        mode: 'no-cors',
+        cache: 'no-cache'
+      });
+      const blob = await response.blob();
+      const backgroundImage = await createImageBitmap(blob);
+
+      // 2. Crear canvas y dibujar imagen
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       canvas.width = previewElement.offsetWidth;
       canvas.height = previewElement.offsetHeight;
 
-      // 2. Dibujar el gradiente
+      // 3. Dibujar imagen de fondo
+      ctx?.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+
+      // 4. Dibujar gradiente
       const gradient = ctx!.createLinearGradient(0, 0, 0, canvas.height);
       gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
       gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
       ctx!.fillStyle = gradient;
       ctx!.fillRect(0, 0, canvas.width, canvas.height);
 
-      // 3. Capturar el contenido
+      // 5. Dibujar contenido
       const contentCanvas = await html2canvas(previewElement, {
         useCORS: true,
         allowTaint: true,
         background: 'transparent'
       });
 
-      // 4. Combinar todo en el canvas
       ctx!.drawImage(contentCanvas, 0, 0);
 
-      // 5. Convertir a blob
-      const blob = await new Promise<Blob>((resolve, reject) => {
+      // 6. Convertir a blob
+      const contentBlob = await new Promise<Blob>((resolve, reject) => {
         canvas.toBlob((b) => {
           if (b) resolve(b);
           else reject(new Error('Failed to create blob'));
         }, 'image/png', 1.0);
       });
 
-      // 6. Crear y compartir el archivo
-      const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+      // 7. Crear y compartir el archivo
+      const file = new File([contentBlob], 'soyzen-motivation.png', { type: 'image/png' });
 
       if (platform === 'whatsapp' || platform === 'instagram') {
         if (!navigator.share) {
