@@ -101,7 +101,12 @@ export class BannerComponent implements OnInit {
   }
 
   openShareSheet() {
-    this.bottomSheet.open(ShareMobileSheetComponent);
+    this.bottomSheet.open(ShareMobileSheetComponent, {
+      data: {
+        quote: this.quote,
+        backgroundImage: this.backgroundImage
+      }
+    });
   }
 
   private isMobile(): boolean {
