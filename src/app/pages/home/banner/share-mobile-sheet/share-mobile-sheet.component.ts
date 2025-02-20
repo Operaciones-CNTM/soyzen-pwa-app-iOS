@@ -27,9 +27,10 @@ export class ShareMobileSheetComponent {
       // 1. Capturar el elemento directamente
       const canvas = await html2canvas(previewElement, {
         useCORS: true,
-        allowTaint: true,
+        allowTaint: false,
         logging: true,
-      
+        width: previewElement.offsetWidth * 2,  // Mejor calidad
+        height: previewElement.offsetHeight * 2
       });
 
       // 2. Convertir a blob y compartir
