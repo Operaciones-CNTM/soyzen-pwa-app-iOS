@@ -24,43 +24,64 @@ export class ShareMobileSheetComponent {
         throw new Error('No se encontró el elemento a compartir');
       }
 
-      // 1. Capturar el elemento directamente
-      const canvas = await html2canvas(previewElement, {
-        useCORS: true,
-        allowTaint: false,
-        logging: true,
-        width: previewElement.offsetWidth * 2,  // Mejor calidad
-        height: previewElement.offsetHeight * 2
-      });
+      // 1. Primero cargar la imagen con CORS
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      try {
+        await new Promise((resolve, reject) => {
+          img.onload = resolve;
+          img.onerror = reject;
+          // Usar un proxy CORS
+          const proxyUrl = 'https://images.weserv.nl/?url=' + encodeURIComponent(this.data.backgroundImage);
+          img.src = proxyUrl;
+        });
 
-      // 2. Convertir a blob y compartir
-      canvas.toBlob(async (blob) => {
-        if (!blob) {
-          throw new Error('Error al generar la imagen');
-        }
+        // 2. Crear un canvas temporal y dibujar la imagen
+        const tempCanvas = document.createElement('canvas');
+        tempCanvas.width = previewElement.offsetWidth * 2;
+        tempCanvas.height = previewElement.offsetHeight * 2;
+        const tempCtx = tempCanvas.getContext('2d');
+        tempCtx?.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
 
-        const file = new File([blob], 'soyzen-motivation.png', { type: blob.type });
-        const shareData = {
-          files: [file],
-          title: platform === 'whatsapp' ? 'Compartir en WhatsApp' : 'Compartir en Instagram'
-        };
+        // 3. Capturar el contenido
+        const canvas = await html2canvas(previewElement, {
+          useCORS: true,
+          allowTaint: false,
+          logging: true,
+          width: previewElement.offsetWidth * 2,
+          height: previewElement.offsetHeight * 2,
+      
+        });
 
-        if (navigator.canShare(shareData)) {
-          try {
-            await navigator.share(shareData);
-          } catch (err: any) {
-            if (err.name !== 'AbortError') {
-              throw err;
-            }
+        // 4. Combinar los canvas
+        tempCtx?.drawImage(canvas, 0, 0);
+
+        // 5. Convertir a blob y compartir
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          tempCanvas.toBlob((b) => b ? resolve(b) : reject(), 'image/png', 1.0);
+        });
+
+        const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+        await navigator.share({ files: [file] });
+
+      } catch (err) {
+        console.error('Error con la imagen:', err);
+        // Si falla, intentar compartir sin la imagen de fondo
+        const canvas = await html2canvas(previewElement, {
+          useCORS: true,
+          allowTaint: false,
+          logging: true,
+     
+        });
+
+        canvas.toBlob(async (blob) => {
+          if (blob) {
+            const file = new File([blob], 'soyzen-motivation.png', { type: blob.type });
+            await navigator.share({ files: [file] });
           }
-        } else {
-          // Fallback para navegadores que no soportan sharing
-          const link = document.createElement('a');
-          link.href = URL.createObjectURL(blob);
-          link.download = 'soyzen-motivation.png';
-          link.click();
-        }
-      }, 'image/png', 1.0);
+        }, 'image/png', 1.0);
+      }
 
     } catch (error) {
       console.error('Error al compartir:', error);
