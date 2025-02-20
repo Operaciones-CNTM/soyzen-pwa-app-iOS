@@ -24,53 +24,62 @@ export class ShareMobileSheetComponent {
         throw new Error('Preview element not found');
       }
 
-      const canvas = await html2canvas(previewElement, {
+      // 1. Asegurarnos que la imagen de fondo está cargada
+      const backgroundImage = new Image();
+      backgroundImage.crossOrigin = 'anonymous';
+      await new Promise((resolve, reject) => {
+        backgroundImage.onload = resolve;
+        backgroundImage.onerror = reject;
+        backgroundImage.src = this.data.backgroundImage;
+      });
+
+      // 2. Crear un canvas temporal con las dimensiones exactas
+      const tempCanvas = document.createElement('canvas');
+      const ctx = tempCanvas.getContext('2d');
+      tempCanvas.width = previewElement.offsetWidth;
+      tempCanvas.height = previewElement.offsetHeight;
+
+      // 3. Dibujar la imagen de fondo
+      ctx?.drawImage(backgroundImage, 0, 0, tempCanvas.width, tempCanvas.height);
+
+      // 4. Capturar el contenido
+      let resultCanvas = await html2canvas(previewElement, {
         useCORS: true,
         allowTaint: true,
         logging: false
       });
+
+      // Usar el canvas temporal que ya tiene el fondo
+      ctx?.drawImage(resultCanvas, 0, 0);
+      resultCanvas = tempCanvas;
 
       switch(platform) {
         case 'whatsapp':
         case 'instagram':
           try {
             const blob = await new Promise<Blob>((resolve) => {
-              canvas.toBlob((blob) => resolve(blob!), 'image/png', 0.95);
+              resultCanvas.toBlob((blob) => resolve(blob!), 'image/png', 1.0);
             });
 
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'soyzen-motivation.png', { type: 'image/png' })] })) {
+            const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+
+            if (navigator.share && navigator.canShare({ files: [file] })) {
               await navigator.share({
-                files: [new File([blob], 'soyzen-motivation.png', { type: 'image/png' })]
+                files: [file]
               });
             } else {
-              const dataUrl = canvas.toDataURL('image/png', 0.95);
-              const shareUrl = platform === 'whatsapp' 
-                ? `whatsapp://send?text=${encodeURIComponent('Motivación Diaria - SoyZen')}&image=${encodeURIComponent(dataUrl)}`
-                : `instagram://library?AssetPath=${encodeURIComponent(dataUrl)}`;
-
-              window.location.href = shareUrl;
+              const link = document.createElement('a');
+              link.href = URL.createObjectURL(blob);
+              link.download = 'soyzen-motivation.png';
+              link.click();
 
               setTimeout(() => {
-                const link = document.createElement('a');
-                link.href = dataUrl;
-                link.download = 'soyzen-motivation.png';
-                link.click();
-
-                setTimeout(() => {
-                  window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
-                }, 500);
-              }, 100);
+                window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
+              }, 500);
             }
           } catch (shareError) {
             console.error('Error sharing:', shareError);
-            const link = document.createElement('a');
-            link.href = canvas.toDataURL('image/png', 0.95);
-            link.download = 'soyzen-motivation.png';
-            link.click();
-
-            setTimeout(() => {
-              window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
-            }, 500);
+            alert('No se pudo compartir la imagen. Por favor, intenta de nuevo.');
           }
           break;
 
