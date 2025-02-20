@@ -19,97 +19,52 @@ export class ShareMobileSheetComponent {
 
   async shareVia(platform: string) {
     try {
-      // 1. Crear canvas
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+      const previewElement = document.querySelector('.preview-image') as HTMLElement;
+      if (!previewElement) {
+        throw new Error('No se encontró el elemento a compartir');
+      }
+
+      // 1. Capturar el elemento directamente
+      const canvas = await html2canvas(previewElement, {
+        useCORS: true,
+        allowTaint: true,
+        logging: true,
       
-      // Dimensiones fijas para mejor calidad
-      canvas.width = 1080;  // Ancho estándar para redes sociales
-      canvas.height = 1350; // Proporción 4:5 para Instagram
-      
-      // 2. Cargar imagen de fondo
-      const backgroundImage = new Image();
-      await new Promise((resolve) => {
-        backgroundImage.onload = resolve;
-        // Usar base64 de una imagen por defecto si falla la carga
-        backgroundImage.src = this.data.backgroundImage;
-        backgroundImage.onerror = () => {
-          backgroundImage.src = 'assets/images/default-background.jpg';
-        };
       });
 
-      // 3. Dibujar fondo
-      ctx?.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-
-      // 4. Agregar gradiente
-      const gradient = ctx!.createLinearGradient(0, 0, 0, canvas.height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
-      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
-      ctx!.fillStyle = gradient;
-      ctx!.fillRect(0, 0, canvas.width, canvas.height);
-
-      // 5. Agregar logo
-      const logo = new Image();
-      await new Promise((resolve) => {
-        logo.onload = resolve;
-        logo.src = 'assets/images/logoSZWhite.svg';
-      });
-      ctx?.drawImage(logo, canvas.width/2 - 150, 100, 300, 65);
-
-      // 6. Agregar texto
-      ctx!.fillStyle = 'white';
-      ctx!.font = 'italic 48px Helvetica';
-      ctx!.textAlign = 'center';
-      
-      // Dividir texto en líneas
-      const words = this.data.quote.split(' ');
-      let line = '';
-      let lines = [];
-      const maxWidth = canvas.width - 100;
-      
-      words.forEach(word => {
-        const testLine = line + word + ' ';
-        if (ctx!.measureText(testLine).width > maxWidth) {
-          lines.push(line);
-          line = word + ' ';
-        } else {
-          line = testLine;
+      // 2. Convertir a blob y compartir
+      canvas.toBlob(async (blob) => {
+        if (!blob) {
+          throw new Error('Error al generar la imagen');
         }
-      });
-      lines.push(line);
 
-      // Dibujar texto centrado
-      lines.forEach((line, i) => {
-        ctx?.fillText(line, canvas.width/2, canvas.height/2 + (i * 60));
-      });
+        const file = new File([blob], 'soyzen-motivation.png', { type: blob.type });
+        const shareData = {
+          files: [file],
+          title: platform === 'whatsapp' ? 'Compartir en WhatsApp' : 'Compartir en Instagram'
+        };
 
-      // 7. Convertir y compartir
-      const blob = await new Promise<Blob>((resolve, reject) => {
-        canvas.toBlob((b) => b ? resolve(b) : reject(), 'image/png', 1.0);
-      });
-
-      const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
-
-      if (platform === 'whatsapp' || platform === 'instagram') {
-        await navigator.share({ files: [file] });
-      }
-
-      switch(platform) {
-        case 'facebook':
-          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/motivacion-diaria')}`);
-          break;
-
-        case 'x':
-          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(this.data.quote)}&url=${encodeURIComponent(window.location.origin + '/motivacion-diaria')}`);
-          break;
-      }
+        if (navigator.canShare(shareData)) {
+          try {
+            await navigator.share(shareData);
+          } catch (err: any) {
+            if (err.name !== 'AbortError') {
+              throw err;
+            }
+          }
+        } else {
+          // Fallback para navegadores que no soportan sharing
+          const link = document.createElement('a');
+          link.href = URL.createObjectURL(blob);
+          link.download = 'soyzen-motivation.png';
+          link.click();
+        }
+      }, 'image/png', 1.0);
 
     } catch (error) {
-      console.error('Error:', error);
-      alert('Error al generar la imagen. Por favor intenta de nuevo.');
+      console.error('Error al compartir:', error);
+      alert('Error al compartir. Por favor intenta de nuevo.');
     }
-    
-    this.bottomSheetRef.dismiss();
   }
 
   copyLink() {
