@@ -30,36 +30,47 @@ export class ShareMobileSheetComponent {
         logging: false
       });
 
-      // Convertir a base64
-      const base64Image = canvas.toDataURL('image/png').split(',')[1];
-
       switch(platform) {
         case 'whatsapp':
         case 'instagram':
           try {
-            // Convertir canvas a blob
             const blob = await new Promise<Blob>((resolve) => {
-              canvas.toBlob((blob) => resolve(blob!), 'image/png', 1.0);
+              canvas.toBlob((blob) => resolve(blob!), 'image/png', 0.95);
             });
 
-            // Crear archivo para compartir
-            const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
-
-            // Verificar específicamente si podemos compartir archivos
-            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [new File([blob], 'soyzen-motivation.png', { type: 'image/png' })] })) {
               await navigator.share({
-                files: [file]  // Solo compartir el archivo, sin título ni texto
+                files: [new File([blob], 'soyzen-motivation.png', { type: 'image/png' })]
               });
             } else {
-              // Si no podemos compartir archivos, descargar la imagen
-              const link = document.createElement('a');
-              link.href = URL.createObjectURL(blob);
-              link.download = 'soyzen-motivation.png';
-              link.click();
+              const dataUrl = canvas.toDataURL('image/png', 0.95);
+              const shareUrl = platform === 'whatsapp' 
+                ? `whatsapp://send?text=${encodeURIComponent('Motivación Diaria - SoyZen')}&image=${encodeURIComponent(dataUrl)}`
+                : `instagram://library?AssetPath=${encodeURIComponent(dataUrl)}`;
+
+              window.location.href = shareUrl;
+
+              setTimeout(() => {
+                const link = document.createElement('a');
+                link.href = dataUrl;
+                link.download = 'soyzen-motivation.png';
+                link.click();
+
+                setTimeout(() => {
+                  window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
+                }, 500);
+              }, 100);
             }
           } catch (shareError) {
             console.error('Error sharing:', shareError);
-            alert('No se pudo compartir la imagen. Por favor, intenta de nuevo.');
+            const link = document.createElement('a');
+            link.href = canvas.toDataURL('image/png', 0.95);
+            link.download = 'soyzen-motivation.png';
+            link.click();
+
+            setTimeout(() => {
+              window.location.href = platform === 'whatsapp' ? 'whatsapp://send' : 'instagram://camera';
+            }, 500);
           }
           break;
 
@@ -73,7 +84,7 @@ export class ShareMobileSheetComponent {
       }
     } catch (error: unknown) {
       console.error('Error al compartir:', error);
-      alert(error instanceof Error ? error.message : 'Error al compartir. Por favor intenta de nuevo.');
+      alert('Error al compartir. Por favor intenta de nuevo.');
     }
     this.bottomSheetRef.dismiss();
   }
