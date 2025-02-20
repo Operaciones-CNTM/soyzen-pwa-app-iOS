@@ -24,57 +24,56 @@ export class ShareMobileSheetComponent {
         throw new Error('Preview element not found');
       }
 
-      // 1. Primero cargar la imagen con CORS habilitado
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      
-      await new Promise((resolve, reject) => {
-        img.onload = resolve;
-        img.onerror = reject;
-        // Agregar timestamp para evitar cache
-        img.src = `${this.data.backgroundImage}?t=${Date.now()}`;
-      });
+      // 1. Crear un canvas con las dimensiones del elemento
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = previewElement.offsetWidth;
+      canvas.height = previewElement.offsetHeight;
 
-      // 2. Capturar con html2canvas
-      const canvas = await html2canvas(previewElement, {
+      // 2. Dibujar el gradiente
+      const gradient = ctx!.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
+      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
+      ctx!.fillStyle = gradient;
+      ctx!.fillRect(0, 0, canvas.width, canvas.height);
+
+      // 3. Capturar el contenido
+      const contentCanvas = await html2canvas(previewElement, {
         useCORS: true,
-        allowTaint: false,
-        logging: true,
-        proxy: environment.urlMedia // Usar proxy para las imágenes
+        allowTaint: true,
+        background: 'transparent'
       });
 
-      // 2. Convertir a blob
+      // 4. Combinar todo en el canvas
+      ctx!.drawImage(contentCanvas, 0, 0);
+
+      // 5. Convertir a blob
       const blob = await new Promise<Blob>((resolve, reject) => {
-        try {
-          canvas.toBlob((b) => {
-            if (b) resolve(b);
-            else reject(new Error('Failed to create blob'));
-          }, 'image/png');
-        } catch (e) {
-          reject(e);
-        }
+        canvas.toBlob((b) => {
+          if (b) resolve(b);
+          else reject(new Error('Failed to create blob'));
+        }, 'image/png', 1.0);
       });
 
-      // 3. Crear archivo
+      // 6. Crear y compartir el archivo
       const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
 
+      if (platform === 'whatsapp' || platform === 'instagram') {
+        if (!navigator.share) {
+          throw new Error('Web Share API no está disponible');
+        }
+
+        if (!navigator.canShare({ files: [file] })) {
+          throw new Error('No se puede compartir archivos');
+        }
+
+        await navigator.share({
+          files: [file],
+          title: platform === 'whatsapp' ? 'Compartir en WhatsApp' : 'Compartir en Instagram'
+        });
+      }
+
       switch(platform) {
-        case 'whatsapp':
-        case 'instagram':
-          if (!navigator.share) {
-            throw new Error('Web Share API no está disponible');
-          }
-
-          if (!navigator.canShare({ files: [file] })) {
-            throw new Error('No se puede compartir archivos');
-          }
-
-          await navigator.share({
-            files: [file],
-            title: platform === 'whatsapp' ? 'Compartir en WhatsApp' : 'Compartir en Instagram'
-          });
-          break;
-
         case 'facebook':
           window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/motivacion-diaria')}`);
           break;
