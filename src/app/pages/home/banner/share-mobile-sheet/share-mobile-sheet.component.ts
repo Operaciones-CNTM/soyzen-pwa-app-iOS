@@ -65,7 +65,10 @@ export class ShareMobileSheetComponent {
 
             if (navigator.share && navigator.canShare({ files: [file] })) {
               await navigator.share({
-                files: [file]
+                files: [file],
+                title: 'Compartir en WhatsApp',
+                text: 'Motivación Diaria - SoyZen',
+                url: 'whatsapp://send'
               });
             } else {
               const link = document.createElement('a');
