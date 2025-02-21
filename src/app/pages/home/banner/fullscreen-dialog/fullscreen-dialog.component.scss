@@ -25,6 +25,10 @@
   justify-content: center;
   height: 100%;
   width: 100%;
+  @media (width < 620px) {
+    justify-content: start;
+    margin-top: 283px;
+  }
 }
 
 .logo {
@@ -106,6 +110,8 @@
     font-style: italic;
     font-weight: 400;
     line-height: 40px; /* 125% */
+    // margin-top: 52px;
+    // margin-bottom: 192px;
   }
 }
 
