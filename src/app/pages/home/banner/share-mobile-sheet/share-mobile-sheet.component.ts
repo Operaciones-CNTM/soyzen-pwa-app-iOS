@@ -1,7 +1,9 @@
-import { Component, Inject } from '@angular/core';
+import { Component, inject, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
-import html2canvas from 'html2canvas';
+import { saveAs } from 'file-saver';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -12,10 +14,10 @@ import html2canvas from 'html2canvas';
 })
 export class ShareMobileSheetComponent {
   isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
-
+  private http = inject(HttpClient);
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string }
+    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
   ) {}
 
   async shareVia(platform: string) {
@@ -23,34 +25,16 @@ export class ShareMobileSheetComponent {
     try {
       const fileExtension = this.data.backgroundImage.split('.').pop()?.toLowerCase() || 'jpg';
       const mimeType = `image/${fileExtension === 'jpg' ? 'jpeg' : fileExtension}`;
+
+      // Descargar la imagen usando HttpClient
+      const imageBlob = await firstValueFrom(
+        this.http.get(this.data.backgroundImage, { responseType: 'blob' })
+      );
+
+      // Crear el archivo para compartir
+      const file = new File([imageBlob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
       
-      // Intentar primero con proxy CORS
-      const proxyUrl = `https://cors-anywhere.herokuapp.com/${this.data.backgroundImage}`;
-      
-      try {
-        // Primer intento con proxy
-        const response = await fetch(proxyUrl, {
-          headers: {
-            'Origin': window.location.origin
-          }
-        });
-        const blob = await response.blob();
-        const file = new File([blob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
-        await this.handleShare(platform, file, shareText);
-      } catch (proxyError) {
-        console.log('Error con proxy, intentando directamente:', proxyError);
-        
-        // Segundo intento directo con opciones de CORS
-        const directResponse = await fetch(this.data.backgroundImage, {
-          mode: 'cors',
-          headers: {
-            'Access-Control-Allow-Origin': '*'
-          }
-        });
-        const blob = await directResponse.blob();
-        const file = new File([blob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
-        await this.handleShare(platform, file, shareText);
-      }
+      await this.handleShare(platform, file, shareText);
 
     } catch (error) {
       console.error('Error al compartir:', error);
@@ -65,6 +49,18 @@ export class ShareMobileSheetComponent {
           console.error('Error al compartir texto:', shareError);
         }
       }
+    }
+  }
+
+  private async downloadImage(url: string): Promise<Blob> {
+    try {
+      const response = await firstValueFrom(
+        this.http.get(url, { responseType: 'blob' })
+      );
+      return response;
+    } catch (error) {
+      console.error('Error descargando imagen:', error);
+      throw error;
     }
   }
 
