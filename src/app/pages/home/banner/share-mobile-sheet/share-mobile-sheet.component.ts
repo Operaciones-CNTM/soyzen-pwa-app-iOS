@@ -23,7 +23,6 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       img.onload = () => resolve(img);
       img.onerror = reject;
       img.src = url;
@@ -117,7 +116,7 @@ export class ShareMobileSheetComponent {
         }
       }
       ctx.fillText(line, canvas.width / 2, y);
-
+      console.log('canvas generado');
       // Convertir a blob
       const blob = await new Promise<Blob>(resolve => {
         canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
@@ -127,7 +126,9 @@ export class ShareMobileSheetComponent {
 
       // Limpiar URLs temporales
       if (backgroundTempUrl) URL.revokeObjectURL(backgroundTempUrl);
+      console.log('backgroundTempUrl revocado', backgroundTempUrl);
       if (logoTempUrl) URL.revokeObjectURL(logoTempUrl);
+      console.log('logoTempUrl revocadox', logoTempUrl);
 
       return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
 
