@@ -142,21 +142,33 @@ export class ShareMobileSheetComponent {
     switch (platform) {
       case 'whatsapp':
         console.log('WhatsApp share iniciado');
-        // Usamos wa.me para ambas plataformas
-        const waText = `${shareText}\n${this.data.backgroundImage}`;
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-        console.log('URL WhatsApp:', waUrl);
-        
-        if (this.isIOS) {
-          // En iOS intentamos primero abrir la app
-          window.location.href = `whatsapp://send?text=${encodeURIComponent(waText)}`;
-          // Fallback a wa.me después de un pequeño delay
-          setTimeout(() => {
-            window.location.href = waUrl;
-          }, 500);
-        } else {
-          // En Android abrimos directamente wa.me
-          window.open(waUrl, '_blank');
+        try {
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            // Si podemos usar Web Share API con archivos
+            console.log('Usando Web Share API para WhatsApp');
+            await navigator.share({
+              files: [file],
+              text: shareText
+            });
+          } else {
+            // Fallback: Usar wa.me con el enlace de la imagen
+            console.log('Usando wa.me como fallback');
+            const waText = `${shareText}\n${this.data.backgroundImage}`;
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            
+            if (this.isIOS) {
+              window.location.href = `whatsapp://send?text=${encodeURIComponent(waText)}`;
+              setTimeout(() => {
+                window.location.href = waUrl;
+              }, 500);
+            } else {
+              window.open(waUrl, '_blank');
+            }
+          }
+        } catch (error) {
+          console.error('Error compartiendo en WhatsApp:', error);
+          // Último fallback: Abrir WhatsApp web
+          window.open('https://web.whatsapp.com', '_blank');
         }
         break;
 
