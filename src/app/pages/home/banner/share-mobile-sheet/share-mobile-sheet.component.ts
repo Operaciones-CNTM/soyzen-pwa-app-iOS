@@ -74,7 +74,6 @@ export class ShareMobileSheetComponent {
       const canvas = await html2canvas(tempDiv.querySelector('.share-capture')!, {
         useCORS: true,
         allowTaint: true,
-        background: '#ffffff00',
         width: 2160,
         height: 2160
       });
