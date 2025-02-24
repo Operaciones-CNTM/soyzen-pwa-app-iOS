@@ -16,58 +16,112 @@ export class ShareMobileSheetComponent {
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string }
   ) {}
-
-  async shareVia(platform: string) {
+  async generateImage(): Promise<File> {
     try {
-      const previewElement = document.querySelector('.preview-image') as HTMLElement;
-      if (!previewElement) {
-        throw new Error('No se encontró el elemento a compartir');
-      }
+      // Crear un contenedor temporal con el estilo del fullscreen-dialog
+      const tempDiv = document.createElement('div');
+      tempDiv.style.cssText = `
+        position: fixed;
+        left: -9999px;
+        width: 1080px;
+        height: 1080px;
+        background-color: black;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      `;
 
-      // 1. Primero cargar la imagen con CORS
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
+      // Crear el contenido con el estilo exacto del fullscreen-dialog
+      tempDiv.innerHTML = `
+        <div class="share-capture" style="
+          width: 100%;
+          height: 100%;
+          position: relative;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${this.data.backgroundImage}');
+          background-position: center;
+          background-size: cover;
+          padding: 40px;
+          box-sizing: border-box;
+        ">
+          <img 
+            src="assets/images/logoSZWhite.svg" 
+            alt="Soy Zen" 
+            style="
+              width: 183px;
+              height: 40px;
+              margin-bottom: 72px;
+              object-fit: contain;
+            "
+          >
+          <h2 style="
+            color: white;
+            text-align: center;
+            font-family: Helvetica, sans-serif;
+            font-size: 36px;
+            font-style: italic;
+            font-weight: 400;
+            line-height: 48px;
+            letter-spacing: 1.44px;
+            max-width: 601px;
+            margin: 0;
+            padding: 0 20px;
+          ">"${this.data.quote}"</h2>
+        </div>
+      `;
+
+      // Agregar al DOM temporalmente
+      document.body.appendChild(tempDiv);
+
       try {
-        await new Promise((resolve, reject) => {
-          img.onload = resolve;
-          img.onerror = reject;
-          // Usar un proxy CORS
-          const proxyUrl = 'https://images.weserv.nl/?url=' + encodeURIComponent(this.data.backgroundImage);
-          img.src = proxyUrl;
-        });
-
-        // 2. Crear un canvas temporal y dibujar la imagen
-        const tempCanvas = document.createElement('canvas');
-        tempCanvas.width = previewElement.offsetWidth * 2;
-        tempCanvas.height = previewElement.offsetHeight * 2;
-        const tempCtx = tempCanvas.getContext('2d');
-        tempCtx?.drawImage(img, 0, 0, tempCanvas.width, tempCanvas.height);
-
-        // 3. Capturar el contenido
-        const canvas = await html2canvas(previewElement, {
+        // Capturar con html2canvas
+        const canvas = await html2canvas(tempDiv.querySelector('.share-capture')!, {
           useCORS: true,
-          allowTaint: false,
-          logging: true,
-          width: previewElement.offsetWidth * 2,
-          height: previewElement.offsetHeight * 2,
-      
+          allowTaint: true,
+          width: 1080,
+          height: 1080,
+          logging: false
         });
 
-        // 4. Combinar los canvas
-        tempCtx?.drawImage(canvas, 0, 0);
-
-        // 5. Convertir a blob y compartir
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          tempCanvas.toBlob((b) => b ? resolve(b) : reject(), 'image/png', 1.0);
+        // Convertir a blob con máxima calidad
+        const blob = await new Promise<Blob>(resolve => {
+          canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
         });
 
-        const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+        console.log('Imagen generada:', blob);
+
+        // Limpiar el DOM
+        document.body.removeChild(tempDiv);
+
+        // Crear y retornar el archivo
+        return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+
+      } catch (error) {
+        document.body.removeChild(tempDiv);
+        throw error;
+      }
+    } catch (error) {
+      console.error('Error al generar la imagen:', error);
+      throw error;
+    }
+  }
+  async shareVia(platform: string) {
+  
+     
+      try {
+        const file = await this.generateImage();
         await navigator.share({ files: [file] });
 
       } catch (err) {
         console.error('Error con la imagen:', err);
         // Si falla, intentar compartir sin la imagen de fondo
+        const previewElement = document.querySelector('.preview-image') as HTMLElement;
+        if (!previewElement) {
+          throw new Error('No se encontró el elemento a compartir');
+        }
         const canvas = await html2canvas(previewElement, {
           useCORS: true,
           allowTaint: false,
@@ -83,10 +137,7 @@ export class ShareMobileSheetComponent {
         }, 'image/png', 1.0);
       }
 
-    } catch (error) {
-      console.error('Error al compartir:', error);
-      alert('Error al compartir. Por favor intenta de nuevo.');
-    }
+   
   }
 
   copyLink() {
