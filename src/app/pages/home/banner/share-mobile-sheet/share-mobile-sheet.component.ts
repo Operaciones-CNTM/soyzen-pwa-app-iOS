@@ -16,101 +16,93 @@ export class ShareMobileSheetComponent {
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string }
   ) {}
+
+  private async loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => resolve(img);
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+
   async generateImage(): Promise<File> {
     try {
-      // Crear un contenedor temporal con el estilo del fullscreen-dialog
-      const tempDiv = document.createElement('div');
-      tempDiv.style.cssText = `
-        position: fixed;
-        left: -9999px;
-        width: 1080px;
-        height: 1080px;
-        background-color: black;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      `;
+      // Cargar la imagen primero
+      const backgroundImage = await this.loadImage(this.data.backgroundImage);
+      const logoImage = await this.loadImage('assets/images/logoSZWhite.svg');
 
-      // Crear el contenido con el estilo exacto del fullscreen-dialog
-      tempDiv.innerHTML = `
-        <div class="share-capture" style="
-          width: 100%;
-          height: 100%;
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${this.data.backgroundImage}');
-          background-position: center;
-          background-size: cover;
-          padding: 40px;
-          box-sizing: border-box;
-        ">
-          <img 
-            src="assets/images/logoSZWhite.svg" 
-            alt="Soy Zen" 
-            style="
-              width: 183px;
-              height: 40px;
-              margin-bottom: 72px;
-              object-fit: contain;
-            "
-          >
-          <h2 style="
-            color: white;
-            text-align: center;
-            font-family: Helvetica, sans-serif;
-            font-size: 36px;
-            font-style: italic;
-            font-weight: 400;
-            line-height: 48px;
-            letter-spacing: 1.44px;
-            max-width: 601px;
-            margin: 0;
-            padding: 0 20px;
-          ">"${this.data.quote}"</h2>
-        </div>
-      `;
+      // Crear canvas
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1080;
+      const ctx = canvas.getContext('2d')!;
 
-      // Agregar al DOM temporalmente
-      document.body.appendChild(tempDiv);
+      // Dibujar fondo negro
+      ctx.fillStyle = 'black';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      try {
-        // Capturar con html2canvas
-        const canvas = await html2canvas(tempDiv.querySelector('.share-capture')!, {
-          useCORS: true,
-          allowTaint: true,
-          width: 1080,
-          height: 1080,
-          logging: false
-        });
+      // Dibujar imagen de fondo
+      ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
 
-        // Convertir a blob con máxima calidad
-        const blob = await new Promise<Blob>(resolve => {
-          canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
-        });
+      // Dibujar gradiente
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        console.log('Imagen generada:', blob);
+      // Dibujar logo
+      const logoWidth = 183;
+      const logoHeight = 40;
+      const logoX = (canvas.width - logoWidth) / 2;
+      const logoY = canvas.height * 0.3;
+      ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
 
-        // Limpiar el DOM
-        document.body.removeChild(tempDiv);
+      // Configurar texto
+      ctx.fillStyle = 'white';
+      ctx.font = 'italic 36px Helvetica';
+      ctx.textAlign = 'center';
+      
+      // Dibujar texto
+      const maxWidth = 601;
+      const text = `"${this.data.quote}"`;
+      const words = text.split(' ');
+      let line = '';
+      let y = canvas.height * 0.6;
 
-        // Crear y retornar el archivo
-        return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
-
-      } catch (error) {
-        document.body.removeChild(tempDiv);
-        throw error;
+      for (let word of words) {
+        const testLine = line + word + ' ';
+        const metrics = ctx.measureText(testLine);
+        
+        if (metrics.width > maxWidth && line !== '') {
+          ctx.fillText(line, canvas.width / 2, y);
+          line = word + ' ';
+          y += 48;
+        } else {
+          line = testLine;
+        }
       }
+      ctx.fillText(line, canvas.width / 2, y);
+
+      // Convertir a blob
+      const blob = await new Promise<Blob>(resolve => {
+        canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
+      });
+
+      console.log('Imagen generada:', blob);
+
+      return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+
     } catch (error) {
       console.error('Error al generar la imagen:', error);
       throw error;
     }
   }
+
   async shareVia(platform: string) {
   
-     
       try {
         const file = await this.generateImage();
         await navigator.share({ files: [file] });
