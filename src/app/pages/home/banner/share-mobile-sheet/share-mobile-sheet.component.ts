@@ -21,10 +21,14 @@ export class ShareMobileSheetComponent {
       // Texto para compartir
       const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
       
+      // Obtenemos la extensión del archivo de la URL
+      const fileExtension = this.data.backgroundImage.split('.').pop()?.toLowerCase() || 'jpg';
+      const mimeType = `image/${fileExtension === 'jpg' ? 'jpeg' : fileExtension}`;
+      
       // Convertimos la imagen URL a File
       const response = await fetch(this.data.backgroundImage);
       const blob = await response.blob();
-      const file = new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+      const file = new File([blob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
 
       switch (platform) {
         case 'whatsapp':
@@ -93,4 +97,4 @@ export class ShareMobileSheetComponent {
     alert('Enlace copiado al portapapeles');
     this.bottomSheetRef.dismiss();
   }
-} 
+}
