@@ -5,6 +5,7 @@ import { saveAs } from 'file-saver';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import html2canvas from 'html2canvas';
+import { MetaService } from '@shared/services/meta.service';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -19,6 +20,7 @@ export class ShareMobileSheetComponent {
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
+    private metaService: MetaService
   ) {}
 
   private async generateShareImage(): Promise<File> {
@@ -82,7 +84,7 @@ export class ShareMobileSheetComponent {
       const blob = await new Promise<Blob>(resolve => {
         canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
       });
-
+      console.log('Imagen generada:', blob);
       // Limpiar
       document.body.removeChild(tempDiv);
 
@@ -128,6 +130,13 @@ export class ShareMobileSheetComponent {
   }
 
   private async handleShare(platform: string, file: File, shareText: string) {
+    // Configurar meta tags antes de compartir
+    this.metaService.setShareMetaTags({
+      quote: this.data.quote,
+      image: this.data.backgroundImage,
+      url: window.location.href
+    });
+
     console.log('handleShare iniciado:', { platform, file, shareText });
     
     switch (platform) {
@@ -179,31 +188,36 @@ export class ShareMobileSheetComponent {
       case 'instagram':
         console.log('Instagram share iniciado');
         try {
-          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            console.log('Usando Web Share API para Instagram');
-            await navigator.share({
-              files: [file],
-              text: shareText,
-              url: this.data.backgroundImage,
-              title: shareText,
-            });
-          } else {
-            console.log('Usando URL scheme para Instagram');
-            const instagramUrl = this.isIOS 
-              ? `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}&InstagramCaption=${encodeURIComponent(shareText)}`
-              : `intent://instagram.com/_n/mainfeed#Intent;package=com.instagram.android;scheme=https;end`;
+          if (this.isIOS) {
+            // iOS: Intentar abrir Instagram directamente
+            window.location.href = `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}`;
             
-            console.log('URL Instagram:', instagramUrl);
-            window.location.href = instagramUrl;
-            
+            // Fallback a navegador después de un delay
             setTimeout(() => {
-              console.log('Fallback a Instagram web');
-              window.location.href = 'https://instagram.com';
+              window.open('https://instagram.com', '_blank');
             }, 2000);
+          } else {
+            // Android: Usar intent
+            const intentUrl = `intent://instagram.com/share?url=${encodeURIComponent(this.data.backgroundImage)}#Intent;package=com.instagram.android;scheme=https;end`;
+            window.location.href = intentUrl;
+            
+            // Fallback si falla el intent
+            setTimeout(() => {
+              if (navigator.share) {
+                navigator.share({
+                  files: [file],
+                  text: shareText
+                }).catch(() => {
+                  window.open('https://instagram.com', '_blank');
+                });
+              } else {
+                window.open('https://instagram.com', '_blank');
+              }
+            }, 1000);
           }
         } catch (error) {
           console.error('Error en Instagram share:', error);
-          window.location.href = 'https://instagram.com';
+          window.open('https://instagram.com', '_blank');
         }
         break;
 
@@ -225,6 +239,12 @@ export class ShareMobileSheetComponent {
         }
     }
     console.log('Compartir completado');
+
+    // Limpiar meta tags después de compartir
+    setTimeout(() => {
+      this.metaService.clearShareMetaTags();
+    }, 2000);
+
     this.bottomSheetRef.dismiss();
   }
 
