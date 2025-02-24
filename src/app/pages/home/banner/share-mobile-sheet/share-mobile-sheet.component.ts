@@ -21,23 +21,25 @@ export class ShareMobileSheetComponent {
   ) {}
 
   async shareVia(platform: string) {
+    console.log('Iniciando shareVia con plataforma:', platform);
     const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
     try {
+      console.log('Intentando descargar imagen:', this.data.backgroundImage);
       const fileExtension = this.data.backgroundImage.split('.').pop()?.toLowerCase() || 'jpg';
       const mimeType = `image/${fileExtension === 'jpg' ? 'jpeg' : fileExtension}`;
 
-      // Descargar la imagen usando HttpClient
       const imageBlob = await firstValueFrom(
         this.http.get(this.data.backgroundImage, { responseType: 'blob' })
       );
+      console.log('Blob obtenido:', imageBlob);
 
-      // Crear el archivo para compartir
       const file = new File([imageBlob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
+      console.log('File creado:', file);
       
       await this.handleShare(platform, file, shareText);
 
     } catch (error) {
-      console.error('Error al compartir:', error);
+      console.error('Error en shareVia:', error);
       // Fallback a compartir solo texto y URL
       if (navigator.share) {
         try {
@@ -65,51 +67,76 @@ export class ShareMobileSheetComponent {
   }
 
   private async handleShare(platform: string, file: File, shareText: string) {
+    console.log('handleShare iniciado:', { platform, file, shareText });
+    
     switch (platform) {
       case 'whatsapp':
         if (this.isIOS) {
-          window.location.href = `whatsapp://send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
-        } else if (navigator.share) {
-          await navigator.share({
-            files: [file],
-            text: shareText
-          });
+          console.log('WhatsApp iOS');
+          const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareText)}&media=${encodeURIComponent(this.data.backgroundImage)}`;
+          console.log('URL WhatsApp iOS:', whatsappUrl);
+          window.location.href = whatsappUrl;
+          setTimeout(() => {
+            const fallbackUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
+            console.log('Fallback WhatsApp URL:', fallbackUrl);
+            window.location.href = fallbackUrl;
+          }, 500);
         } else {
-          window.open(`https://wa.me/?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`);
+          console.log('WhatsApp Android');
+          const intentUrl = `intent://send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}#Intent;package=com.whatsapp;scheme=whatsapp;end`;
+          console.log('URL WhatsApp Android:', intentUrl);
+          window.location.href = intentUrl;
         }
         break;
 
       case 'facebook':
+        console.log('Facebook share iniciado');
         if (this.isIOS) {
-          window.location.href = `fb://share?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`;
+          console.log('Facebook iOS');
+          const fbUrl = `fb://share?text=${encodeURIComponent(shareText)}&href=${encodeURIComponent(this.data.backgroundImage)}`;
+          console.log('URL Facebook iOS:', fbUrl);
+          window.location.href = fbUrl;
         } else {
-          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(shareText)}`);
+          console.log('Facebook Web');
+          const quote = `${shareText}\n${this.data.backgroundImage}`;
+          const fbWebUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(quote)}`;
+          console.log('URL Facebook Web:', fbWebUrl);
+          window.open(fbWebUrl);
         }
         break;
 
       case 'instagram':
-        if (this.isIOS) {
-          window.location.href = `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}`;
-          // Fallback después de un pequeño delay si no se abre Instagram
-          setTimeout(() => {
-            if (navigator.share) {
-              navigator.share({
-                files: [file],
-                text: shareText
-              });
-            }
-          }, 500);
-        } else if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            text: shareText
-          });
+        console.log('Instagram share iniciado');
+        try {
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            console.log('Usando Web Share API para Instagram');
+            await navigator.share({
+              files: [file],
+              text: shareText
+            });
+          } else {
+            console.log('Usando URL scheme para Instagram');
+            const instagramUrl = this.isIOS 
+              ? `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}&InstagramCaption=${encodeURIComponent(shareText)}`
+              : `intent://instagram.com/_n/mainfeed#Intent;package=com.instagram.android;scheme=https;end`;
+            
+            console.log('URL Instagram:', instagramUrl);
+            window.location.href = instagramUrl;
+            
+            setTimeout(() => {
+              console.log('Fallback a Instagram web');
+              window.location.href = 'https://instagram.com';
+            }, 2000);
+          }
+        } catch (error) {
+          console.error('Error en Instagram share:', error);
+          window.location.href = 'https://instagram.com';
         }
         break;
 
       case 'x':
         if (this.isIOS) {
-          window.location.href = `twitter://post?message=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
+          window.location.href = `twitter://post?message=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`;
         } else {
           window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`);
         }
@@ -124,6 +151,7 @@ export class ShareMobileSheetComponent {
           });
         }
     }
+    console.log('Compartir completado');
     this.bottomSheetRef.dismiss();
   }
 
