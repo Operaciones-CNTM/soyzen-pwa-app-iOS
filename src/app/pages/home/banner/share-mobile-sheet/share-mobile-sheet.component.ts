@@ -4,6 +4,7 @@ import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bott
 import { saveAs } from 'file-saver';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import html2canvas from 'html2canvas';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -20,27 +21,87 @@ export class ShareMobileSheetComponent {
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
   ) {}
 
+  private async generateShareImage(): Promise<File> {
+    // Crear un contenedor temporal
+    const tempDiv = document.createElement('div');
+    tempDiv.style.position = 'absolute';
+    tempDiv.style.left = '-9999px';
+    tempDiv.style.top = '-9999px';
+    tempDiv.style.width = '1080px'; // Tamaño fijo para mejor calidad
+    tempDiv.style.height = '1080px';
+    
+    // Crear el contenido similar al fullscreen-dialog
+    tempDiv.innerHTML = `
+      <div class="share-capture" style="
+        width: 100%;
+        height: 100%;
+        background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${this.data.backgroundImage}');
+        background-size: cover;
+        background-position: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 40px;
+        box-sizing: border-box;
+      ">
+        <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" style="
+          width: 183px;
+          height: 40px;
+          margin-bottom: 72px;
+        ">
+        <p style="
+          color: white;
+          font-family: Helvetica, sans-serif;
+          font-size: 36px;
+          font-style: italic;
+          font-weight: 400;
+          line-height: 48px;
+          letter-spacing: 1.44px;
+          text-align: center;
+          margin: 0;
+          padding: 0 20px;
+        ">"${this.data.quote}"</p>
+      </div>
+    `;
+
+    // Agregar al DOM temporalmente
+    document.body.appendChild(tempDiv);
+
+    try {
+      // Capturar con html2canvas
+      const canvas = await html2canvas(tempDiv.querySelector('.share-capture')!, {
+        useCORS: true,
+        allowTaint: true,
+        background: '#ffffff00',
+        width: 2160,
+        height: 2160
+      });
+
+      // Convertir a File
+      const blob = await new Promise<Blob>(resolve => {
+        canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
+      });
+
+      // Limpiar
+      document.body.removeChild(tempDiv);
+
+      return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+    } catch (error) {
+      document.body.removeChild(tempDiv);
+      throw error;
+    }
+  }
+
   async shareVia(platform: string) {
-    console.log('Iniciando shareVia con plataforma:', platform);
     const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
     try {
-      console.log('Intentando descargar imagen:', this.data.backgroundImage);
-      const fileExtension = this.data.backgroundImage.split('.').pop()?.toLowerCase() || 'jpg';
-      const mimeType = `image/${fileExtension === 'jpg' ? 'jpeg' : fileExtension}`;
-
-      const imageBlob = await firstValueFrom(
-        this.http.get(this.data.backgroundImage, { responseType: 'blob' })
-      );
-      console.log('Blob obtenido:', imageBlob);
-
-      const file = new File([imageBlob], `soyzen-motivation.${fileExtension}`, { type: mimeType });
-      console.log('File creado:', file);
-      
+      // Generar la imagen para compartir
+      const file = await this.generateShareImage();
       await this.handleShare(platform, file, shareText);
-
     } catch (error) {
-      console.error('Error en shareVia:', error);
-      // Fallback a compartir solo texto y URL
+      console.error('Error al generar imagen:', error);
+      // Fallback a compartir solo texto
       if (navigator.share) {
         try {
           await navigator.share({
@@ -71,21 +132,22 @@ export class ShareMobileSheetComponent {
     
     switch (platform) {
       case 'whatsapp':
+        console.log('WhatsApp share iniciado');
+        // Usamos wa.me para ambas plataformas
+        const waText = `${shareText}\n${this.data.backgroundImage}`;
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+        console.log('URL WhatsApp:', waUrl);
+        
         if (this.isIOS) {
-          console.log('WhatsApp iOS');
-          const whatsappUrl = `whatsapp://send?text=${encodeURIComponent(shareText)}&media=${encodeURIComponent(this.data.backgroundImage)}`;
-          console.log('URL WhatsApp iOS:', whatsappUrl);
-          window.location.href = whatsappUrl;
+          // En iOS intentamos primero abrir la app
+          window.location.href = `whatsapp://send?text=${encodeURIComponent(waText)}`;
+          // Fallback a wa.me después de un pequeño delay
           setTimeout(() => {
-            const fallbackUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
-            console.log('Fallback WhatsApp URL:', fallbackUrl);
-            window.location.href = fallbackUrl;
+            window.location.href = waUrl;
           }, 500);
         } else {
-          console.log('WhatsApp Android');
-          const intentUrl = `intent://send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}#Intent;package=com.whatsapp;scheme=whatsapp;end`;
-          console.log('URL WhatsApp Android:', intentUrl);
-          window.location.href = intentUrl;
+          // En Android abrimos directamente wa.me
+          window.open(waUrl, '_blank');
         }
         break;
 
@@ -93,15 +155,24 @@ export class ShareMobileSheetComponent {
         console.log('Facebook share iniciado');
         if (this.isIOS) {
           console.log('Facebook iOS');
-          const fbUrl = `fb://share?text=${encodeURIComponent(shareText)}&href=${encodeURIComponent(this.data.backgroundImage)}`;
+          // Para iOS intentamos abrir la app directamente
+          const fbUrl = `fb://share?text=${encodeURIComponent(this.data.quote)}&href=${encodeURIComponent(this.data.backgroundImage)}`;
           console.log('URL Facebook iOS:', fbUrl);
           window.location.href = fbUrl;
+          
+          // Fallback a la versión web después de un delay
+          setTimeout(() => {
+            const quote = `${this.data.quote}\n\n${shareText}`;
+            const fbWebUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(quote)}`;
+            window.open(fbWebUrl, '_blank');
+          }, 500);
         } else {
           console.log('Facebook Web');
-          const quote = `${shareText}\n${this.data.backgroundImage}`;
+          // Versión mejorada del sharer.php
+          const quote = `${this.data.quote}\n\n${shareText}`;
           const fbWebUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(quote)}`;
           console.log('URL Facebook Web:', fbWebUrl);
-          window.open(fbWebUrl);
+          window.open(fbWebUrl, '_blank');
         }
         break;
 
@@ -112,7 +183,9 @@ export class ShareMobileSheetComponent {
             console.log('Usando Web Share API para Instagram');
             await navigator.share({
               files: [file],
-              text: shareText
+              text: shareText,
+              url: this.data.backgroundImage,
+              title: shareText,
             });
           } else {
             console.log('Usando URL scheme para Instagram');
