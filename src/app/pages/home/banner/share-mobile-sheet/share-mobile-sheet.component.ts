@@ -32,7 +32,8 @@ export class ShareMobileSheetComponent {
       // Cargar la imagen primero
       const backgroundImage = await this.loadImage(this.data.backgroundImage);
       const logoImage = await this.loadImage('assets/images/logoSZWhite.svg');
-
+      console.log('backgroundImage', backgroundImage);
+      console.log('logoImage', logoImage);
       // Crear canvas
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
