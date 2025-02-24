@@ -32,15 +32,15 @@ export class ShareMobileSheetComponent {
 
   private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
     try {
+
       const blob = await firstValueFrom(
         this.http.get(imageUrl, { 
-          responseType: 'blob',
-          headers: {
-            'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8'
-          }
+          responseType: 'blob'
         })
       );
-      return URL.createObjectURL(blob);
+      const url = URL.createObjectURL(blob);
+      console.log('url', url);
+      return url;
     } catch (error) {
       console.error('Error descargando imagen:', error);
       throw error;
@@ -64,7 +64,7 @@ export class ShareMobileSheetComponent {
         this.loadImage(backgroundTempUrl),
         this.loadImage(logoTempUrl)
       ]);
-
+      console.log('backgroundImage', backgroundImage);
       // Crear y configurar canvas
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
