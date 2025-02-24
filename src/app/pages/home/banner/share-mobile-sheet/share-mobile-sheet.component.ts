@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import html2canvas from 'html2canvas';
 import { environment } from '../../../../../environments/environment';
+import { HttpClient } from '@angular/common/http';
+import { firstValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -14,7 +16,8 @@ import { environment } from '../../../../../environments/environment';
 export class ShareMobileSheetComponent {
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string }
+    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
+    private http: HttpClient
   ) {}
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
@@ -27,14 +30,42 @@ export class ShareMobileSheetComponent {
     });
   }
 
-  async generateImage(): Promise<File> {
+  private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
     try {
-      // Cargar la imagen primero
-      const backgroundImage = await this.loadImage(this.data.backgroundImage);
-      const logoImage = await this.loadImage('assets/images/logoSZWhite.svg');
-      console.log('backgroundImage', backgroundImage);
-      console.log('logoImage', logoImage);
-      // Crear canvas
+      const blob = await firstValueFrom(
+        this.http.get(imageUrl, { 
+          responseType: 'blob',
+          headers: {
+            'Accept': 'image/webp,image/apng,image/*,*/*;q=0.8'
+          }
+        })
+      );
+      return URL.createObjectURL(blob);
+    } catch (error) {
+      console.error('Error descargando imagen:', error);
+      throw error;
+    }
+  }
+
+  async generateImage(): Promise<File> {
+    let backgroundTempUrl: string | null = null;
+    let logoTempUrl: string | null = null;
+
+    try {
+      // Crear URLs temporales usando HttpClient
+      backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
+      logoTempUrl = await this.downloadAndCreateTempUrl('assets/images/logoSZWhite.svg');
+
+      console.log('URL temporal de fondo:', backgroundTempUrl);
+      console.log('URL temporal de logo:', logoTempUrl);
+
+      // Cargar imágenes desde URLs temporales
+      const [backgroundImage, logoImage] = await Promise.all([
+        this.loadImage(backgroundTempUrl),
+        this.loadImage(logoTempUrl)
+      ]);
+
+      // Crear y configurar canvas
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
       canvas.height = 1080;
@@ -94,43 +125,56 @@ export class ShareMobileSheetComponent {
 
       console.log('Imagen generada:', blob);
 
+      // Limpiar URLs temporales
+      if (backgroundTempUrl) URL.revokeObjectURL(backgroundTempUrl);
+      if (logoTempUrl) URL.revokeObjectURL(logoTempUrl);
+
       return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
 
     } catch (error) {
+      // Limpiar URLs temporales en caso de error
+      if (backgroundTempUrl) URL.revokeObjectURL(backgroundTempUrl);
+      if (logoTempUrl) URL.revokeObjectURL(logoTempUrl);
       console.error('Error al generar la imagen:', error);
       throw error;
     }
   }
 
   async shareVia(platform: string) {
-  
-      try {
-        const file = await this.generateImage();
-        await navigator.share({ files: [file] });
-
-      } catch (err) {
-        console.error('Error con la imagen:', err);
-        // Si falla, intentar compartir sin la imagen de fondo
-        const previewElement = document.querySelector('.preview-image') as HTMLElement;
-        if (!previewElement) {
-          throw new Error('No se encontró el elemento a compartir');
-        }
-        const canvas = await html2canvas(previewElement, {
-          useCORS: true,
-          allowTaint: false,
-          logging: true,
-     
-        });
-
-        canvas.toBlob(async (blob) => {
-          if (blob) {
-            const file = new File([blob], 'soyzen-motivation.png', { type: blob.type });
-            await navigator.share({ files: [file] });
+    try {
+      const file = await this.generateImage();
+      const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
+      
+      switch (platform) {
+        case 'whatsapp':
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              text: shareText
+            });
+          } else {
+            const waText = `${shareText}\n${this.data.backgroundImage}`;
+            const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+            window.open(waUrl, '_blank');
           }
-        }, 'image/png', 1.0);
+          break;
+        // ... resto de los casos ...
       }
-
-   
+    } catch (error) {
+      console.error('Error al compartir:', error);
+      // Fallback a compartir solo texto
+      const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            text: shareText,
+            url: this.data.backgroundImage
+          });
+        } catch (shareError) {
+          console.error('Error al compartir texto:', shareError);
+        }
+      }
+    }
   }
 
   copyLink() {
