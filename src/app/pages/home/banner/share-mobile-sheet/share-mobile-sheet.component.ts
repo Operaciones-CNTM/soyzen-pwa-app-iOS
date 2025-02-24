@@ -23,6 +23,7 @@ export class ShareMobileSheetComponent {
 
   private async generateShareImage(): Promise<File> {
     // Crear un contenedor temporal
+    console.log('Generando imagen para compartir');
     const tempDiv = document.createElement('div');
     tempDiv.style.position = 'absolute';
     tempDiv.style.left = '-9999px';
