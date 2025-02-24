@@ -11,17 +11,17 @@ import html2canvas from 'html2canvas';
   styleUrls: ['./share-mobile-sheet.component.scss']
 })
 export class ShareMobileSheetComponent {
+  isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string }
   ) {}
 
   async shareVia(platform: string) {
+    const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
     try {
-      // Texto para compartir
-      const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
       
-      // Obtenemos la extensión del archivo de la URL
       const fileExtension = this.data.backgroundImage.split('.').pop()?.toLowerCase() || 'jpg';
       const mimeType = `image/${fileExtension === 'jpg' ? 'jpeg' : fileExtension}`;
       
@@ -32,33 +32,52 @@ export class ShareMobileSheetComponent {
 
       switch (platform) {
         case 'whatsapp':
-          if (navigator.share) {
+          if (this.isIOS) {
+            window.location.href = `whatsapp://send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
+          } else if (navigator.share) {
             await navigator.share({
               files: [file],
               text: shareText
             });
           } else {
-            window.open(`whatsapp://send?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`);
+            window.open(`https://wa.me/?text=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`);
           }
           break;
 
         case 'facebook':
-          window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(shareText)}`);
+          if (this.isIOS) {
+            window.location.href = `fb://share?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`;
+          } else {
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(this.data.backgroundImage)}&quote=${encodeURIComponent(shareText)}`);
+          }
           break;
 
         case 'instagram':
-          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (this.isIOS) {
+            window.location.href = `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}`;
+            // Fallback después de un pequeño delay si no se abre Instagram
+            setTimeout(() => {
+              if (navigator.share) {
+                navigator.share({
+                  files: [file],
+                  text: shareText
+                });
+              }
+            }, 500);
+          } else if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
               text: shareText
             });
-          } else {
-            window.location.href = `instagram://library?AssetPath=${encodeURIComponent(this.data.backgroundImage)}`;
           }
           break;
 
         case 'x':
-          window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`);
+          if (this.isIOS) {
+            window.location.href = `twitter://post?message=${encodeURIComponent(shareText + '\n' + this.data.backgroundImage)}`;
+          } else {
+            window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}&url=${encodeURIComponent(this.data.backgroundImage)}`);
+          }
           break;
 
         default:
@@ -74,9 +93,6 @@ export class ShareMobileSheetComponent {
       this.bottomSheetRef.dismiss();
     } catch (error) {
       console.error('Error al compartir:', error);
-      // Fallback: compartir solo texto y URL
-      const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
-      
       if (navigator.share) {
         try {
           await navigator.share({
