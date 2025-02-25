@@ -25,19 +25,28 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     console.log('Intentando cargar imagen desde:', url);
     
-    // Si la URL es de dev-media.soyzen.com, intentamos diferentes métodos
+    // Si la URL es de dev-media.soyzen.com, usamos un proxy confiable
     if (url.includes('dev-media.soyzen.com')) {
+      // Usar un proxy confiable para evitar CORS
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+      console.log('Usando proxy para evitar CORS:', proxyUrl);
+      
       try {
-        // Intentar cargar directamente sin crossOrigin
-        const img = await this.loadImageDirectNoOrigin(url);
+        // Intentar cargar a través del proxy
+        const img = await this.loadImageStandard(proxyUrl);
         return img;
       } catch (error) {
-        console.log('Error al cargar sin crossOrigin, intentando con blob:', error);
-        return this.loadImageWithBlob(url);
+        console.log('Error al cargar con proxy, intentando con imagen en memoria:', error);
+        return this.createMemoryImage();
       }
     }
     
     // Para otras URLs, usamos el método estándar
+    return this.loadImageStandard(url);
+  }
+  
+  // Método estándar para cargar imágenes
+  private loadImageStandard(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
       
@@ -51,8 +60,9 @@ export class ShareMobileSheetComponent {
         resolve(img);
       };
       
-      img.crossOrigin = 'anonymous';
+      // No establecer crossOrigin para evitar problemas CORS
       
+      // Añadir timestamp para evitar caché
       const urlWithCache = url.includes('?') 
         ? `${url}&_t=${new Date().getTime()}` 
         : `${url}?_t=${new Date().getTime()}`;
@@ -68,100 +78,7 @@ export class ShareMobileSheetComponent {
     });
   }
   
-  // Método para cargar imagen sin crossOrigin
-  private loadImageDirectNoOrigin(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      console.log('Intentando cargar imagen sin crossOrigin:', url);
-      
-      const img = new Image();
-      
-      img.onload = () => {
-        console.log('Imagen cargada exitosamente sin crossOrigin');
-        resolve(img);
-      };
-      
-      img.onerror = (e) => {
-        console.error('Error al cargar imagen sin crossOrigin:', e);
-        reject(new Error('No se pudo cargar la imagen sin crossOrigin'));
-      };
-      
-      // No establecer crossOrigin
-      
-      // Añadir timestamp para evitar caché
-      const urlWithTimestamp = url.includes('?') 
-        ? `${url}&t=${new Date().getTime()}` 
-        : `${url}?t=${new Date().getTime()}`;
-      
-      img.src = urlWithTimestamp;
-      
-      // Establecer timeout
-      setTimeout(() => {
-        if (!img.complete) {
-          reject(new Error('Timeout al cargar imagen sin crossOrigin'));
-        }
-      }, 5000);
-    });
-  }
-  
-  // Método para cargar imágenes usando blob
-  private async loadImageWithBlob(url: string): Promise<HTMLImageElement> {
-    try {
-      console.log('Cargando imagen con método blob:', url);
-      
-      // Configurar la solicitud HTTP
-      const headers = new HttpHeaders({
-        'Cache-Control': 'no-cache',
-        'Pragma': 'no-cache'
-      });
-      
-      // Usar el servicio HTTP para obtener la imagen como blob
-      const blob = await firstValueFrom(
-        this.http.get(url, { 
-          responseType: 'blob',
-          headers: headers
-        })
-      ).catch(error => {
-        console.error('Error al obtener blob con HttpClient:', error);
-        throw error;
-      });
-      
-      // Crear una URL para el blob
-      const blobUrl = URL.createObjectURL(blob);
-      
-      // Cargar la imagen desde la URL del blob
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        
-        img.onload = () => {
-          console.log('Imagen cargada exitosamente desde blob');
-          resolve(img);
-        };
-        
-        img.onerror = (e) => {
-          console.error('Error al cargar la imagen desde blob:', e);
-          URL.revokeObjectURL(blobUrl);
-          reject(new Error('Error al cargar la imagen desde blob'));
-        };
-        
-        img.src = blobUrl;
-        
-        // Establecer timeout
-        setTimeout(() => {
-          if (!img.complete) {
-            URL.revokeObjectURL(blobUrl);
-            reject(new Error('Timeout al cargar imagen desde blob'));
-          }
-        }, 5000);
-      });
-    } catch (error) {
-      console.error('Error en loadImageWithBlob:', error);
-      
-      // Si falla, intentar con una imagen en memoria
-      return this.createMemoryImage();
-    }
-  }
-  
-  // Método para crear una imagen en memoria si todo falla
+  // Método para crear una imagen en memoria como respaldo
   private createMemoryImage(): Promise<HTMLImageElement> {
     return new Promise((resolve) => {
       console.log('Creando imagen en memoria como último recurso');
