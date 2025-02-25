@@ -154,33 +154,132 @@ export class ShareMobileSheetComponent implements OnInit {
         
         // Función para cargar la imagen con reintentos y fallbacks
         const loadBackgroundWithFallback = async (): Promise<HTMLImageElement> => {
+          // Obtener la URL original
           let backgroundUrl = this.data.backgroundImage;
-          
-          // Verificar si la URL es de dev-media.soyzen.com (que está dando problemas)
-          if (backgroundUrl.includes('dev-media.soyzen.com')) {
-            console.log('Detectada URL del servidor con problemas, intentando con imagen local');
-            try {
-              // Intentar primero con la URL original con un timeout corto
-              return await loadImage(backgroundUrl, 3000);
-            } catch (error) {
-              console.log('Falló la carga desde dev-media.soyzen.com, usando imagen local');
-              backgroundUrl = await getRandomLocalBackgroundUrl();
-            }
-          }
+          console.log('URL original de la imagen:', backgroundUrl);
           
           // Convertir URL relativa a absoluta si es necesario
           if (backgroundUrl.startsWith('assets/')) {
             backgroundUrl = `${window.location.origin}/${backgroundUrl}`;
           }
           
-          console.log('URL final de la imagen de fondo:', backgroundUrl);
-          
+          // Intentar cargar la imagen original primero
           try {
-            return await loadImage(backgroundUrl);
+            console.log('Intentando cargar imagen original directamente');
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            
+            // Añadir timestamp para evitar caché
+            const urlWithTimestamp = backgroundUrl.includes('?') 
+              ? `${backgroundUrl}&t=${new Date().getTime()}` 
+              : `${backgroundUrl}?t=${new Date().getTime()}`;
+            
+            // Intentar cargar la imagen con un timeout
+            return await new Promise<HTMLImageElement>((resolve, reject) => {
+              const timeoutId = setTimeout(() => {
+                console.warn(`Timeout al cargar la imagen original: ${urlWithTimestamp}`);
+                reject(new Error('Timeout'));
+              }, 3000);
+              
+              img.onload = () => {
+                clearTimeout(timeoutId);
+                console.log('Imagen original cargada exitosamente');
+                resolve(img);
+              };
+              
+              img.onerror = () => {
+                clearTimeout(timeoutId);
+                console.error('Error al cargar la imagen original, intentando con proxy');
+                reject(new Error('Error de carga'));
+              };
+              
+              img.src = urlWithTimestamp;
+            });
           } catch (error) {
-            console.log('Falló la carga de la imagen, intentando con imagen local aleatoria');
-            backgroundUrl = await getRandomLocalBackgroundUrl();
-            return await loadImage(backgroundUrl);
+            // Si falla la carga directa, intentar con HttpClient
+            try {
+              console.log('Intentando cargar imagen con HttpClient');
+              const httpImg = await this.loadImageWithHttpClient(backgroundUrl);
+              if (httpImg) {
+                console.log('Imagen cargada exitosamente con HttpClient');
+                return httpImg;
+              }
+            } catch (httpError) {
+              console.error('Error al cargar con HttpClient:', httpError);
+            }
+            
+            // Si falla la carga con HttpClient y es una URL de dev-media.soyzen.com, intentar con proxy
+            if (backgroundUrl.includes('dev-media.soyzen.com')) {
+              try {
+                console.log('Intentando cargar imagen a través de proxy');
+                const proxyUrl = this.getProxiedImageUrl(backgroundUrl);
+                console.log('URL del proxy:', proxyUrl);
+                
+                const proxyImg = new Image();
+                proxyImg.crossOrigin = 'anonymous';
+                
+                // Añadir timestamp para evitar caché
+                const proxyUrlWithTimestamp = proxyUrl.includes('?') 
+                  ? `${proxyUrl}&t=${new Date().getTime()}` 
+                  : `${proxyUrl}?t=${new Date().getTime()}`;
+                
+                return await new Promise<HTMLImageElement>((resolve, reject) => {
+                  const timeoutId = setTimeout(() => {
+                    console.warn(`Timeout al cargar la imagen con proxy: ${proxyUrlWithTimestamp}`);
+                    reject(new Error('Timeout con proxy'));
+                  }, 5000);
+                  
+                  proxyImg.onload = () => {
+                    clearTimeout(timeoutId);
+                    console.log('Imagen cargada exitosamente a través de proxy');
+                    resolve(proxyImg);
+                  };
+                  
+                  proxyImg.onerror = () => {
+                    clearTimeout(timeoutId);
+                    console.error('Error al cargar la imagen con proxy');
+                    reject(new Error('Error de carga con proxy'));
+                  };
+                  
+                  proxyImg.src = proxyUrlWithTimestamp;
+                });
+              } catch (proxyError) {
+                console.error('Error al cargar con proxy:', proxyError);
+              }
+            }
+            
+            // Si todo lo anterior falla, usar la imagen de respaldo en base64
+            console.log('Todos los métodos fallaron, usando imagen de respaldo en base64');
+            const fallbackImg = new Image();
+            fallbackImg.src = this.FALLBACK_IMAGE_BASE64;
+            
+            return await new Promise<HTMLImageElement>((resolve) => {
+              fallbackImg.onload = () => {
+                console.log('Imagen de respaldo en base64 cargada');
+                resolve(fallbackImg);
+              };
+              
+              // Si incluso esto falla, crear una imagen en memoria
+              fallbackImg.onerror = () => {
+                console.error('Error al cargar imagen de respaldo base64, creando imagen en memoria');
+                const canvas = document.createElement('canvas');
+                canvas.width = 800;
+                canvas.height = 800;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                  // Crear un gradiente azul simple
+                  const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+                  gradient.addColorStop(0, '#1a2a5a');
+                  gradient.addColorStop(1, '#0a1a3a');
+                  ctx.fillStyle = gradient;
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                }
+                
+                const memoryImg = new Image();
+                memoryImg.src = canvas.toDataURL('image/jpeg');
+                resolve(memoryImg);
+              };
+            });
           }
         };
         
@@ -736,5 +835,89 @@ export class ShareMobileSheetComponent implements OnInit {
     
     // Si es una ruta relativa, convertirla a absoluta
     return `${window.location.origin}/${selectedImage}`;
+  }
+
+  // Método para obtener URL a través de un proxy para evitar CORS
+  private getProxiedImageUrl(originalUrl: string): string {
+    // Si la URL es de dev-media.soyzen.com, usamos un proxy
+    if (originalUrl.includes('dev-media.soyzen.com')) {
+      // Opciones de proxy:
+      // 1. Usar un servicio de proxy de imágenes
+      return `https://cors-anywhere.herokuapp.com/${originalUrl}`;
+      
+      // Alternativa: usar imgproxy.net
+      // const encodedUrl = encodeURIComponent(originalUrl);
+      // return `https://imgproxy.net/api/proxy?url=${encodedUrl}`;
+      
+      // Alternativa: usar AllOrigins
+      // return `https://api.allorigins.win/raw?url=${encodeURIComponent(originalUrl)}`;
+    }
+    
+    // Si no es una URL problemática, devolver la original
+    return originalUrl;
+  }
+
+  // Método para cargar una imagen usando HttpClient
+  private async loadImageWithHttpClient(url: string): Promise<HTMLImageElement | null> {
+    try {
+      console.log('Intentando cargar imagen con HttpClient:', url);
+      
+      // Añadir timestamp para evitar caché
+      const urlWithTimestamp = url.includes('?') 
+        ? `${url}&t=${new Date().getTime()}` 
+        : `${url}?t=${new Date().getTime()}`;
+      
+      // Configurar la solicitud HTTP
+      const options = {
+        responseType: 'blob' as 'blob',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      };
+      
+      // Usar un timeout para la solicitud
+      const timeoutMs = 5000;
+      const timeoutPromise = new Promise<null>((_, reject) => {
+        setTimeout(() => reject(new Error('Timeout en HttpClient')), timeoutMs);
+      });
+      
+      // Realizar la solicitud HTTP con timeout
+      const responsePromise = firstValueFrom(this.http.get(urlWithTimestamp, options));
+      const response = await Promise.race([responsePromise, timeoutPromise]) as Blob;
+      
+      console.log('Respuesta HTTP recibida, tamaño del blob:', response.size, 'bytes');
+      
+      // Crear una URL para el blob
+      const blobUrl = URL.createObjectURL(response);
+      
+      // Cargar la imagen desde la URL del blob
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      
+      return await new Promise<HTMLImageElement>((resolve, reject) => {
+        const imgTimeoutId = setTimeout(() => {
+          console.warn('Timeout al cargar la imagen desde blob URL');
+          reject(new Error('Timeout al cargar desde blob URL'));
+        }, 3000);
+        
+        img.onload = () => {
+          clearTimeout(imgTimeoutId);
+          console.log('Imagen cargada exitosamente desde blob URL');
+          resolve(img);
+        };
+        
+        img.onerror = (e) => {
+          clearTimeout(imgTimeoutId);
+          console.error('Error al cargar la imagen desde blob URL:', e);
+          reject(new Error('Error al cargar desde blob URL'));
+        };
+        
+        img.src = blobUrl;
+      });
+    } catch (error) {
+      console.error('Error en loadImageWithHttpClient:', error);
+      return null;
+    }
   }
 } 
