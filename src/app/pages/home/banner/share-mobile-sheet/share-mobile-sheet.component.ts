@@ -158,40 +158,9 @@ export class ShareMobileSheetComponent {
           resolve(img);
         };
         
-        img.onerror = async (err) => {
-          console.error('Error al cargar la imagen con CORS:', err);
-          console.log('Intentando cargar imagen en modo no-cors...');
-          
-          try {
-            // Intentar cargar la imagen a través de fetch con modo no-cors
-            const response = await fetch(url, { 
-              mode: 'no-cors',
-              cache: 'no-cache'
-            });
-            
-            console.log('Respuesta fetch no-cors recibida');
-            
-            // Como no podemos usar la respuesta directamente debido a que es "opaque",
-            // creamos una imagen de respaldo basada en el número de la URL
-            let imageNumber = '1';
-            try {
-              const match = url.match(/motivacional(\d+)\.jpg/);
-              if (match && match[1]) {
-                imageNumber = match[1];
-                console.log('Número extraído de la URL:', imageNumber);
-              }
-            } catch (e) {
-              console.error('Error al extraer número de imagen:', e);
-            }
-            
-            // Crear fondo basado en el número de imagen
-            const backgroundImg = await this.createBackgroundFromUrl(imageNumber);
-            resolve(backgroundImg);
-            
-          } catch (fetchError) {
-            console.error('Error al intentar fetch no-cors:', fetchError);
-            reject(new Error('No se pudo cargar la imagen de fondo'));
-          }
+        img.onerror = (err) => {
+          console.error('Error al cargar la imagen:', err);
+          reject(new Error('No se pudo cargar la imagen de fondo'));
         };
         
         // Añadir timestamp para evitar caché
@@ -204,44 +173,13 @@ export class ShareMobileSheetComponent {
         // Timeout para no esperar indefinidamente
         setTimeout(() => {
           if (!img.complete) {
-            console.warn('Timeout al cargar la imagen, generando imagen alternativa');
-            img.src = ''; // Cancelar la carga actual
-            
-            // Extraer el número de la imagen de la URL
-            let imageNumber = '1';
-            try {
-              const match = url.match(/motivacional(\d+)\.jpg/);
-              if (match && match[1]) {
-                imageNumber = match[1];
-                console.log('Número extraído de la URL por timeout:', imageNumber);
-              }
-            } catch (e) {
-              console.error('Error al extraer número de imagen por timeout:', e);
-            }
-            
-            // Crear fondo basado en el número de imagen
-            this.createBackgroundFromUrl(imageNumber)
-              .then(resolve)
-              .catch(() => reject(new Error('Timeout al cargar la imagen')));
+            reject(new Error('Timeout al cargar la imagen'));
           }
         }, 5000);
       });
     } catch (error) {
       console.error('Error al cargar la imagen original, creando imagen en memoria:', error);
-      
-      // Extraer el número de la imagen de la URL
-      let imageNumber = '1';
-      try {
-        const match = url.match(/motivacional(\d+)\.jpg/);
-        if (match && match[1]) {
-          imageNumber = match[1];
-          console.log('Número extraído de la URL en catch:', imageNumber);
-        }
-      } catch (e) {
-        console.error('Error al extraer número de imagen en catch:', e);
-      }
-      
-      return this.createBackgroundFromUrl(imageNumber);
+      return this.createBackgroundFromUrl(url);
     }
   }
   
@@ -287,6 +225,46 @@ export class ShareMobileSheetComponent {
       
       // Añadir círculos decorativos
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
+      
+      // Intentar dibujar el logo en la parte superior
+      const logoY = 50;
+      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
+        console.log('Dibujando logo cargado en el fondo generado');
+        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
+      } else {
+        console.log('Logo no disponible, intentando cargar nuevamente para el fondo generado');
+        // Intentar cargar el logo nuevamente
+        const logoImg = new Image();
+        logoImg.onload = () => {
+          console.log('Logo cargado exitosamente para el fondo generado');
+          this.logoImage = logoImg;
+          this.drawLogoOnCanvas(ctx, canvas.width, logoY);
+          
+          // Convertir el canvas a una imagen y resolver
+          this.canvasToImage(canvas, resolve);
+        };
+        logoImg.onerror = () => {
+          console.error('Error al cargar el logo para el fondo generado, usando texto como respaldo');
+          this.drawTextLogo(ctx, canvas.width, logoY);
+          
+          // Convertir el canvas a una imagen y resolver
+          this.canvasToImage(canvas, resolve);
+        };
+        logoImg.src = 'assets/images/logoSZWhite.svg';
+        
+        // Establecer un tiempo límite para la carga del logo
+        setTimeout(() => {
+          if (!logoImg.complete || logoImg.naturalWidth === 0) {
+            console.warn('Tiempo de espera agotado para cargar el logo, usando texto como respaldo');
+            this.drawTextLogo(ctx, canvas.width, logoY);
+            
+            // Convertir el canvas a una imagen y resolver
+            this.canvasToImage(canvas, resolve);
+          }
+        }, 2000);
+        
+        return;
+      }
       
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
@@ -359,6 +337,46 @@ export class ShareMobileSheetComponent {
       
       // Añadir círculos decorativos
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
+      
+      // Intentar dibujar el logo en la parte superior
+      const logoY = 50;
+      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
+        console.log('Dibujando logo cargado en la imagen en memoria');
+        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
+      } else {
+        console.log('Logo no disponible, intentando cargar nuevamente para la imagen en memoria');
+        // Intentar cargar el logo nuevamente
+        const logoImg = new Image();
+        logoImg.onload = () => {
+          console.log('Logo cargado exitosamente para la imagen en memoria');
+          this.logoImage = logoImg;
+          this.drawLogoOnCanvas(ctx, canvas.width, logoY);
+          
+          // Convertir el canvas a una imagen y resolver
+          this.canvasToImage(canvas, resolve);
+        };
+        logoImg.onerror = () => {
+          console.error('Error al cargar el logo para la imagen en memoria, usando texto como respaldo');
+          this.drawTextLogo(ctx, canvas.width, logoY);
+          
+          // Convertir el canvas a una imagen y resolver
+          this.canvasToImage(canvas, resolve);
+        };
+        logoImg.src = 'assets/images/logoSZWhite.svg';
+        
+        // Establecer un tiempo límite para la carga del logo
+        setTimeout(() => {
+          if (!logoImg.complete || logoImg.naturalWidth === 0) {
+            console.warn('Tiempo de espera agotado para cargar el logo, usando texto como respaldo');
+            this.drawTextLogo(ctx, canvas.width, logoY);
+            
+            // Convertir el canvas a una imagen y resolver
+            this.canvasToImage(canvas, resolve);
+          }
+        }, 2000);
+        
+        return;
+      }
       
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
@@ -529,39 +547,44 @@ export class ShareMobileSheetComponent {
       }
       
       // Verificar si la imagen de fondo es segura para el canvas
-      let isSafe = false;
-      try {
-        isSafe = this.isImageSafeForCanvas(backgroundImg);
-      } catch (error) {
-        console.error('Error al verificar si la imagen es segura:', error);
-        isSafe = false;
-      }
+      const isSafe = this.isImageSafeForCanvas(backgroundImg);
       
       if (isSafe) {
         console.log('La imagen de fondo es segura para el canvas, dibujando');
         // Dibujar la imagen de fondo
-        try {
-          ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
-          console.log('Imagen de fondo dibujada correctamente');
-        } catch (drawError) {
-          console.error('Error al dibujar la imagen de fondo:', drawError);
-          // Si hay error al dibujar, creamos un fondo alternativo
-          this.createFallbackBackground(ctx, canvas, data, resolve, reject);
-          return;
-        }
+        ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
       } else {
         console.warn('La imagen de fondo NO es segura para el canvas, usando fondo generado');
-        // Crear un fondo alternativo directamente
-        this.createFallbackBackground(ctx, canvas, data, resolve, reject);
-        return;
+        
+        // Intentar usar un proxy CORS si la imagen es de una URL externa
+        if (data.backgroundImage && data.backgroundImage.startsWith('http')) {
+          console.log('Intentando cargar imagen a través de proxy CORS');
+          
+          // Intentar cargar la imagen a través de un proxy CORS
+          this.loadImageThroughProxy(data.backgroundImage)
+            .then(proxyImg => {
+              console.log('Imagen cargada exitosamente a través de proxy CORS');
+              ctx.drawImage(proxyImg, 0, 0, canvas.width, canvas.height);
+              this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
+            })
+            .catch(error => {
+              console.error('Error al cargar imagen a través de proxy CORS:', error);
+              this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+            });
+          
+          return; // Salir del método, ya que continuaremos en las promesas
+        } else {
+          // Si no es una URL o no podemos usar proxy, crear un fondo alternativo
+          this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+          return; // Salir del método, ya que continuaremos en las promesas
+        }
       }
       
       // Si llegamos aquí, continuamos con el proceso normal
       this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
     } catch (error) {
       console.error('Error al crear la imagen con fondo:', error);
-      // Intentar crear una imagen completamente en memoria como último recurso
-      this.createCompletelyInMemoryImage(resolve, reject);
+      reject(error);
     }
   }
   
@@ -604,40 +627,11 @@ export class ShareMobileSheetComponent {
   private createFallbackBackground(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
     console.log('Creando fondo alternativo para la imagen');
     
-    // Determinar el color de fondo basado en el número de imagen
-    let backgroundColor = '#1a2a6c'; // Azul oscuro por defecto
-    let imageNumber = '1';
-    
-    if (data.backgroundImage) {
-      try {
-        const match = data.backgroundImage.match(/motivacional(\d+)\.jpg/);
-        if (match && match[1]) {
-          imageNumber = match[1];
-          console.log('Número extraído de la URL para fondo alternativo:', imageNumber);
-        }
-      } catch (e) {
-        console.error('Error al extraer número de imagen para fondo alternativo:', e);
-      }
-    }
-    
-    // Seleccionar color basado en el número de imagen
-    if (imageNumber.includes('1')) {
-      backgroundColor = '#1a2a6c'; // Azul oscuro
-    } else if (imageNumber.includes('2')) {
-      backgroundColor = '#4a1a6c'; // Púrpura
-    } else if (imageNumber.includes('3')) {
-      backgroundColor = '#6c1a1a'; // Rojo oscuro
-    } else if (imageNumber.includes('4')) {
-      backgroundColor = '#1a6c4a'; // Verde oscuro
-    } else if (imageNumber.includes('5')) {
-      backgroundColor = '#6c5a1a'; // Dorado oscuro
-    }
-    
     // Crear un gradiente como fondo alternativo
     const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, backgroundColor);
-    gradient.addColorStop(0.7, this.adjustColor(backgroundColor, -30));
-    gradient.addColorStop(1, this.adjustColor(backgroundColor, -50));
+    gradient.addColorStop(0, '#1a2a6c');
+    gradient.addColorStop(0.5, '#b21f1f');
+    gradient.addColorStop(1, '#fdbb2d');
     
     // Aplicar el gradiente como fondo
     ctx.fillStyle = gradient;
@@ -853,15 +847,27 @@ export class ShareMobileSheetComponent {
         });
       }
       
-      // Dibujar el logo sin fondo ni subrayado
+      // Dibujar el logo
       try {
         // Verificar si el logo es seguro para el canvas
         const isLogoSafe = this.isImageSafeForCanvas(this.logoImage);
         
         if (isLogoSafe) {
-          // IMPORTANTE: Dibujar SOLO el logo, sin fondo ni subrayado
+          // Añadir un fondo semi-transparente para el logo para mejorar visibilidad
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          ctx.fillRect(xPosition - 15, yPosition - 40, logoWidth + 30, logoHeight + 20);
+          
+          // Dibujar el logo
           ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
-          console.log('Logo dibujado exitosamente en el canvas sin fondo ni subrayado');
+          console.log('Logo dibujado exitosamente en el canvas');
+          
+          // Añadir una línea decorativa debajo del logo
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(xPosition, yPosition + logoHeight - 20);
+          ctx.lineTo(xPosition + logoWidth, yPosition + logoHeight - 20);
+          ctx.stroke();
         } else {
           console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
@@ -885,12 +891,39 @@ export class ShareMobileSheetComponent {
     // Guardar estado actual del contexto
     ctx.save();
     
-    // Dibujar el texto "SoyZen" en color blanco sin fondo
+    // Añadir un fondo oscuro para mejorar visibilidad
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+    ctx.fillRect(x - 15, y - 10, width + 30, height + 20);
+    
+    // Crear un rectángulo blanco con bordes redondeados para el logo
     ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y);
+    ctx.lineTo(x + width - 10, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + 10);
+    ctx.lineTo(x + width, y + height - 10);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - 10, y + height);
+    ctx.lineTo(x + 10, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - 10);
+    ctx.lineTo(x, y + 10);
+    ctx.quadraticCurveTo(x, y, x + 10, y);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Dibujar el texto "SoyZen" en color azul oscuro
+    ctx.fillStyle = '#1a2a5a';
     ctx.font = 'bold 32px Helvetica, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('SoyZen', x + width/2, y + height/2);
+    
+    // Añadir una línea decorativa debajo del logo
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(x, y + height + 5);
+    ctx.lineTo(x + width, y + height + 5);
+    ctx.stroke();
     
     // Restaurar el estado del contexto
     ctx.restore();
@@ -902,8 +935,16 @@ export class ShareMobileSheetComponent {
   private drawTextLogo(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): void {
     console.log('Dibujando logo como texto (último recurso)');
     
+    // Añadir un fondo oscuro para mejorar visibilidad
+    const logoWidth = 160;
+    const logoHeight = 50;
+    const xPosition = (canvasWidth - logoWidth) / 2;
+    
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+    ctx.fillRect(xPosition - 15, yPosition - 30, logoWidth + 30, logoHeight + 10);
+    
     // Dibujar el texto "SoyZen" con estilo mejorado
-    ctx.font = 'bold 36px Helvetica, Arial, sans-serif';
+    ctx.font = 'bold 36px Arial, Helvetica, sans-serif';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -922,6 +963,14 @@ export class ShareMobileSheetComponent {
     ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
+    
+    // Añadir una línea decorativa debajo del logo
+    ctx.beginPath();
+    ctx.moveTo(xPosition, yPosition + 20);
+    ctx.lineTo(xPosition + logoWidth, yPosition + 20);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
     
     console.log('Logo dibujado como texto exitosamente');
   }
@@ -961,12 +1010,11 @@ export class ShareMobileSheetComponent {
     // Guardar el estado actual del contexto
     ctx.save();
     
-    // Configurar el estilo del texto según las especificaciones
-    ctx.font = 'italic 28px Helvetica, Arial, sans-serif';
+    // Configurar el estilo del texto
+    ctx.font = 'italic 24px Helvetica, Arial, sans-serif';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // Nota: letterSpacing no está disponible en Canvas API, se simula con espaciado manual
     
     // Añadir sombra al texto para mejorar legibilidad
     ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
@@ -977,45 +1025,23 @@ export class ShareMobileSheetComponent {
     // Calcular la posición vertical del texto (centrado)
     const textY = canvasHeight / 2 + 20;
     
-    // Dividir el texto en líneas con padding de 20px a cada lado
-    const maxWidth = canvasWidth - 40; // 20px de padding a cada lado
+    // Dividir el texto en líneas
+    const maxWidth = canvasWidth - 60;
     const lines = this.getLines(ctx, text, maxWidth);
     
     // Dibujar cada línea de texto
-    const lineHeight = 36; // Según las especificaciones
+    const lineHeight = 30;
     const totalTextHeight = lines.length * lineHeight;
     const startY = textY - totalTextHeight / 2;
     
     lines.forEach((line, index) => {
-      // Simular letterSpacing añadiendo pequeños espacios entre caracteres
-      this.drawTextWithLetterSpacing(ctx, line, canvasWidth / 2, startY + index * lineHeight, 1.12);
+      ctx.fillText(line, canvasWidth / 2, startY + index * lineHeight);
     });
     
     // Restaurar el estado del contexto
     ctx.restore();
     
     console.log('Texto de la cita dibujado exitosamente');
-  }
-  
-  // Método para dibujar texto con espaciado entre letras personalizado
-  private drawTextWithLetterSpacing(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number): void {
-    const characters = text.split('');
-    let offsetX = 0;
-    
-    // Calcular el ancho total para centrar correctamente
-    const totalWidth = characters.reduce((width, char) => {
-      const charWidth = ctx.measureText(char).width + spacing;
-      return width + charWidth;
-    }, 0);
-    
-    // Posición inicial (centrada)
-    let startX = x - totalWidth / 2;
-    
-    // Dibujar cada carácter con el espaciado deseado
-    characters.forEach(char => {
-      ctx.fillText(char, startX + offsetX, y);
-      offsetX += ctx.measureText(char).width + spacing;
-    });
   }
   
   // Método para dividir el texto en líneas
