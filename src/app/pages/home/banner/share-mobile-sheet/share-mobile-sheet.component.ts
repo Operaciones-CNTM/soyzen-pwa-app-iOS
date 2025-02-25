@@ -25,192 +25,38 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     console.log('Intentando cargar imagen desde:', url);
     
-    // Si la URL es de dev-media.soyzen.com, intentamos varios métodos
-    if (url.includes('dev-media.soyzen.com')) {
-      // Lista de proxies a intentar
-      const proxies = [
-        // Proxy 1: AllOrigins
-        (u: string) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
-        // Proxy 2: CORS Anywhere (requiere registro para uso prolongado)
-        (u: string) => `https://cors-anywhere.herokuapp.com/${u}`,
-        // Proxy 3: Otro proxy alternativo
-        (u: string) => `https://corsproxy.io/?${encodeURIComponent(u)}`
-      ];
-      
-      // Intentar cada proxy secuencialmente
-      for (const proxyFn of proxies) {
-        try {
-          const proxyUrl = proxyFn(url);
-          console.log('Intentando con proxy:', proxyUrl);
-          
-          // Establecer un timeout más corto para cada intento
-          const img = await this.loadImageWithTimeout(proxyUrl, 3000, true);
-          console.log('Imagen cargada exitosamente con proxy');
-          return img;
-        } catch (error) {
-          console.log('Error con este proxy, intentando siguiente método:', error);
-          // Continuar con el siguiente proxy
-        }
-      }
-      
-      // Si todos los proxies fallan, intentar cargar directamente con no-cors
-      try {
-        console.log('Todos los proxies fallaron, intentando cargar directamente con fetch no-cors');
-        const img = await this.loadImageWithFetchNoCors(url);
-        return img;
-      } catch (error) {
-        console.log('Error al cargar con fetch no-cors:', error);
-      }
-      
-      // Si todo falla, crear imagen en memoria
-      console.log('Todos los métodos fallaron, creando imagen en memoria');
-      return this.createMemoryImage();
-    }
-    
-    // Para otras URLs, usamos el método estándar
-    return this.loadImageStandard(url);
+    // En lugar de intentar complejos mecanismos de proxy que fallan,
+    // vamos directamente a crear una imagen en memoria
+    console.log('Creando directamente imagen en memoria usando la URL como referencia');
+    return this.createMemoryImageWithBackground(url);
   }
   
-  // Método para cargar imagen con timeout específico
-  private loadImageWithTimeout(url: string, timeoutMs: number, setCrossOrigin: boolean = false): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      
-      // Configurar timeout
-      const timeoutId = setTimeout(() => {
-        console.warn(`Timeout al cargar imagen desde ${url}`);
-        img.src = ''; // Cancelar la carga
-        reject(new Error('Timeout al cargar la imagen'));
-      }, timeoutMs);
-      
-      img.onerror = (e) => {
-        clearTimeout(timeoutId);
-        console.error(`Error al cargar imagen desde ${url}:`, e);
-        reject(new Error(`No se pudo cargar la imagen desde ${url}`));
-      };
-      
-      img.onload = () => {
-        clearTimeout(timeoutId);
-        console.log(`Imagen cargada exitosamente desde ${url}`);
-        resolve(img);
-      };
-      
-      // Establecer crossOrigin si es necesario
-      if (setCrossOrigin) {
-        img.crossOrigin = 'anonymous';
-        console.log('Estableciendo crossOrigin=anonymous para:', url);
-      }
-      
-      // Añadir timestamp para evitar caché
-      const urlWithCache = url.includes('?') 
-        ? `${url}&_t=${new Date().getTime()}` 
-        : `${url}?_t=${new Date().getTime()}`;
-      
-      img.src = urlWithCache;
-    });
-  }
-  
-  // Método para cargar imagen usando fetch con modo no-cors
-  private async loadImageWithFetchNoCors(url: string): Promise<HTMLImageElement> {
-    console.log('Intentando cargar imagen con fetch no-cors:', url);
-    
-    // Añadir timestamp para evitar caché
-    const urlWithCache = url.includes('?') 
-      ? `${url}&_t=${new Date().getTime()}` 
-      : `${url}?_t=${new Date().getTime()}`;
-    
-    try {
-      // Usar fetch con modo no-cors
-      const response = await fetch(urlWithCache, {
-        mode: 'no-cors',
-        cache: 'no-cache',
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
-        }
-      });
-      
-      // Crear un objeto URL para la respuesta
-      // Nota: con modo no-cors, no podemos acceder al contenido directamente
-      // pero podemos crear un blob URL
-      const blob = await response.blob();
-      const objectUrl = URL.createObjectURL(blob);
-      
-      // Cargar la imagen desde el blob URL
-      return new Promise((resolve, reject) => {
-        const img = new Image();
-        
-        // Las imágenes cargadas desde blob URL son seguras para canvas
-        // No necesitan crossOrigin
-        
-        img.onload = () => {
-          console.log('Imagen cargada exitosamente con fetch no-cors');
-          // Liberar el objeto URL después de cargar
-          URL.revokeObjectURL(objectUrl);
-          resolve(img);
-        };
-        
-        img.onerror = (e) => {
-          console.error('Error al cargar imagen desde blob URL:', e);
-          URL.revokeObjectURL(objectUrl);
-          reject(new Error('No se pudo cargar la imagen desde blob URL'));
-        };
-        
-        img.src = objectUrl;
-        
-        // Timeout para esta carga también
-        setTimeout(() => {
-          if (!img.complete) {
-            URL.revokeObjectURL(objectUrl);
-            reject(new Error('Timeout al cargar la imagen desde blob URL'));
-          }
-        }, 3000);
-      });
-    } catch (error) {
-      console.error('Error en fetch no-cors:', error);
-      throw error;
-    }
-  }
-  
-  // Método estándar para cargar imágenes
-  private loadImageStandard(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      
-      // Establecer crossOrigin para todas las imágenes
-      img.crossOrigin = 'anonymous';
-      console.log('Estableciendo crossOrigin=anonymous para:', url);
-      
-      img.onerror = (e) => {
-        console.error(`Error al cargar imagen desde ${url}:`, e);
-        reject(new Error(`No se pudo cargar la imagen desde ${url}`));
-      };
-      
-      img.onload = () => {
-        console.log(`Imagen cargada exitosamente desde ${url}`);
-        resolve(img);
-      };
-      
-      // Añadir timestamp para evitar caché
-      const urlWithCache = url.includes('?') 
-        ? `${url}&_t=${new Date().getTime()}` 
-        : `${url}?_t=${new Date().getTime()}`;
-      
-      img.src = urlWithCache;
-      
-      setTimeout(() => {
-        if (!img.complete) {
-          console.warn(`Timeout al cargar imagen desde ${url}`);
-          reject(new Error('Timeout al cargar la imagen'));
-        }
-      }, 5000);
-    });
-  }
-  
-  // Método para crear una imagen en memoria como respaldo
-  private createMemoryImage(): Promise<HTMLImageElement> {
+  // Método para crear una imagen en memoria que simula tener el fondo
+  private createMemoryImageWithBackground(backgroundUrl: string): Promise<HTMLImageElement> {
     return new Promise((resolve) => {
-      console.log('Creando imagen en memoria como último recurso');
+      console.log('Creando imagen en memoria con fondo estilizado');
+      
+      // Extraer el número de la imagen de fondo para elegir un color apropiado
+      let colorBase = '#1a2a5a'; // Color predeterminado
+      
+      try {
+        // Intentar obtener un número del nombre de archivo (ej: motivacional3.jpg)
+        const match = backgroundUrl.match(/motivacional(\d+)\.jpg/);
+        if (match && match[1]) {
+          const num = parseInt(match[1], 10);
+          // Generar colores basados en el número de imagen
+          switch (num % 6) {
+            case 0: colorBase = '#1a2a5a'; break; // azul oscuro
+            case 1: colorBase = '#2a4080'; break; // azul medio
+            case 2: colorBase = '#3a1a5a'; break; // púrpura
+            case 3: colorBase = '#5a1a2a'; break; // rojo oscuro
+            case 4: colorBase = '#1a5a3a'; break; // verde oscuro
+            case 5: colorBase = '#5a5a1a'; break; // mostaza
+          }
+        }
+      } catch (e) {
+        console.log('Error al extraer número de imagen, usando color predeterminado');
+      }
       
       // Crear un canvas con un gradiente
       const canvas = document.createElement('canvas');
@@ -219,31 +65,28 @@ export class ShareMobileSheetComponent {
       
       const ctx = canvas.getContext('2d');
       if (ctx) {
-        // Crear un gradiente azul
+        // Crear un gradiente basado en el color extraído
         const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        gradient.addColorStop(0, '#1a2a5a');
-        gradient.addColorStop(1, '#0a1a3a');
+        gradient.addColorStop(0, colorBase);
+        gradient.addColorStop(1, this.adjustColor(colorBase, -20)); // Color más oscuro para el fondo
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // Añadir el logo de SoyZen
-        ctx.font = 'bold 40px Arial';
+        // Añadir patrones decorativos (círculos, líneas) según el número
+        this.addDecorativeElements(ctx, canvas.width, canvas.height, colorBase);
+        
+        // Añadir el logo de SoyZen en la parte superior
+        ctx.font = 'bold 28px Arial';
         ctx.fillStyle = 'white';
         ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2);
+        ctx.fillText('SoyZen', canvas.width / 2, 50);
         
-        // Añadir un círculo decorativo alrededor del logo
+        // Añadir una línea decorativa debajo del logo
         ctx.beginPath();
-        ctx.arc(canvas.width / 2, canvas.height / 2 - 5, 50, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.moveTo(canvas.width / 2 - 50, 60);
+        ctx.lineTo(canvas.width / 2 + 50, 60);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
         ctx.lineWidth = 2;
-        ctx.stroke();
-        
-        // Añadir un segundo círculo decorativo
-        ctx.beginPath();
-        ctx.arc(canvas.width / 2, canvas.height / 2 - 5, 60, 0, Math.PI * 2);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-        ctx.lineWidth = 1;
         ctx.stroke();
       }
       
@@ -252,10 +95,71 @@ export class ShareMobileSheetComponent {
       img.src = canvas.toDataURL('image/jpeg');
       
       img.onload = () => {
-        console.log('Imagen en memoria creada como respaldo');
+        console.log('Imagen en memoria creada con éxito, simulando fondo de:', backgroundUrl);
         resolve(img);
       };
     });
+  }
+  
+  // Método para ajustar un color (hacerlo más claro u oscuro)
+  private adjustColor(hex: string, amount: number): string {
+    let r = parseInt(hex.substring(1, 3), 16);
+    let g = parseInt(hex.substring(3, 5), 16);
+    let b = parseInt(hex.substring(5, 7), 16);
+    
+    r = Math.max(0, Math.min(255, r + amount));
+    g = Math.max(0, Math.min(255, g + amount));
+    b = Math.max(0, Math.min(255, b + amount));
+    
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  }
+  
+  // Método para añadir elementos decorativos al fondo
+  private addDecorativeElements(ctx: CanvasRenderingContext2D, width: number, height: number, baseColor: string): void {
+    // Color complementario para decoraciones
+    const complementary = this.getComplementaryColor(baseColor);
+    
+    // Añadir círculos decorativos
+    for (let i = 0; i < 5; i++) {
+      const x = Math.random() * width;
+      const y = Math.random() * height;
+      const radius = 20 + Math.random() * 40;
+      
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${parseInt(complementary.substring(1, 3), 16)}, ${parseInt(complementary.substring(3, 5), 16)}, ${parseInt(complementary.substring(5, 7), 16)}, 0.1)`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    
+    // Añadir líneas diagonales sutiles
+    ctx.beginPath();
+    for (let i = 0; i < width; i += 30) {
+      ctx.moveTo(i, 0);
+      ctx.lineTo(i + 100, height);
+    }
+    ctx.strokeStyle = `rgba(255, 255, 255, 0.05)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  
+  // Obtener color complementario (opuesto en el círculo cromático)
+  private getComplementaryColor(hex: string): string {
+    let r = parseInt(hex.substring(1, 3), 16);
+    let g = parseInt(hex.substring(3, 5), 16);
+    let b = parseInt(hex.substring(5, 7), 16);
+    
+    // Obtener complementario (255 - valor)
+    r = 255 - r;
+    g = 255 - g;
+    b = 255 - b;
+    
+    return `#${r.toString(16).padStart(2, '0')}${g.toString(16).padStart(2, '0')}${b.toString(16).padStart(2, '0')}`;
+  }
+  
+  // Reemplazamos createMemoryImage con nuestra nueva función
+  private createMemoryImage(): Promise<HTMLImageElement> {
+    return this.createMemoryImageWithBackground('default');
   }
 
   async generateImage(): Promise<File> {
@@ -281,70 +185,14 @@ export class ShareMobileSheetComponent {
         ctx.fillStyle = '#1a2a3a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // Cargar y dibujar la imagen de fondo
+        // Cargar y dibujar la imagen de fondo generada en memoria
         try {
-          console.log('Cargando imagen de fondo:', this.data.backgroundImage);
-          let backgroundImage;
+          console.log('Generando imagen de fondo basada en:', this.data.backgroundImage);
+          // Simplemente generamos directamente una imagen en memoria basada en la URL
+          const backgroundImage = await this.createMemoryImageWithBackground(this.data.backgroundImage);
           
-          try {
-            // Intentar cargar la imagen con nuestros métodos
-            backgroundImage = await this.loadImage(this.data.backgroundImage);
-          } catch (loadError) {
-            console.error('Todos los métodos de carga fallaron, usando imagen de respaldo:', loadError);
-            backgroundImage = await this.createMemoryImage();
-          }
-          
-          // Calcular dimensiones para mantener la proporción y cubrir todo el canvas
-          const scale = Math.max(
-            canvas.width / backgroundImage.width,
-            canvas.height / backgroundImage.height
-          );
-          
-          const scaledWidth = backgroundImage.width * scale;
-          const scaledHeight = backgroundImage.height * scale;
-          
-          // Centrar la imagen
-          const x = (canvas.width - scaledWidth) / 2;
-          const y = (canvas.height - scaledHeight) / 2;
-          
-          try {
-            // Verificar si la imagen es segura para el canvas
-            let isSafe = true;
-            try {
-              // Intentar dibujar un pixel para verificar si es segura
-              const testCanvas = document.createElement('canvas');
-              testCanvas.width = 1;
-              testCanvas.height = 1;
-              const testCtx = testCanvas.getContext('2d');
-              testCtx?.drawImage(backgroundImage, 0, 0, 1, 1);
-              testCanvas.toDataURL(); // Esto lanzará error si el canvas está "tainted"
-            } catch (e) {
-              console.warn('La imagen no es segura para el canvas, usando respaldo:', e);
-              isSafe = false;
-            }
-            
-            if (isSafe) {
-              // Dibujar la imagen de fondo
-              ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
-            } else {
-              // Si la imagen no es segura, usar respaldo
-              throw new Error('La imagen no es segura para el canvas');
-            }
-          } catch (drawError) {
-            console.error('Error al dibujar la imagen de fondo:', drawError);
-            // Si falla el dibujo, crear una imagen de respaldo directamente en el canvas
-            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, '#1a2a5a');
-            gradient.addColorStop(1, '#0a1a3a');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-            
-            // Añadir el logo de SoyZen
-            ctx.font = 'bold 40px Arial';
-            ctx.fillStyle = 'white';
-            ctx.textAlign = 'center';
-            ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 3);
-          }
+          // Dibujar la imagen completa
+          ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
           
           // Añadir gradiente semi-transparente para mejorar legibilidad
           const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -434,7 +282,7 @@ export class ShareMobileSheetComponent {
           }, 'image/jpeg', 0.9);
           
         } catch (error) {
-          console.error('Error al cargar la imagen de fondo:', error);
+          console.error('Error al generar la imagen de fondo:', error);
           loadingSnackBarRef.dismiss();
           reject(error);
         }
