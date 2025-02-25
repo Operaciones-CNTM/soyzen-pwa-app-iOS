@@ -45,29 +45,64 @@ export class ShareMobileSheetComponent {
       const timeoutId = setTimeout(() => {
         console.warn('Timeout al cargar la imagen:', url);
         reject(new Error('Timeout al cargar la imagen'));
-      }, 10000); // 10 segundos de timeout
+      }, 15000); // 15 segundos de timeout
       
       // Configurar crossOrigin para manejar CORS
       if (url.startsWith('http') && !url.includes(window.location.hostname)) {
         // Intentar con crossOrigin anonymous para imágenes externas
         img.crossOrigin = 'anonymous';
+        
+        // Añadir un parámetro de timestamp para evitar caché
+        if (url.includes('?')) {
+          url = `${url}&_t=${new Date().getTime()}`;
+        } else {
+          url = `${url}?_t=${new Date().getTime()}`;
+        }
       }
       
       img.onload = () => {
         clearTimeout(timeoutId);
+        console.log('Imagen cargada correctamente:', url);
         resolve(img);
       };
       
       img.onerror = (error) => {
         clearTimeout(timeoutId);
-        console.error('Error cargando imagen:', error);
+        console.error('Error cargando imagen:', url, error);
         
         // Si falló con crossOrigin, intentar sin él
         if (img.crossOrigin) {
-          console.log('Reintentando sin crossOrigin');
+          console.log('Reintentando sin crossOrigin:', url);
           const newImg = new Image();
-          newImg.onload = () => resolve(newImg);
-          newImg.onerror = () => reject(error);
+          
+          // Configurar un nuevo timeout
+          const newTimeoutId = setTimeout(() => {
+            console.warn('Timeout al recargar la imagen sin crossOrigin:', url);
+            reject(new Error('Timeout al recargar la imagen'));
+          }, 10000);
+          
+          newImg.onload = () => {
+            clearTimeout(newTimeoutId);
+            console.log('Imagen recargada correctamente sin crossOrigin:', url);
+            resolve(newImg);
+          };
+          
+          newImg.onerror = (err) => {
+            clearTimeout(newTimeoutId);
+            console.error('Error recargando imagen sin crossOrigin:', url, err);
+            
+            // Intentar con un proxy CORS como último recurso
+            if (url.startsWith('http') && !url.includes('cors-anywhere')) {
+              console.log('Intentando con proxy CORS como último recurso');
+              this.loadImageWithProxy(url)
+                .then(resolve)
+                .catch(() => reject(err));
+            } else {
+              reject(err);
+            }
+          };
+          
+          // Intentar sin crossOrigin
           newImg.src = url;
         } else {
           reject(error);
@@ -77,19 +112,67 @@ export class ShareMobileSheetComponent {
       img.src = url;
     });
   }
+  
+  private async loadImageWithProxy(url: string): Promise<HTMLImageElement> {
+    // Solo usar en desarrollo o cuando sea absolutamente necesario
+    if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+      try {
+        // Intentar con un proxy CORS público (solo para desarrollo)
+        const proxyUrl = `https://cors-anywhere.herokuapp.com/${url}`;
+        
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          
+          const timeoutId = setTimeout(() => {
+            reject(new Error('Timeout al cargar la imagen con proxy'));
+          }, 10000);
+          
+          img.onload = () => {
+            clearTimeout(timeoutId);
+            resolve(img);
+          };
+          
+          img.onerror = (err) => {
+            clearTimeout(timeoutId);
+            reject(err);
+          };
+          
+          img.src = proxyUrl;
+        });
+      } catch (error) {
+        console.error('Error al usar proxy CORS:', error);
+        throw error;
+      }
+    } else {
+      // En producción, no usamos proxy público
+      throw new Error('No se pudo cargar la imagen y no se puede usar proxy en producción');
+    }
+  }
 
   private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
     try {
+      console.log('Descargando imagen:', imageUrl);
+      
       // Verificar si la URL es externa (de otro dominio)
       const isExternalUrl = imageUrl.startsWith('http') && !imageUrl.includes(window.location.hostname);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       
-      // Para URLs externas en dispositivos móviles, intentamos usar un proxy CORS si está disponible
+      // Añadir parámetro de timestamp para evitar caché
+      let urlWithTimestamp = imageUrl;
+      if (isExternalUrl) {
+        if (imageUrl.includes('?')) {
+          urlWithTimestamp = `${imageUrl}&_t=${new Date().getTime()}`;
+        } else {
+          urlWithTimestamp = `${imageUrl}?_t=${new Date().getTime()}`;
+        }
+      }
+      
+      // Para URLs externas, intentamos diferentes métodos
       if (isExternalUrl) {
         try {
-          // Intentar con cabeceras especiales para evitar problemas de CORS
+          // Método 1: Intentar con cabeceras especiales para evitar problemas de CORS
           const blob = await firstValueFrom(
-            this.http.get(imageUrl, { 
+            this.http.get(urlWithTimestamp, { 
               responseType: 'blob',
               headers: {
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -99,36 +182,64 @@ export class ShareMobileSheetComponent {
             })
           );
           const url = URL.createObjectURL(blob);
-          console.log('URL creada para imagen externa:', url);
+          console.log('URL creada para imagen externa (método 1):', url);
           return url;
         } catch (corsError) {
-          console.error('Error CORS al descargar imagen externa:', corsError);
+          console.error('Error CORS al descargar imagen externa (método 1):', corsError);
           
-          // Si estamos en desarrollo, podríamos intentar con un proxy CORS
-          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-            try {
-              // Usar un proxy CORS público (solo para desarrollo)
-              const proxyUrl = `https://cors-anywhere.herokuapp.com/${imageUrl}`;
-              const proxyBlob = await firstValueFrom(
-                this.http.get(proxyUrl, { responseType: 'blob' })
-              );
-              const url = URL.createObjectURL(proxyBlob);
-              console.log('URL creada mediante proxy CORS:', url);
-              return url;
-            } catch (proxyError) {
-              console.error('Error al usar proxy CORS:', proxyError);
-              // Continuar con el siguiente método
+          // Método 2: Intentar con fetch directamente
+          try {
+            console.log('Intentando con fetch directo (método 2)');
+            const response = await fetch(urlWithTimestamp, {
+              cache: 'no-store',
+              mode: 'cors',
+              credentials: 'omit'
+            });
+            
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
             }
+            
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            console.log('URL creada mediante fetch directo (método 2):', url);
+            return url;
+          } catch (fetchError) {
+            console.error('Error al usar fetch directo (método 2):', fetchError);
+            
+            // Método 3: Si estamos en desarrollo, intentar con un proxy CORS
+            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+              try {
+                console.log('Intentando con proxy CORS (método 3)');
+                // Usar un proxy CORS público (solo para desarrollo)
+                const proxyUrl = `https://cors-anywhere.herokuapp.com/${imageUrl}`;
+                const proxyResponse = await fetch(proxyUrl, {
+                  cache: 'no-store'
+                });
+                
+                if (!proxyResponse.ok) {
+                  throw new Error(`HTTP error! status: ${proxyResponse.status}`);
+                }
+                
+                const proxyBlob = await proxyResponse.blob();
+                const url = URL.createObjectURL(proxyBlob);
+                console.log('URL creada mediante proxy CORS (método 3):', url);
+                return url;
+              } catch (proxyError) {
+                console.error('Error al usar proxy CORS (método 3):', proxyError);
+                // Continuar con el siguiente método
+              }
+            }
+            
+            // Si todos los métodos anteriores fallan, intentamos cargar la imagen directamente
+            throw new Error('Todos los métodos de descarga fallaron');
           }
-          
-          // Si falla, intentamos cargar la imagen directamente
-          throw corsError; // Propagar el error para que se maneje en el siguiente catch
         }
       } else {
         // Para URLs internas, hacemos una solicitud normal
         try {
           const blob = await firstValueFrom(
-            this.http.get(imageUrl, { 
+            this.http.get(urlWithTimestamp, { 
               responseType: 'blob'
             })
           );
@@ -143,28 +254,21 @@ export class ShareMobileSheetComponent {
     } catch (error) {
       console.error('Error descargando imagen:', error);
       
-      // Intentar cargar la imagen directamente como fallback
+      // Método 4: Intentar cargar la imagen directamente como fallback
       try {
-        console.log('Intentando cargar imagen directamente como fallback');
-        
-        // En dispositivos móviles, intentamos con una imagen más pequeña
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        console.log('Intentando cargar imagen directamente como fallback (método 4)');
         
         // Crear una promesa con timeout para evitar bloqueos
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const image = new Image();
           
           // Configurar un timeout más corto para móviles
-          const timeoutDuration = isMobile ? 5000 : 10000;
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          const timeoutDuration = isMobile ? 8000 : 15000;
           const timeoutId = setTimeout(() => {
             console.warn('Timeout al cargar la imagen:', imageUrl);
             reject(new Error('Timeout al cargar la imagen'));
           }, timeoutDuration);
-          
-          // Configurar crossOrigin para manejar CORS
-          if (imageUrl.startsWith('http') && !imageUrl.includes(window.location.hostname)) {
-            image.crossOrigin = 'anonymous';
-          }
           
           image.onload = () => {
             clearTimeout(timeoutId);
@@ -176,11 +280,20 @@ export class ShareMobileSheetComponent {
             reject(err);
           };
           
-          image.src = imageUrl;
+          // Añadir timestamp para evitar caché
+          let urlToLoad = imageUrl;
+          if (imageUrl.includes('?')) {
+            urlToLoad = `${imageUrl}&_t=${new Date().getTime()}`;
+          } else {
+            urlToLoad = `${imageUrl}?_t=${new Date().getTime()}`;
+          }
+          
+          image.src = urlToLoad;
         });
         
         // Crear un canvas para convertir la imagen a blob
         const canvas = document.createElement('canvas');
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         
         // Reducir el tamaño para dispositivos móviles
         const scale = isMobile ? 0.5 : 1.0;
@@ -188,7 +301,11 @@ export class ShareMobileSheetComponent {
         canvas.height = img.height * scale;
         
         const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        if (!ctx) {
+          throw new Error('No se pudo obtener el contexto del canvas');
+        }
+        
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
         
         // Convertir el canvas a blob
         const blob = await new Promise<Blob>((resolve, reject) => {
@@ -203,16 +320,16 @@ export class ShareMobileSheetComponent {
         });
         
         const url = URL.createObjectURL(blob);
-        console.log('URL creada mediante canvas:', url);
+        console.log('URL creada mediante canvas (método 4):', url);
         
         // Liberar memoria
         canvas.width = 1;
         canvas.height = 1;
-        ctx?.clearRect(0, 0, 1, 1);
+        ctx.clearRect(0, 0, 1, 1);
         
         return url;
       } catch (fallbackError) {
-        console.error('Error en fallback de imagen:', fallbackError);
+        console.error('Error en fallback de imagen (método 4):', fallbackError);
         
         // Si todo falla, usamos una imagen de placeholder
         this.snackBar.open('No se pudo cargar la imagen. Usando imagen predeterminada.', 'OK', {
@@ -246,289 +363,137 @@ export class ShareMobileSheetComponent {
       const canvasWidth = isMobile ? 720 : 1080;
       const canvasHeight = isMobile ? 960 : 1440; // Proporción 3:4 como en el preview
       
-      // En lugar de cargar imágenes por separado, usamos html2canvas para capturar el preview exactamente como se ve
-      try {
-        // Configuración optimizada para html2canvas
-        const options = {
-          scale: isMobile ? 1 : 2, // Escala más baja para móviles
-          useCORS: true, // Permitir imágenes de otros dominios
-          allowTaint: true, // Permitir imágenes que puedan "contaminar" el canvas
-          backgroundColor: '#000000', // Fondo negro por defecto
-          logging: false, // Desactivar logs para mejorar rendimiento
-          imageTimeout: isMobile ? 5000 : 10000, // Timeout más corto para móviles
-          removeContainer: true, // Eliminar el contenedor temporal después de usarlo
-          foreignObjectRendering: false // Desactivar foreignObject para mejor compatibilidad
-        };
-        
-        // Capturar el contenedor de vista previa
-        const canvas = await html2canvas(this.previewContainer.nativeElement, options);
-        
-        console.log('Canvas generado correctamente con html2canvas');
-        
-        // Cerrar el indicador de carga antes de la operación potencialmente bloqueante
-        loadingSnackBarRef.dismiss();
-        
-        // Convertir a blob con manejo de errores y optimización para móviles
-        const format = isMobile ? 'image/jpeg' : 'image/png'; // JPEG es más ligero para móviles
-        const quality = isMobile ? 0.8 : 0.9;
-        
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          // Usar setTimeout para evitar bloquear el hilo principal
-          setTimeout(() => {
-            try {
-              canvas.toBlob(blob => {
-                if (blob) resolve(blob);
-                else reject(new Error('No se pudo convertir el canvas a blob'));
-              }, format, quality);
-            } catch (err) {
-              reject(err);
-            }
-          }, 0);
-        });
-        
-        console.log('Imagen generada correctamente:', blob);
-        
-        // Liberar memoria del canvas
-        canvas.width = 1;
-        canvas.height = 1;
-        const ctx = canvas.getContext('2d');
-        ctx?.clearRect(0, 0, 1, 1);
-        
-        // Crear el archivo con el formato correcto
-        const extension = format === 'image/png' ? 'png' : 'jpg';
-        return new File([blob], `soyzen-motivacion.${extension}`, { type: format });
-      } catch (html2canvasError) {
-        console.error('Error al usar html2canvas:', html2canvasError);
-        
-        // Si html2canvas falla, volvemos al método de generación manual con los estilos del PreviewMobileComponent
-        console.log('Volviendo al método de generación manual de imagen con estilos del preview');
-        
-        let backgroundTempUrl: string | null = null;
-        let logoTempUrl: string | null = null;
-
-        try {
-          // Crear URLs temporales usando HttpClient con manejo de errores mejorado
-          try {
-            // Para dispositivos móviles, intentamos cargar una versión más pequeña de la imagen si está disponible
-            if (isMobile && this.data.backgroundImage.includes('?')) {
-              backgroundTempUrl = await this.downloadAndCreateTempUrl(`${this.data.backgroundImage}&size=small`);
-            } else {
-              backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
-            }
-            console.log('URL temporal de fondo:', backgroundTempUrl);
-          } catch (error) {
-            console.error('Error al obtener imagen de fondo, usando respaldo:', error);
-            // Usar una imagen de fondo de respaldo
-            backgroundTempUrl = 'assets/images/default-background.jpg';
-          }
-
-          try {
-            logoTempUrl = await this.downloadAndCreateTempUrl('assets/images/logoSZWhite.svg');
-            console.log('URL temporal de logo:', logoTempUrl);
-          } catch (error) {
-            console.error('Error al obtener logo, usando respaldo:', error);
-            // Usar un logo de respaldo
-            logoTempUrl = 'assets/images/logoSZWhite.svg';
-          }
-
-          // Cargar imágenes desde URLs temporales con manejo de errores
-          let backgroundImage: HTMLImageElement | null = null;
-          let logoImage: HTMLImageElement | null = null;
-          
-          try {
-            backgroundImage = await this.loadImage(backgroundTempUrl);
-            console.log('Imagen de fondo cargada correctamente');
-          } catch (error) {
-            console.error('Error al cargar imagen de fondo, usando respaldo:', error);
-            backgroundImage = null;
-          }
-          
-          try {
-            logoImage = await this.loadImage(logoTempUrl);
-            console.log('Logo cargado correctamente');
-          } catch (error) {
-            console.error('Error al cargar logo, creando texto como respaldo:', error);
-            logoImage = null;
-          }
-
-          // Crear y configurar canvas con tamaño optimizado y proporción 3:4 como en el preview
-          const canvas = document.createElement('canvas');
-          canvas.width = canvasWidth;
-          canvas.height = canvasHeight;
-          
-          // Usar alpha: false para mejor rendimiento en móviles
-          const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
-          if (!ctx) {
-            throw new Error('No se pudo obtener el contexto del canvas');
-          }
-          
-          // Limpiar el canvas antes de dibujar (mejora rendimiento)
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-          // Dibujar fondo negro como base
-          ctx.fillStyle = 'black';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-          // Dibujar imagen de fondo con manejo de errores
-          if (backgroundImage) {
-            try {
-              // Usar drawImage con parámetros optimizados
-              ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-              
-              // Liberar memoria de la imagen de fondo
-              if (isMobile) {
-                backgroundImage.src = '';
-              }
-            } catch (error) {
-              console.error('Error al dibujar imagen de fondo:', error);
-              // Ya tenemos un fondo negro como respaldo
-            }
-          }
-
-          // Dibujar gradiente para mejorar legibilidad del texto
-          // Usar el mismo gradiente que en el preview-mobile.component.scss
-          try {
-            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
-            gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
-            ctx.fillStyle = gradient;
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          } catch (error) {
-            console.error('Error al crear gradiente:', error);
-            // Usar un rectángulo semitransparente como respaldo
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-          }
-
-          // Calcular posiciones para centrar elementos como en el preview-mobile
-          // Basado en preview-mobile.component.scss
-          const logoWidth = Math.round(canvas.width * 0.35); // Aproximadamente 146.497px en un canvas de 480px
-          const logoHeight = Math.round(logoWidth * 0.22); // Mantener proporción (32px / 146.497px)
-          const logoX = (canvas.width - logoWidth) / 2;
-          const logoY = canvas.height * 0.3; // Posicionado como en el preview
-          
-          // Dibujar logo
-          if (logoImage) {
-            try {
-              ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
-              
-              // Liberar memoria del logo
-              if (isMobile) {
-                logoImage.src = '';
-              }
-            } catch (error) {
-              console.error('Error al dibujar logo:', error);
-              // Dibujar texto "SoyZen" como respaldo
-              ctx.fillStyle = 'white';
-              ctx.font = `bold ${Math.round(canvas.height * 0.04)}px Arial`;
-              ctx.textAlign = 'center';
-              ctx.fillText('SoyZen', canvas.width / 2, logoY + logoHeight / 2);
-            }
-          } else {
-            // Dibujar texto "SoyZen" como respaldo
-            ctx.fillStyle = 'white';
-            ctx.font = `bold ${Math.round(canvas.height * 0.04)}px Arial`;
-            ctx.textAlign = 'center';
-            ctx.fillText('SoyZen', canvas.width / 2, logoY + logoHeight / 2);
-          }
-
-          // Configurar texto de la cita con el mismo estilo que en preview-mobile.component.scss
-          ctx.fillStyle = 'white';
-          const fontSize = Math.round(canvas.height * 0.058); // Equivalente a 28px en un canvas de 480px
-          ctx.font = `italic ${fontSize}px Helvetica`;
-          ctx.textAlign = 'center';
-          ctx.letterSpacing = '1.12px'; // Igual que en el CSS
-          
-          // Dibujar texto con manejo de errores
-          try {
-            const maxWidth = Math.round(canvas.width * 0.8); // 80% del ancho del canvas
-            const text = `"${this.data.quote}"`;
-            const words = text.split(' ');
-            let line = '';
-            let y = canvas.height * 0.6; // Posicionado como en el preview
-            const lineHeight = fontSize * 1.28571; // 128.571% como en el CSS (36px / 28px)
-
-            for (let word of words) {
-              const testLine = line + word + ' ';
-              const metrics = ctx.measureText(testLine);
-              
-              if (metrics.width > maxWidth && line !== '') {
-                ctx.fillText(line, canvas.width / 2, y);
-                line = word + ' ';
-                y += lineHeight;
-              } else {
-                line = testLine;
-              }
-            }
-            ctx.fillText(line, canvas.width / 2, y);
-            
-            // Añadir sombra al texto para mejorar legibilidad
-            ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
-            ctx.shadowBlur = 2;
-            ctx.shadowOffsetX = 1;
-            ctx.shadowOffsetY = 1;
-          } catch (error) {
-            console.error('Error al dibujar texto:', error);
-            // Dibujar texto simple como respaldo
-            ctx.fillText(`"${this.data.quote.substring(0, 50)}..."`, canvas.width / 2, canvas.height * 0.6);
-          }
-          
-          console.log('Canvas generado correctamente');
-
-          // Cerrar el indicador de carga antes de la operación potencialmente bloqueante
-          loadingSnackBarRef.dismiss();
-          
-          // Convertir a blob con manejo de errores y optimización para móviles
-          const format = isMobile ? 'image/jpeg' : 'image/png'; // JPEG es más ligero para móviles
-          const quality = isMobile ? 0.8 : 0.9;
-          
-          const blob = await new Promise<Blob>((resolve, reject) => {
-            // Usar setTimeout para evitar bloquear el hilo principal
-            setTimeout(() => {
-              try {
-                canvas.toBlob(blob => {
-                  if (blob) resolve(blob);
-                  else reject(new Error('No se pudo convertir el canvas a blob'));
-                }, format, quality);
-              } catch (err) {
-                reject(err);
-              }
-            }, 0);
-          });
-
-          console.log('Imagen generada correctamente:', blob);
-
-          // Limpiar URLs temporales
-          if (backgroundTempUrl && backgroundTempUrl.startsWith('blob:')) {
-            try {
-              URL.revokeObjectURL(backgroundTempUrl);
-              console.log('backgroundTempUrl revocado', backgroundTempUrl);
-            } catch (e) {
-              console.warn('Error al revocar backgroundTempUrl:', e);
-            }
-          }
-          if (logoTempUrl && logoTempUrl.startsWith('blob:')) {
-            try {
-              URL.revokeObjectURL(logoTempUrl);
-              console.log('logoTempUrl revocado', logoTempUrl);
-            } catch (e) {
-              console.warn('Error al revocar logoTempUrl:', e);
-            }
-          }
-
-          // Liberar memoria del canvas
-          canvas.width = 1;
-          canvas.height = 1;
-          ctx.clearRect(0, 0, 1, 1);
-          
-          // Crear el archivo con el formato correcto
-          const extension = format === 'image/png' ? 'png' : 'jpg';
-          return new File([blob], `soyzen-motivacion.${extension}`, { type: format });
-        } catch (error) {
-          console.error('Error en el método de generación manual:', error);
-          throw error;
-        }
+      // Crear canvas manualmente con el estilo exacto del preview-mobile
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth;
+      canvas.height = canvasHeight;
+      
+      const ctx = canvas.getContext('2d', { alpha: false });
+      if (!ctx) {
+        throw new Error('No se pudo obtener el contexto del canvas');
       }
+      
+      // Fondo negro como base
+      ctx.fillStyle = 'black';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Cargar la imagen de fondo directamente
+      try {
+        const backgroundImage = await this.loadImage(this.data.backgroundImage);
+        
+        // Dibujar la imagen de fondo
+        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+        console.log('Imagen de fondo dibujada correctamente');
+        
+        // Liberar memoria
+        if (isMobile) {
+          backgroundImage.src = '';
+        }
+      } catch (error) {
+        console.error('Error al cargar la imagen de fondo:', error);
+        // Ya tenemos un fondo negro como respaldo
+        this.snackBar.open('No se pudo cargar la imagen de fondo. Usando fondo negro.', 'OK', {
+          duration: 3000
+        });
+      }
+      
+      // Aplicar el gradiente exactamente como en preview-mobile.component.scss
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
+      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Cargar y dibujar el logo
+      try {
+        const logoImage = await this.loadImage('assets/images/logoSZWhite.svg');
+        
+        // Dimensiones exactas como en preview-mobile.component.scss
+        const logoWidth = Math.round(canvas.width * 0.136); // 146.497px en un canvas de 1080px
+        const logoHeight = Math.round(canvas.width * 0.03); // 32px en un canvas de 1080px
+        const logoX = (canvas.width - logoWidth) / 2;
+        const logoY = canvas.height * 0.3;
+        
+        ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+        console.log('Logo dibujado correctamente');
+        
+        // Liberar memoria
+        if (isMobile) {
+          logoImage.src = '';
+        }
+      } catch (error) {
+        console.error('Error al cargar el logo:', error);
+        // Dibujar texto "SoyZen" como respaldo
+        ctx.fillStyle = 'white';
+        ctx.font = `bold ${Math.round(canvas.height * 0.04)}px Arial`;
+        ctx.textAlign = 'center';
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
+      }
+      
+      // Configurar texto de la cita con el mismo estilo que en preview-mobile.component.scss
+      ctx.fillStyle = 'white';
+      const fontSize = Math.round(canvas.height * 0.058); // 28px en un canvas de 480px
+      ctx.font = `italic ${fontSize}px Helvetica`;
+      ctx.textAlign = 'center';
+      
+      // Dibujar texto con manejo de errores
+      try {
+        const maxWidth = Math.round(canvas.width * 0.8);
+        const text = `"${this.data.quote}"`;
+        const words = text.split(' ');
+        let line = '';
+        let y = canvas.height * 0.6; // Posicionado como en el preview
+        const lineHeight = fontSize * 1.28571; // 128.571% como en el CSS
+        
+        // Añadir sombra al texto para mejorar legibilidad
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 2;
+        ctx.shadowOffsetX = 1;
+        ctx.shadowOffsetY = 1;
+        
+        for (let word of words) {
+          const testLine = line + word + ' ';
+          const metrics = ctx.measureText(testLine);
+          
+          if (metrics.width > maxWidth && line !== '') {
+            ctx.fillText(line, canvas.width / 2, y);
+            line = word + ' ';
+            y += lineHeight;
+          } else {
+            line = testLine;
+          }
+        }
+        ctx.fillText(line, canvas.width / 2, y);
+      } catch (error) {
+        console.error('Error al dibujar texto:', error);
+        // Dibujar texto simple como respaldo
+        ctx.fillText(`"${this.data.quote.substring(0, 50)}..."`, canvas.width / 2, canvas.height * 0.6);
+      }
+      
+      // Cerrar el indicador de carga
+      loadingSnackBarRef.dismiss();
+      
+      // Convertir a blob con manejo de errores y optimización para móviles
+      const format = isMobile ? 'image/jpeg' : 'image/png';
+      const quality = isMobile ? 0.8 : 0.9;
+      
+      const blob = await new Promise<Blob>((resolve, reject) => {
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('No se pudo convertir el canvas a blob'));
+        }, format, quality);
+      });
+      
+      console.log('Imagen generada correctamente:', blob);
+      
+      // Liberar memoria del canvas
+      canvas.width = 1;
+      canvas.height = 1;
+      ctx.clearRect(0, 0, 1, 1);
+      
+      // Crear el archivo con el formato correcto
+      const extension = format === 'image/png' ? 'png' : 'jpg';
+      return new File([blob], `soyzen-motivacion.${extension}`, { type: format });
     } catch (error) {
       console.error('Error al generar la imagen:', error);
       
@@ -540,16 +505,12 @@ export class ShareMobileSheetComponent {
         duration: 5000
       });
       
-      // Crear una imagen de error como último recurso (versión simplificada para móviles)
+      // Crear una imagen de error como último recurso
       try {
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-        const canvasWidth = isMobile ? 400 : 800;
-        const canvasHeight = isMobile ? 533 : 1067; // Proporción 3:4
-        
         const canvas = document.createElement('canvas');
-        canvas.width = canvasWidth;
-        canvas.height = canvasHeight;
-        const ctx = canvas.getContext('2d', { alpha: false })!;
+        canvas.width = 400;
+        canvas.height = 533; // Proporción 3:4
+        const ctx = canvas.getContext('2d')!;
         
         // Fondo negro
         ctx.fillStyle = 'black';
@@ -557,63 +518,24 @@ export class ShareMobileSheetComponent {
         
         // Texto SoyZen
         ctx.fillStyle = 'white';
-        ctx.font = `bold ${Math.round(canvasHeight * 0.05)}px Arial`;
+        ctx.font = 'bold 24px Arial';
         ctx.textAlign = 'center';
         ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
         
-        // Texto de la cita (versión corta para evitar problemas)
-        ctx.font = `italic ${Math.round(canvasHeight * 0.04)}px Arial`;
+        // Texto de la cita
+        ctx.font = 'italic 18px Arial';
         const shortQuote = this.data.quote.length > 50 ? 
                           this.data.quote.substring(0, 50) + '...' : 
                           this.data.quote;
         ctx.fillText(`"${shortQuote}"`, canvas.width / 2, canvas.height * 0.6);
         
-        // Usar formato JPEG para móviles (más ligero)
-        const format = isMobile ? 'image/jpeg' : 'image/png';
-        const quality = isMobile ? 0.7 : 0.9;
-        
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          setTimeout(() => {
-            canvas.toBlob(blob => {
-              if (blob) resolve(blob);
-              else reject(new Error('No se pudo crear imagen de respaldo'));
-            }, format, quality);
-          }, 0);
+        const blob = await new Promise<Blob>((resolve) => {
+          canvas.toBlob(blob => resolve(blob!), 'image/jpeg', 0.7);
         });
         
-        // Liberar memoria
-        canvas.width = 1;
-        canvas.height = 1;
-        ctx.clearRect(0, 0, 1, 1);
-        
-        const extension = format === 'image/png' ? 'png' : 'jpg';
-        return new File([blob], `soyzen-motivacion.${extension}`, { type: format });
-      } catch (fallbackError) {
-        console.error('Error al crear imagen de respaldo:', fallbackError);
-        
-        // Si todo falla, crear una imagen extremadamente simple
-        try {
-          const simpleCanvas = document.createElement('canvas');
-          simpleCanvas.width = 200;
-          simpleCanvas.height = 267; // Proporción 3:4
-          const simpleCtx = simpleCanvas.getContext('2d')!;
-          simpleCtx.fillStyle = 'black';
-          simpleCtx.fillRect(0, 0, 200, 267);
-          simpleCtx.fillStyle = 'white';
-          simpleCtx.font = '20px Arial';
-          simpleCtx.textAlign = 'center';
-          simpleCtx.fillText('SoyZen', 100, 80);
-          simpleCtx.fillText('Motivación', 100, 120);
-          
-          const simpleBlob = await new Promise<Blob>((resolve) => {
-            simpleCanvas.toBlob(blob => resolve(blob!), 'image/jpeg', 0.5);
-          });
-          
-          return new File([simpleBlob], 'soyzen-simple.jpg', { type: 'image/jpeg' });
-        } catch (e) {
-          // Si incluso esto falla, lanzar el error original
-          throw error;
-        }
+        return new File([blob], 'soyzen-error.jpg', { type: 'image/jpeg' });
+      } catch (e) {
+        throw error;
       }
     }
   }
