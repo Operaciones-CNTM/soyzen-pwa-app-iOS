@@ -158,9 +158,40 @@ export class ShareMobileSheetComponent {
           resolve(img);
         };
         
-        img.onerror = (err) => {
-          console.error('Error al cargar la imagen:', err);
-          reject(new Error('No se pudo cargar la imagen de fondo'));
+        img.onerror = async (err) => {
+          console.error('Error al cargar la imagen con CORS:', err);
+          console.log('Intentando cargar imagen en modo no-cors...');
+          
+          try {
+            // Intentar cargar la imagen a través de fetch con modo no-cors
+            const response = await fetch(url, { 
+              mode: 'no-cors',
+              cache: 'no-cache'
+            });
+            
+            console.log('Respuesta fetch no-cors recibida');
+            
+            // Como no podemos usar la respuesta directamente debido a que es "opaque",
+            // creamos una imagen de respaldo basada en el número de la URL
+            let imageNumber = '1';
+            try {
+              const match = url.match(/motivacional(\d+)\.jpg/);
+              if (match && match[1]) {
+                imageNumber = match[1];
+                console.log('Número extraído de la URL:', imageNumber);
+              }
+            } catch (e) {
+              console.error('Error al extraer número de imagen:', e);
+            }
+            
+            // Crear fondo basado en el número de imagen
+            const backgroundImg = await this.createBackgroundFromUrl(imageNumber);
+            resolve(backgroundImg);
+            
+          } catch (fetchError) {
+            console.error('Error al intentar fetch no-cors:', fetchError);
+            reject(new Error('No se pudo cargar la imagen de fondo'));
+          }
         };
         
         // Añadir timestamp para evitar caché
@@ -173,13 +204,44 @@ export class ShareMobileSheetComponent {
         // Timeout para no esperar indefinidamente
         setTimeout(() => {
           if (!img.complete) {
-            reject(new Error('Timeout al cargar la imagen'));
+            console.warn('Timeout al cargar la imagen, generando imagen alternativa');
+            img.src = ''; // Cancelar la carga actual
+            
+            // Extraer el número de la imagen de la URL
+            let imageNumber = '1';
+            try {
+              const match = url.match(/motivacional(\d+)\.jpg/);
+              if (match && match[1]) {
+                imageNumber = match[1];
+                console.log('Número extraído de la URL por timeout:', imageNumber);
+              }
+            } catch (e) {
+              console.error('Error al extraer número de imagen por timeout:', e);
+            }
+            
+            // Crear fondo basado en el número de imagen
+            this.createBackgroundFromUrl(imageNumber)
+              .then(resolve)
+              .catch(() => reject(new Error('Timeout al cargar la imagen')));
           }
         }, 5000);
       });
     } catch (error) {
       console.error('Error al cargar la imagen original, creando imagen en memoria:', error);
-      return this.createBackgroundFromUrl(url);
+      
+      // Extraer el número de la imagen de la URL
+      let imageNumber = '1';
+      try {
+        const match = url.match(/motivacional(\d+)\.jpg/);
+        if (match && match[1]) {
+          imageNumber = match[1];
+          console.log('Número extraído de la URL en catch:', imageNumber);
+        }
+      } catch (e) {
+        console.error('Error al extraer número de imagen en catch:', e);
+      }
+      
+      return this.createBackgroundFromUrl(imageNumber);
     }
   }
   
@@ -467,44 +529,39 @@ export class ShareMobileSheetComponent {
       }
       
       // Verificar si la imagen de fondo es segura para el canvas
-      const isSafe = this.isImageSafeForCanvas(backgroundImg);
+      let isSafe = false;
+      try {
+        isSafe = this.isImageSafeForCanvas(backgroundImg);
+      } catch (error) {
+        console.error('Error al verificar si la imagen es segura:', error);
+        isSafe = false;
+      }
       
       if (isSafe) {
         console.log('La imagen de fondo es segura para el canvas, dibujando');
         // Dibujar la imagen de fondo
-        ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+        try {
+          ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+          console.log('Imagen de fondo dibujada correctamente');
+        } catch (drawError) {
+          console.error('Error al dibujar la imagen de fondo:', drawError);
+          // Si hay error al dibujar, creamos un fondo alternativo
+          this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+          return;
+        }
       } else {
         console.warn('La imagen de fondo NO es segura para el canvas, usando fondo generado');
-        
-        // Intentar usar un proxy CORS si la imagen es de una URL externa
-        if (data.backgroundImage && data.backgroundImage.startsWith('http')) {
-          console.log('Intentando cargar imagen a través de proxy CORS');
-          
-          // Intentar cargar la imagen a través de un proxy CORS
-          this.loadImageThroughProxy(data.backgroundImage)
-            .then(proxyImg => {
-              console.log('Imagen cargada exitosamente a través de proxy CORS');
-              ctx.drawImage(proxyImg, 0, 0, canvas.width, canvas.height);
-              this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
-            })
-            .catch(error => {
-              console.error('Error al cargar imagen a través de proxy CORS:', error);
-              this.createFallbackBackground(ctx, canvas, data, resolve, reject);
-            });
-          
-          return; // Salir del método, ya que continuaremos en las promesas
-        } else {
-          // Si no es una URL o no podemos usar proxy, crear un fondo alternativo
-          this.createFallbackBackground(ctx, canvas, data, resolve, reject);
-          return; // Salir del método, ya que continuaremos en las promesas
-        }
+        // Crear un fondo alternativo directamente
+        this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+        return;
       }
       
       // Si llegamos aquí, continuamos con el proceso normal
       this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
     } catch (error) {
       console.error('Error al crear la imagen con fondo:', error);
-      reject(error);
+      // Intentar crear una imagen completamente en memoria como último recurso
+      this.createCompletelyInMemoryImage(resolve, reject);
     }
   }
   
@@ -547,11 +604,40 @@ export class ShareMobileSheetComponent {
   private createFallbackBackground(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
     console.log('Creando fondo alternativo para la imagen');
     
+    // Determinar el color de fondo basado en el número de imagen
+    let backgroundColor = '#1a2a6c'; // Azul oscuro por defecto
+    let imageNumber = '1';
+    
+    if (data.backgroundImage) {
+      try {
+        const match = data.backgroundImage.match(/motivacional(\d+)\.jpg/);
+        if (match && match[1]) {
+          imageNumber = match[1];
+          console.log('Número extraído de la URL para fondo alternativo:', imageNumber);
+        }
+      } catch (e) {
+        console.error('Error al extraer número de imagen para fondo alternativo:', e);
+      }
+    }
+    
+    // Seleccionar color basado en el número de imagen
+    if (imageNumber.includes('1')) {
+      backgroundColor = '#1a2a6c'; // Azul oscuro
+    } else if (imageNumber.includes('2')) {
+      backgroundColor = '#4a1a6c'; // Púrpura
+    } else if (imageNumber.includes('3')) {
+      backgroundColor = '#6c1a1a'; // Rojo oscuro
+    } else if (imageNumber.includes('4')) {
+      backgroundColor = '#1a6c4a'; // Verde oscuro
+    } else if (imageNumber.includes('5')) {
+      backgroundColor = '#6c5a1a'; // Dorado oscuro
+    }
+    
     // Crear un gradiente como fondo alternativo
     const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, '#1a2a6c');
-    gradient.addColorStop(0.5, '#b21f1f');
-    gradient.addColorStop(1, '#fdbb2d');
+    gradient.addColorStop(0, backgroundColor);
+    gradient.addColorStop(0.7, this.adjustColor(backgroundColor, -30));
+    gradient.addColorStop(1, this.adjustColor(backgroundColor, -50));
     
     // Aplicar el gradiente como fondo
     ctx.fillStyle = gradient;
