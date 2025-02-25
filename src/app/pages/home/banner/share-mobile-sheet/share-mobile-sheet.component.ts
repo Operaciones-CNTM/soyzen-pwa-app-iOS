@@ -25,9 +25,40 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
-      img.src = url;
+      
+      // Configurar manejo de errores
+      img.onerror = (e) => {
+        console.error(`Error al cargar imagen desde ${url}:`, e);
+        reject(new Error(`No se pudo cargar la imagen desde ${url}`));
+      };
+      
+      // Configurar evento de carga exitosa
+      img.onload = () => {
+        console.log(`Imagen cargada exitosamente desde ${url}`);
+        resolve(img);
+      };
+      
+      // Configurar crossOrigin para evitar problemas CORS con imágenes externas
+      if (url.startsWith('http') && !url.includes(window.location.hostname)) {
+        img.crossOrigin = 'anonymous';
+        console.log(`Configurando crossOrigin para URL externa: ${url}`);
+      }
+      
+      // Agregar timestamp para evitar caché en desarrollo
+      const urlWithCache = url.includes('?') 
+        ? `${url}&_t=${new Date().getTime()}` 
+        : `${url}?_t=${new Date().getTime()}`;
+      
+      // Iniciar la carga de la imagen
+      img.src = urlWithCache;
+      
+      // Establecer un timeout para la carga de la imagen
+      setTimeout(() => {
+        if (!img.complete) {
+          console.warn(`Timeout al cargar imagen desde ${url}`);
+          reject(new Error('Timeout al cargar la imagen'));
+        }
+      }, 5000); // 5 segundos de timeout
     });
   }
 
@@ -58,9 +89,76 @@ export class ShareMobileSheetComponent {
         throw new Error('No se pudo obtener el contexto del canvas');
       }
       
-      // Dibujar fondo negro como base
+      // Dibujar fondo negro como base (será reemplazado por la imagen si se carga correctamente)
       ctx.fillStyle = 'black';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Cargar y dibujar la imagen de fondo
+      try {
+        console.log('Cargando imagen de fondo...');
+        // Usar la imagen de fondo proporcionada en los datos
+        const backgroundUrl = this.data.backgroundImage;
+        let backgroundImage: HTMLImageElement;
+        
+        try {
+          if (backgroundUrl) {
+            // Intentar cargar la imagen de fondo proporcionada
+            backgroundImage = await this.loadImage(backgroundUrl);
+            console.log('Imagen de fondo externa cargada correctamente');
+          } else {
+            throw new Error('No se proporcionó URL de imagen de fondo');
+          }
+        } catch (backgroundError) {
+          console.warn('Error al cargar imagen de fondo externa, usando imagen local de respaldo:', backgroundError);
+          
+          // Cargar imagen de respaldo local
+          const fallbackImageUrl = 'assets/images/backgrounds/default-background.jpg';
+          try {
+            backgroundImage = await this.loadImage(fallbackImageUrl);
+            console.log('Imagen de fondo de respaldo cargada correctamente');
+          } catch (fallbackError) {
+            console.error('Error al cargar imagen de respaldo:', fallbackError);
+            // Si también falla la imagen de respaldo, usamos un gradiente como fondo
+            const gradientCanvas = document.createElement('canvas');
+            gradientCanvas.width = canvasWidth;
+            gradientCanvas.height = canvasHeight;
+            const gradientCtx = gradientCanvas.getContext('2d')!;
+            
+            // Crear un gradiente azul oscuro a negro
+            const bgGradient = gradientCtx.createLinearGradient(0, 0, 0, canvasHeight);
+            bgGradient.addColorStop(0, '#1a2a3a');
+            bgGradient.addColorStop(1, '#000000');
+            gradientCtx.fillStyle = bgGradient;
+            gradientCtx.fillRect(0, 0, canvasWidth, canvasHeight);
+            
+            // Crear una imagen a partir del canvas con gradiente
+            backgroundImage = new Image();
+            backgroundImage.src = gradientCanvas.toDataURL('image/png');
+            await new Promise<void>(resolve => {
+              backgroundImage.onload = () => resolve();
+            });
+          }
+        }
+        
+        // Calcular dimensiones para cubrir todo el canvas manteniendo la proporción
+        const scale = Math.max(
+          canvas.width / backgroundImage.width,
+          canvas.height / backgroundImage.height
+        );
+        
+        const scaledWidth = backgroundImage.width * scale;
+        const scaledHeight = backgroundImage.height * scale;
+        
+        // Centrar la imagen
+        const x = (canvas.width - scaledWidth) / 2;
+        const y = (canvas.height - scaledHeight) / 2;
+        
+        // Dibujar la imagen de fondo
+        ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+      } catch (error) {
+        console.error('Error fatal al procesar imagen de fondo:', error);
+        // Continuamos con el fondo negro si hay error
+      }
 
       // Dibujar gradiente para mejorar legibilidad del texto
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -141,7 +239,7 @@ export class ShareMobileSheetComponent {
       try {
         // Usar formato JPEG para móviles (más ligero)
         const format = 'image/jpeg';
-        const quality = isMobile ? 0.8 : 0.9;
+        const quality = isMobile ? 0.9 : 0.95; // Aumentar calidad para móviles
         
         const blob = await new Promise<Blob>((resolve, reject) => {
           const timeoutId = setTimeout(() => {
@@ -222,7 +320,7 @@ export class ShareMobileSheetComponent {
       // Crear un enlace de descarga
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
-      link.download = 'soyzen-motivacion.png';
+      link.download = 'soyzen-motivacion.jpg';
       
       // Añadir al DOM, hacer clic y eliminar
       document.body.appendChild(link);
