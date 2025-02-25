@@ -25,24 +25,142 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     console.log('Intentando cargar imagen desde:', url);
     
-    // Si la URL es de dev-media.soyzen.com, usamos un proxy confiable
+    // Si la URL es de dev-media.soyzen.com, intentamos varios métodos
     if (url.includes('dev-media.soyzen.com')) {
-      // Usar un proxy confiable para evitar CORS
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
-      console.log('Usando proxy para evitar CORS:', proxyUrl);
+      // Lista de proxies a intentar
+      const proxies = [
+        // Proxy 1: AllOrigins
+        (u: string) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+        // Proxy 2: CORS Anywhere (requiere registro para uso prolongado)
+        (u: string) => `https://cors-anywhere.herokuapp.com/${u}`,
+        // Proxy 3: Otro proxy alternativo
+        (u: string) => `https://corsproxy.io/?${encodeURIComponent(u)}`
+      ];
       
+      // Intentar cada proxy secuencialmente
+      for (const proxyFn of proxies) {
+        try {
+          const proxyUrl = proxyFn(url);
+          console.log('Intentando con proxy:', proxyUrl);
+          
+          // Establecer un timeout más corto para cada intento
+          const img = await this.loadImageWithTimeout(proxyUrl, 3000);
+          console.log('Imagen cargada exitosamente con proxy');
+          return img;
+        } catch (error) {
+          console.log('Error con este proxy, intentando siguiente método:', error);
+          // Continuar con el siguiente proxy
+        }
+      }
+      
+      // Si todos los proxies fallan, intentar cargar directamente con no-cors
       try {
-        // Intentar cargar a través del proxy
-        const img = await this.loadImageStandard(proxyUrl);
+        console.log('Todos los proxies fallaron, intentando cargar directamente con fetch no-cors');
+        const img = await this.loadImageWithFetchNoCors(url);
         return img;
       } catch (error) {
-        console.log('Error al cargar con proxy, intentando con imagen en memoria:', error);
-        return this.createMemoryImage();
+        console.log('Error al cargar con fetch no-cors:', error);
       }
+      
+      // Si todo falla, crear imagen en memoria
+      console.log('Todos los métodos fallaron, creando imagen en memoria');
+      return this.createMemoryImage();
     }
     
     // Para otras URLs, usamos el método estándar
     return this.loadImageStandard(url);
+  }
+  
+  // Método para cargar imagen con timeout específico
+  private loadImageWithTimeout(url: string, timeoutMs: number): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      
+      // Configurar timeout
+      const timeoutId = setTimeout(() => {
+        console.warn(`Timeout al cargar imagen desde ${url}`);
+        img.src = ''; // Cancelar la carga
+        reject(new Error('Timeout al cargar la imagen'));
+      }, timeoutMs);
+      
+      img.onerror = (e) => {
+        clearTimeout(timeoutId);
+        console.error(`Error al cargar imagen desde ${url}:`, e);
+        reject(new Error(`No se pudo cargar la imagen desde ${url}`));
+      };
+      
+      img.onload = () => {
+        clearTimeout(timeoutId);
+        console.log(`Imagen cargada exitosamente desde ${url}`);
+        resolve(img);
+      };
+      
+      // Añadir timestamp para evitar caché
+      const urlWithCache = url.includes('?') 
+        ? `${url}&_t=${new Date().getTime()}` 
+        : `${url}?_t=${new Date().getTime()}`;
+      
+      img.src = urlWithCache;
+    });
+  }
+  
+  // Método para cargar imagen usando fetch con modo no-cors
+  private async loadImageWithFetchNoCors(url: string): Promise<HTMLImageElement> {
+    console.log('Intentando cargar imagen con fetch no-cors:', url);
+    
+    // Añadir timestamp para evitar caché
+    const urlWithCache = url.includes('?') 
+      ? `${url}&_t=${new Date().getTime()}` 
+      : `${url}?_t=${new Date().getTime()}`;
+    
+    try {
+      // Usar fetch con modo no-cors
+      const response = await fetch(urlWithCache, {
+        mode: 'no-cors',
+        cache: 'no-cache',
+        headers: {
+          'Cache-Control': 'no-cache',
+          'Pragma': 'no-cache'
+        }
+      });
+      
+      // Crear un objeto URL para la respuesta
+      // Nota: con modo no-cors, no podemos acceder al contenido directamente
+      // pero podemos crear un blob URL
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      
+      // Cargar la imagen desde el blob URL
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        
+        img.onload = () => {
+          console.log('Imagen cargada exitosamente con fetch no-cors');
+          // Liberar el objeto URL después de cargar
+          URL.revokeObjectURL(objectUrl);
+          resolve(img);
+        };
+        
+        img.onerror = (e) => {
+          console.error('Error al cargar imagen desde blob URL:', e);
+          URL.revokeObjectURL(objectUrl);
+          reject(new Error('No se pudo cargar la imagen desde blob URL'));
+        };
+        
+        img.src = objectUrl;
+        
+        // Timeout para esta carga también
+        setTimeout(() => {
+          if (!img.complete) {
+            URL.revokeObjectURL(objectUrl);
+            reject(new Error('Timeout al cargar la imagen desde blob URL'));
+          }
+        }, 3000);
+      });
+    } catch (error) {
+      console.error('Error en fetch no-cors:', error);
+      throw error;
+    }
   }
   
   // Método estándar para cargar imágenes
@@ -59,8 +177,6 @@ export class ShareMobileSheetComponent {
         console.log(`Imagen cargada exitosamente desde ${url}`);
         resolve(img);
       };
-      
-      // No establecer crossOrigin para evitar problemas CORS
       
       // Añadir timestamp para evitar caché
       const urlWithCache = url.includes('?') 
