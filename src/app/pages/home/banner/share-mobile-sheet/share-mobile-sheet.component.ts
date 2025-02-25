@@ -320,8 +320,9 @@ export class ShareMobileSheetComponent implements OnInit {
             
             // Dibujar el logo o texto de SoyZen
             if (logoImage) {
-              const logoWidth = canvas.width * 0.3;
-              const logoHeight = logoWidth * (logoImage.height / logoImage.width);
+              // Usar las dimensiones exactas solicitadas
+              const logoWidth = 146.497;
+              const logoHeight = 32;
               const logoX = (canvas.width - logoWidth) / 2;
               const logoY = canvas.height * 0.1;
               ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
