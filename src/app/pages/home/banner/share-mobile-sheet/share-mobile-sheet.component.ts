@@ -477,14 +477,15 @@ export class ShareMobileSheetComponent {
 
   async shareVia(platform: string) {
     try {
-    // Mostrar indicador de carga
+      // Mostrar indicador de carga
       const loadingSnackBarRef = this.snackBar.open('Preparando imagen para compartir...', '', {
-      duration: 0,
-      panelClass: ['loading-snackbar']
-    });
-    
+        duration: 0,
+        panelClass: ['loading-snackbar']
+      });
+      
       console.log(`Iniciando proceso de compartir vía ${platform}...`);
       
+      // Generar la imagen primero
       const file = await this.generateImage();
       console.log(`Imagen generada correctamente para compartir vía ${platform}`);
       
@@ -504,43 +505,46 @@ export class ShareMobileSheetComponent {
               if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
                 try {
                   console.log('Web Share API disponible, intentando compartir archivo');
-                  await navigator.share({
-                    files: [file]
-                  });
-                  console.log('Compartido exitosamente con Web Share API');
-                  this.bottomSheetRef.dismiss();
-                  return;
+                  
+                  // Usar setTimeout con 0ms para asegurar que se ejecute en el próximo ciclo de eventos
+                  // Esto ayuda a que la acción se considere como respuesta directa al clic del usuario
+                  setTimeout(async () => {
+                    try {
+                      await navigator.share({
+                        files: [file]
+                      });
+                      console.log('Compartido exitosamente con Web Share API');
+                      this.bottomSheetRef.dismiss();
+                    } catch (shareError: any) {
+                      console.error('Error al compartir con Web Share API:', shareError);
+                      
+                      // Manejar específicamente el error NotAllowedError
+                      if (shareError.name === 'NotAllowedError') {
+                        console.warn('Error de permiso en Web Share API, probablemente no se ejecutó como respuesta a un gesto del usuario');
+                        this.snackBar.open('Por favor, intenta compartir nuevamente haciendo clic en el botón', 'OK', {
+                          duration: 3000
+                        });
+                      }
+                      
+                      // Continuamos con otros métodos si falla
+                      this.fallbackToInstagramShare(file);
+                    }
+                  }, 0);
+                  
+                  return; // Salimos para evitar ejecutar el código siguiente inmediatamente
                 } catch (error) {
-                  console.error('Error al compartir con Web Share API:', error);
+                  console.error('Error al preparar Web Share API:', error);
                   // Continuamos con otros métodos si falla
                 }
               }
               
-              // Si Web Share API no está disponible o falló, intentamos abrir Instagram directamente
-              console.log('Intentando abrir Instagram directamente');
-              
-              // Crear una URL de datos para la imagen
-              const reader = new FileReader();
-              reader.readAsDataURL(file);
-              
-              reader.onloadend = () => {
-                const dataUrl = reader.result as string;
-                
-                // Intentar abrir Instagram
-                const instagramUrl = `instagram://library?AssetPath=${encodeURIComponent(dataUrl)}`;
-                window.location.href = instagramUrl;
-                
-                // Cerrar el bottom sheet después de un breve retraso
-                  setTimeout(() => {
-                  this.bottomSheetRef.dismiss();
-                }, 1000);
-              };
+              this.fallbackToInstagramShare(file);
             } else {
               // En desktop, mostramos instrucciones para guardar y compartir manualmente
               console.log('Desktop detectado, mostrando instrucciones para compartir manualmente');
               this.downloadImage(file, 'Guarda esta imagen y súbela a Instagram');
             }
-                } catch (error) {
+          } catch (error) {
             console.error('Error al compartir con Instagram:', error);
             this.handleSharingError(file, 'Instagram');
           }
@@ -696,6 +700,11 @@ export class ShareMobileSheetComponent {
           }
           break;
         // ... resto de los casos ...
+        
+        default:
+          // Método genérico para otras plataformas
+          this.genericShare(file, shareText, platform);
+          break;
       }
     } catch (error) {
       console.error('Error al compartir:', error);
@@ -705,55 +714,140 @@ export class ShareMobileSheetComponent {
         duration: 3000
       });
       
-      try {
-        // Intentamos generar la imagen nuevamente con configuración más simple
-        console.log('Intentando generar imagen alternativa...');
-        const file = await this.generateImage();
+      this.handleShareError();
+    }
+  }
+  
+  // Método para manejar el fallback a Instagram
+  private fallbackToInstagramShare(file: File) {
+    // Si Web Share API no está disponible o falló, intentamos abrir Instagram directamente
+    console.log('Intentando abrir Instagram directamente');
+    
+    // Crear una URL de datos para la imagen
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    
+    reader.onloadend = () => {
+      const dataUrl = reader.result as string;
+      
+      // Intentar abrir Instagram
+      const instagramUrl = `instagram://library?AssetPath=${encodeURIComponent(dataUrl)}`;
+      window.location.href = instagramUrl;
+      
+      // Cerrar el bottom sheet después de un breve retraso
+      setTimeout(() => {
+        this.bottomSheetRef.dismiss();
+      }, 1000);
+    };
+  }
+  
+  // Método para compartir genéricamente con cualquier plataforma
+  private genericShare(file: File, shareText: string, platform: string) {
+    try {
+      // Primero intentamos usar Web Share API si está disponible
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+        // Usar setTimeout con 0ms para asegurar que se ejecute en el próximo ciclo de eventos
+        setTimeout(async () => {
+          try {
+            await navigator.share({
+              files: [file],
+              text: shareText
+            });
+            console.log(`Compartido exitosamente con Web Share API para ${platform}`);
+            this.bottomSheetRef.dismiss();
+          } catch (shareError: any) {
+            console.error(`Error al compartir con Web Share API para ${platform}:`, shareError);
+            
+            // Manejar específicamente el error NotAllowedError
+            if (shareError.name === 'NotAllowedError') {
+              console.warn('Error de permiso en Web Share API, probablemente no se ejecutó como respuesta a un gesto del usuario');
+              this.snackBar.open('Por favor, intenta compartir nuevamente haciendo clic en el botón', 'OK', {
+                duration: 3000
+              });
+            } else if ((shareError as { name?: string }).name !== 'AbortError') {
+              // Si no es un error de cancelación por el usuario, mostramos alternativa
+              this.downloadImage(file, `Guarda esta imagen y súbela a ${platform} manualmente`);
+            }
+          }
+        }, 0);
+      } else {
+        // Si Web Share API no está disponible, ofrecemos descargar la imagen
+        this.downloadImage(file, `Guarda esta imagen y súbela a ${platform} manualmente`);
+      }
+    } catch (error) {
+      console.error(`Error en genericShare para ${platform}:`, error);
+      this.handleSharingError(file, platform);
+    }
+  }
+  
+  // Método para manejar errores generales de compartir
+  private handleShareError() {
+    try {
+      // Intentamos generar la imagen nuevamente con configuración más simple
+      console.log('Intentando generar imagen alternativa...');
+      this.generateImage().then(file => {
         const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
         
         // Fallback a compartir solo texto
         if (navigator.share) {
-          try {
-            console.log('Intentando compartir con Web Share API (fallback)');
-            // Intentamos compartir tanto la imagen como el texto
-            if (navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                text: shareText
-              });
-              console.log('Compartido exitosamente con Web Share API (fallback)');
+          console.log('Intentando compartir con Web Share API (fallback)');
+          
+          // Usar setTimeout para asegurar que se ejecute como respuesta al gesto del usuario
+          setTimeout(async () => {
+            try {
+              // Intentamos compartir tanto la imagen como el texto
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({
+                  files: [file],
+                  text: shareText
+                });
+                console.log('Compartido exitosamente con Web Share API (fallback)');
+              } else {
+                // Si no podemos compartir archivos, compartimos solo el texto
+                console.log('No se pueden compartir archivos, compartiendo solo texto');
+                await navigator.share({
+                  text: shareText
+                });
+                console.log('Texto compartido exitosamente');
+              }
               this.bottomSheetRef.dismiss();
-            } else {
-              // Si no podemos compartir archivos, compartimos solo el texto
-              console.log('No se pueden compartir archivos, compartiendo solo texto');
-              await navigator.share({
-                text: shareText
-              });
-              console.log('Texto compartido exitosamente');
-            this.bottomSheetRef.dismiss();
+            } catch (shareError: any) {
+              console.error('Error al usar Web Share API (fallback):', shareError);
+              
+              // Si es un error de permiso, mostramos mensaje específico
+              if (shareError.name === 'NotAllowedError') {
+                this.snackBar.open('Por favor, intenta compartir nuevamente haciendo clic en el botón', 'OK', {
+                  duration: 3000
+                });
+              } else {
+                this.downloadImage(file, 'No se pudo compartir directamente. Guarda la imagen y compártela manualmente.');
+              }
             }
-          } catch (shareError) {
-            console.error('Error al usar Web Share API (fallback):', shareError);
-            this.downloadImage(file, 'No se pudo compartir directamente. Guarda la imagen y compártela manualmente.');
-          }
+          }, 0);
         } else {
           // Si Web Share API no está disponible, ofrecemos descargar la imagen
           console.log('Web Share API no disponible, ofreciendo descarga manual');
           this.downloadImage(file, 'Guarda esta imagen y compártela manualmente');
         }
-      } catch (fallbackError) {
+      }).catch(fallbackError => {
         console.error('Error en el fallback de compartir:', fallbackError);
         
         // Último recurso: mostrar mensaje y cerrar
         this.snackBar.open('No se pudo compartir la imagen. Por favor, intenta más tarde.', 'OK', {
-        duration: 5000
+          duration: 5000
+        });
+        
+        this.bottomSheetRef.dismiss();
       });
-      
+    } catch (error) {
+      console.error('Error crítico en handleShareError:', error);
+      this.snackBar.open('Error al compartir. Por favor, intenta más tarde.', 'OK', {
+        duration: 3000
+      });
       this.bottomSheetRef.dismiss();
-      }
     }
   }
-  
+
   // Método auxiliar para manejar errores de compartir
   private handleSharingError(file: File, platform: string) {
     console.log(`Manejando error de compartir con ${platform}`);
