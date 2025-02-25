@@ -25,26 +25,111 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = reject;
+      
+      // Configurar un timeout para la carga de la imagen
+      const timeoutId = setTimeout(() => {
+        console.warn('Timeout al cargar la imagen:', url);
+        reject(new Error('Timeout al cargar la imagen'));
+      }, 10000); // 10 segundos de timeout
+      
+      // Configurar crossOrigin para manejar CORS
+      if (url.startsWith('http') && !url.includes(window.location.hostname)) {
+        // Intentar con crossOrigin anonymous para imágenes externas
+        img.crossOrigin = 'anonymous';
+      }
+      
+      img.onload = () => {
+        clearTimeout(timeoutId);
+        resolve(img);
+      };
+      
+      img.onerror = (error) => {
+        clearTimeout(timeoutId);
+        console.error('Error cargando imagen:', error);
+        
+        // Si falló con crossOrigin, intentar sin él
+        if (img.crossOrigin) {
+          console.log('Reintentando sin crossOrigin');
+          const newImg = new Image();
+          newImg.onload = () => resolve(newImg);
+          newImg.onerror = () => reject(error);
+          newImg.src = url;
+        } else {
+          reject(error);
+        }
+      };
+      
       img.src = url;
     });
   }
 
   private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
     try {
-
-      const blob = await firstValueFrom(
-        this.http.get(imageUrl, { 
-          responseType: 'blob'
-        })
-      );
-      const url = URL.createObjectURL(blob);
-      console.log('url', url);
-      return url;
+      // Verificar si la URL es externa (de otro dominio)
+      const isExternalUrl = imageUrl.startsWith('http') && !imageUrl.includes(window.location.hostname);
+      
+      if (isExternalUrl) {
+        // Para URLs externas, usamos un proxy CORS o configuramos la solicitud con modo no-cors
+        const blob = await firstValueFrom(
+          this.http.get(imageUrl, { 
+            responseType: 'blob',
+            headers: {
+              'Cache-Control': 'no-cache',
+              'Pragma': 'no-cache'
+            }
+          })
+        );
+        const url = URL.createObjectURL(blob);
+        console.log('URL creada para imagen externa:', url);
+        return url;
+      } else {
+        // Para URLs internas, hacemos una solicitud normal
+        const blob = await firstValueFrom(
+          this.http.get(imageUrl, { 
+            responseType: 'blob'
+          })
+        );
+        const url = URL.createObjectURL(blob);
+        console.log('URL creada para imagen interna:', url);
+        return url;
+      }
     } catch (error) {
       console.error('Error descargando imagen:', error);
-      throw error;
+      
+      // Intentar cargar la imagen directamente como fallback
+      try {
+        console.log('Intentando cargar imagen directamente como fallback');
+        const img = await this.loadImage(imageUrl);
+        
+        // Crear un canvas para convertir la imagen a blob
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0);
+        
+        // Convertir el canvas a blob
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('No se pudo convertir la imagen a blob'));
+          }, 'image/png');
+        });
+        
+        const url = URL.createObjectURL(blob);
+        console.log('URL creada mediante canvas:', url);
+        return url;
+      } catch (fallbackError) {
+        console.error('Error en fallback de imagen:', fallbackError);
+        
+        // Si todo falla, usamos una imagen de placeholder
+        this.snackBar.open('No se pudo cargar la imagen. Usando imagen predeterminada.', 'OK', {
+          duration: 3000
+        });
+        
+        // Retornar una imagen de placeholder o una imagen base64 embebida
+        return 'assets/images/placeholder.png';
+      }
     }
   }
 
@@ -53,19 +138,69 @@ export class ShareMobileSheetComponent {
     let logoTempUrl: string | null = null;
 
     try {
-      // Crear URLs temporales usando HttpClient
-      backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
-      logoTempUrl = await this.downloadAndCreateTempUrl('assets/images/logoSZWhite.svg');
+      // Crear URLs temporales usando HttpClient con manejo de errores mejorado
+      try {
+        backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
+        console.log('URL temporal de fondo:', backgroundTempUrl);
+      } catch (error) {
+        console.error('Error al obtener imagen de fondo, usando respaldo:', error);
+        // Usar una imagen de fondo de respaldo
+        backgroundTempUrl = 'assets/images/default-background.jpg';
+      }
 
-      console.log('URL temporal de fondo:', backgroundTempUrl);
-      console.log('URL temporal de logo:', logoTempUrl);
+      try {
+        logoTempUrl = await this.downloadAndCreateTempUrl('assets/images/logoSZWhite.svg');
+        console.log('URL temporal de logo:', logoTempUrl);
+      } catch (error) {
+        console.error('Error al obtener logo, usando respaldo:', error);
+        // Usar un logo de respaldo
+        logoTempUrl = 'assets/images/logoSZWhite.svg';
+      }
 
-      // Cargar imágenes desde URLs temporales
-      const [backgroundImage, logoImage] = await Promise.all([
-        this.loadImage(backgroundTempUrl),
-        this.loadImage(logoTempUrl)
-      ]);
-      console.log('backgroundImage', backgroundImage);
+      // Cargar imágenes desde URLs temporales con manejo de errores
+      let backgroundImage: HTMLImageElement;
+      let logoImage: HTMLImageElement;
+      
+      try {
+        backgroundImage = await this.loadImage(backgroundTempUrl);
+        console.log('Imagen de fondo cargada correctamente');
+      } catch (error) {
+        console.error('Error al cargar imagen de fondo, usando respaldo:', error);
+        // Crear un canvas negro como respaldo
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1080;
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Convertir el canvas a una imagen
+        backgroundImage = new Image();
+        backgroundImage.src = canvas.toDataURL();
+        await new Promise(resolve => backgroundImage.onload = resolve);
+      }
+      
+      try {
+        logoImage = await this.loadImage(logoTempUrl);
+        console.log('Logo cargado correctamente');
+      } catch (error) {
+        console.error('Error al cargar logo, creando texto como respaldo:', error);
+        // Crear un canvas con texto "SoyZen" como respaldo
+        const canvas = document.createElement('canvas');
+        canvas.width = 183;
+        canvas.height = 40;
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 30px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('SoyZen', canvas.width / 2, 30);
+        
+        // Convertir el canvas a una imagen
+        logoImage = new Image();
+        logoImage.src = canvas.toDataURL();
+        await new Promise(resolve => logoImage.onload = resolve);
+      }
+
       // Crear y configurar canvas
       const canvas = document.createElement('canvas');
       canvas.width = 1080;
@@ -77,7 +212,12 @@ export class ShareMobileSheetComponent {
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Dibujar imagen de fondo
-      ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+      try {
+        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+      } catch (error) {
+        console.error('Error al dibujar imagen de fondo:', error);
+        // Ya tenemos un fondo negro como respaldo
+      }
 
       // Dibujar gradiente
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -91,7 +231,16 @@ export class ShareMobileSheetComponent {
       const logoHeight = 40;
       const logoX = (canvas.width - logoWidth) / 2;
       const logoY = canvas.height * 0.3;
-      ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+      try {
+        ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+      } catch (error) {
+        console.error('Error al dibujar logo:', error);
+        // Dibujar texto "SoyZen" como respaldo
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 30px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('SoyZen', canvas.width / 2, logoY + 30);
+      }
 
       // Configurar texto
       ctx.fillStyle = 'white';
@@ -118,28 +267,77 @@ export class ShareMobileSheetComponent {
         }
       }
       ctx.fillText(line, canvas.width / 2, y);
-      console.log('canvas generado');
-      // Convertir a blob
-      const blob = await new Promise<Blob>(resolve => {
-        canvas.toBlob(blob => resolve(blob!), 'image/png', 1.0);
-      });
+      console.log('Canvas generado correctamente');
 
-      console.log('Imagen generada:', blob);
+      // Convertir a blob con manejo de errores
+      try {
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('No se pudo convertir el canvas a blob'));
+          }, 'image/png', 1.0);
+        });
 
-      // Limpiar URLs temporales
-      if (backgroundTempUrl) URL.revokeObjectURL(backgroundTempUrl);
-      console.log('backgroundTempUrl revocado', backgroundTempUrl);
-      if (logoTempUrl) URL.revokeObjectURL(logoTempUrl);
-      console.log('logoTempUrl revocadox', logoTempUrl);
+        console.log('Imagen generada correctamente:', blob);
 
-      return new File([blob], 'soyzen-motivation.png', { type: 'image/png' });
+        // Limpiar URLs temporales
+        if (backgroundTempUrl && backgroundTempUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(backgroundTempUrl);
+          console.log('backgroundTempUrl revocado', backgroundTempUrl);
+        }
+        if (logoTempUrl && logoTempUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(logoTempUrl);
+          console.log('logoTempUrl revocado', logoTempUrl);
+        }
 
+        return new File([blob], 'soyzen-motivacion.png', { type: 'image/png' });
+      } catch (error) {
+        console.error('Error al convertir canvas a blob:', error);
+        throw error;
+      }
     } catch (error) {
       // Limpiar URLs temporales en caso de error
-      if (backgroundTempUrl) URL.revokeObjectURL(backgroundTempUrl);
-      if (logoTempUrl) URL.revokeObjectURL(logoTempUrl);
+      if (backgroundTempUrl && backgroundTempUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(backgroundTempUrl);
+      }
+      if (logoTempUrl && logoTempUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(logoTempUrl);
+      }
       console.error('Error al generar la imagen:', error);
-      throw error;
+      
+      // Crear una imagen de error como último recurso
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1080;
+        const ctx = canvas.getContext('2d')!;
+        
+        // Fondo negro
+        ctx.fillStyle = 'black';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Texto SoyZen
+        ctx.fillStyle = 'white';
+        ctx.font = 'bold 40px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
+        
+        // Texto de la cita
+        ctx.font = 'italic 36px Arial';
+        ctx.fillText(`"${this.data.quote}"`, canvas.width / 2, canvas.height * 0.6);
+        
+        const blob = await new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('No se pudo crear imagen de respaldo'));
+          }, 'image/png', 1.0);
+        });
+        
+        return new File([blob], 'soyzen-motivacion.png', { type: 'image/png' });
+      } catch (fallbackError) {
+        console.error('Error al crear imagen de respaldo:', fallbackError);
+        throw error; // Propagar el error original si el fallback también falla
+      }
     }
   }
 
