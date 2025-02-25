@@ -25,9 +25,16 @@ export class ShareMobileSheetComponent {
   private async loadImage(url: string): Promise<HTMLImageElement> {
     console.log('Intentando cargar imagen desde:', url);
     
-    // Si la URL es de dev-media.soyzen.com, usamos HttpClient para evitar problemas CORS
+    // Si la URL es de dev-media.soyzen.com, intentamos diferentes métodos
     if (url.includes('dev-media.soyzen.com')) {
-      return this.loadImageWithBlob(url);
+      try {
+        // Intentar cargar directamente sin crossOrigin
+        const img = await this.loadImageDirectNoOrigin(url);
+        return img;
+      } catch (error) {
+        console.log('Error al cargar sin crossOrigin, intentando con blob:', error);
+        return this.loadImageWithBlob(url);
+      }
     }
     
     // Para otras URLs, usamos el método estándar
@@ -61,18 +68,45 @@ export class ShareMobileSheetComponent {
     });
   }
   
+  // Método para cargar imagen sin crossOrigin
+  private loadImageDirectNoOrigin(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      console.log('Intentando cargar imagen sin crossOrigin:', url);
+      
+      const img = new Image();
+      
+      img.onload = () => {
+        console.log('Imagen cargada exitosamente sin crossOrigin');
+        resolve(img);
+      };
+      
+      img.onerror = (e) => {
+        console.error('Error al cargar imagen sin crossOrigin:', e);
+        reject(new Error('No se pudo cargar la imagen sin crossOrigin'));
+      };
+      
+      // No establecer crossOrigin
+      
+      // Añadir timestamp para evitar caché
+      const urlWithTimestamp = url.includes('?') 
+        ? `${url}&t=${new Date().getTime()}` 
+        : `${url}?t=${new Date().getTime()}`;
+      
+      img.src = urlWithTimestamp;
+      
+      // Establecer timeout
+      setTimeout(() => {
+        if (!img.complete) {
+          reject(new Error('Timeout al cargar imagen sin crossOrigin'));
+        }
+      }, 5000);
+    });
+  }
+  
   // Método para cargar imágenes usando blob
   private async loadImageWithBlob(url: string): Promise<HTMLImageElement> {
     try {
       console.log('Cargando imagen con método blob:', url);
-      
-      // Intentar cargar la imagen directamente primero
-      try {
-        const directImg = await this.loadImageDirect(url);
-        return directImg;
-      } catch (directError) {
-        console.log('No se pudo cargar directamente, intentando con blob:', directError);
-      }
       
       // Configurar la solicitud HTTP
       const headers = new HttpHeaders({
@@ -86,7 +120,10 @@ export class ShareMobileSheetComponent {
           responseType: 'blob',
           headers: headers
         })
-      );
+      ).catch(error => {
+        console.error('Error al obtener blob con HttpClient:', error);
+        throw error;
+      });
       
       // Crear una URL para el blob
       const blobUrl = URL.createObjectURL(blob);
@@ -107,6 +144,14 @@ export class ShareMobileSheetComponent {
         };
         
         img.src = blobUrl;
+        
+        // Establecer timeout
+        setTimeout(() => {
+          if (!img.complete) {
+            URL.revokeObjectURL(blobUrl);
+            reject(new Error('Timeout al cargar imagen desde blob'));
+          }
+        }, 5000);
       });
     } catch (error) {
       console.error('Error en loadImageWithBlob:', error);
@@ -116,42 +161,11 @@ export class ShareMobileSheetComponent {
     }
   }
   
-  // Método para intentar cargar la imagen directamente
-  private loadImageDirect(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      const img = new Image();
-      
-      img.onload = () => {
-        console.log('Imagen cargada directamente con éxito');
-        resolve(img);
-      };
-      
-      img.onerror = () => {
-        reject(new Error('No se pudo cargar la imagen directamente'));
-      };
-      
-      // Intentar con diferentes configuraciones de crossOrigin
-      img.crossOrigin = 'anonymous';
-      
-      // Añadir timestamp para evitar caché
-      const urlWithTimestamp = url.includes('?') 
-        ? `${url}&t=${new Date().getTime()}` 
-        : `${url}?t=${new Date().getTime()}`;
-      
-      img.src = urlWithTimestamp;
-      
-      // Establecer un timeout
-      setTimeout(() => {
-        if (!img.complete) {
-          reject(new Error('Timeout al cargar la imagen directamente'));
-        }
-      }, 3000);
-    });
-  }
-  
   // Método para crear una imagen en memoria si todo falla
   private createMemoryImage(): Promise<HTMLImageElement> {
     return new Promise((resolve) => {
+      console.log('Creando imagen en memoria como último recurso');
+      
       // Crear un canvas con un gradiente
       const canvas = document.createElement('canvas');
       canvas.width = 398;
@@ -165,6 +179,12 @@ export class ShareMobileSheetComponent {
         gradient.addColorStop(1, '#0a1a3a');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Añadir un texto indicando que es una imagen de respaldo
+        ctx.font = 'bold 20px Arial';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.textAlign = 'center';
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2 - 20);
       }
       
       // Convertir el canvas a una imagen
@@ -204,7 +224,15 @@ export class ShareMobileSheetComponent {
         // Cargar y dibujar la imagen de fondo
         try {
           console.log('Cargando imagen de fondo:', this.data.backgroundImage);
-          const backgroundImage = await this.loadImage(this.data.backgroundImage);
+          let backgroundImage;
+          
+          try {
+            // Intentar cargar la imagen con nuestros métodos
+            backgroundImage = await this.loadImage(this.data.backgroundImage);
+          } catch (loadError) {
+            console.error('Todos los métodos de carga fallaron, usando imagen de respaldo:', loadError);
+            backgroundImage = await this.createMemoryImage();
+          }
           
           // Calcular dimensiones para mantener la proporción y cubrir todo el canvas
           const scale = Math.max(
@@ -219,8 +247,15 @@ export class ShareMobileSheetComponent {
           const x = (canvas.width - scaledWidth) / 2;
           const y = (canvas.height - scaledHeight) / 2;
           
-          // Dibujar la imagen de fondo
-          ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+          try {
+            // Dibujar la imagen de fondo
+            ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+          } catch (drawError) {
+            console.error('Error al dibujar la imagen de fondo:', drawError);
+            // Si falla el dibujo, llenar con color de fondo
+            ctx.fillStyle = '#1a2a3a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+          }
           
           // Añadir gradiente semi-transparente para mejorar legibilidad
           const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
