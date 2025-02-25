@@ -58,6 +58,9 @@ export class ShareMobileSheetComponent {
     return new Promise<void>((resolve, reject) => {
       const logoImg = new Image();
       
+      // Establecer crossOrigin antes de asignar src
+      logoImg.crossOrigin = "anonymous";
+      
       // Configurar timeout para evitar esperas infinitas
       const timeout = setTimeout(() => {
         console.error('Timeout al cargar el logo desde la ruta principal');
@@ -82,6 +85,9 @@ export class ShareMobileSheetComponent {
       const tryAlternativeSource = () => {
         console.log('Intentando cargar logo desde ruta alternativa...');
         const alternativeLogoImg = new Image();
+        
+        // Establecer crossOrigin para la imagen alternativa
+        alternativeLogoImg.crossOrigin = "anonymous";
         
         // Configurar timeout para la ruta alternativa
         const altTimeout = setTimeout(() => {
@@ -143,6 +149,9 @@ export class ShareMobileSheetComponent {
     try {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        
+        // Establecer crossOrigin antes de asignar src
+        img.crossOrigin = "anonymous";
         
         img.onload = () => {
           console.log('Imagen cargada exitosamente:', url);
@@ -546,145 +555,249 @@ export class ShareMobileSheetComponent {
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
       } else {
         console.warn('La imagen de fondo NO es segura para el canvas, usando fondo generado');
-        // Crear un gradiente como fondo alternativo
-        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        gradient.addColorStop(0, '#1a2a6c');
-        gradient.addColorStop(0.5, '#b21f1f');
-        gradient.addColorStop(1, '#fdbb2d');
         
-        // Aplicar el gradiente como fondo
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        
-        // Añadir círculos decorativos
-        this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
-      }
-      
-      // Dibujar el logo en la parte superior
-      const logoY = 50;
-      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-        console.log('Dibujando logo en la imagen final');
-        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-      } else {
-        console.warn('Logo no disponible para la imagen final, usando texto como respaldo');
-        this.drawTextLogo(ctx, canvas.width, logoY);
-      }
-      
-      // Dibujar el texto de la cita
-      if (data.text) {
-        console.log('Dibujando texto de la cita:', data.text);
-        this.drawQuoteText(ctx, canvas.width, canvas.height, data.text);
-      }
-      
-      // Convertir el canvas a Blob y luego a File
-      canvas.toBlob(blob => {
-        if (blob) {
-          console.log('Imagen generada con éxito, tamaño:', blob.size, 'bytes');
-          const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
-          resolve(file);
+        // Intentar usar un proxy CORS si la imagen es de una URL externa
+        if (data.backgroundImage && data.backgroundImage.startsWith('http')) {
+          console.log('Intentando cargar imagen a través de proxy CORS');
+          
+          // Intentar cargar la imagen a través de un proxy CORS
+          this.loadImageThroughProxy(data.backgroundImage)
+            .then(proxyImg => {
+              console.log('Imagen cargada exitosamente a través de proxy CORS');
+              ctx.drawImage(proxyImg, 0, 0, canvas.width, canvas.height);
+              this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
+            })
+            .catch(error => {
+              console.error('Error al cargar imagen a través de proxy CORS:', error);
+              this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+            });
+          
+          return; // Salir del método, ya que continuaremos en las promesas
         } else {
-          console.error('Error al convertir canvas a Blob');
-          reject(new Error('Error al convertir canvas a Blob'));
+          // Si no es una URL o no podemos usar proxy, crear un fondo alternativo
+          this.createFallbackBackground(ctx, canvas, data, resolve, reject);
+          return; // Salir del método, ya que continuaremos en las promesas
         }
-      }, 'image/jpeg', 0.95);
+      }
+      
+      // Si llegamos aquí, continuamos con el proceso normal
+      this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
     } catch (error) {
       console.error('Error al crear la imagen con fondo:', error);
       reject(error);
     }
   }
   
-  // Método para verificar si una imagen es segura para el canvas
-  private isImageSafeForCanvas(img: HTMLImageElement): boolean {
-    try {
-      // Crear un canvas pequeño para probar
-      const testCanvas = document.createElement('canvas');
-      testCanvas.width = 1;
-      testCanvas.height = 1;
-      const testCtx = testCanvas.getContext('2d');
+  // Método para cargar una imagen a través de un proxy CORS
+  private loadImageThroughProxy(imageUrl: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      // Opciones de proxy CORS:
+      // 1. Usar un servicio de proxy CORS como cors-anywhere
+      // 2. Usar un servicio de optimización de imágenes como Cloudinary o Imgix
+      // 3. Usar un endpoint propio en el backend que actúe como proxy
       
-      if (!testCtx) {
-        console.error('No se pudo obtener el contexto del canvas de prueba');
-        return false;
+      // Ejemplo con un servicio público (solo para desarrollo, no para producción)
+      const corsProxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(imageUrl)}`;
+      
+      const proxyImg = new Image();
+      proxyImg.crossOrigin = "anonymous";
+      
+      proxyImg.onload = () => {
+        console.log('Imagen cargada exitosamente a través del proxy');
+        resolve(proxyImg);
+      };
+      
+      proxyImg.onerror = (error) => {
+        console.error('Error al cargar la imagen a través del proxy:', error);
+        reject(error);
+      };
+      
+      proxyImg.src = corsProxyUrl;
+      
+      // Timeout para no esperar indefinidamente
+      setTimeout(() => {
+        if (!proxyImg.complete) {
+          reject(new Error('Timeout al cargar la imagen a través del proxy'));
+        }
+      }, 5000);
+    });
+  }
+  
+  // Método para crear un fondo alternativo y finalizar la imagen
+  private createFallbackBackground(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
+    console.log('Creando fondo alternativo para la imagen');
+    
+    // Crear un gradiente como fondo alternativo
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#1a2a6c');
+    gradient.addColorStop(0.5, '#b21f1f');
+    gradient.addColorStop(1, '#fdbb2d');
+    
+    // Aplicar el gradiente como fondo
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Añadir círculos decorativos
+    this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
+    
+    // Finalizar la imagen
+    this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
+  }
+  
+  // Método para finalizar la imagen con logo y texto
+  private finalizeCanvasImage(data: any, ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, resolve: (value: File) => void, reject: (reason?: any) => void): void {
+    // Dibujar el logo en la parte superior
+    const logoY = 50;
+    if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
+      console.log('Dibujando logo en la imagen final');
+      this.drawLogoOnCanvas(ctx, canvas.width, logoY)
+        .then(() => {
+          // Dibujar el texto de la cita
+          if (data.quote) {
+            console.log('Dibujando texto de la cita:', data.quote);
+            this.drawQuoteText(ctx, canvas.width, canvas.height, data.quote);
+          }
+          
+          // Convertir el canvas a Blob y luego a File
+          try {
+            canvas.toBlob(blob => {
+              if (blob) {
+                console.log('Imagen generada con éxito, tamaño:', blob.size, 'bytes');
+                const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
+                resolve(file);
+              } else {
+                console.error('Error al convertir canvas a Blob');
+                reject(new Error('Error al convertir canvas a Blob'));
+              }
+            }, 'image/jpeg', 0.95);
+          } catch (error) {
+            console.error('Error al convertir canvas a Blob:', error);
+            this.createDataURLFallback(canvas, resolve, reject);
+          }
+        })
+        .catch(error => {
+          console.error('Error al dibujar el logo:', error);
+          
+          // Intentar dibujar el texto sin el logo
+          if (data.quote) {
+            this.drawQuoteText(ctx, canvas.width, canvas.height, data.quote);
+          }
+          
+          // Convertir el canvas a Blob y luego a File
+          try {
+            canvas.toBlob(blob => {
+              if (blob) {
+                const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
+                resolve(file);
+              } else {
+                reject(new Error('Error al convertir canvas a Blob'));
+              }
+            }, 'image/jpeg', 0.95);
+          } catch (error) {
+            console.error('Error al convertir canvas a Blob:', error);
+            this.createDataURLFallback(canvas, resolve, reject);
+          }
+        });
+    } else {
+      console.warn('Logo no disponible para la imagen final, usando texto como respaldo');
+      this.drawTextLogo(ctx, canvas.width, logoY);
+      
+      // Dibujar el texto de la cita
+      if (data.quote) {
+        console.log('Dibujando texto de la cita:', data.quote);
+        this.drawQuoteText(ctx, canvas.width, canvas.height, data.quote);
       }
       
-      // Intentar dibujar la imagen en el canvas de prueba
-      testCtx.drawImage(img, 0, 0, 1, 1);
-      
-      // Intentar obtener los datos del canvas
-      testCanvas.toDataURL();
-      
-      console.log('La imagen es segura para el canvas');
-      return true;
-    } catch (error) {
-      console.error('La imagen no es segura para el canvas:', error);
-      return false;
+      // Convertir el canvas a Blob y luego a File
+      try {
+        canvas.toBlob(blob => {
+          if (blob) {
+            console.log('Imagen generada con éxito, tamaño:', blob.size, 'bytes');
+            const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
+            resolve(file);
+          } else {
+            console.error('Error al convertir canvas a Blob');
+            reject(new Error('Error al convertir canvas a Blob'));
+          }
+        }, 'image/jpeg', 0.95);
+      } catch (error) {
+        console.error('Error al convertir canvas a Blob:', error);
+        this.createDataURLFallback(canvas, resolve, reject);
+      }
     }
   }
   
-  // Método para dibujar el texto de la cita
-  private drawQuoteText(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number, text: string): void {
-    console.log('Dibujando texto de la cita en el canvas');
+  // Método alternativo para crear un archivo a partir de dataURL cuando toBlob falla
+  private createDataURLFallback(canvas: HTMLCanvasElement, resolve: (value: File) => void, reject: (reason?: any) => void): void {
+    console.log('Intentando crear archivo a partir de dataURL como alternativa');
     
-    // Guardar el estado actual del contexto
-    ctx.save();
+    try {
+      // Intentar obtener dataURL
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      
+      // Convertir dataURL a Blob
+      const byteString = atob(dataUrl.split(',')[1]);
+      const mimeString = dataUrl.split(',')[0].split(':')[1].split(';')[0];
+      const ab = new ArrayBuffer(byteString.length);
+      const ia = new Uint8Array(ab);
+      
+      for (let i = 0; i < byteString.length; i++) {
+        ia[i] = byteString.charCodeAt(i);
+      }
+      
+      const blob = new Blob([ab], { type: mimeString });
+      const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
+      
+      console.log('Archivo creado exitosamente a partir de dataURL');
+      resolve(file);
+    } catch (error) {
+      console.error('Error al crear archivo a partir de dataURL:', error);
+      
+      // Último recurso: crear una imagen completamente en memoria
+      this.createCompletelyInMemoryImage(resolve, reject);
+    }
+  }
+  
+  // Método para crear una imagen completamente en memoria como último recurso
+  private createCompletelyInMemoryImage(resolve: (value: File) => void, reject: (reason?: any) => void): void {
+    console.log('Creando imagen completamente en memoria como último recurso');
     
-    // Configurar el estilo del texto
-    ctx.font = 'italic 24px Helvetica, Arial, sans-serif';
+    // Crear un canvas pequeño con contenido mínimo
+    const canvas = document.createElement('canvas');
+    canvas.width = 398;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d');
+    
+    if (!ctx) {
+      reject(new Error('No se pudo obtener el contexto del canvas'));
+      return;
+    }
+    
+    // Fondo negro simple
+    ctx.fillStyle = 'black';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Texto blanco simple
+    ctx.font = 'bold 24px Arial';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
+    ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2 - 40);
+    ctx.fillText('Motivación', canvas.width / 2, canvas.height / 2);
     
-    // Añadir sombra al texto para mejorar legibilidad
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
-    
-    // Calcular la posición vertical del texto (centrado)
-    const textY = canvasHeight / 2 + 20;
-    
-    // Dividir el texto en líneas
-    const maxWidth = canvasWidth - 60;
-    const lines = this.getLines(ctx, text, maxWidth);
-    
-    // Dibujar cada línea de texto
-    const lineHeight = 30;
-    const totalTextHeight = lines.length * lineHeight;
-    const startY = textY - totalTextHeight / 2;
-    
-    lines.forEach((line, index) => {
-      ctx.fillText(line, canvasWidth / 2, startY + index * lineHeight);
-    });
-    
-    // Restaurar el estado del contexto
-    ctx.restore();
-    
-    console.log('Texto de la cita dibujado exitosamente');
-  }
-  
-  // Método para dividir el texto en líneas
-  private getLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-    const words = text.split(' ');
-    const lines: string[] = [];
-    let currentLine = '';
-    
-    words.forEach(word => {
-      const testLine = currentLine ? `${currentLine} ${word}` : word;
-      const metrics = ctx.measureText(testLine);
-      
-      if (metrics.width > maxWidth && currentLine) {
-        lines.push(currentLine);
-        currentLine = word;
-      } else {
-        currentLine = testLine;
-      }
-    });
-    
-    if (currentLine) {
-      lines.push(currentLine);
+    try {
+      // Intentar convertir a Blob directamente
+      canvas.toBlob(blob => {
+        if (blob) {
+          const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
+          resolve(file);
+        } else {
+          reject(new Error('No se pudo crear la imagen'));
+        }
+      }, 'image/jpeg', 0.9);
+    } catch (error) {
+      console.error('Error final al crear imagen:', error);
+      reject(error);
     }
-    
-    return lines;
   }
 
   private async drawLogoOnCanvas(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): Promise<void> {
@@ -707,6 +820,8 @@ export class ShareMobileSheetComponent {
         
         // Cargar el logo directamente
         const reloadLogo = new Image();
+        reloadLogo.crossOrigin = "anonymous"; // Añadir crossOrigin
+        
         await new Promise<void>((resolveLogoLoad) => {
           reloadLogo.onload = () => {
             console.log('Logo recargado correctamente para dibujar');
@@ -734,21 +849,29 @@ export class ShareMobileSheetComponent {
       
       // Dibujar el logo
       try {
-        // Añadir un fondo semi-transparente para el logo para mejorar visibilidad
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-        ctx.fillRect(xPosition - 15, yPosition - 40, logoWidth + 30, logoHeight + 20);
+        // Verificar si el logo es seguro para el canvas
+        const isLogoSafe = this.isImageSafeForCanvas(this.logoImage);
         
-        // Dibujar el logo
-        ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
-        console.log('Logo dibujado exitosamente en el canvas');
-        
-        // Añadir una línea decorativa debajo del logo
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(xPosition, yPosition + logoHeight - 20);
-        ctx.lineTo(xPosition + logoWidth, yPosition + logoHeight - 20);
-        ctx.stroke();
+        if (isLogoSafe) {
+          // Añadir un fondo semi-transparente para el logo para mejorar visibilidad
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          ctx.fillRect(xPosition - 15, yPosition - 40, logoWidth + 30, logoHeight + 20);
+          
+          // Dibujar el logo
+          ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
+          console.log('Logo dibujado exitosamente en el canvas');
+          
+          // Añadir una línea decorativa debajo del logo
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(xPosition, yPosition + logoHeight - 20);
+          ctx.lineTo(xPosition + logoWidth, yPosition + logoHeight - 20);
+          ctx.stroke();
+        } else {
+          console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
+          this.drawTextLogo(ctx, canvasWidth, yPosition);
+        }
       } catch (error) {
         console.error('Error al dibujar el logo en el canvas:', error);
         // Intentar dibujar manualmente un SVG básico del logo
@@ -852,42 +975,98 @@ export class ShareMobileSheetComponent {
     console.log('Logo dibujado como texto exitosamente');
   }
   
-  // Método para dibujar un fondo como respaldo
-  private async drawFallbackBackground(ctx: CanvasRenderingContext2D, width: number, height: number): Promise<void> {
-    const gradient = ctx.createLinearGradient(0, 0, 0, height);
-    gradient.addColorStop(0, '#1a2a5a');
-    gradient.addColorStop(1, '#0a1a3a');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, width, height);
-  }
-
-  private async downloadImage(file: File, message: string): Promise<void> {
+  // Método para verificar si una imagen es segura para el canvas
+  private isImageSafeForCanvas(img: HTMLImageElement): boolean {
     try {
-      // Crear un enlace de descarga
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(file);
-      link.download = 'soyzen-motivacion.jpg';
+      // Crear un canvas pequeño para probar
+      const testCanvas = document.createElement('canvas');
+      testCanvas.width = 1;
+      testCanvas.height = 1;
+      const testCtx = testCanvas.getContext('2d');
       
-      // Añadir al DOM, hacer clic y eliminar
-      document.body.appendChild(link);
-      link.click();
+      if (!testCtx) {
+        console.error('No se pudo obtener el contexto del canvas de prueba');
+        return false;
+      }
       
-      // Limpiar después de la descarga
-      setTimeout(() => {
-        document.body.removeChild(link);
-        URL.revokeObjectURL(link.href);
-      }, 100);
+      // Intentar dibujar la imagen en el canvas de prueba
+      testCtx.drawImage(img, 0, 0, 1, 1);
       
-      // Mostrar mensaje de éxito
-      this.snackBar.open(message, 'OK', {
-        duration: 3000
-      });
+      // Intentar obtener los datos del canvas
+      testCanvas.toDataURL();
+      
+      console.log('La imagen es segura para el canvas');
+      return true;
     } catch (error) {
-      console.error('Error al descargar la imagen:', error);
-      this.snackBar.open('No se pudo descargar la imagen', 'OK', {
-        duration: 3000
-      });
+      console.error('La imagen no es segura para el canvas:', error);
+      return false;
     }
+  }
+  
+  // Método para dibujar el texto de la cita
+  private drawQuoteText(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number, text: string): void {
+    console.log('Dibujando texto de la cita en el canvas');
+    
+    // Guardar el estado actual del contexto
+    ctx.save();
+    
+    // Configurar el estilo del texto
+    ctx.font = 'italic 24px Helvetica, Arial, sans-serif';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    
+    // Añadir sombra al texto para mejorar legibilidad
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+    ctx.shadowBlur = 5;
+    ctx.shadowOffsetX = 2;
+    ctx.shadowOffsetY = 2;
+    
+    // Calcular la posición vertical del texto (centrado)
+    const textY = canvasHeight / 2 + 20;
+    
+    // Dividir el texto en líneas
+    const maxWidth = canvasWidth - 60;
+    const lines = this.getLines(ctx, text, maxWidth);
+    
+    // Dibujar cada línea de texto
+    const lineHeight = 30;
+    const totalTextHeight = lines.length * lineHeight;
+    const startY = textY - totalTextHeight / 2;
+    
+    lines.forEach((line, index) => {
+      ctx.fillText(line, canvasWidth / 2, startY + index * lineHeight);
+    });
+    
+    // Restaurar el estado del contexto
+    ctx.restore();
+    
+    console.log('Texto de la cita dibujado exitosamente');
+  }
+  
+  // Método para dividir el texto en líneas
+  private getLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let currentLine = '';
+    
+    words.forEach(word => {
+      const testLine = currentLine ? `${currentLine} ${word}` : word;
+      const metrics = ctx.measureText(testLine);
+      
+      if (metrics.width > maxWidth && currentLine) {
+        lines.push(currentLine);
+        currentLine = word;
+      } else {
+        currentLine = testLine;
+      }
+    });
+    
+    if (currentLine) {
+      lines.push(currentLine);
+    }
+    
+    return lines;
   }
 
   async shareVia(platform: string) {
@@ -1278,5 +1457,43 @@ export class ShareMobileSheetComponent {
     navigator.clipboard.writeText(url);
     // Opcional: Mostrar feedback de copiado
     this.bottomSheetRef.dismiss();
+  }
+
+  // Método para dibujar un fondo como respaldo
+  private async drawFallbackBackground(ctx: CanvasRenderingContext2D, width: number, height: number): Promise<void> {
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#1a2a5a');
+    gradient.addColorStop(1, '#0a1a3a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
+  }
+
+  private async downloadImage(file: File, message: string): Promise<void> {
+    try {
+      // Crear un enlace de descarga
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = 'soyzen-motivacion.jpg';
+      
+      // Añadir al DOM, hacer clic y eliminar
+      document.body.appendChild(link);
+      link.click();
+      
+      // Limpiar después de la descarga
+      setTimeout(() => {
+        document.body.removeChild(link);
+        URL.revokeObjectURL(link.href);
+      }, 100);
+      
+      // Mostrar mensaje de éxito
+      this.snackBar.open(message, 'OK', {
+        duration: 3000
+      });
+    } catch (error) {
+      console.error('Error al descargar la imagen:', error);
+      this.snackBar.open('No se pudo descargar la imagen', 'OK', {
+        duration: 3000
+      });
+    }
   }
 } 
