@@ -226,46 +226,6 @@ export class ShareMobileSheetComponent {
       // Añadir círculos decorativos
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
       
-      // Intentar dibujar el logo en la parte superior
-      const logoY = 50;
-      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-        console.log('Dibujando logo cargado en el fondo generado');
-        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-      } else {
-        console.log('Logo no disponible, intentando cargar nuevamente para el fondo generado');
-        // Intentar cargar el logo nuevamente
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          console.log('Logo cargado exitosamente para el fondo generado');
-          this.logoImage = logoImg;
-          this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.onerror = () => {
-          console.error('Error al cargar el logo para el fondo generado, usando texto como respaldo');
-          this.drawTextLogo(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.src = 'assets/images/logoSZWhite.svg';
-        
-        // Establecer un tiempo límite para la carga del logo
-        setTimeout(() => {
-          if (!logoImg.complete || logoImg.naturalWidth === 0) {
-            console.warn('Tiempo de espera agotado para cargar el logo, usando texto como respaldo');
-            this.drawTextLogo(ctx, canvas.width, logoY);
-            
-            // Convertir el canvas a una imagen y resolver
-            this.canvasToImage(canvas, resolve);
-          }
-        }, 2000);
-        
-        return;
-      }
-      
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
     });
@@ -337,46 +297,6 @@ export class ShareMobileSheetComponent {
       
       // Añadir círculos decorativos
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
-      
-      // Intentar dibujar el logo en la parte superior
-      const logoY = 50;
-      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-        console.log('Dibujando logo cargado en la imagen en memoria');
-        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-      } else {
-        console.log('Logo no disponible, intentando cargar nuevamente para la imagen en memoria');
-        // Intentar cargar el logo nuevamente
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          console.log('Logo cargado exitosamente para la imagen en memoria');
-          this.logoImage = logoImg;
-          this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.onerror = () => {
-          console.error('Error al cargar el logo para la imagen en memoria, usando texto como respaldo');
-          this.drawTextLogo(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.src = 'assets/images/logoSZWhite.svg';
-        
-        // Establecer un tiempo límite para la carga del logo
-        setTimeout(() => {
-          if (!logoImg.complete || logoImg.naturalWidth === 0) {
-            console.warn('Tiempo de espera agotado para cargar el logo, usando texto como respaldo');
-            this.drawTextLogo(ctx, canvas.width, logoY);
-            
-            // Convertir el canvas a una imagen y resolver
-            this.canvasToImage(canvas, resolve);
-          }
-        }, 2000);
-        
-        return;
-      }
       
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
@@ -847,15 +767,15 @@ export class ShareMobileSheetComponent {
         });
       }
       
-      // Dibujar el logo
+      // Dibujar el logo sin fondo ni subrayado
       try {
         // Verificar si el logo es seguro para el canvas
         const isLogoSafe = this.isImageSafeForCanvas(this.logoImage);
         
         if (isLogoSafe) {
-          // Dibujar el logo sin fondo ni subrayado
+          // IMPORTANTE: Dibujar SOLO el logo, sin fondo ni subrayado
           ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
-          console.log('Logo dibujado exitosamente en el canvas');
+          console.log('Logo dibujado exitosamente en el canvas sin fondo ni subrayado');
         } else {
           console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
