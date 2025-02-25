@@ -853,21 +853,9 @@ export class ShareMobileSheetComponent {
         const isLogoSafe = this.isImageSafeForCanvas(this.logoImage);
         
         if (isLogoSafe) {
-          // Añadir un fondo semi-transparente para el logo para mejorar visibilidad
-          ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-          ctx.fillRect(xPosition - 15, yPosition - 40, logoWidth + 30, logoHeight + 20);
-          
-          // Dibujar el logo
+          // Dibujar el logo sin fondo ni subrayado
           ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
           console.log('Logo dibujado exitosamente en el canvas');
-          
-          // Añadir una línea decorativa debajo del logo
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(xPosition, yPosition + logoHeight - 20);
-          ctx.lineTo(xPosition + logoWidth, yPosition + logoHeight - 20);
-          ctx.stroke();
         } else {
           console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
@@ -891,39 +879,12 @@ export class ShareMobileSheetComponent {
     // Guardar estado actual del contexto
     ctx.save();
     
-    // Añadir un fondo oscuro para mejorar visibilidad
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-    ctx.fillRect(x - 15, y - 10, width + 30, height + 20);
-    
-    // Crear un rectángulo blanco con bordes redondeados para el logo
+    // Dibujar el texto "SoyZen" en color blanco sin fondo
     ctx.fillStyle = 'white';
-    ctx.beginPath();
-    ctx.moveTo(x + 10, y);
-    ctx.lineTo(x + width - 10, y);
-    ctx.quadraticCurveTo(x + width, y, x + width, y + 10);
-    ctx.lineTo(x + width, y + height - 10);
-    ctx.quadraticCurveTo(x + width, y + height, x + width - 10, y + height);
-    ctx.lineTo(x + 10, y + height);
-    ctx.quadraticCurveTo(x, y + height, x, y + height - 10);
-    ctx.lineTo(x, y + 10);
-    ctx.quadraticCurveTo(x, y, x + 10, y);
-    ctx.closePath();
-    ctx.fill();
-    
-    // Dibujar el texto "SoyZen" en color azul oscuro
-    ctx.fillStyle = '#1a2a5a';
     ctx.font = 'bold 32px Helvetica, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('SoyZen', x + width/2, y + height/2);
-    
-    // Añadir una línea decorativa debajo del logo
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(x, y + height + 5);
-    ctx.lineTo(x + width, y + height + 5);
-    ctx.stroke();
     
     // Restaurar el estado del contexto
     ctx.restore();
@@ -935,16 +896,8 @@ export class ShareMobileSheetComponent {
   private drawTextLogo(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): void {
     console.log('Dibujando logo como texto (último recurso)');
     
-    // Añadir un fondo oscuro para mejorar visibilidad
-    const logoWidth = 160;
-    const logoHeight = 50;
-    const xPosition = (canvasWidth - logoWidth) / 2;
-    
-    ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
-    ctx.fillRect(xPosition - 15, yPosition - 30, logoWidth + 30, logoHeight + 10);
-    
     // Dibujar el texto "SoyZen" con estilo mejorado
-    ctx.font = 'bold 36px Arial, Helvetica, sans-serif';
+    ctx.font = 'bold 36px Helvetica, Arial, sans-serif';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
@@ -963,14 +916,6 @@ export class ShareMobileSheetComponent {
     ctx.shadowBlur = 0;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 0;
-    
-    // Añadir una línea decorativa debajo del logo
-    ctx.beginPath();
-    ctx.moveTo(xPosition, yPosition + 20);
-    ctx.lineTo(xPosition + logoWidth, yPosition + 20);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
     
     console.log('Logo dibujado como texto exitosamente');
   }
@@ -1010,11 +955,12 @@ export class ShareMobileSheetComponent {
     // Guardar el estado actual del contexto
     ctx.save();
     
-    // Configurar el estilo del texto
-    ctx.font = 'italic 24px Helvetica, Arial, sans-serif';
+    // Configurar el estilo del texto según las especificaciones
+    ctx.font = 'italic 28px Helvetica, Arial, sans-serif';
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
+    // Nota: letterSpacing no está disponible en Canvas API, se simula con espaciado manual
     
     // Añadir sombra al texto para mejorar legibilidad
     ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
@@ -1025,23 +971,45 @@ export class ShareMobileSheetComponent {
     // Calcular la posición vertical del texto (centrado)
     const textY = canvasHeight / 2 + 20;
     
-    // Dividir el texto en líneas
-    const maxWidth = canvasWidth - 60;
+    // Dividir el texto en líneas con padding de 20px a cada lado
+    const maxWidth = canvasWidth - 40; // 20px de padding a cada lado
     const lines = this.getLines(ctx, text, maxWidth);
     
     // Dibujar cada línea de texto
-    const lineHeight = 30;
+    const lineHeight = 36; // Según las especificaciones
     const totalTextHeight = lines.length * lineHeight;
     const startY = textY - totalTextHeight / 2;
     
     lines.forEach((line, index) => {
-      ctx.fillText(line, canvasWidth / 2, startY + index * lineHeight);
+      // Simular letterSpacing añadiendo pequeños espacios entre caracteres
+      this.drawTextWithLetterSpacing(ctx, line, canvasWidth / 2, startY + index * lineHeight, 1.12);
     });
     
     // Restaurar el estado del contexto
     ctx.restore();
     
     console.log('Texto de la cita dibujado exitosamente');
+  }
+  
+  // Método para dibujar texto con espaciado entre letras personalizado
+  private drawTextWithLetterSpacing(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number): void {
+    const characters = text.split('');
+    let offsetX = 0;
+    
+    // Calcular el ancho total para centrar correctamente
+    const totalWidth = characters.reduce((width, char) => {
+      const charWidth = ctx.measureText(char).width + spacing;
+      return width + charWidth;
+    }, 0);
+    
+    // Posición inicial (centrada)
+    let startX = x - totalWidth / 2;
+    
+    // Dibujar cada carácter con el espaciado deseado
+    characters.forEach(char => {
+      ctx.fillText(char, startX + offsetX, y);
+      offsetX += ctx.measureText(char).width + spacing;
+    });
   }
   
   // Método para dividir el texto en líneas
