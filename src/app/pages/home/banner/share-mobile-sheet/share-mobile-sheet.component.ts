@@ -244,7 +244,7 @@ export class ShareMobileSheetComponent {
       // Ajustar tamaño del canvas según el dispositivo
       // En móviles usamos un tamaño más pequeño para evitar problemas de memoria
       const canvasWidth = isMobile ? 720 : 1080;
-      const canvasHeight = isMobile ? 720 : 1080;
+      const canvasHeight = isMobile ? 960 : 1440; // Proporción 3:4 como en el preview
       
       // En lugar de cargar imágenes por separado, usamos html2canvas para capturar el preview exactamente como se ve
       try {
@@ -300,8 +300,8 @@ export class ShareMobileSheetComponent {
       } catch (html2canvasError) {
         console.error('Error al usar html2canvas:', html2canvasError);
         
-        // Si html2canvas falla, volvemos al método anterior
-        console.log('Volviendo al método de generación manual de imagen');
+        // Si html2canvas falla, volvemos al método de generación manual con los estilos del PreviewMobileComponent
+        console.log('Volviendo al método de generación manual de imagen con estilos del preview');
         
         let backgroundTempUrl: string | null = null;
         let logoTempUrl: string | null = null;
@@ -351,7 +351,7 @@ export class ShareMobileSheetComponent {
             logoImage = null;
           }
 
-          // Crear y configurar canvas con tamaño optimizado
+          // Crear y configurar canvas con tamaño optimizado y proporción 3:4 como en el preview
           const canvas = document.createElement('canvas');
           canvas.width = canvasWidth;
           canvas.height = canvasHeight;
@@ -386,11 +386,11 @@ export class ShareMobileSheetComponent {
           }
 
           // Dibujar gradiente para mejorar legibilidad del texto
+          // Usar el mismo gradiente que en el preview-mobile.component.scss
           try {
-            // Usar el mismo gradiente que en el preview
             const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-            gradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.7)');
+            gradient.addColorStop(0, 'rgba(0, 0, 0, 0.00)');
+            gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.80)');
             ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           } catch (error) {
@@ -400,11 +400,12 @@ export class ShareMobileSheetComponent {
             ctx.fillRect(0, 0, canvas.width, canvas.height);
           }
 
-          // Calcular posiciones para centrar elementos como en el preview
-          const logoWidth = Math.round(canvas.width * 0.25); // Aproximadamente el mismo tamaño que en el preview
-          const logoHeight = logoWidth * 0.25; // Mantener proporción
+          // Calcular posiciones para centrar elementos como en el preview-mobile
+          // Basado en preview-mobile.component.scss
+          const logoWidth = Math.round(canvas.width * 0.35); // Aproximadamente 146.497px en un canvas de 480px
+          const logoHeight = Math.round(logoWidth * 0.22); // Mantener proporción (32px / 146.497px)
           const logoX = (canvas.width - logoWidth) / 2;
-          const logoY = canvas.height * 0.4 - logoHeight;
+          const logoY = canvas.height * 0.3; // Posicionado como en el preview
           
           // Dibujar logo
           if (logoImage) {
@@ -431,11 +432,12 @@ export class ShareMobileSheetComponent {
             ctx.fillText('SoyZen', canvas.width / 2, logoY + logoHeight / 2);
           }
 
-          // Configurar texto de la cita
+          // Configurar texto de la cita con el mismo estilo que en preview-mobile.component.scss
           ctx.fillStyle = 'white';
-          const fontSize = Math.round(canvas.height * 0.04); // Tamaño similar al preview
+          const fontSize = Math.round(canvas.height * 0.058); // Equivalente a 28px en un canvas de 480px
           ctx.font = `italic ${fontSize}px Helvetica`;
           ctx.textAlign = 'center';
+          ctx.letterSpacing = '1.12px'; // Igual que en el CSS
           
           // Dibujar texto con manejo de errores
           try {
@@ -443,8 +445,8 @@ export class ShareMobileSheetComponent {
             const text = `"${this.data.quote}"`;
             const words = text.split(' ');
             let line = '';
-            let y = canvas.height * 0.5; // Centrado verticalmente
-            const lineHeight = fontSize * 1.3;
+            let y = canvas.height * 0.6; // Posicionado como en el preview
+            const lineHeight = fontSize * 1.28571; // 128.571% como en el CSS (36px / 28px)
 
             for (let word of words) {
               const testLine = line + word + ' ';
@@ -468,7 +470,7 @@ export class ShareMobileSheetComponent {
           } catch (error) {
             console.error('Error al dibujar texto:', error);
             // Dibujar texto simple como respaldo
-            ctx.fillText(`"${this.data.quote.substring(0, 50)}..."`, canvas.width / 2, canvas.height * 0.5);
+            ctx.fillText(`"${this.data.quote.substring(0, 50)}..."`, canvas.width / 2, canvas.height * 0.6);
           }
           
           console.log('Canvas generado correctamente');
@@ -542,7 +544,7 @@ export class ShareMobileSheetComponent {
       try {
         const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         const canvasWidth = isMobile ? 400 : 800;
-        const canvasHeight = isMobile ? 400 : 800;
+        const canvasHeight = isMobile ? 533 : 1067; // Proporción 3:4
         
         const canvas = document.createElement('canvas');
         canvas.width = canvasWidth;
@@ -593,10 +595,10 @@ export class ShareMobileSheetComponent {
         try {
           const simpleCanvas = document.createElement('canvas');
           simpleCanvas.width = 200;
-          simpleCanvas.height = 200;
+          simpleCanvas.height = 267; // Proporción 3:4
           const simpleCtx = simpleCanvas.getContext('2d')!;
           simpleCtx.fillStyle = 'black';
-          simpleCtx.fillRect(0, 0, 200, 200);
+          simpleCtx.fillRect(0, 0, 200, 267);
           simpleCtx.fillStyle = 'white';
           simpleCtx.font = '20px Arial';
           simpleCtx.textAlign = 'center';
