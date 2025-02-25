@@ -213,11 +213,25 @@ export class ShareMobileSheetComponent {
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // Añadir un texto indicando que es una imagen de respaldo
-        ctx.font = 'bold 20px Arial';
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        // Añadir el logo de SoyZen
+        ctx.font = 'bold 40px Arial';
+        ctx.fillStyle = 'white';
         ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2 - 20);
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2);
+        
+        // Añadir un círculo decorativo alrededor del logo
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2 - 5, 50, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        
+        // Añadir un segundo círculo decorativo
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, canvas.height / 2 - 5, 60, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
       }
       
       // Convertir el canvas a una imagen
@@ -285,9 +299,18 @@ export class ShareMobileSheetComponent {
             ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
           } catch (drawError) {
             console.error('Error al dibujar la imagen de fondo:', drawError);
-            // Si falla el dibujo, llenar con color de fondo
-            ctx.fillStyle = '#1a2a3a';
+            // Si falla el dibujo, crear una imagen de respaldo directamente en el canvas
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#1a2a5a');
+            gradient.addColorStop(1, '#0a1a3a');
+            ctx.fillStyle = gradient;
             ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Añadir el logo de SoyZen
+            ctx.font = 'bold 40px Arial';
+            ctx.fillStyle = 'white';
+            ctx.textAlign = 'center';
+            ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 3);
           }
           
           // Añadir gradiente semi-transparente para mejorar legibilidad
@@ -296,6 +319,20 @@ export class ShareMobileSheetComponent {
           gradient.addColorStop(1, 'rgba(0, 0, 0, 0.8)');
           ctx.fillStyle = gradient;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          // Dibujar el logo de SoyZen en la parte superior
+          ctx.font = 'bold 28px Arial';
+          ctx.fillStyle = 'white';
+          ctx.textAlign = 'center';
+          ctx.fillText('SoyZen', canvas.width / 2, 50);
+          
+          // Añadir una línea decorativa debajo del logo
+          ctx.beginPath();
+          ctx.moveTo(canvas.width / 2 - 50, 60);
+          ctx.lineTo(canvas.width / 2 + 50, 60);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
           
           // Dibujar el texto de la cita
           const quote = this.data.quote || 'Vive el momento presente con atención plena';
@@ -344,6 +381,12 @@ export class ShareMobileSheetComponent {
           ctx.shadowBlur = 0;
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = 0;
+          
+          // Añadir el logo de SoyZen en la parte inferior
+          ctx.font = 'bold 20px Arial';
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+          ctx.textAlign = 'center';
+          ctx.fillText('www.soyzen.com', canvas.width / 2, canvas.height - 30);
           
           // Convertir canvas a archivo
           canvas.toBlob((blob) => {
