@@ -31,23 +31,6 @@ export class ShareMobileSheetComponent {
     });
   }
 
-  private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
-    try {
-
-      const blob = await firstValueFrom(
-        this.http.get(imageUrl, { 
-          responseType: 'blob'
-        })
-      );
-      const url = URL.createObjectURL(blob);
-      console.log('url', url);
-      return url;
-    } catch (error) {
-      console.error('Error descargando imagen:', error);
-      throw error;
-    }
-  }
-
   async generateImage(): Promise<File> {
     // Mostrar indicador de carga
     const loadingSnackBarRef = this.snackBar.open('Generando imagen...', '', {
@@ -64,36 +47,8 @@ export class ShareMobileSheetComponent {
       const canvasHeight = isMobile ? 800 : 1080;
 
       console.log('Iniciando generación de imagen...');
-      console.log('URL de fondo:', this.data.backgroundImage);
       
-      // Crear URLs temporales usando HttpClient con manejo de errores
-      let backgroundImage: HTMLImageElement;
-      let logoImage: HTMLImageElement;
-      
-      try {
-        console.log('Descargando imagen de fondo...');
-        const backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
-        console.log('Descargando logo...');
-        const logoTempUrl = await this.downloadAndCreateTempUrl('assets/images/logoSZWhite.svg');
-        
-        console.log('Cargando imágenes...');
-        backgroundImage = await this.loadImage(backgroundTempUrl);
-        logoImage = await this.loadImage(logoTempUrl);
-        
-        // Limpiar URLs temporales
-        URL.revokeObjectURL(backgroundTempUrl);
-        URL.revokeObjectURL(logoTempUrl);
-      } catch (error) {
-        console.error('Error al cargar imágenes:', error);
-        loadingSnackBarRef.dismiss();
-        this.snackBar.open('Error al cargar imágenes. Intente nuevamente.', 'OK', {
-          duration: 3000
-        });
-        throw error;
-      }
-
-      console.log('Creando canvas...');
-      // Crear y configurar canvas
+      // Crear canvas y contexto
       const canvas = document.createElement('canvas');
       canvas.width = canvasWidth;
       canvas.height = canvasHeight;
@@ -107,15 +62,6 @@ export class ShareMobileSheetComponent {
       ctx.fillStyle = 'black';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      console.log('Dibujando imagen de fondo...');
-      // Dibujar imagen de fondo
-      try {
-        ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-      } catch (error) {
-        console.error('Error al dibujar imagen de fondo:', error);
-      }
-
-      console.log('Dibujando gradiente...');
       // Dibujar gradiente para mejorar legibilidad del texto
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
       gradient.addColorStop(0, 'rgba(0, 0, 0, 0.2)');
@@ -123,25 +69,41 @@ export class ShareMobileSheetComponent {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      console.log('Dibujando logo...');
-      // Dibujar logo
-      const logoWidth = Math.round(canvas.width * 0.17);
-      const logoHeight = Math.round(canvas.height * 0.037);
-      const logoX = (canvas.width - logoWidth) / 2;
-      const logoY = canvas.height * 0.3;
-      
+      // Intentar cargar el logo desde assets
       try {
-        ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+        console.log('Cargando logo desde assets...');
+        const logoImage = new Image();
+        logoImage.src = 'assets/images/logoSZWhite.svg';
+        
+        // Esperar a que el logo cargue
+        await new Promise<void>((resolve, reject) => {
+          logoImage.onload = () => resolve();
+          logoImage.onerror = () => {
+            console.error('Error al cargar el logo');
+            resolve(); // Continuamos aunque falle
+          };
+        });
+        
+        // Dibujar logo si se cargó correctamente
+        if (logoImage.complete && logoImage.naturalWidth !== 0) {
+          const logoWidth = Math.round(canvas.width * 0.17);
+          const logoHeight = Math.round(canvas.height * 0.037);
+          const logoX = (canvas.width - logoWidth) / 2;
+          const logoY = canvas.height * 0.3;
+          
+          ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+        } else {
+          throw new Error('Logo no cargado correctamente');
+        }
       } catch (error) {
-        console.error('Error al dibujar logo:', error);
+        console.error('Error al cargar logo, usando texto:', error);
         // Dibujar texto "SoyZen" como respaldo
         ctx.fillStyle = 'white';
         ctx.font = 'bold 30px Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, logoY + 20);
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3 + 20);
       }
 
-      console.log('Dibujando texto...');
       // Configurar texto
       ctx.fillStyle = 'white';
       const fontSize = Math.round(canvas.height * 0.033);
@@ -171,13 +133,14 @@ export class ShareMobileSheetComponent {
       ctx.fillText(line, canvas.width / 2, y);
 
       console.log('Convirtiendo a blob...');
+      
       // Cerrar el indicador de carga
       loadingSnackBarRef.dismiss();
       
-      // Convertir a blob
+      // Convertir a blob con timeout para evitar bloqueos
       try {
         // Usar formato JPEG para móviles (más ligero)
-        const format = isMobile ? 'image/jpeg' : 'image/png';
+        const format = 'image/jpeg';
         const quality = isMobile ? 0.8 : 0.9;
         
         const blob = await new Promise<Blob>((resolve, reject) => {
@@ -204,8 +167,7 @@ export class ShareMobileSheetComponent {
         ctx.clearRect(0, 0, 1, 1);
         
         // Crear el archivo con el formato correcto
-        const extension = format === 'image/png' ? 'png' : 'jpg';
-        return new File([blob], `soyzen-motivacion.${extension}`, { type: format });
+        return new File([blob], 'soyzen-motivacion.jpg', { type: format });
       } catch (error) {
         console.error('Error al convertir canvas a blob:', error);
         throw error;
