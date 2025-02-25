@@ -1,24 +1,48 @@
 <div class="share-sheet">
+  <!-- Contenedor de vista previa -->
+  <div class="preview-container" #previewContainer>
+    <img class="background-image" [src]="data.backgroundImage" alt="Fondo">
+    <div class="overlay">
+      <img class="logo-image" src="assets/images/logoSZWhite.svg" alt="SoyZen">
+      <p class="quote-text">{{ data.quote }}</p>
+    </div>
+  </div>
+
+  <!-- Opciones de compartir -->
   <div class="share-options">
-    <button class="share-option" (click)="shareVia('instagram')">
-      <img src="assets/images/ig.png" alt="Instagram">
-      <span>Instagram</span>
-    </button>
-    <button class="share-option" (click)="shareVia('facebook')">
-      <img src="assets/images/fb.png" alt="Facebook">
-      <span>Facebook</span>
-    </button>
-    <button class="share-option" (click)="shareVia('x')">
-      <img src="assets/images/x.png" alt="X">
-      <span>X</span>
-    </button>
-    <button class="share-option" (click)="shareVia('whatsapp')">
-      <img src="assets/images/wp.png" alt="WhatsApp">
-      <span>WhatsApp</span>
-    </button>
-    <button class="share-option" (click)="copyLink()">
-      <img src="assets/images/lk.png" alt="Copiar enlace">
-      <span>Copiar enlace</span>
-    </button>
+    <div class="share-option" (click)="shareVia('instagram')">
+      <div class="icon">
+        <img src="assets/images/ig.png" alt="Instagram">
+      </div>
+      <div class="label">Instagram</div>
+    </div>
+    
+    <div class="share-option" (click)="shareVia('facebook')">
+      <div class="icon">
+        <img src="assets/images/fb.png" alt="Facebook">
+      </div>
+      <div class="label">Facebook</div>
+    </div>
+    
+    <div class="share-option" (click)="shareVia('x')">
+      <div class="icon">
+        <img src="assets/images/x.png" alt="X">
+      </div>
+      <div class="label">X</div>
+    </div>
+    
+    <div class="share-option" (click)="shareVia('whatsapp')">
+      <div class="icon">
+        <img src="assets/images/wp.png" alt="WhatsApp">
+      </div>
+      <div class="label">WhatsApp</div>
+    </div>
+    
+    <div class="share-option" (click)="copyLink()">
+      <div class="icon">
+        <img src="assets/images/lk.png" alt="Copiar enlace">
+      </div>
+      <div class="label">Copiar enlace</div>
+    </div>
   </div>
 </div> 
