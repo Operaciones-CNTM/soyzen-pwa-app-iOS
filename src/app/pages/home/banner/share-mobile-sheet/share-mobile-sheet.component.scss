@@ -32,6 +32,12 @@
     font-weight: 700;
     line-height: normal;
   }
+
+  &:active {
+    transform: scale(0.95);
+  }
+  
+  transition: transform 0.1s ease;
 }
 
 .preview-image {
@@ -57,5 +63,12 @@
     background: rgba(0, 0, 0, 0.5);
     color: white;
     text-align: center;
+  }
+}
+
+.mat-snack-bar-container {
+  &.error-snackbar {
+    background-color: #f44336;
+    color: white;
   }
 } 

@@ -5,6 +5,7 @@ import html2canvas from 'html2canvas';
 import { environment } from '../../../../../environments/environment';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -17,7 +18,8 @@ export class ShareMobileSheetComponent {
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
-    private http: HttpClient
+    private http: HttpClient,
+    private snackBar: MatSnackBar
   ) {}
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
@@ -149,10 +151,22 @@ export class ShareMobileSheetComponent {
       switch (platform) {
         case 'whatsapp':
           if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            await navigator.share({
-              files: [file],
-              text: shareText
-            });
+            try {
+              await navigator.share({
+                files: [file],
+                text: shareText
+              });
+              this.bottomSheetRef.dismiss();
+            } catch (error: unknown) {
+              if ((error as { name?: string }).name === 'AbortError') {
+                // El usuario canceló la acción de compartir - no hacemos nada
+                return;
+              }
+              // Si es otro tipo de error, intentamos el fallback
+              const waText = `${shareText}\n${this.data.backgroundImage}`;
+              const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+              window.open(waUrl, '_blank');
+            }
           } else {
             const waText = `${shareText}\n${this.data.backgroundImage}`;
             const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
@@ -171,8 +185,16 @@ export class ShareMobileSheetComponent {
             text: shareText,
             url: this.data.backgroundImage
           });
-        } catch (shareError) {
-          console.error('Error al compartir texto:', shareError);
+          this.bottomSheetRef.dismiss();
+        } catch (shareError: unknown) {
+          if ((shareError as { name?: string }).name !== 'AbortError') {
+            // Solo mostramos mensaje de error si no fue una cancelación del usuario
+            this.snackBar.open('No se pudo compartir el contenido. Intente nuevamente.', 'Cerrar', {
+              duration: 3000,
+              horizontalPosition: 'center',
+              verticalPosition: 'bottom'
+            });
+          }
         }
       }
     }
