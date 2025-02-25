@@ -42,9 +42,9 @@ export class ShareMobileSheetComponent {
       // Detectar si estamos en un dispositivo móvil
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       
-      // Ajustar tamaño del canvas según el dispositivo
-      const canvasWidth = isMobile ? 800 : 1080;
-      const canvasHeight = isMobile ? 800 : 1080;
+      // Ajustar tamaño del canvas a 398px x 480px como solicitado
+      const canvasWidth = 398;
+      const canvasHeight = 480;
 
       console.log('Iniciando generación de imagen...');
       
