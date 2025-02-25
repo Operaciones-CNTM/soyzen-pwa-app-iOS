@@ -56,7 +56,7 @@ export class ShareMobileSheetComponent {
       setTimeout(() => {
         if (!img.complete) {
           console.warn(`Timeout al cargar imagen desde ${url}`);
-          reject(new Error('Timeout al cargar la imagen'));
+            reject(new Error('Timeout al cargar la imagen'));
         }
       }, 5000); // 5 segundos de timeout
     });
@@ -73,12 +73,17 @@ export class ShareMobileSheetComponent {
       // Detectar si estamos en un dispositivo móvil
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       console.log('Dispositivo móvil detectado:', isMobile);
+      console.log('User Agent:', navigator.userAgent);
       
       // Ajustar tamaño del canvas a 398px x 480px como solicitado
       const canvasWidth = 398;
       const canvasHeight = 480;
 
       console.log('Iniciando generación de imagen con dimensiones:', canvasWidth, 'x', canvasHeight);
+      console.log('Datos recibidos:', JSON.stringify({
+        quote: this.data.quote,
+        backgroundImageUrl: this.data.backgroundImage
+      }));
       
       // Crear canvas y contexto
       const canvas = document.createElement('canvas');
@@ -90,109 +95,158 @@ export class ShareMobileSheetComponent {
         throw new Error('No se pudo obtener el contexto del canvas');
       }
       
-      // Dibujar fondo negro como base (será reemplazado por la imagen si se carga correctamente)
-      ctx.fillStyle = 'black';
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      // Cargar y dibujar la imagen de fondo
-      try {
-        console.log('Cargando imagen de fondo...');
-        // Usar la imagen de fondo proporcionada en los datos
-        let backgroundUrl = this.data.backgroundImage;
-        let backgroundImage: HTMLImageElement;
-        
-        // Verificar si la URL es válida
-        if (!backgroundUrl || backgroundUrl.trim() === '') {
-          console.warn('URL de fondo vacía o inválida, usando imagen de respaldo');
-          // Usar una imagen de respaldo predefinida
-          backgroundUrl = 'assets/images/backgrounds/default-background.jpg';
-        }
+      // Primero dibujamos un fondo base por si acaso
+      ctx.fillStyle = '#0a1a3a'; // Azul oscuro como base
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+      
+      // Intentar cargar la imagen de fondo proporcionada
+      let backgroundLoaded = false;
+      
+      if (this.data.backgroundImage) {
+        console.log('Intentando cargar imagen de fondo:', this.data.backgroundImage);
         
         try {
-          console.log('Intentando cargar imagen de fondo desde:', backgroundUrl);
-          
-          // Si es una URL relativa, convertirla a absoluta
+          // Convertir URL relativa a absoluta si es necesario
+          let backgroundUrl = this.data.backgroundImage;
           if (backgroundUrl.startsWith('assets/')) {
-            const baseUrl = window.location.origin;
-            backgroundUrl = `${baseUrl}/${backgroundUrl}`;
-            console.log('URL convertida a absoluta:', backgroundUrl);
+            backgroundUrl = `${window.location.origin}/${backgroundUrl}`;
           }
           
-          // Intentar cargar la imagen con timeout
-          const controller = new AbortController();
-          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          // Crear una nueva imagen y configurarla
+          const backgroundImage = new Image();
+          backgroundImage.crossOrigin = 'anonymous';
           
-          try {
-            // Crear una imagen y esperar a que cargue
-            backgroundImage = await this.loadImage(backgroundUrl);
-            clearTimeout(timeoutId);
-            console.log('Imagen de fondo cargada correctamente');
-          } catch (loadError) {
-            clearTimeout(timeoutId);
-            console.error('Error al cargar imagen de fondo:', loadError);
-            throw loadError;
-          }
-        } catch (backgroundError) {
-          console.warn('Error al cargar imagen de fondo, usando imagen base64 de respaldo:', backgroundError);
-          
-          // Usar la imagen base64 de respaldo
-          backgroundImage = new Image();
-          backgroundImage.src = this.FALLBACK_IMAGE_BASE64;
-          
-          // Esperar a que la imagen base64 cargue
-          await new Promise<void>((resolve) => {
-            backgroundImage.onload = () => resolve();
-            // Si incluso la imagen base64 falla, continuamos de todos modos
-            backgroundImage.onerror = () => {
-              console.error('Error al cargar imagen base64 de respaldo');
+          // Esperar a que la imagen cargue con un timeout
+          await new Promise<void>((resolve, reject) => {
+            const timeoutId = setTimeout(() => {
+              console.warn('Timeout al cargar la imagen de fondo');
+              reject(new Error('Timeout al cargar la imagen de fondo'));
+            }, 5000);
+            
+            backgroundImage.onload = () => {
+              clearTimeout(timeoutId);
               resolve();
             };
+            
+            backgroundImage.onerror = (e) => {
+              clearTimeout(timeoutId);
+              console.error('Error al cargar la imagen de fondo:', e);
+              reject(new Error('Error al cargar la imagen de fondo'));
+            };
+            
+            // Iniciar la carga con un timestamp para evitar caché
+            backgroundImage.src = `${backgroundUrl}?_t=${Date.now()}`;
           });
           
-          console.log('Usando imagen base64 como fondo');
+          // Si llegamos aquí, la imagen se cargó correctamente
+          console.log('Imagen de fondo cargada correctamente');
+          
+          // Calcular dimensiones para cubrir todo el canvas manteniendo la proporción
+          const scale = Math.max(
+            canvasWidth / backgroundImage.width,
+            canvasHeight / backgroundImage.height
+          );
+          
+          const scaledWidth = backgroundImage.width * scale;
+          const scaledHeight = backgroundImage.height * scale;
+          
+          // Centrar la imagen
+          const x = (canvasWidth - scaledWidth) / 2;
+          const y = (canvasHeight - scaledHeight) / 2;
+          
+          // Dibujar la imagen de fondo
+          ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+          backgroundLoaded = true;
+          console.log('Imagen de fondo dibujada en el canvas');
+        } catch (error) {
+          console.error('Error al cargar/dibujar la imagen de fondo:', error);
+          // Continuamos con el fondo generado si hay error
+        }
+      } else {
+        console.warn('No se proporcionó URL de imagen de fondo');
+      }
+      
+      // Si la imagen de fondo no se cargó, generamos un fondo atractivo
+      if (!backgroundLoaded) {
+        console.log('Generando fondo alternativo...');
+        
+        // Crear un gradiente de fondo atractivo
+        const bgGradient = ctx.createLinearGradient(0, 0, 0, canvasHeight);
+        bgGradient.addColorStop(0, '#1a2a5a'); // Azul oscuro en la parte superior
+        bgGradient.addColorStop(0.5, '#2a3a6a'); // Azul medio en el centro
+        bgGradient.addColorStop(1, '#0a1a3a'); // Azul muy oscuro en la parte inferior
+        
+        // Aplicar el gradiente al fondo
+        ctx.fillStyle = bgGradient;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+        
+        // Añadir textura al fondo (puntos aleatorios sutiles)
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
+        
+        for (let i = 0; i < 300; i++) {
+          const x = Math.random() * canvasWidth;
+          const y = Math.random() * canvasHeight;
+          const size = Math.random() * 2 + 1;
+          
+          ctx.beginPath();
+          ctx.arc(x, y, size, 0, Math.PI * 2);
+          ctx.fill();
         }
         
-        // Calcular dimensiones para cubrir todo el canvas manteniendo la proporción
-        const scale = Math.max(
-          canvas.width / backgroundImage.width,
-          canvas.height / backgroundImage.height
+        // Añadir un efecto de viñeta para dar profundidad
+        const vinetteGradient = ctx.createRadialGradient(
+          canvasWidth / 2, canvasHeight / 2, canvasHeight * 0.3,
+          canvasWidth / 2, canvasHeight / 2, canvasHeight * 0.8
         );
         
-        const scaledWidth = backgroundImage.width * scale;
-        const scaledHeight = backgroundImage.height * scale;
+        vinetteGradient.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vinetteGradient.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
         
-        // Centrar la imagen
-        const x = (canvas.width - scaledWidth) / 2;
-        const y = (canvas.height - scaledHeight) / 2;
+        ctx.fillStyle = vinetteGradient;
+        ctx.fillRect(0, 0, canvasWidth, canvasHeight);
         
-        // Dibujar la imagen de fondo
-        ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
-        console.log('Imagen de fondo dibujada en el canvas');
-      } catch (error) {
-        console.error('Error fatal al procesar imagen de fondo:', error);
-        // Continuamos con el fondo negro si hay error
+        console.log('Fondo alternativo generado');
       }
 
       // Dibujar gradiente para mejorar legibilidad del texto
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
       gradient.addColorStop(0, 'rgba(0, 0, 0, 0.2)');
-      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.6)');
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
       // Intentar cargar el logo desde assets
       try {
         console.log('Cargando logo desde assets...');
-        const logoImage = new Image();
-        logoImage.src = 'assets/images/logoSZWhite.svg';
         
-        // Esperar a que el logo cargue
-        await new Promise<void>((resolve, reject) => {
-          logoImage.onload = () => resolve();
-          logoImage.onerror = () => {
-            console.error('Error al cargar el logo');
+        // Usar URL absoluta para el logo
+        const logoUrl = `${window.location.origin}/assets/images/logoSZWhite.svg`;
+        console.log('URL del logo:', logoUrl);
+        
+        const logoImage = new Image();
+        logoImage.crossOrigin = 'anonymous';
+        
+        // Esperar a que el logo cargue con un timeout
+        await new Promise<void>((resolve) => {
+          const timeoutId = setTimeout(() => {
+            console.warn('Timeout al cargar el logo');
+            resolve(); // Continuamos aunque falle
+          }, 3000);
+          
+          logoImage.onload = () => {
+            clearTimeout(timeoutId);
+            console.log('Logo cargado correctamente');
+            resolve();
+          };
+          
+          logoImage.onerror = (e) => {
+            clearTimeout(timeoutId);
+            console.error('Error al cargar el logo:', e);
             resolve(); // Continuamos aunque falle
           };
+          
+          // Iniciar la carga con un timestamp para evitar caché
+          logoImage.src = `${logoUrl}?_t=${Date.now()}`;
         });
         
         // Dibujar logo si se cargó correctamente
@@ -203,6 +257,7 @@ export class ShareMobileSheetComponent {
           const logoY = canvas.height * 0.3;
           
           ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+          console.log('Logo dibujado correctamente');
         } else {
           throw new Error('Logo no cargado correctamente');
         }
@@ -213,6 +268,7 @@ export class ShareMobileSheetComponent {
         ctx.font = 'bold 30px Arial';
         ctx.textAlign = 'center';
         ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3 + 20);
+        console.log('Texto "SoyZen" dibujado como respaldo');
       }
 
       // Configurar texto
@@ -220,6 +276,12 @@ export class ShareMobileSheetComponent {
       const fontSize = Math.round(canvas.height * 0.033);
       ctx.font = `italic ${fontSize}px Helvetica`;
       ctx.textAlign = 'center';
+      
+      // Añadir sombra al texto para mejorar legibilidad
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetX = 1;
+      ctx.shadowOffsetY = 1;
       
       // Dibujar texto
       const maxWidth = Math.round(canvas.width * 0.7);
@@ -242,6 +304,12 @@ export class ShareMobileSheetComponent {
         }
       }
       ctx.fillText(line, canvas.width / 2, y);
+      
+      // Resetear sombra después de dibujar el texto
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
 
       console.log('Convirtiendo a blob...');
       
@@ -254,16 +322,24 @@ export class ShareMobileSheetComponent {
         const format = 'image/jpeg';
         const quality = isMobile ? 0.9 : 0.95; // Aumentar calidad para móviles
         
+        console.log('Formato de imagen:', format, 'Calidad:', quality);
+        
         const blob = await new Promise<Blob>((resolve, reject) => {
           const timeoutId = setTimeout(() => {
+            console.error('Timeout al generar la imagen');
             reject(new Error('Timeout al generar la imagen'));
           }, 10000); // 10 segundos de timeout
           
           canvas.toBlob(
             (blob) => {
               clearTimeout(timeoutId);
-              if (blob) resolve(blob);
-              else reject(new Error('No se pudo convertir el canvas a blob'));
+              if (blob) {
+                console.log('Blob generado correctamente. Tamaño:', blob.size, 'bytes');
+                resolve(blob);
+              } else {
+                console.error('No se pudo convertir el canvas a blob');
+                reject(new Error('No se pudo convertir el canvas a blob'));
+              }
             },
             format,
             quality
@@ -271,14 +347,16 @@ export class ShareMobileSheetComponent {
         });
         
         console.log('Imagen generada correctamente');
-        
+
         // Liberar memoria del canvas
         canvas.width = 1;
         canvas.height = 1;
         ctx.clearRect(0, 0, 1, 1);
         
         // Crear el archivo con el formato correcto
-        return new File([blob], 'soyzen-motivacion.jpg', { type: format });
+        const file = new File([blob], 'soyzen-motivacion.jpg', { type: format });
+        console.log('Archivo creado correctamente. Tamaño:', file.size, 'bytes');
+        return file;
       } catch (error) {
         console.error('Error al convertir canvas a blob:', error);
         throw error;
@@ -318,12 +396,12 @@ export class ShareMobileSheetComponent {
         
         const simpleBlob = await new Promise<Blob>((resolve) => {
           simpleCanvas.toBlob(blob => resolve(blob!), 'image/jpeg', 0.7);
-        });
-        
-        return new File([simpleBlob], 'soyzen-simple.jpg', { type: 'image/jpeg' });
-      } catch (e) {
+          });
+          
+          return new File([simpleBlob], 'soyzen-simple.jpg', { type: 'image/jpeg' });
+        } catch (e) {
         console.error('Error al crear imagen simple:', e);
-        throw error;
+          throw error;
       }
     }
   }
