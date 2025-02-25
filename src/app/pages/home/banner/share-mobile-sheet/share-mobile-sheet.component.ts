@@ -17,6 +17,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 export class ShareMobileSheetComponent {
   // Variable para almacenar el logo
   private logoImage: HTMLImageElement | null = null;
+  
+  // Logo embebido como Base64 (versión minimalista de SoyZen en blanco)
+  private readonly logoBase64 = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgODAiPjxzdHlsZT4uc3Qwe2ZpbGw6I2ZmZn08L3N0eWxlPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01MS40IDI5LjRjLTMuMSAwLTUuNyAyLjQtNS43IDUuNCAwIDMgMi42IDUuNCA1LjcgNS44czUuNy0yLjQgNS43LTUuNGMwLTMtMi42LTUuNC01LjctNS40bTQxLjEgMTAuN2MtMy4xIDAtNS43IDIuNC01LjcgNS40IDAgMyAyLjYgNS40IDUuNyA1LjRzNS43LTIuNCA1LjctNS40YzAtMy0yLjYtNS40LTUuNy01LjQiLz48cGF0aCBjbGFzcz0ic3QwIiBkPSJNMTMwLjggMjkuNGMtOC4zIDAtMTUgNi43LTE1IDE1LjEgMCA4LjMgNi43IDE1LjEgMTUgMTUuMSA4LjMgMCAxNS02LjcgMTUtMTUuMSAwLTguMy02LjctMTUuMS0xNS0xNS4xem0tNjQuNSAwYy04LjMgMC0xNSA2LjctMTUgMTUuMSAwIDQuOCAyLjIgOSA1LjcgMTEuOGwyLjctNC44Yy0yLjQtMS45LTMuOS00LjktMy45LTguMyAwLTUuOCA0LjctMTAuNSAxMC41LTEwLjVzMTAuNSA0LjcgMTAuNSAxMC41YzAgMy4zLTEuNiA2LjMtNC4xIDguMmwyLjcgNC44YzMuNi0yLjggNS45LTcuMSA1LjktMTIgMC04LjMtNi43LTE1LjEtMTUtMTUuMXptNTAuNiAwYy04LjMgMC0xNSA2LjctMTUgMTUuMSAwIDguMyA2LjcgMTUuMSAxNSAxNS4xIDMuNyAwIDcuMS0xLjQgOS43LTMuOGwtMi45LTRjLTEuOCAxLjItMy45IDEuOS02LjIgMS45LTUuOCAwLTEwLjUtNC43LTEwLjUtMTAuNXM0LjctMTAuNSAxMC41LTEwLjVjMi4zIDAgNC40LjggNi4xIDIuMWwyLjktNC4xYy0yLjYtMi4zLTUuOS0zLjMtOS42LTMuM3ptMjguNCAyMC4yYzAgMy0yLjQgNS40LTUuNCA1LjRzLTUuNC0yLjQtNS40LTUuNGMwLTMgMi40LTUuNCA1LjQtNS40LjcgMCAxLjMuMSAxLjkuM2wtMyA0LjdoNi4zYy4yLjEuMi4zLjIuNHptNTggNWMtLjIgMC0uMy0uMi0uMy0uM3YtOS42YzAtLjIuMi0uMy4zLS4zaDcuM2MuNiAwIDEuMS0uNSAxLjEtMS4xcy0uNS0xLjEtMS4xLTEuMWgtNy4zYy0uMiAwLS4zLS4yLS4zLS4zVjMzLjJjMC0uMi4yLS4zLjMtLjNoOC43Yy42IDAgMS4xLS41IDEuMS0xLjFzLS41LTEuMS0xLjEtMS4xaC05LjhjLTEuNCAwLTIuNSAxLjEtMi41IDIuNXYxOS41YzAgMS40IDEuMSAyLjUgMi41IDIuNWg5LjhjLjYgMCAxLjEtLjUgMS4xLTEuMXMtLjUtMS4xLTEuMS0xLjFoLTguN3ptLTEzLjkgMGMtLjYgMC0xLjEtLjUtMS4xLTEuMVYzMi44YzAtLjYuNS0xLjEgMS4xLTEuMXMxLjEuNSAxLjEgMS4xdjIxLjIgMy0uMS0xLjF6bS0xNC43LTEuMWMwIC42LS41IDEuMS0xLjEgMS4xcy0xLjEtLjUtMS4xLTEuMVYzNS40YzAtLjItLjItLjMtLjMtLjNoLTQuNWMtLjYgMC0xLjEtLjUtMS4xLTEuMXMuNS0xLjEgMS4xLTEuMWg0LjVjMS40IDAgMi41IDEuMSAyLjUgMi41djE5LjJ6bS0yNS41LjhjLTMuOCAwLTcuMy0xLjYtOS45LTQuMi0uNC0uNC0uNC0xLjEgMC0xLjZzMS4xLS40IDEuNiAwYzIuMSAyLjEgNSAzLjQgOC4yIDMuNCAxLjcgMCAzLjMtLjQgNC44LTEuMS41LS4zIDEuMi0uMSAxLjQuNC4zLjUtLjEgMS4yLS40IDEuNS0xLjggMS0zLjcgMS42LTUuNyAxLjZ6Ii8+PC9zdmc+';
 
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
@@ -32,14 +35,37 @@ export class ShareMobileSheetComponent {
   private preloadLogo(): void {
     const logoImg = new Image();
     logoImg.onload = () => {
-      console.log('Logo cargado correctamente');
+      console.log('Logo cargado correctamente con dimensiones:', logoImg.width, 'x', logoImg.height);
       this.logoImage = logoImg;
     };
     logoImg.onerror = (err) => {
       console.error('Error al cargar el logo:', err);
-      this.logoImage = null;
+      // Intentar con rutas alternativas
+      const alternativeLogoImg = new Image();
+      alternativeLogoImg.onload = () => {
+        console.log('Logo cargado desde ruta alternativa correctamente');
+        this.logoImage = alternativeLogoImg;
+      };
+      alternativeLogoImg.onerror = () => {
+        console.error('Error al cargar el logo desde ruta alternativa');
+        // Usar el logo en base64 como último recurso
+        const base64LogoImg = new Image();
+        base64LogoImg.onload = () => {
+          console.log('Logo cargado desde base64 correctamente');
+          this.logoImage = base64LogoImg;
+        };
+        base64LogoImg.onerror = () => {
+          console.error('Error crítico: No se pudo cargar ninguna versión del logo');
+          this.logoImage = null;
+        };
+        base64LogoImg.src = this.logoBase64;
+      };
+      // Probar con ruta absoluta
+      alternativeLogoImg.src = window.location.origin + '/src/assets/images/logoSZWhite.svg';
     };
-    logoImg.src = 'assets/images/logoSZWhite.svg';
+    // Primero intentar con ruta relativa
+    logoImg.src = 'src/assets/images/logoSZWhite.svg';
+    console.log('Intentando cargar logo desde:', logoImg.src);
   }
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
@@ -205,6 +231,25 @@ export class ShareMobileSheetComponent {
           panelClass: ['loading-snackbar']
         });
         
+        // Asegurarse de que el logo esté cargado
+        if (!this.logoImage) {
+          console.log('Logo no cargado, intentando cargarlo nuevamente');
+          await new Promise<void>((resolveLogoLoad) => {
+            // Intentar cargar desde base64 directamente como opción más segura
+            const reloadLogo = new Image();
+            reloadLogo.onload = () => {
+              console.log('Logo recargado correctamente desde base64');
+              this.logoImage = reloadLogo;
+              resolveLogoLoad();
+            };
+            reloadLogo.onerror = () => {
+              console.error('Error crítico: No se pudo cargar el logo desde base64');
+              resolveLogoLoad(); // Continuamos incluso si falla
+            };
+            reloadLogo.src = this.logoBase64;
+          });
+        }
+        
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
         
@@ -340,6 +385,8 @@ export class ShareMobileSheetComponent {
   
   // Método para dibujar el logo en el canvas
   private async drawLogoOnCanvas(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): Promise<void> {
+    console.log('Intentando dibujar logo, logoImage disponible:', !!this.logoImage);
+    
     // Si ya tenemos el logo precargado, lo usamos
     if (this.logoImage) {
       const logoWidth = 150; // Ancho deseado del logo
@@ -348,17 +395,57 @@ export class ShareMobileSheetComponent {
       // Centrar el logo horizontalmente
       const xPosition = (canvasWidth - logoWidth) / 2;
       
+      console.log('Dibujando logo en posición:', xPosition, yPosition - 30, 'dimensiones:', logoWidth, logoHeight);
+      
       // Dibujar el logo
       try {
         ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
+        console.log('Logo dibujado exitosamente');
       } catch (error) {
         console.error('Error al dibujar el logo:', error);
-        this.drawTextLogo(ctx, canvasWidth, yPosition);
+        // Intentar dibujar manualmente un SVG básico del logo
+        this.drawSvgLogoManually(ctx, xPosition, yPosition - 30, logoWidth, logoHeight);
       }
     } else {
+      console.warn('Logo no disponible, dibujando texto como respaldo');
       // Si no se pudo cargar el logo, dibujar texto como respaldo
       this.drawTextLogo(ctx, canvasWidth, yPosition);
     }
+  }
+  
+  // Método para dibujar manualmente un SVG del logo como respaldo
+  private drawSvgLogoManually(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
+    console.log('Dibujando SVG del logo manualmente');
+    
+    // Guardar estado actual del contexto
+    ctx.save();
+    
+    // Crear un rectángulo blanco con bordes redondeados
+    ctx.fillStyle = 'white';
+    ctx.beginPath();
+    ctx.moveTo(x + 10, y);
+    ctx.lineTo(x + width - 10, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + 10);
+    ctx.lineTo(x + width, y + height - 10);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - 10, y + height);
+    ctx.lineTo(x + 10, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - 10);
+    ctx.lineTo(x, y + 10);
+    ctx.quadraticCurveTo(x, y, x + 10, y);
+    ctx.closePath();
+    ctx.fill();
+    
+    // Dibujar el texto "SoyZen" en color azul oscuro
+    ctx.fillStyle = '#1a2a5a';
+    ctx.font = 'bold 28px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SoyZen', x + width/2, y + height/2);
+    
+    // Restaurar el estado del contexto
+    ctx.restore();
+    
+    console.log('Logo SVG dibujado manualmente');
   }
   
   // Método de respaldo para dibujar el logo como texto
