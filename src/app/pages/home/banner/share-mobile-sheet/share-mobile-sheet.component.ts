@@ -1,4 +1,4 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import html2canvas from 'html2canvas';
@@ -14,44 +14,13 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   templateUrl: './share-mobile-sheet.component.html',
   styleUrls: ['./share-mobile-sheet.component.scss']
 })
-export class ShareMobileSheetComponent implements OnInit {
-  // Imagen de respaldo en base64 (gradiente azul simple)
-  private readonly FALLBACK_IMAGE_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-  
-  // Array de imágenes de respaldo locales
-  private readonly LOCAL_BACKGROUND_IMAGES = [
-    'assets/images/backgrounds/default-background.jpg',
-    'assets/images/backgrounds/background1.jpg',
-    'assets/images/backgrounds/background2.jpg',
-    'assets/images/backgrounds/background3.jpg'
-  ];
-  
-  // Array de imágenes de respaldo verificadas
-  private validBackgroundImages: string[] = [];
-  
+export class ShareMobileSheetComponent {
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
     private http: HttpClient,
     private snackBar: MatSnackBar
   ) {}
-
-  async ngOnInit() {
-    // Verificar las imágenes de respaldo al iniciar
-    try {
-      console.log('Verificando imágenes de respaldo disponibles...');
-      this.validBackgroundImages = await this.verifyLocalBackgroundImages();
-      console.log(`Se encontraron ${this.validBackgroundImages.length} imágenes de respaldo válidas`);
-      
-      // Verificar si la imagen de fondo proporcionada es válida
-      if (this.data.backgroundImage && this.data.backgroundImage.includes('dev-media.soyzen.com')) {
-        console.log('La imagen de fondo proporcionada es de un servidor con problemas conocidos');
-        console.log('Se usará una imagen de respaldo si es necesario');
-      }
-    } catch (error) {
-      console.error('Error al verificar imágenes de respaldo:', error);
-    }
-  }
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
@@ -530,156 +499,5 @@ export class ShareMobileSheetComponent implements OnInit {
     navigator.clipboard.writeText(url);
     // Opcional: Mostrar feedback de copiado
     this.bottomSheetRef.dismiss();
-  }
-
-  // Verificar si las imágenes de respaldo existen
-  private async verifyLocalBackgroundImages(): Promise<string[]> {
-    const validImages: string[] = [];
-    
-    // Función para verificar si una imagen existe
-    const checkImageExists = (url: string): Promise<boolean> => {
-      return new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(true);
-        img.onerror = () => resolve(false);
-        img.src = url;
-      });
-    };
-    
-    // Verificar cada imagen en el array
-    for (const imagePath of this.LOCAL_BACKGROUND_IMAGES) {
-      const fullUrl = `${window.location.origin}/${imagePath}`;
-      const exists = await checkImageExists(fullUrl);
-      
-      if (exists) {
-        validImages.push(imagePath);
-      } else {
-        console.warn(`Imagen de respaldo no encontrada: ${imagePath}`);
-      }
-    }
-    
-    // Si no hay imágenes válidas, crear una imagen de respaldo en base64
-    if (validImages.length === 0) {
-      console.warn('No se encontraron imágenes de respaldo válidas, usando imagen en base64');
-      return [this.FALLBACK_IMAGE_BASE64];
-    }
-    
-    return validImages;
-  }
-  
-  // Obtener una imagen de respaldo válida
-  private async getValidBackgroundImage(): Promise<string> {
-    // Si ya tenemos imágenes verificadas, usamos esas
-    if (this.validBackgroundImages.length > 0) {
-      const randomIndex = Math.floor(Math.random() * this.validBackgroundImages.length);
-      const selectedImage = this.validBackgroundImages[randomIndex];
-      
-      // Si es una URL de base64, devolverla directamente
-      if (selectedImage.startsWith('data:')) {
-        return selectedImage;
-      }
-      
-      // Si es una ruta relativa, convertirla a absoluta
-      return `${window.location.origin}/${selectedImage}`;
-    }
-    
-    // Si no tenemos imágenes verificadas, verificarlas ahora
-    const validImages = await this.verifyLocalBackgroundImages();
-    this.validBackgroundImages = validImages; // Guardar para uso futuro
-    
-    const randomIndex = Math.floor(Math.random() * validImages.length);
-    const selectedImage = validImages[randomIndex];
-    
-    // Si es una URL de base64, devolverla directamente
-    if (selectedImage.startsWith('data:')) {
-      return selectedImage;
-    }
-    
-    // Si es una ruta relativa, convertirla a absoluta
-    return `${window.location.origin}/${selectedImage}`;
-  }
-
-  // Método para obtener URL a través de un proxy para evitar CORS
-  private getProxiedImageUrl(originalUrl: string): string {
-    // Si la URL es de dev-media.soyzen.com, usamos un proxy
-    if (originalUrl.includes('dev-media.soyzen.com')) {
-      // Opciones de proxy:
-      // 1. Usar un servicio de proxy de imágenes
-      return `https://cors-anywhere.herokuapp.com/${originalUrl}`;
-      
-      // Alternativa: usar imgproxy.net
-      // const encodedUrl = encodeURIComponent(originalUrl);
-      // return `https://imgproxy.net/api/proxy?url=${encodedUrl}`;
-      
-      // Alternativa: usar AllOrigins
-      // return `https://api.allorigins.win/raw?url=${encodeURIComponent(originalUrl)}`;
-    }
-    
-    // Si no es una URL problemática, devolver la original
-    return originalUrl;
-  }
-
-  // Método para cargar una imagen usando HttpClient
-  private async loadImageWithHttpClient(url: string): Promise<HTMLImageElement | null> {
-    try {
-      console.log('Intentando cargar imagen con HttpClient:', url);
-      
-      // Añadir timestamp para evitar caché
-      const urlWithTimestamp = url.includes('?') 
-        ? `${url}&t=${new Date().getTime()}` 
-        : `${url}?t=${new Date().getTime()}`;
-      
-      // Configurar la solicitud HTTP
-      const options = {
-        responseType: 'blob' as 'blob',
-        headers: {
-          'Cache-Control': 'no-cache',
-          'Pragma': 'no-cache'
-        }
-      };
-      
-      // Usar un timeout para la solicitud
-      const timeoutMs = 5000;
-      const timeoutPromise = new Promise<null>((_, reject) => {
-        setTimeout(() => reject(new Error('Timeout en HttpClient')), timeoutMs);
-      });
-      
-      // Realizar la solicitud HTTP con timeout
-      const responsePromise = firstValueFrom(this.http.get(urlWithTimestamp, options));
-      const response = await Promise.race([responsePromise, timeoutPromise]) as Blob;
-      
-      console.log('Respuesta HTTP recibida, tamaño del blob:', response.size, 'bytes');
-      
-      // Crear una URL para el blob
-      const blobUrl = URL.createObjectURL(response);
-      
-      // Cargar la imagen desde la URL del blob
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      
-      return await new Promise<HTMLImageElement>((resolve, reject) => {
-        const imgTimeoutId = setTimeout(() => {
-          console.warn('Timeout al cargar la imagen desde blob URL');
-          reject(new Error('Timeout al cargar desde blob URL'));
-        }, 3000);
-        
-        img.onload = () => {
-          clearTimeout(imgTimeoutId);
-          console.log('Imagen cargada exitosamente desde blob URL');
-          resolve(img);
-        };
-        
-        img.onerror = (e) => {
-          clearTimeout(imgTimeoutId);
-          console.error('Error al cargar la imagen desde blob URL:', e);
-          reject(new Error('Error al cargar desde blob URL'));
-        };
-        
-        img.src = blobUrl;
-      });
-    } catch (error) {
-      console.error('Error en loadImageWithHttpClient:', error);
-      return null;
-    }
   }
 } 
