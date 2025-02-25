@@ -151,28 +151,16 @@ export class ShareMobileSheetComponent {
 
   private async downloadAndCreateTempUrl(imageUrl: string): Promise<string> {
     try {
-      console.log('Descargando imagen:', imageUrl);
-      
       // Verificar si la URL es externa (de otro dominio)
       const isExternalUrl = imageUrl.startsWith('http') && !imageUrl.includes(window.location.hostname);
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       
-      // Añadir parámetro de timestamp para evitar caché
-      let urlWithTimestamp = imageUrl;
-      if (isExternalUrl) {
-        if (imageUrl.includes('?')) {
-          urlWithTimestamp = `${imageUrl}&_t=${new Date().getTime()}`;
-        } else {
-          urlWithTimestamp = `${imageUrl}?_t=${new Date().getTime()}`;
-        }
-      }
-      
-      // Para URLs externas, intentamos diferentes métodos
+      // Para URLs externas en dispositivos móviles, intentamos usar un proxy CORS si está disponible
       if (isExternalUrl) {
         try {
-          // Método 1: Intentar con cabeceras especiales para evitar problemas de CORS
+          // Intentar con cabeceras especiales para evitar problemas de CORS
           const blob = await firstValueFrom(
-            this.http.get(urlWithTimestamp, { 
+            this.http.get(imageUrl, { 
               responseType: 'blob',
               headers: {
                 'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -182,64 +170,36 @@ export class ShareMobileSheetComponent {
             })
           );
           const url = URL.createObjectURL(blob);
-          console.log('URL creada para imagen externa (método 1):', url);
+          console.log('URL creada para imagen externa:', url);
           return url;
         } catch (corsError) {
-          console.error('Error CORS al descargar imagen externa (método 1):', corsError);
+          console.error('Error CORS al descargar imagen externa:', corsError);
           
-          // Método 2: Intentar con fetch directamente
-          try {
-            console.log('Intentando con fetch directo (método 2)');
-            const response = await fetch(urlWithTimestamp, {
-              cache: 'no-store',
-              mode: 'cors',
-              credentials: 'omit'
-            });
-            
-            if (!response.ok) {
-              throw new Error(`HTTP error! status: ${response.status}`);
+          // Si estamos en desarrollo, podríamos intentar con un proxy CORS
+          if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+            try {
+              // Usar un proxy CORS público (solo para desarrollo)
+              const proxyUrl = `https://cors-anywhere.herokuapp.com/${imageUrl}`;
+              const proxyBlob = await firstValueFrom(
+                this.http.get(proxyUrl, { responseType: 'blob' })
+              );
+              const url = URL.createObjectURL(proxyBlob);
+              console.log('URL creada mediante proxy CORS:', url);
+              return url;
+            } catch (proxyError) {
+              console.error('Error al usar proxy CORS:', proxyError);
+              // Continuar con el siguiente método
             }
-            
-            const blob = await response.blob();
-            const url = URL.createObjectURL(blob);
-            console.log('URL creada mediante fetch directo (método 2):', url);
-            return url;
-          } catch (fetchError) {
-            console.error('Error al usar fetch directo (método 2):', fetchError);
-            
-            // Método 3: Si estamos en desarrollo, intentar con un proxy CORS
-            if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
-              try {
-                console.log('Intentando con proxy CORS (método 3)');
-                // Usar un proxy CORS público (solo para desarrollo)
-                const proxyUrl = `https://cors-anywhere.herokuapp.com/${imageUrl}`;
-                const proxyResponse = await fetch(proxyUrl, {
-                  cache: 'no-store'
-                });
-                
-                if (!proxyResponse.ok) {
-                  throw new Error(`HTTP error! status: ${proxyResponse.status}`);
-                }
-                
-                const proxyBlob = await proxyResponse.blob();
-                const url = URL.createObjectURL(proxyBlob);
-                console.log('URL creada mediante proxy CORS (método 3):', url);
-                return url;
-              } catch (proxyError) {
-                console.error('Error al usar proxy CORS (método 3):', proxyError);
-                // Continuar con el siguiente método
-              }
-            }
-            
-            // Si todos los métodos anteriores fallan, intentamos cargar la imagen directamente
-            throw new Error('Todos los métodos de descarga fallaron');
           }
+          
+          // Si falla, intentamos cargar la imagen directamente
+          throw corsError; // Propagar el error para que se maneje en el siguiente catch
         }
       } else {
         // Para URLs internas, hacemos una solicitud normal
         try {
           const blob = await firstValueFrom(
-            this.http.get(urlWithTimestamp, { 
+            this.http.get(imageUrl, { 
               responseType: 'blob'
             })
           );
@@ -254,21 +214,28 @@ export class ShareMobileSheetComponent {
     } catch (error) {
       console.error('Error descargando imagen:', error);
       
-      // Método 4: Intentar cargar la imagen directamente como fallback
+      // Intentar cargar la imagen directamente como fallback
       try {
-        console.log('Intentando cargar imagen directamente como fallback (método 4)');
+        console.log('Intentando cargar imagen directamente como fallback');
+        
+        // En dispositivos móviles, intentamos con una imagen más pequeña
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         
         // Crear una promesa con timeout para evitar bloqueos
         const img = await new Promise<HTMLImageElement>((resolve, reject) => {
           const image = new Image();
           
           // Configurar un timeout más corto para móviles
-          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-          const timeoutDuration = isMobile ? 8000 : 15000;
+          const timeoutDuration = isMobile ? 5000 : 10000;
           const timeoutId = setTimeout(() => {
             console.warn('Timeout al cargar la imagen:', imageUrl);
             reject(new Error('Timeout al cargar la imagen'));
           }, timeoutDuration);
+          
+          // Configurar crossOrigin para manejar CORS
+          if (imageUrl.startsWith('http') && !imageUrl.includes(window.location.hostname)) {
+            image.crossOrigin = 'anonymous';
+          }
           
           image.onload = () => {
             clearTimeout(timeoutId);
@@ -280,20 +247,11 @@ export class ShareMobileSheetComponent {
             reject(err);
           };
           
-          // Añadir timestamp para evitar caché
-          let urlToLoad = imageUrl;
-          if (imageUrl.includes('?')) {
-            urlToLoad = `${imageUrl}&_t=${new Date().getTime()}`;
-          } else {
-            urlToLoad = `${imageUrl}?_t=${new Date().getTime()}`;
-          }
-          
-          image.src = urlToLoad;
+          image.src = imageUrl;
         });
         
         // Crear un canvas para convertir la imagen a blob
         const canvas = document.createElement('canvas');
-        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
         
         // Reducir el tamaño para dispositivos móviles
         const scale = isMobile ? 0.5 : 1.0;
@@ -301,11 +259,7 @@ export class ShareMobileSheetComponent {
         canvas.height = img.height * scale;
         
         const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          throw new Error('No se pudo obtener el contexto del canvas');
-        }
-        
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
         
         // Convertir el canvas a blob
         const blob = await new Promise<Blob>((resolve, reject) => {
@@ -320,16 +274,16 @@ export class ShareMobileSheetComponent {
         });
         
         const url = URL.createObjectURL(blob);
-        console.log('URL creada mediante canvas (método 4):', url);
+        console.log('URL creada mediante canvas:', url);
         
         // Liberar memoria
         canvas.width = 1;
         canvas.height = 1;
-        ctx.clearRect(0, 0, 1, 1);
+        ctx?.clearRect(0, 0, 1, 1);
         
         return url;
       } catch (fallbackError) {
-        console.error('Error en fallback de imagen (método 4):', fallbackError);
+        console.error('Error en fallback de imagen:', fallbackError);
         
         // Si todo falla, usamos una imagen de placeholder
         this.snackBar.open('No se pudo cargar la imagen. Usando imagen predeterminada.', 'OK', {
