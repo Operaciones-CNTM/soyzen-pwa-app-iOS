@@ -179,41 +179,73 @@ export class ShareMobileSheetComponent {
             if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
               // Primero intentamos usar Web Share API si está disponible
               if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                await navigator.share({
-                  files: [file]
-                });
-                this.bottomSheetRef.dismiss();
-                return;
-              }
-              
-              // Si Web Share API no está disponible, creamos un URL temporal para la imagen
-              const blobUrl = URL.createObjectURL(file);
-              
-              // Intentamos abrir Instagram con la URL de la imagen
-              // Para historias de Instagram en iOS
-              if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-                window.location.href = `instagram://library?AssetPath=${encodeURIComponent(blobUrl)}`;
-                setTimeout(() => {
-                  // Si no se abrió Instagram, descargamos la imagen
-                  this.downloadImage(file);
-                  this.snackBar.open('Imagen guardada. Ábrela desde Instagram para compartir', 'OK', {
-                    duration: 5000
+                try {
+                  await navigator.share({
+                    files: [file]
                   });
-                }, 2000);
-              } else {
-                // Para Android o como fallback
-                this.downloadImage(file);
-                this.snackBar.open('Imagen guardada. Ábrela desde Instagram para compartir', 'OK', {
-                  duration: 5000
-                });
+                  this.bottomSheetRef.dismiss();
+                  return;
+                } catch (shareError: unknown) {
+                  if ((shareError as { name?: string }).name === 'AbortError') {
+                    // El usuario canceló la acción de compartir - no hacemos nada
+                    return;
+                  }
+                  // Si hay otro error, continuamos con los métodos alternativos
+                }
               }
-            } else {
-              // En desktop, descargamos la imagen
-              this.downloadImage(file);
-              this.snackBar.open('Imagen descargada. Compártela desde Instagram', 'OK', {
-                duration: 5000
-              });
+              
+              // Para dispositivos iOS
+              if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                // Intentamos usar la URL scheme de Instagram para historias
+                try {
+                  // Primero guardamos la imagen en el dispositivo
+                  this.downloadImage(file);
+                  
+                  // Mostramos instrucciones al usuario
+                  this.snackBar.open('Imagen guardada. Abre Instagram y selecciona esta imagen desde tu galería', 'OK', {
+                    duration: 8000
+                  });
+                  
+                  // Intentamos abrir Instagram
+                  setTimeout(() => {
+                    window.location.href = 'instagram://';
+                  }, 1500);
+                  
+                  this.bottomSheetRef.dismiss();
+                  return;
+                } catch (error) {
+                  console.error('Error al abrir Instagram:', error);
+                }
+              } 
+              // Para dispositivos Android
+              else if (/Android/i.test(navigator.userAgent)) {
+                try {
+                  // Guardamos la imagen
+                  this.downloadImage(file);
+                  
+                  // Mostramos instrucciones
+                  this.snackBar.open('Imagen guardada. Abre Instagram y selecciona esta imagen desde tu galería', 'OK', {
+                    duration: 8000
+                  });
+                  
+                  // Intentamos abrir Instagram
+                  setTimeout(() => {
+                    window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
+                  }, 1500);
+                  
+                  this.bottomSheetRef.dismiss();
+                  return;
+                } catch (error) {
+                  console.error('Error al abrir Instagram en Android:', error);
+                }
+              }
             }
+            
+            // Fallback para todos los dispositivos
+            this.downloadImage(file);
+            this.snackBar.open('Imagen guardada en tu dispositivo. Ábrela desde Instagram para compartir', 'OK', {
+              duration: 5000
+            });
             this.bottomSheetRef.dismiss();
           } catch (error: unknown) {
             console.error('Error compartiendo en Instagram:', error);
@@ -225,46 +257,115 @@ export class ShareMobileSheetComponent {
           }
           break;
         case 'whatsapp':
-          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({
-                files: [file],
-                text: shareText
-              });
-              this.bottomSheetRef.dismiss();
-            } catch (error: unknown) {
-              if ((error as { name?: string }).name === 'AbortError') {
-                // El usuario canceló la acción de compartir - no hacemos nada
+          try {
+            // Primero intentamos usar Web Share API si está disponible
+            if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+              try {
+                await navigator.share({
+                  files: [file],
+                  text: shareText
+                });
+                this.bottomSheetRef.dismiss();
                 return;
+              } catch (shareError: unknown) {
+                if ((shareError as { name?: string }).name === 'AbortError') {
+                  // El usuario canceló la acción de compartir - no hacemos nada
+                  return;
+                }
+                // Si hay otro error, continuamos con los métodos alternativos
               }
-              // Si es otro tipo de error, intentamos el fallback
-              const waText = `${shareText}\n${this.data.backgroundImage}`;
-              const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
-              window.open(waUrl, '_blank');
             }
-          } else {
-            const waText = `${shareText}\n${this.data.backgroundImage}`;
+            
+            // En dispositivos móviles, intentamos abrir WhatsApp directamente
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+              // Guardamos la imagen
+              this.downloadImage(file);
+              
+              // Mostramos instrucciones
+              this.snackBar.open('Imagen guardada. Abre WhatsApp y comparte la imagen desde tu galería', 'OK', {
+                duration: 8000
+              });
+              
+              // Intentamos abrir WhatsApp
+              setTimeout(() => {
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                  window.location.href = 'whatsapp://';
+                } else {
+                  window.location.href = 'intent://whatsapp.com/#Intent;package=com.whatsapp;scheme=https;end';
+                }
+              }, 1500);
+              
+              this.bottomSheetRef.dismiss();
+              return;
+            }
+            
+            // En desktop o como fallback, usamos el enlace de WhatsApp Web
+            const waText = `${shareText}\n${window.location.origin}`;
             const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
             window.open(waUrl, '_blank');
+            
+            // También descargamos la imagen
+            this.downloadImage(file);
+            this.snackBar.open('Imagen descargada. Puedes adjuntarla manualmente en WhatsApp', 'OK', {
+              duration: 5000
+            });
+            this.bottomSheetRef.dismiss();
+          } catch (error: unknown) {
+            console.error('Error compartiendo en WhatsApp:', error);
+            this.downloadImage(file);
+            this.snackBar.open('Imagen descargada. Compártela manualmente en WhatsApp', 'OK', {
+              duration: 5000
+            });
+            this.bottomSheetRef.dismiss();
           }
           break;
         case 'facebook':
           try {
             // Primero intentamos usar Web Share API si está disponible
             if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                text: shareText
+              try {
+                await navigator.share({
+                  files: [file],
+                  text: shareText
+                });
+                this.bottomSheetRef.dismiss();
+                return;
+              } catch (shareError: unknown) {
+                if ((shareError as { name?: string }).name === 'AbortError') {
+                  // El usuario canceló la acción de compartir - no hacemos nada
+                  return;
+                }
+                // Si hay otro error, continuamos con los métodos alternativos
+              }
+            }
+            
+            // En dispositivos móviles, intentamos abrir Facebook directamente
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+              // Guardamos la imagen
+              this.downloadImage(file);
+              
+              // Mostramos instrucciones
+              this.snackBar.open('Imagen guardada. Abre Facebook y comparte la imagen desde tu galería', 'OK', {
+                duration: 8000
               });
+              
+              // Intentamos abrir Facebook
+              setTimeout(() => {
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                  window.location.href = 'fb://';
+                } else {
+                  window.location.href = 'intent://facebook.com/#Intent;package=com.facebook.katana;scheme=https;end';
+                }
+              }, 1500);
+              
               this.bottomSheetRef.dismiss();
               return;
             }
             
-            // Si Web Share API no está disponible, usamos la URL de compartir de Facebook
+            // En desktop, usamos el diálogo de compartir de Facebook y descargamos la imagen
             const fbShareUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin)}&quote=${encodeURIComponent(this.data.quote)}`;
             window.open(fbShareUrl, '_blank', 'width=600,height=400');
             
-            // También ofrecemos la opción de descargar la imagen
             this.downloadImage(file);
             this.snackBar.open('Imagen descargada. Puedes adjuntarla manualmente en Facebook', 'OK', {
               duration: 5000
@@ -283,20 +384,50 @@ export class ShareMobileSheetComponent {
           try {
             // Primero intentamos usar Web Share API si está disponible
             if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-              await navigator.share({
-                files: [file],
-                text: shareText
+              try {
+                await navigator.share({
+                  files: [file],
+                  text: shareText
+                });
+                this.bottomSheetRef.dismiss();
+                return;
+              } catch (shareError: unknown) {
+                if ((shareError as { name?: string }).name === 'AbortError') {
+                  // El usuario canceló la acción de compartir - no hacemos nada
+                  return;
+                }
+                // Si hay otro error, continuamos con los métodos alternativos
+              }
+            }
+            
+            // En dispositivos móviles, intentamos abrir X/Twitter directamente
+            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+              // Guardamos la imagen
+              this.downloadImage(file);
+              
+              // Mostramos instrucciones
+              this.snackBar.open('Imagen guardada. Abre X y comparte la imagen desde tu galería', 'OK', {
+                duration: 8000
               });
+              
+              // Intentamos abrir X/Twitter
+              setTimeout(() => {
+                if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+                  window.location.href = 'twitter://';
+                } else {
+                  window.location.href = 'intent://twitter.com/#Intent;package=com.twitter.android;scheme=https;end';
+                }
+              }, 1500);
+              
               this.bottomSheetRef.dismiss();
               return;
             }
             
-            // Si Web Share API no está disponible, usamos la URL de compartir de Twitter/X
+            // En desktop, usamos el diálogo de compartir de Twitter/X y descargamos la imagen
             const tweetText = `${this.data.quote}\n\nDescubre más en SoyZen:`;
             const tweetUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(window.location.origin)}`;
             window.open(tweetUrl, '_blank', 'width=600,height=400');
             
-            // También ofrecemos la opción de descargar la imagen
             this.downloadImage(file);
             this.snackBar.open('Imagen descargada. Puedes adjuntarla manualmente en X', 'OK', {
               duration: 5000
@@ -315,26 +446,62 @@ export class ShareMobileSheetComponent {
       }
     } catch (error) {
       console.error('Error al compartir:', error);
-      // Fallback a compartir solo texto
-      const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            text: shareText,
-            url: this.data.backgroundImage
-          });
-          this.bottomSheetRef.dismiss();
-        } catch (shareError: unknown) {
-          if ((shareError as { name?: string }).name !== 'AbortError') {
-            // Solo mostramos mensaje de error si no fue una cancelación del usuario
-            this.snackBar.open('No se pudo compartir el contenido. Intente nuevamente.', 'Cerrar', {
-              duration: 3000,
-              horizontalPosition: 'center',
-              verticalPosition: 'bottom'
-            });
+      
+      try {
+        // Intentamos generar la imagen nuevamente
+        const file = await this.generateImage();
+        const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
+        
+        // Fallback a compartir solo texto
+        if (navigator.share) {
+          try {
+            // Intentamos compartir tanto la imagen como el texto
+            if (navigator.canShare && navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                files: [file],
+                text: shareText
+              });
+            } else {
+              // Si no podemos compartir archivos, compartimos solo el texto
+              await navigator.share({
+                text: shareText,
+                url: window.location.origin
+              });
+              
+              // Y descargamos la imagen para que el usuario pueda compartirla manualmente
+              this.downloadImage(file);
+              this.snackBar.open('Imagen descargada. Puedes compartirla manualmente.', 'OK', {
+                duration: 5000
+              });
+            }
+            this.bottomSheetRef.dismiss();
+          } catch (shareError: unknown) {
+            if ((shareError as { name?: string }).name !== 'AbortError') {
+              // Solo mostramos mensaje de error si no fue una cancelación del usuario
+              this.snackBar.open('No se pudo compartir el contenido. Intente nuevamente.', 'Cerrar', {
+                duration: 3000,
+                horizontalPosition: 'center',
+                verticalPosition: 'bottom'
+              });
+            }
           }
+        } else {
+          // Si Web Share API no está disponible, descargamos la imagen
+          this.downloadImage(file);
+          this.snackBar.open('Imagen descargada. Puedes compartirla manualmente.', 'OK', {
+            duration: 5000
+          });
         }
+      } catch (fallbackError) {
+        console.error('Error en el fallback:', fallbackError);
+        this.snackBar.open('No se pudo generar la imagen. Intente nuevamente.', 'Cerrar', {
+          duration: 3000,
+          horizontalPosition: 'center',
+          verticalPosition: 'bottom'
+        });
       }
+      
+      this.bottomSheetRef.dismiss();
     }
   }
 
