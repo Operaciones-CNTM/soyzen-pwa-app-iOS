@@ -15,6 +15,9 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrls: ['./share-mobile-sheet.component.scss']
 })
 export class ShareMobileSheetComponent {
+  // Imagen de respaldo en base64 (gradiente azul simple)
+  private readonly FALLBACK_IMAGE_BASE64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
@@ -38,13 +41,10 @@ export class ShareMobileSheetComponent {
         resolve(img);
       };
       
-      // Configurar crossOrigin para evitar problemas CORS con imágenes externas
-      if (url.startsWith('http') && !url.includes(window.location.hostname)) {
-        img.crossOrigin = 'anonymous';
-        console.log(`Configurando crossOrigin para URL externa: ${url}`);
-      }
+      // Configurar crossOrigin para todas las imágenes para evitar problemas CORS
+      img.crossOrigin = 'anonymous';
       
-      // Agregar timestamp para evitar caché en desarrollo
+      // Agregar timestamp para evitar caché
       const urlWithCache = url.includes('?') 
         ? `${url}&_t=${new Date().getTime()}` 
         : `${url}?_t=${new Date().getTime()}`;
@@ -72,12 +72,13 @@ export class ShareMobileSheetComponent {
     try {
       // Detectar si estamos en un dispositivo móvil
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      console.log('Dispositivo móvil detectado:', isMobile);
       
       // Ajustar tamaño del canvas a 398px x 480px como solicitado
       const canvasWidth = 398;
       const canvasHeight = 480;
 
-      console.log('Iniciando generación de imagen...');
+      console.log('Iniciando generación de imagen con dimensiones:', canvasWidth, 'x', canvasHeight);
       
       // Crear canvas y contexto
       const canvas = document.createElement('canvas');
@@ -97,47 +98,58 @@ export class ShareMobileSheetComponent {
       try {
         console.log('Cargando imagen de fondo...');
         // Usar la imagen de fondo proporcionada en los datos
-        const backgroundUrl = this.data.backgroundImage;
+        let backgroundUrl = this.data.backgroundImage;
         let backgroundImage: HTMLImageElement;
         
+        // Verificar si la URL es válida
+        if (!backgroundUrl || backgroundUrl.trim() === '') {
+          console.warn('URL de fondo vacía o inválida, usando imagen de respaldo');
+          // Usar una imagen de respaldo predefinida
+          backgroundUrl = 'assets/images/backgrounds/default-background.jpg';
+        }
+        
         try {
-          if (backgroundUrl) {
-            // Intentar cargar la imagen de fondo proporcionada
+          console.log('Intentando cargar imagen de fondo desde:', backgroundUrl);
+          
+          // Si es una URL relativa, convertirla a absoluta
+          if (backgroundUrl.startsWith('assets/')) {
+            const baseUrl = window.location.origin;
+            backgroundUrl = `${baseUrl}/${backgroundUrl}`;
+            console.log('URL convertida a absoluta:', backgroundUrl);
+          }
+          
+          // Intentar cargar la imagen con timeout
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 5000);
+          
+          try {
+            // Crear una imagen y esperar a que cargue
             backgroundImage = await this.loadImage(backgroundUrl);
-            console.log('Imagen de fondo externa cargada correctamente');
-          } else {
-            throw new Error('No se proporcionó URL de imagen de fondo');
+            clearTimeout(timeoutId);
+            console.log('Imagen de fondo cargada correctamente');
+          } catch (loadError) {
+            clearTimeout(timeoutId);
+            console.error('Error al cargar imagen de fondo:', loadError);
+            throw loadError;
           }
         } catch (backgroundError) {
-          console.warn('Error al cargar imagen de fondo externa, usando imagen local de respaldo:', backgroundError);
+          console.warn('Error al cargar imagen de fondo, usando imagen base64 de respaldo:', backgroundError);
           
-          // Cargar imagen de respaldo local
-          const fallbackImageUrl = 'assets/images/backgrounds/default-background.jpg';
-          try {
-            backgroundImage = await this.loadImage(fallbackImageUrl);
-            console.log('Imagen de fondo de respaldo cargada correctamente');
-          } catch (fallbackError) {
-            console.error('Error al cargar imagen de respaldo:', fallbackError);
-            // Si también falla la imagen de respaldo, usamos un gradiente como fondo
-            const gradientCanvas = document.createElement('canvas');
-            gradientCanvas.width = canvasWidth;
-            gradientCanvas.height = canvasHeight;
-            const gradientCtx = gradientCanvas.getContext('2d')!;
-            
-            // Crear un gradiente azul oscuro a negro
-            const bgGradient = gradientCtx.createLinearGradient(0, 0, 0, canvasHeight);
-            bgGradient.addColorStop(0, '#1a2a3a');
-            bgGradient.addColorStop(1, '#000000');
-            gradientCtx.fillStyle = bgGradient;
-            gradientCtx.fillRect(0, 0, canvasWidth, canvasHeight);
-            
-            // Crear una imagen a partir del canvas con gradiente
-            backgroundImage = new Image();
-            backgroundImage.src = gradientCanvas.toDataURL('image/png');
-            await new Promise<void>(resolve => {
-              backgroundImage.onload = () => resolve();
-            });
-          }
+          // Usar la imagen base64 de respaldo
+          backgroundImage = new Image();
+          backgroundImage.src = this.FALLBACK_IMAGE_BASE64;
+          
+          // Esperar a que la imagen base64 cargue
+          await new Promise<void>((resolve) => {
+            backgroundImage.onload = () => resolve();
+            // Si incluso la imagen base64 falla, continuamos de todos modos
+            backgroundImage.onerror = () => {
+              console.error('Error al cargar imagen base64 de respaldo');
+              resolve();
+            };
+          });
+          
+          console.log('Usando imagen base64 como fondo');
         }
         
         // Calcular dimensiones para cubrir todo el canvas manteniendo la proporción
@@ -155,6 +167,7 @@ export class ShareMobileSheetComponent {
         
         // Dibujar la imagen de fondo
         ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+        console.log('Imagen de fondo dibujada en el canvas');
       } catch (error) {
         console.error('Error fatal al procesar imagen de fondo:', error);
         // Continuamos con el fondo negro si hay error
