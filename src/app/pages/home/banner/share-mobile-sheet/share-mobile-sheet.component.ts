@@ -237,155 +237,56 @@ export class ShareMobileSheetComponent {
       panelClass: ['loading-snackbar']
     });
     
-    let backgroundTempUrl: string | null = null;
-    let logoTempUrl: string | null = null;
-
     try {
       // Detectar si estamos en un dispositivo móvil
       const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
       
-      // Ajustar tamaño del canvas según el dispositivo
-      // En móviles usamos un tamaño más pequeño para evitar problemas de memoria
-      const canvasWidth = isMobile ? 600 : 1080;
-      const canvasHeight = isMobile ? 600 : 1080;
+      // Usar tamaño más pequeño para móviles
+      const canvasWidth = isMobile ? 500 : 1080;
+      const canvasHeight = isMobile ? 500 : 1080;
 
-      // Simplificar la carga de imágenes en móviles
-      try {
-        // Para dispositivos móviles, usar una versión más simple de la imagen de fondo
-        if (isMobile) {
-          // Usar una imagen de fondo predeterminada para móviles
-          backgroundTempUrl = 'assets/images/default-background.jpg';
-        } else {
-          backgroundTempUrl = await this.downloadAndCreateTempUrl(this.data.backgroundImage);
-        }
-        console.log('URL temporal de fondo:', backgroundTempUrl);
-      } catch (error) {
-        console.error('Error al obtener imagen de fondo, usando respaldo:', error);
-        // Usar una imagen de fondo de respaldo
-        backgroundTempUrl = 'assets/images/default-background.jpg';
-      }
-
-      try {
-        logoTempUrl = 'assets/images/logoSZWhite.svg';
-        console.log('URL temporal de logo:', logoTempUrl);
-      } catch (error) {
-        console.error('Error al obtener logo, usando respaldo:', error);
-        // Usar un logo de respaldo
-        logoTempUrl = 'assets/images/logoSZWhite.svg';
-      }
-
-      // Cargar imágenes desde URLs temporales con manejo de errores
-      let backgroundImage: HTMLImageElement | null = null;
-      let logoImage: HTMLImageElement | null = null;
-      
-      try {
-        backgroundImage = await this.loadImage(backgroundTempUrl);
-        console.log('Imagen de fondo cargada correctamente');
-      } catch (error) {
-        console.error('Error al cargar imagen de fondo, usando respaldo:', error);
-        backgroundImage = null;
-      }
-      
-      try {
-        logoImage = await this.loadImage(logoTempUrl);
-        console.log('Logo cargado correctamente');
-      } catch (error) {
-        console.error('Error al cargar logo, creando texto como respaldo:', error);
-        logoImage = null;
-      }
-
-      // Crear y configurar canvas con tamaño optimizado
+      // Crear canvas con tamaño optimizado
       const canvas = document.createElement('canvas');
       canvas.width = canvasWidth;
       canvas.height = canvasHeight;
       
-      // Usar alpha: false para mejor rendimiento en móviles
-      const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
+      // Obtener contexto 2D con configuración optimizada para rendimiento
+      const ctx = canvas.getContext('2d', { alpha: false });
       if (!ctx) {
         throw new Error('No se pudo obtener el contexto del canvas');
       }
       
-      // Limpiar el canvas antes de dibujar (mejora rendimiento)
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
       // Dibujar fondo negro como base
       ctx.fillStyle = 'black';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-      // Dibujar imagen de fondo con manejo de errores
-      if (backgroundImage) {
-        try {
-          // Usar drawImage con parámetros optimizados
-          ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
-          
-          // Liberar memoria de la imagen de fondo
-          if (isMobile) {
-            backgroundImage.src = '';
-          }
-        } catch (error) {
-          console.error('Error al dibujar imagen de fondo:', error);
-          // Ya tenemos un fondo negro como respaldo
-        }
-      }
-
-      // Dibujar gradiente para mejorar legibilidad del texto
-      try {
+      // En móviles, usamos un enfoque simplificado sin cargar imágenes externas
+      if (isMobile) {
+        // Dibujar gradiente para mejorar legibilidad del texto
         const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        gradient.addColorStop(0, 'rgba(0, 0, 0, 0.3)');
-        gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+        gradient.addColorStop(0, 'rgba(0, 0, 0, 0.5)');
+        gradient.addColorStop(1, 'rgba(0, 0, 0, 0.9)');
         ctx.fillStyle = gradient;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-      } catch (error) {
-        console.error('Error al crear gradiente:', error);
-        // Usar un rectángulo semitransparente como respaldo
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-      }
-
-      // Dibujar logo
-      const logoWidth = Math.round(canvas.width * 0.17); // Aproximadamente 183px en un canvas de 1080px
-      const logoHeight = Math.round(canvas.height * 0.037); // Aproximadamente 40px en un canvas de 1080px
-      const logoX = (canvas.width - logoWidth) / 2;
-      const logoY = canvas.height * 0.3;
-      
-      if (logoImage) {
-        try {
-          ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
-          
-          // Liberar memoria del logo
-          if (isMobile) {
-            logoImage.src = '';
-          }
-        } catch (error) {
-          console.error('Error al dibujar logo:', error);
-          // Dibujar texto "SoyZen" como respaldo
-          ctx.fillStyle = 'white';
-          ctx.font = `bold ${Math.round(canvas.height * 0.028)}px Arial`; // Aproximadamente 30px en un canvas de 1080px
-          ctx.textAlign = 'center';
-          ctx.fillText('SoyZen', canvas.width / 2, logoY + logoHeight * 0.75);
-        }
-      } else {
-        // Dibujar texto "SoyZen" como respaldo
+        
+        // Dibujar texto "SoyZen" como logo
         ctx.fillStyle = 'white';
-        ctx.font = `bold ${Math.round(canvas.height * 0.028)}px Arial`; // Aproximadamente 30px en un canvas de 1080px
+        ctx.font = 'bold 24px Arial';
         ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, logoY + logoHeight * 0.75);
-      }
-
-      // Configurar texto
-      ctx.fillStyle = 'white';
-      const fontSize = Math.round(canvas.height * 0.033); // Aproximadamente 36px en un canvas de 1080px
-      ctx.font = `italic ${fontSize}px Helvetica`;
-      ctx.textAlign = 'center';
-      
-      // Dibujar texto con manejo de errores
-      try {
-        const maxWidth = Math.round(canvas.width * 0.8); // Aumentado para mejor legibilidad en móvil
+        ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
+        
+        // Dibujar texto de la cita
+        ctx.fillStyle = 'white';
+        ctx.font = 'italic 20px Arial';
+        ctx.textAlign = 'center';
+        
+        // Dividir el texto en múltiples líneas
+        const maxWidth = Math.round(canvas.width * 0.8);
         const text = `"${this.data.quote}"`;
         const words = text.split(' ');
         let line = '';
-        let y = canvas.height * 0.6;
-        const lineHeight = fontSize * 1.33; // Aproximadamente 48px en un canvas de 1080px
+        let y = canvas.height * 0.5;
+        const lineHeight = 30;
 
         for (let word of words) {
           const testLine = line + word + ' ';
@@ -400,64 +301,131 @@ export class ShareMobileSheetComponent {
           }
         }
         ctx.fillText(line, canvas.width / 2, y);
-      } catch (error) {
-        console.error('Error al dibujar texto:', error);
-        // Dibujar texto simple como respaldo
-        ctx.fillText(`"${this.data.quote.substring(0, 50)}..."`, canvas.width / 2, canvas.height * 0.6);
+      } 
+      // Para desktop, intentamos el enfoque completo con imágenes
+      else {
+        try {
+          // Cargar imagen de fondo
+          const backgroundImage = await this.loadImage(this.data.backgroundImage);
+          ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+          
+          // Dibujar gradiente para mejorar legibilidad del texto
+          const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          gradient.addColorStop(0, 'rgba(0, 0, 0, 0.3)');
+          gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          // Cargar y dibujar logo
+          const logoImage = await this.loadImage('assets/images/logoSZWhite.svg');
+          const logoWidth = Math.round(canvas.width * 0.17);
+          const logoHeight = Math.round(canvas.height * 0.037);
+          const logoX = (canvas.width - logoWidth) / 2;
+          const logoY = canvas.height * 0.3;
+          ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
+          
+          // Dibujar texto de la cita
+          ctx.fillStyle = 'white';
+          const fontSize = Math.round(canvas.height * 0.033);
+          ctx.font = `italic ${fontSize}px Helvetica`;
+          ctx.textAlign = 'center';
+          
+          const maxWidth = Math.round(canvas.width * 0.8);
+          const text = `"${this.data.quote}"`;
+          const words = text.split(' ');
+          let line = '';
+          let y = canvas.height * 0.6;
+          const lineHeight = fontSize * 1.33;
+
+          for (let word of words) {
+            const testLine = line + word + ' ';
+            const metrics = ctx.measureText(testLine);
+            
+            if (metrics.width > maxWidth && line !== '') {
+              ctx.fillText(line, canvas.width / 2, y);
+              line = word + ' ';
+              y += lineHeight;
+            } else {
+              line = testLine;
+            }
+          }
+          ctx.fillText(line, canvas.width / 2, y);
+        } catch (error) {
+          console.error('Error al generar imagen para desktop:', error);
+          // Si falla, usamos el enfoque simplificado
+          ctx.fillStyle = 'black';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          
+          ctx.fillStyle = 'white';
+          ctx.font = 'bold 30px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
+          
+          ctx.font = 'italic 24px Arial';
+          const shortQuote = this.data.quote.length > 100 ? 
+                            this.data.quote.substring(0, 100) + '...' : 
+                            this.data.quote;
+          
+          // Dividir el texto en múltiples líneas
+          const maxWidth = Math.round(canvas.width * 0.8);
+          const text = `"${shortQuote}"`;
+          const words = text.split(' ');
+          let line = '';
+          let y = canvas.height * 0.5;
+          const lineHeight = 36;
+
+          for (let word of words) {
+            const testLine = line + word + ' ';
+            const metrics = ctx.measureText(testLine);
+            
+            if (metrics.width > maxWidth && line !== '') {
+              ctx.fillText(line, canvas.width / 2, y);
+              line = word + ' ';
+              y += lineHeight;
+            } else {
+              line = testLine;
+            }
+          }
+          ctx.fillText(line, canvas.width / 2, y);
+        }
       }
       
-      console.log('Canvas generado correctamente');
-
-      // Convertir a blob con manejo de errores y optimización para móviles
+      // Cerrar el indicador de carga antes de la operación potencialmente bloqueante
+      loadingSnackBarRef.dismiss();
+      
+      // Convertir a blob con manejo de errores
       try {
-        // En móviles, usar calidad más baja para reducir tamaño
-        const quality = isMobile ? 0.7 : 0.9;
-        const format = 'image/jpeg'; // JPEG es más ligero para todos los dispositivos
+        // Usar calidad más baja para móviles
+        const quality = isMobile ? 0.6 : 0.8;
         
-        // Cerrar el indicador de carga antes de la operación potencialmente bloqueante
-        loadingSnackBarRef.dismiss();
-        
+        // Usar una promesa con timeout para evitar bloqueos
         const blob = await new Promise<Blob>((resolve, reject) => {
-          // Usar setTimeout para evitar bloquear el hilo principal
-          setTimeout(() => {
-            try {
-              canvas.toBlob(blob => {
+          const timeoutId = setTimeout(() => {
+            reject(new Error('Timeout al generar la imagen'));
+          }, 5000); // 5 segundos de timeout
+          
+          try {
+            canvas.toBlob(
+              (blob) => {
+                clearTimeout(timeoutId);
                 if (blob) resolve(blob);
                 else reject(new Error('No se pudo convertir el canvas a blob'));
-              }, format, quality);
-            } catch (err) {
-              reject(err);
-            }
-          }, 0);
+              }, 
+              'image/jpeg', 
+              quality
+            );
+          } catch (err) {
+            clearTimeout(timeoutId);
+            reject(err);
+          }
         });
-
-        console.log('Imagen generada correctamente:', blob);
-
-        // Limpiar URLs temporales
-        if (backgroundTempUrl && backgroundTempUrl.startsWith('blob:')) {
-          try {
-            URL.revokeObjectURL(backgroundTempUrl);
-            console.log('backgroundTempUrl revocado', backgroundTempUrl);
-          } catch (e) {
-            console.warn('Error al revocar backgroundTempUrl:', e);
-          }
-        }
-        if (logoTempUrl && logoTempUrl.startsWith('blob:')) {
-          try {
-            URL.revokeObjectURL(logoTempUrl);
-            console.log('logoTempUrl revocado', logoTempUrl);
-          } catch (e) {
-            console.warn('Error al revocar logoTempUrl:', e);
-          }
-        }
-
+        
         // Liberar memoria del canvas
         canvas.width = 1;
         canvas.height = 1;
         ctx.clearRect(0, 0, 1, 1);
         
-        // Crear el archivo con el formato correcto
-        return new File([blob], 'soyzen-motivacion.jpg', { type: format });
+        return new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
       } catch (error) {
         console.error('Error al convertir canvas a blob:', error);
         throw error;
@@ -468,92 +436,56 @@ export class ShareMobileSheetComponent {
       // Cerrar el indicador de carga si sigue abierto
       loadingSnackBarRef.dismiss();
       
-      // Limpiar URLs temporales en caso de error
-      if (backgroundTempUrl && backgroundTempUrl.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(backgroundTempUrl);
-        } catch (e) {
-          console.warn('Error al revocar backgroundTempUrl:', e);
-        }
-      }
-      if (logoTempUrl && logoTempUrl.startsWith('blob:')) {
-        try {
-          URL.revokeObjectURL(logoTempUrl);
-        } catch (e) {
-          console.warn('Error al revocar logoTempUrl:', e);
-        }
-      }
-      
       // Mostrar mensaje de error
       this.snackBar.open('No se pudo generar la imagen. Intente de nuevo.', 'OK', {
         duration: 5000
       });
       
-      // Crear una imagen de error como último recurso (versión simplificada para móviles)
+      // Crear una imagen extremadamente simple como último recurso
       try {
-        const canvas = document.createElement('canvas');
-        canvas.width = 400;
-        canvas.height = 400;
-        const ctx = canvas.getContext('2d', { alpha: false })!;
+        const simpleCanvas = document.createElement('canvas');
+        simpleCanvas.width = 200;
+        simpleCanvas.height = 200;
+        const simpleCtx = simpleCanvas.getContext('2d')!;
         
-        // Fondo negro
-        ctx.fillStyle = 'black';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        simpleCtx.fillStyle = 'black';
+        simpleCtx.fillRect(0, 0, 200, 200);
         
-        // Texto SoyZen
-        ctx.fillStyle = 'white';
-        ctx.font = 'bold 20px Arial';
-        ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, canvas.height * 0.3);
+        simpleCtx.fillStyle = 'white';
+        simpleCtx.font = '20px Arial';
+        simpleCtx.textAlign = 'center';
+        simpleCtx.fillText('SoyZen', 100, 80);
         
-        // Texto de la cita (versión corta para evitar problemas)
-        ctx.font = 'italic 16px Arial';
-        const shortQuote = this.data.quote.length > 50 ? 
-                          this.data.quote.substring(0, 50) + '...' : 
+        const shortQuote = this.data.quote.length > 30 ? 
+                          this.data.quote.substring(0, 30) + '...' : 
                           this.data.quote;
-        ctx.fillText(`"${shortQuote}"`, canvas.width / 2, canvas.height * 0.6);
         
-        const blob = await new Promise<Blob>((resolve, reject) => {
-          setTimeout(() => {
-            canvas.toBlob(blob => {
-              if (blob) resolve(blob);
-              else reject(new Error('No se pudo crear imagen de respaldo'));
-            }, 'image/jpeg', 0.7);
-          }, 0);
+        simpleCtx.font = '14px Arial';
+        simpleCtx.fillText(`"${shortQuote}"`, 100, 120);
+        
+        const simpleBlob = await new Promise<Blob>((resolve, reject) => {
+          const timeoutId = setTimeout(() => {
+            reject(new Error('Timeout al generar imagen simple'));
+          }, 3000);
+          
+          simpleCanvas.toBlob(blob => {
+            clearTimeout(timeoutId);
+            if (blob) resolve(blob);
+            else reject(new Error('No se pudo crear imagen simple'));
+          }, 'image/jpeg', 0.5);
         });
         
         // Liberar memoria
-        canvas.width = 1;
-        canvas.height = 1;
-        ctx.clearRect(0, 0, 1, 1);
+        simpleCanvas.width = 1;
+        simpleCanvas.height = 1;
+        simpleCtx.clearRect(0, 0, 1, 1);
         
-        return new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
-      } catch (fallbackError) {
-        console.error('Error al crear imagen de respaldo:', fallbackError);
-        
-        // Si todo falla, crear una imagen extremadamente simple
-        try {
-          const simpleCanvas = document.createElement('canvas');
-          simpleCanvas.width = 200;
-          simpleCanvas.height = 200;
-          const simpleCtx = simpleCanvas.getContext('2d')!;
-          simpleCtx.fillStyle = 'black';
-          simpleCtx.fillRect(0, 0, 200, 200);
-          simpleCtx.fillStyle = 'white';
-          simpleCtx.font = '20px Arial';
-          simpleCtx.textAlign = 'center';
-          simpleCtx.fillText('SoyZen', 100, 80);
-          simpleCtx.fillText('Motivación', 100, 120);
-          
-          const simpleBlob = await new Promise<Blob>((resolve) => {
-            simpleCanvas.toBlob(blob => resolve(blob!), 'image/jpeg', 0.5);
-          });
-          
-          return new File([simpleBlob], 'soyzen-simple.jpg', { type: 'image/jpeg' });
-        } catch (e) {
-          // Si incluso esto falla, lanzar el error original
-          throw error;
-        }
+        return new File([simpleBlob], 'soyzen-simple.jpg', { type: 'image/jpeg' });
+      } catch (e) {
+        console.error('Error al crear imagen simple:', e);
+        // Si todo falla, crear un blob vacío con un mensaje
+        const errorBlob = new Blob(['Error al generar imagen'], { type: 'text/plain' });
+        return new File([errorBlob], 'error.txt', { type: 'text/plain' });
       }
     }
   }
