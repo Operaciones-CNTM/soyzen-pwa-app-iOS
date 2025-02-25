@@ -15,33 +15,82 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrls: ['./share-mobile-sheet.component.scss']
 })
 export class ShareMobileSheetComponent {
+  // Variable para almacenar el logo
+  private logoImage: HTMLImageElement | null = null;
+
   constructor(
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
     private http: HttpClient,
     private snackBar: MatSnackBar
-  ) {}
+  ) {
+    // Precargar el logo
+    this.preloadLogo();
+  }
+
+  // Precargar el logo para usarlo en la generación de imágenes
+  private preloadLogo(): void {
+    const logoImg = new Image();
+    logoImg.onload = () => {
+      console.log('Logo cargado correctamente');
+      this.logoImage = logoImg;
+    };
+    logoImg.onerror = (err) => {
+      console.error('Error al cargar el logo:', err);
+      this.logoImage = null;
+    };
+    logoImg.src = 'assets/images/logoSZWhite.svg';
+  }
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
     console.log('Intentando cargar imagen desde:', url);
     
-    // En lugar de intentar complejos mecanismos de proxy que fallan,
-    // vamos directamente a crear una imagen en memoria
-    console.log('Creando directamente imagen en memoria usando la URL como referencia');
-    return this.createMemoryImageWithBackground(url);
+    // Intentar cargar directamente la imagen original
+    try {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        
+        img.onload = () => {
+          console.log('Imagen cargada exitosamente');
+          resolve(img);
+        };
+        
+        img.onerror = (err) => {
+          console.error('Error al cargar la imagen:', err);
+          reject(new Error('No se pudo cargar la imagen de fondo'));
+        };
+        
+        // Añadir timestamp para evitar caché
+        const urlWithCache = url.includes('?') 
+          ? `${url}&_t=${new Date().getTime()}` 
+          : `${url}?_t=${new Date().getTime()}`;
+        
+        img.src = urlWithCache;
+        
+        // Timeout para no esperar indefinidamente
+        setTimeout(() => {
+          if (!img.complete) {
+            reject(new Error('Timeout al cargar la imagen'));
+          }
+        }, 5000);
+      });
+    } catch (error) {
+      console.error('Error al cargar la imagen original, creando imagen en memoria:', error);
+      return this.createBackgroundFromUrl(url);
+    }
   }
   
-  // Método para crear una imagen en memoria que simula tener el fondo
-  private createMemoryImageWithBackground(backgroundUrl: string): Promise<HTMLImageElement> {
+  // Método para crear un fondo basado en la URL proporcionada
+  private createBackgroundFromUrl(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve) => {
-      console.log('Creando imagen en memoria con fondo estilizado');
+      console.log('Creando imagen de fondo en memoria basada en:', url);
       
       // Extraer el número de la imagen de fondo para elegir un color apropiado
       let colorBase = '#1a2a5a'; // Color predeterminado
       
       try {
         // Intentar obtener un número del nombre de archivo (ej: motivacional3.jpg)
-        const match = backgroundUrl.match(/motivacional(\d+)\.jpg/);
+        const match = url.match(/motivacional(\d+)\.jpg/);
         if (match && match[1]) {
           const num = parseInt(match[1], 10);
           // Generar colores basados en el número de imagen
@@ -74,20 +123,6 @@ export class ShareMobileSheetComponent {
         
         // Añadir patrones decorativos (círculos, líneas) según el número
         this.addDecorativeElements(ctx, canvas.width, canvas.height, colorBase);
-        
-        // Añadir el logo de SoyZen en la parte superior
-        ctx.font = 'bold 28px Arial';
-        ctx.fillStyle = 'white';
-        ctx.textAlign = 'center';
-        ctx.fillText('SoyZen', canvas.width / 2, 50);
-        
-        // Añadir una línea decorativa debajo del logo
-        ctx.beginPath();
-        ctx.moveTo(canvas.width / 2 - 50, 60);
-        ctx.lineTo(canvas.width / 2 + 50, 60);
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-        ctx.lineWidth = 2;
-        ctx.stroke();
       }
       
       // Convertir el canvas a una imagen
@@ -95,7 +130,7 @@ export class ShareMobileSheetComponent {
       img.src = canvas.toDataURL('image/jpeg');
       
       img.onload = () => {
-        console.log('Imagen en memoria creada con éxito, simulando fondo de:', backgroundUrl);
+        console.log('Imagen de fondo creada con éxito');
         resolve(img);
       };
     });
@@ -159,7 +194,7 @@ export class ShareMobileSheetComponent {
   
   // Reemplazamos createMemoryImage con nuestra nueva función
   private createMemoryImage(): Promise<HTMLImageElement> {
-    return this.createMemoryImageWithBackground('default');
+    return this.createBackgroundFromUrl('default');
   }
 
   async generateImage(): Promise<File> {
@@ -185,14 +220,38 @@ export class ShareMobileSheetComponent {
         ctx.fillStyle = '#1a2a3a';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
         
-        // Cargar y dibujar la imagen de fondo generada en memoria
+        // Intentar cargar la imagen de fondo directamente desde data.backgroundImage
+        let backgroundImage;
         try {
-          console.log('Generando imagen de fondo basada en:', this.data.backgroundImage);
-          // Simplemente generamos directamente una imagen en memoria basada en la URL
-          const backgroundImage = await this.createMemoryImageWithBackground(this.data.backgroundImage);
+          console.log('Intentando cargar la imagen de fondo directamente:', this.data.backgroundImage);
+          backgroundImage = await this.loadImage(this.data.backgroundImage);
+        } catch (error) {
+          console.error('Error al cargar la imagen de fondo, usando generada:', error);
+          backgroundImage = await this.createBackgroundFromUrl(this.data.backgroundImage);
+        }
+        
+        try {
+          // Calcular dimensiones para mantener la proporción y cubrir todo el canvas
+          const scale = Math.max(
+            canvas.width / backgroundImage.width,
+            canvas.height / backgroundImage.height
+          );
           
-          // Dibujar la imagen completa
-          ctx.drawImage(backgroundImage, 0, 0, canvas.width, canvas.height);
+          const scaledWidth = backgroundImage.width * scale;
+          const scaledHeight = backgroundImage.height * scale;
+          
+          // Centrar la imagen
+          const x = (canvas.width - scaledWidth) / 2;
+          const y = (canvas.height - scaledHeight) / 2;
+          
+          // Intentar dibujar la imagen de fondo
+          try {
+            ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+          } catch (drawError) {
+            console.error('Error al dibujar la imagen de fondo, usando respaldo:', drawError);
+            // Si falla el dibujo, crear una imagen de respaldo directamente en el canvas
+            await this.drawFallbackBackground(ctx, canvas.width, canvas.height);
+          }
           
           // Añadir gradiente semi-transparente para mejorar legibilidad
           const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -202,23 +261,12 @@ export class ShareMobileSheetComponent {
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           
           // Dibujar el logo de SoyZen en la parte superior
-          ctx.font = 'bold 28px Arial';
-          ctx.fillStyle = 'white';
-          ctx.textAlign = 'center';
-          ctx.fillText('SoyZen', canvas.width / 2, 50);
+          await this.drawLogoOnCanvas(ctx, canvas.width, 50);
           
-          // Añadir una línea decorativa debajo del logo
-          ctx.beginPath();
-          ctx.moveTo(canvas.width / 2 - 50, 60);
-          ctx.lineTo(canvas.width / 2 + 50, 60);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          
-          // Dibujar el texto de la cita
+          // Dibujar el texto de la cita con Helvetica itálica
           const quote = this.data.quote || 'Vive el momento presente con atención plena';
           
-          ctx.font = '24px Arial';
+          ctx.font = 'italic 24px Helvetica, Arial, sans-serif';
           ctx.fillStyle = 'white';
           ctx.textAlign = 'center';
           
@@ -263,11 +311,7 @@ export class ShareMobileSheetComponent {
           ctx.shadowOffsetX = 0;
           ctx.shadowOffsetY = 0;
           
-          // Añadir el logo de SoyZen en la parte inferior
-          ctx.font = 'bold 20px Arial';
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
-          ctx.textAlign = 'center';
-          ctx.fillText('www.soyzen.com', canvas.width / 2, canvas.height - 30);
+          // No añadimos www.soyzen.com como solicitado
           
           // Convertir canvas a archivo
           canvas.toBlob((blob) => {
@@ -282,7 +326,7 @@ export class ShareMobileSheetComponent {
           }, 'image/jpeg', 0.9);
           
         } catch (error) {
-          console.error('Error al generar la imagen de fondo:', error);
+          console.error('Error al generar la imagen:', error);
           loadingSnackBarRef.dismiss();
           reject(error);
         }
@@ -292,6 +336,54 @@ export class ShareMobileSheetComponent {
         reject(error);
       }
     });
+  }
+  
+  // Método para dibujar el logo en el canvas
+  private async drawLogoOnCanvas(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): Promise<void> {
+    // Si ya tenemos el logo precargado, lo usamos
+    if (this.logoImage) {
+      const logoWidth = 150; // Ancho deseado del logo
+      const logoHeight = (logoWidth * this.logoImage.height) / this.logoImage.width;
+      
+      // Centrar el logo horizontalmente
+      const xPosition = (canvasWidth - logoWidth) / 2;
+      
+      // Dibujar el logo
+      try {
+        ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
+      } catch (error) {
+        console.error('Error al dibujar el logo:', error);
+        this.drawTextLogo(ctx, canvasWidth, yPosition);
+      }
+    } else {
+      // Si no se pudo cargar el logo, dibujar texto como respaldo
+      this.drawTextLogo(ctx, canvasWidth, yPosition);
+    }
+  }
+  
+  // Método de respaldo para dibujar el logo como texto
+  private drawTextLogo(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): void {
+    ctx.font = 'bold 28px Arial';
+    ctx.fillStyle = 'white';
+    ctx.textAlign = 'center';
+    ctx.fillText('SoyZen', canvasWidth / 2, yPosition);
+    
+    // Añadir una línea decorativa debajo del logo
+    ctx.beginPath();
+    ctx.moveTo(canvasWidth / 2 - 50, yPosition + 10);
+    ctx.lineTo(canvasWidth / 2 + 50, yPosition + 10);
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  
+  // Método para dibujar un fondo como respaldo
+  private async drawFallbackBackground(ctx: CanvasRenderingContext2D, width: number, height: number): Promise<void> {
+    const gradient = ctx.createLinearGradient(0, 0, 0, height);
+    gradient.addColorStop(0, '#1a2a5a');
+    gradient.addColorStop(1, '#0a1a3a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, width, height);
   }
 
   private async downloadImage(file: File, message: string): Promise<void> {
