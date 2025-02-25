@@ -53,36 +53,40 @@ export class ShareMobileSheetComponent implements OnInit {
     }
   }
 
-  private async loadImage(url: string, timeout = 5000): Promise<HTMLImageElement> {
-    return new Promise<HTMLImageElement>((resolve, reject) => {
+  private async loadImage(url: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
       
-      // Añadir timestamp para evitar caché solo si no es una URL de datos
-      let finalUrl = url;
-      if (!url.startsWith('data:')) {
-        finalUrl = url.includes('?') 
-          ? `${url}&t=${new Date().getTime()}` 
-          : `${url}?t=${new Date().getTime()}`;
-      }
+      // Configurar manejo de errores
+      img.onerror = (e) => {
+        console.error(`Error al cargar imagen desde ${url}:`, e);
+        reject(new Error(`No se pudo cargar la imagen desde ${url}`));
+      };
       
-      const timeoutId = setTimeout(() => {
-        console.warn(`Timeout al cargar la imagen: ${url}`);
-        reject(new Error(`Timeout al cargar la imagen: ${url}`));
-      }, timeout);
-      
+      // Configurar evento de carga exitosa
       img.onload = () => {
-        clearTimeout(timeoutId);
+        console.log(`Imagen cargada exitosamente desde ${url}`);
         resolve(img);
       };
       
-      img.onerror = (e) => {
-        clearTimeout(timeoutId);
-        console.error(`Error al cargar la imagen: ${url}`, e);
-        reject(new Error(`Error al cargar la imagen: ${url}`));
-      };
+      // Configurar crossOrigin para todas las imágenes para evitar problemas CORS
+      img.crossOrigin = 'anonymous';
       
-      img.src = finalUrl;
+      // Agregar timestamp para evitar caché
+      const urlWithCache = url.includes('?') 
+        ? `${url}&_t=${new Date().getTime()}` 
+        : `${url}?_t=${new Date().getTime()}`;
+      
+      // Iniciar la carga de la imagen
+      img.src = urlWithCache;
+      
+      // Establecer un timeout para la carga de la imagen
+      setTimeout(() => {
+        if (!img.complete) {
+          console.warn(`Timeout al cargar imagen desde ${url}`);
+            reject(new Error('Timeout al cargar la imagen'));
+        }
+      }, 5000); // 5 segundos de timeout
     });
   }
 
@@ -118,13 +122,10 @@ export class ShareMobileSheetComponent implements OnInit {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             
-            // Añadir timestamp para evitar caché solo si no es una URL de datos
-            let finalUrl = url;
-            if (!url.startsWith('data:')) {
-              finalUrl = url.includes('?') 
-                ? `${url}&t=${new Date().getTime()}` 
-                : `${url}?t=${new Date().getTime()}`;
-            }
+            // Añadir timestamp para evitar caché
+            const urlWithTimestamp = url.includes('?') 
+              ? `${url}&t=${new Date().getTime()}` 
+              : `${url}?t=${new Date().getTime()}`;
             
             const timeoutId = setTimeout(() => {
               console.warn(`Timeout al cargar la imagen: ${url}`);
@@ -142,7 +143,7 @@ export class ShareMobileSheetComponent implements OnInit {
               reject(new Error(`Error al cargar la imagen: ${url}`));
             };
             
-            img.src = finalUrl;
+            img.src = urlWithTimestamp;
           });
         };
         
@@ -158,7 +159,7 @@ export class ShareMobileSheetComponent implements OnInit {
           console.log('URL original de la imagen:', backgroundUrl);
           
           // Convertir URL relativa a absoluta si es necesario
-          if (backgroundUrl && backgroundUrl.startsWith('assets/')) {
+          if (backgroundUrl.startsWith('assets/')) {
             backgroundUrl = `${window.location.origin}/${backgroundUrl}`;
           }
           
@@ -168,13 +169,10 @@ export class ShareMobileSheetComponent implements OnInit {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             
-            // Añadir timestamp para evitar caché solo si no es una URL de datos
-            let urlWithTimestamp = backgroundUrl;
-            if (backgroundUrl && !backgroundUrl.startsWith('data:')) {
-              urlWithTimestamp = backgroundUrl.includes('?') 
-                ? `${backgroundUrl}&t=${new Date().getTime()}` 
-                : `${backgroundUrl}?t=${new Date().getTime()}`;
-            }
+            // Añadir timestamp para evitar caché
+            const urlWithTimestamp = backgroundUrl.includes('?') 
+              ? `${backgroundUrl}&t=${new Date().getTime()}` 
+              : `${backgroundUrl}?t=${new Date().getTime()}`;
             
             // Intentar cargar la imagen con un timeout
             return await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -211,7 +209,7 @@ export class ShareMobileSheetComponent implements OnInit {
             }
             
             // Si falla la carga con HttpClient y es una URL de dev-media.soyzen.com, intentar con proxy
-            if (backgroundUrl && backgroundUrl.includes('dev-media.soyzen.com')) {
+            if (backgroundUrl.includes('dev-media.soyzen.com')) {
               try {
                 console.log('Intentando cargar imagen a través de proxy');
                 const proxyUrl = this.getProxiedImageUrl(backgroundUrl);
@@ -322,9 +320,8 @@ export class ShareMobileSheetComponent implements OnInit {
             
             // Dibujar el logo o texto de SoyZen
             if (logoImage) {
-              // Usar las dimensiones exactas solicitadas
-              const logoWidth = 146.497;
-              const logoHeight = 32;
+              const logoWidth = canvas.width * 0.3;
+              const logoHeight = logoWidth * (logoImage.height / logoImage.width);
               const logoX = (canvas.width - logoWidth) / 2;
               const logoY = canvas.height * 0.1;
               ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
@@ -864,12 +861,6 @@ export class ShareMobileSheetComponent implements OnInit {
   private async loadImageWithHttpClient(url: string): Promise<HTMLImageElement | null> {
     try {
       console.log('Intentando cargar imagen con HttpClient:', url);
-      
-      // No procesar URLs base64 con HttpClient
-      if (url.startsWith('data:')) {
-        console.log('URL es base64, no se puede usar HttpClient para cargarla');
-        return null;
-      }
       
       // Añadir timestamp para evitar caché
       const urlWithTimestamp = url.includes('?') 
