@@ -171,6 +171,14 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/typeform/typeform.component')
       },
       {
+        path:'landings/2025/test-lenguaje-amor',
+        loadComponent: () => import('./pages/typeform/typeform.component')
+      },
+      {
+        path:'landings/2025/calendario-lunar',
+        loadComponent: () => import('./pages/typeform/typeform.component')
+      },
+      {
         path:'profile',
         loadComponent: () => import('./pages/profile/profile.component')
       },
