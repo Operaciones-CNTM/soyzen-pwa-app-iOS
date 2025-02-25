@@ -1,101 +1,68 @@
-:host {
-  display: block;
-}
-
 .share-sheet {
   padding: 16px;
 }
 
 .share-options {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
   gap: 16px;
-  padding: 16px;
+  justify-items: center;
 }
 
 .share-option {
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
   cursor: pointer;
-  transition: transform 0.2s ease;
-  padding: 12px;
-  border-radius: 8px;
-  
-  &:hover {
-    transform: scale(1.05);
-    background-color: rgba(0, 0, 0, 0.05);
+
+  img {
+    width: 55px;
+    height: 88px;
+    object-fit: contain;
   }
-  
-  .icon {
-    width: 48px;
-    height: 48px;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    
-    img {
-      width: 32px;
-      height: 32px;
-      object-fit: contain;
-    }
-  }
-  
-  .label {
-    font-size: 14px;
+
+  span {
+    color: var(--DarkGrey, #373A40);
     text-align: center;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
   }
+
+  &:active {
+    transform: scale(0.95);
+  }
+  
+  transition: transform 0.1s ease;
 }
 
-.preview-container {
+.preview-image {
   width: 100%;
-  max-width: 300px;
-  margin: 0 auto 20px;
-  aspect-ratio: 1/1;
+  max-width: 500px;
+  margin: 0 auto;
   position: relative;
   overflow: hidden;
   border-radius: 8px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
   
-  .background-image {
-    position: absolute;
-    top: 0;
-    left: 0;
+  img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-  
-  .overlay {
+
+  .quote-text {
     position: absolute;
-    top: 0;
+    bottom: 0;
     left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(to bottom, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.7));
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
+    right: 0;
     padding: 20px;
-    box-sizing: border-box;
-    
-    .logo-image {
-      width: 80px;
-      margin-bottom: 20px;
-    }
-    
-    .quote-text {
-      color: white;
-      text-align: center;
-      font-size: 16px;
-      font-style: italic;
-      margin: 0;
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
-    }
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    text-align: center;
   }
 }
 
@@ -103,69 +70,5 @@
   &.error-snackbar {
     background-color: #f44336;
     color: white;
-  }
-}
-
-::ng-deep {
-  .loading-snackbar {
-    background-color: #3f51b5;
-    color: white;
-    
-    .mat-simple-snackbar {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      
-      &::before {
-        content: '';
-        display: inline-block;
-        width: 20px;
-        height: 20px;
-        margin-right: 10px;
-        border: 2px solid white;
-        border-radius: 50%;
-        border-top-color: transparent;
-        animation: spin 1s linear infinite;
-      }
-    }
-  }
-  
-  .success-snackbar {
-    background-color: #4caf50;
-    color: white;
-  }
-  
-  @keyframes spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-}
-
-@media (max-width: 600px) {
-  .share-options {
-    gap: 8px;
-    
-    .share-option {
-      padding: 8px;
-      
-      .icon {
-        width: 40px;
-        height: 40px;
-        
-        img {
-          width: 24px;
-          height: 24px;
-        }
-      }
-      
-      .label {
-        font-size: 12px;
-      }
-    }
-  }
-  
-  .preview-container {
-    max-width: 250px;
   }
 } 
