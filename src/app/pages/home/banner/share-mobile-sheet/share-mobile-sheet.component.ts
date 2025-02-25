@@ -44,7 +44,7 @@ export class ShareMobileSheetComponent {
           console.log('Intentando con proxy:', proxyUrl);
           
           // Establecer un timeout más corto para cada intento
-          const img = await this.loadImageWithTimeout(proxyUrl, 3000);
+          const img = await this.loadImageWithTimeout(proxyUrl, 3000, true);
           console.log('Imagen cargada exitosamente con proxy');
           return img;
         } catch (error) {
@@ -72,7 +72,7 @@ export class ShareMobileSheetComponent {
   }
   
   // Método para cargar imagen con timeout específico
-  private loadImageWithTimeout(url: string, timeoutMs: number): Promise<HTMLImageElement> {
+  private loadImageWithTimeout(url: string, timeoutMs: number, setCrossOrigin: boolean = false): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
       
@@ -94,6 +94,12 @@ export class ShareMobileSheetComponent {
         console.log(`Imagen cargada exitosamente desde ${url}`);
         resolve(img);
       };
+      
+      // Establecer crossOrigin si es necesario
+      if (setCrossOrigin) {
+        img.crossOrigin = 'anonymous';
+        console.log('Estableciendo crossOrigin=anonymous para:', url);
+      }
       
       // Añadir timestamp para evitar caché
       const urlWithCache = url.includes('?') 
@@ -134,6 +140,9 @@ export class ShareMobileSheetComponent {
       return new Promise((resolve, reject) => {
         const img = new Image();
         
+        // Las imágenes cargadas desde blob URL son seguras para canvas
+        // No necesitan crossOrigin
+        
         img.onload = () => {
           console.log('Imagen cargada exitosamente con fetch no-cors');
           // Liberar el objeto URL después de cargar
@@ -167,6 +176,10 @@ export class ShareMobileSheetComponent {
   private loadImageStandard(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
+      
+      // Establecer crossOrigin para todas las imágenes
+      img.crossOrigin = 'anonymous';
+      console.log('Estableciendo crossOrigin=anonymous para:', url);
       
       img.onerror = (e) => {
         console.error(`Error al cargar imagen desde ${url}:`, e);
@@ -295,8 +308,28 @@ export class ShareMobileSheetComponent {
           const y = (canvas.height - scaledHeight) / 2;
           
           try {
-            // Dibujar la imagen de fondo
-            ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+            // Verificar si la imagen es segura para el canvas
+            let isSafe = true;
+            try {
+              // Intentar dibujar un pixel para verificar si es segura
+              const testCanvas = document.createElement('canvas');
+              testCanvas.width = 1;
+              testCanvas.height = 1;
+              const testCtx = testCanvas.getContext('2d');
+              testCtx?.drawImage(backgroundImage, 0, 0, 1, 1);
+              testCanvas.toDataURL(); // Esto lanzará error si el canvas está "tainted"
+            } catch (e) {
+              console.warn('La imagen no es segura para el canvas, usando respaldo:', e);
+              isSafe = false;
+            }
+            
+            if (isSafe) {
+              // Dibujar la imagen de fondo
+              ctx.drawImage(backgroundImage, x, y, scaledWidth, scaledHeight);
+            } else {
+              // Si la imagen no es segura, usar respaldo
+              throw new Error('La imagen no es segura para el canvas');
+            }
           } catch (drawError) {
             console.error('Error al dibujar la imagen de fondo:', drawError);
             // Si falla el dibujo, crear una imagen de respaldo directamente en el canvas
