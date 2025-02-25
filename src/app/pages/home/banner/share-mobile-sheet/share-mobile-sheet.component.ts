@@ -158,47 +158,8 @@ export class ShareMobileSheetComponent implements OnInit {
           let backgroundUrl = this.data.backgroundImage;
           console.log('URL original de la imagen:', backgroundUrl);
           
-          // Si la URL es de dev-media.soyzen.com, intentar usar una imagen local primero
-          if (backgroundUrl && backgroundUrl.includes('dev-media.soyzen.com')) {
-            console.log('La URL es de dev-media.soyzen.com, que tiene problemas conocidos de CORS');
-            
-            try {
-              // Intentar cargar una imagen local válida
-              console.log('Intentando cargar una imagen local como alternativa');
-              const localImageUrl = await this.getValidBackgroundImage();
-              console.log('Usando imagen local:', localImageUrl);
-              
-              const localImg = new Image();
-              localImg.crossOrigin = 'anonymous';
-              
-              return await new Promise<HTMLImageElement>((resolve, reject) => {
-                const timeoutId = setTimeout(() => {
-                  console.warn(`Timeout al cargar la imagen local: ${localImageUrl}`);
-                  reject(new Error('Timeout al cargar imagen local'));
-                }, 3000);
-                
-                localImg.onload = () => {
-                  clearTimeout(timeoutId);
-                  console.log('Imagen local cargada exitosamente');
-                  resolve(localImg);
-                };
-                
-                localImg.onerror = () => {
-                  clearTimeout(timeoutId);
-                  console.error('Error al cargar la imagen local');
-                  reject(new Error('Error al cargar imagen local'));
-                };
-                
-                localImg.src = localImageUrl;
-              });
-            } catch (localError) {
-              console.error('Error al cargar imagen local:', localError);
-              // Continuar con el flujo normal si falla la carga de la imagen local
-            }
-          }
-          
           // Convertir URL relativa a absoluta si es necesario
-          if (backgroundUrl && backgroundUrl.startsWith('assets/')) {
+          if (backgroundUrl.startsWith('assets/')) {
             backgroundUrl = `${window.location.origin}/${backgroundUrl}`;
           }
           
@@ -208,13 +169,10 @@ export class ShareMobileSheetComponent implements OnInit {
             const img = new Image();
             img.crossOrigin = 'anonymous';
             
-            // Añadir timestamp para evitar caché solo si no es una URL de datos
-            let urlWithTimestamp = backgroundUrl;
-            if (backgroundUrl && !backgroundUrl.startsWith('data:')) {
-              urlWithTimestamp = backgroundUrl.includes('?') 
-                ? `${backgroundUrl}&t=${new Date().getTime()}` 
-                : `${backgroundUrl}?t=${new Date().getTime()}`;
-            }
+            // Añadir timestamp para evitar caché
+            const urlWithTimestamp = backgroundUrl.includes('?') 
+              ? `${backgroundUrl}&t=${new Date().getTime()}` 
+              : `${backgroundUrl}?t=${new Date().getTime()}`;
             
             // Intentar cargar la imagen con un timeout
             return await new Promise<HTMLImageElement>((resolve, reject) => {
@@ -231,7 +189,7 @@ export class ShareMobileSheetComponent implements OnInit {
               
               img.onerror = () => {
                 clearTimeout(timeoutId);
-                console.error('Error al cargar la imagen original, intentando con HttpClient');
+                console.error('Error al cargar la imagen original, intentando con proxy');
                 reject(new Error('Error de carga'));
               };
               
@@ -250,40 +208,47 @@ export class ShareMobileSheetComponent implements OnInit {
               console.error('Error al cargar con HttpClient:', httpError);
             }
             
-            // Si todo lo anterior falla, usar una imagen local válida
-            console.log('Todos los métodos fallaron, usando imagen local');
-            try {
-              const localImageUrl = await this.getValidBackgroundImage();
-              console.log('Usando imagen local de respaldo:', localImageUrl);
-              
-              const localImg = new Image();
-              localImg.crossOrigin = 'anonymous';
-              
-              return await new Promise<HTMLImageElement>((resolve, reject) => {
-                const timeoutId = setTimeout(() => {
-                  console.warn(`Timeout al cargar la imagen local: ${localImageUrl}`);
-                  reject(new Error('Timeout al cargar imagen local'));
-                }, 3000);
+            // Si falla la carga con HttpClient y es una URL de dev-media.soyzen.com, intentar con proxy
+            if (backgroundUrl.includes('dev-media.soyzen.com')) {
+              try {
+                console.log('Intentando cargar imagen a través de proxy');
+                const proxyUrl = this.getProxiedImageUrl(backgroundUrl);
+                console.log('URL del proxy:', proxyUrl);
                 
-                localImg.onload = () => {
-                  clearTimeout(timeoutId);
-                  console.log('Imagen local cargada exitosamente');
-                  resolve(localImg);
-                };
+                const proxyImg = new Image();
+                proxyImg.crossOrigin = 'anonymous';
                 
-                localImg.onerror = () => {
-                  clearTimeout(timeoutId);
-                  console.error('Error al cargar la imagen local');
-                  reject(new Error('Error al cargar imagen local'));
-                };
+                // Añadir timestamp para evitar caché
+                const proxyUrlWithTimestamp = proxyUrl.includes('?') 
+                  ? `${proxyUrl}&t=${new Date().getTime()}` 
+                  : `${proxyUrl}?t=${new Date().getTime()}`;
                 
-                localImg.src = localImageUrl;
-              });
-            } catch (localError) {
-              console.error('Error al cargar imagen local:', localError);
+                return await new Promise<HTMLImageElement>((resolve, reject) => {
+                  const timeoutId = setTimeout(() => {
+                    console.warn(`Timeout al cargar la imagen con proxy: ${proxyUrlWithTimestamp}`);
+                    reject(new Error('Timeout con proxy'));
+                  }, 5000);
+                  
+                  proxyImg.onload = () => {
+                    clearTimeout(timeoutId);
+                    console.log('Imagen cargada exitosamente a través de proxy');
+                    resolve(proxyImg);
+                  };
+                  
+                  proxyImg.onerror = () => {
+                    clearTimeout(timeoutId);
+                    console.error('Error al cargar la imagen con proxy');
+                    reject(new Error('Error de carga con proxy'));
+                  };
+                  
+                  proxyImg.src = proxyUrlWithTimestamp;
+                });
+              } catch (proxyError) {
+                console.error('Error al cargar con proxy:', proxyError);
+              }
             }
             
-            // Si incluso la imagen local falla, usar la imagen de respaldo en base64
+            // Si todo lo anterior falla, usar la imagen de respaldo en base64
             console.log('Todos los métodos fallaron, usando imagen de respaldo en base64');
             const fallbackImg = new Image();
             fallbackImg.src = this.FALLBACK_IMAGE_BASE64;
@@ -876,20 +841,16 @@ export class ShareMobileSheetComponent implements OnInit {
   private getProxiedImageUrl(originalUrl: string): string {
     // Si la URL es de dev-media.soyzen.com, usamos un proxy
     if (originalUrl.includes('dev-media.soyzen.com')) {
-      // Intentar con varios servicios de proxy alternativos
-      // Nota: estos servicios pueden tener limitaciones o requerir registro
+      // Opciones de proxy:
+      // 1. Usar un servicio de proxy de imágenes
+      return `https://cors-anywhere.herokuapp.com/${originalUrl}`;
       
-      // Opción 1: AllOrigins (más confiable que cors-anywhere)
-      return `https://api.allorigins.win/raw?url=${encodeURIComponent(originalUrl)}`;
+      // Alternativa: usar imgproxy.net
+      // const encodedUrl = encodeURIComponent(originalUrl);
+      // return `https://imgproxy.net/api/proxy?url=${encodedUrl}`;
       
-      // Opción 2: CORS Proxy (alternativa)
-      // return `https://corsproxy.io/?${encodeURIComponent(originalUrl)}`;
-      
-      // Opción 3: thingproxy
-      // return `https://thingproxy.freeboard.io/fetch/${originalUrl}`;
-      
-      // Opción 4: cors-anywhere (requiere activación previa visitando https://cors-anywhere.herokuapp.com/corsdemo)
-      // return `https://cors-anywhere.herokuapp.com/${originalUrl}`;
+      // Alternativa: usar AllOrigins
+      // return `https://api.allorigins.win/raw?url=${encodeURIComponent(originalUrl)}`;
     }
     
     // Si no es una URL problemática, devolver la original
