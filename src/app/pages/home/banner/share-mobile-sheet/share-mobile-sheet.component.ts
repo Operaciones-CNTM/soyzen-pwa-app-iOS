@@ -976,7 +976,7 @@ export class ShareMobileSheetComponent {
     const lines = this.getLines(ctx, text, maxWidth);
     
     // Dibujar cada línea de texto
-    const lineHeight = 36; // Según las especificaciones
+    const lineHeight = 26; // Según las especificaciones
     const totalTextHeight = lines.length * lineHeight;
     const startY = textY - totalTextHeight / 2;
     
