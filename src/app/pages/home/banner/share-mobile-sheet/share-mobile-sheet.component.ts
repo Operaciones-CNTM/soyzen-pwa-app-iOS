@@ -187,16 +187,21 @@ export class ShareMobileSheetComponent {
   private createBackgroundFromUrl(imageNumber: string): Promise<HTMLImageElement> {
     console.log(`Creando fondo a partir del número de imagen: ${imageNumber}`);
     return new Promise((resolve) => {
+      // Aumentar la resolución del canvas para mejor calidad
       const canvas = document.createElement('canvas');
-      canvas.width = 398;
-      canvas.height = 480;
-      const ctx = canvas.getContext('2d');
+      canvas.width = 796; // Doble de resolución (398 * 2)
+      canvas.height = 960; // Doble de resolución (480 * 2)
+      const ctx = canvas.getContext('2d', { alpha: false });
       
       if (!ctx) {
         console.error('No se pudo obtener el contexto del canvas para el fondo');
         this.createMemoryImage().then(resolve);
         return;
       }
+      
+      // Aplicar configuración para mejorar la calidad
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
       
       // Determinar el color de fondo basado en el número de imagen
       let backgroundColor = '#1a2a6c'; // Azul oscuro por defecto
@@ -223,48 +228,8 @@ export class ShareMobileSheetComponent {
       ctx.fillStyle = gradient;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
       
-      // Añadir círculos decorativos
+      // Añadir círculos decorativos con mayor calidad
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
-      
-      // Intentar dibujar el logo en la parte superior
-      const logoY = 50;
-      if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-        console.log('Dibujando logo cargado en el fondo generado');
-        this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-      } else {
-        console.log('Logo no disponible, intentando cargar nuevamente para el fondo generado');
-        // Intentar cargar el logo nuevamente
-        const logoImg = new Image();
-        logoImg.onload = () => {
-          console.log('Logo cargado exitosamente para el fondo generado');
-          this.logoImage = logoImg;
-          this.drawLogoOnCanvas(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.onerror = () => {
-          console.error('Error al cargar el logo para el fondo generado, usando texto como respaldo');
-          this.drawTextLogo(ctx, canvas.width, logoY);
-          
-          // Convertir el canvas a una imagen y resolver
-          this.canvasToImage(canvas, resolve);
-        };
-        logoImg.src = 'assets/images/logoSZWhite.svg';
-        
-        // Establecer un tiempo límite para la carga del logo
-        setTimeout(() => {
-          if (!logoImg.complete || logoImg.naturalWidth === 0) {
-            console.warn('Tiempo de espera agotado para cargar el logo, usando texto como respaldo');
-            this.drawTextLogo(ctx, canvas.width, logoY);
-            
-            // Convertir el canvas a una imagen y resolver
-            this.canvasToImage(canvas, resolve);
-          }
-        }, 2000);
-        
-        return;
-      }
       
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
@@ -386,20 +351,22 @@ export class ShareMobileSheetComponent {
   // Método para convertir un canvas a una imagen
   private canvasToImage(canvas: HTMLCanvasElement, resolve: (value: HTMLImageElement) => void): void {
     try {
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+      // Convertir el canvas a una imagen con alta calidad
+      const dataURL = canvas.toDataURL('image/jpeg', 1.0); // Usar calidad máxima (1.0)
       const img = new Image();
       img.onload = () => {
-        console.log('Imagen en memoria creada con éxito');
+        console.log('Canvas convertido a imagen exitosamente');
         resolve(img);
       };
       img.onerror = (error) => {
-        console.error('Error al crear la imagen en memoria:', error);
-        this.drawFallbackImage(resolve);
+        console.error('Error al convertir canvas a imagen:', error);
+        // Crear una imagen de respaldo
+        this.createMemoryImage().then(resolve);
       };
-      img.src = dataUrl;
+      img.src = dataURL;
     } catch (error) {
-      console.error('Error al convertir canvas a imagen:', error);
-      this.drawFallbackImage(resolve);
+      console.error('Error en canvasToImage:', error);
+      this.createMemoryImage().then(resolve);
     }
   }
   
@@ -950,7 +917,7 @@ export class ShareMobileSheetComponent {
   
   // Método para dibujar el texto de la cita
   private drawQuoteText(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number, text: string): void {
-    console.log('Dibujando texto de la cita en el canvas');
+    console.log('Dibujando texto de la cita');
     
     // Guardar el estado actual del contexto
     ctx.save();
@@ -976,7 +943,7 @@ export class ShareMobileSheetComponent {
     const lines = this.getLines(ctx, text, maxWidth);
     
     // Dibujar cada línea de texto
-    const lineHeight = 26; // Según las especificaciones
+    const lineHeight = 36; // Según las especificaciones
     const totalTextHeight = lines.length * lineHeight;
     const startY = textY - totalTextHeight / 2;
     
@@ -993,12 +960,15 @@ export class ShareMobileSheetComponent {
   
   // Método para dibujar texto con espaciado entre letras personalizado
   private drawTextWithLetterSpacing(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number): void {
+    // Reducir el espaciado para que las letras no se vean tan separadas
+    const adjustedSpacing = spacing * 0.5; // Reducir el espaciado a la mitad
+    
     const characters = text.split('');
     let offsetX = 0;
     
     // Calcular el ancho total para centrar correctamente
     const totalWidth = characters.reduce((width, char) => {
-      const charWidth = ctx.measureText(char).width + spacing;
+      const charWidth = ctx.measureText(char).width + adjustedSpacing;
       return width + charWidth;
     }, 0);
     
@@ -1008,7 +978,7 @@ export class ShareMobileSheetComponent {
     // Dibujar cada carácter con el espaciado deseado
     characters.forEach(char => {
       ctx.fillText(char, startX + offsetX, y);
-      offsetX += ctx.measureText(char).width + spacing;
+      offsetX += ctx.measureText(char).width + adjustedSpacing;
     });
   }
   
