@@ -231,6 +231,16 @@ export class ShareMobileSheetComponent {
       // Añadir círculos decorativos con mayor calidad
       this.drawDecorativeCircles(ctx, canvas.width, canvas.height);
       
+      // Aplicar el gradiente lineal de transparente a negro (80% opacidad) como solicitado
+      const overlayGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0)'); // Transparente en la parte superior
+      overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)'); // Negro con 80% de opacidad al 70%
+      overlayGradient.addColorStop(1, 'rgba(0, 0, 0, 0.8)'); // Mantener la opacidad hasta el final
+      
+      // Aplicar el gradiente de superposición
+      ctx.fillStyle = overlayGradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
       // Convertir el canvas a una imagen y resolver
       this.canvasToImage(canvas, resolve);
     });
@@ -927,7 +937,6 @@ export class ShareMobileSheetComponent {
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    // Nota: letterSpacing no está disponible en Canvas API, se simula con espaciado manual
     
     // Añadir sombra al texto para mejorar legibilidad
     ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
@@ -948,38 +957,14 @@ export class ShareMobileSheetComponent {
     const startY = textY - totalTextHeight / 2;
     
     lines.forEach((line, index) => {
-      // Simular letterSpacing añadiendo pequeños espacios entre caracteres
-      this.drawTextWithLetterSpacing(ctx, line, canvasWidth / 2, startY + index * lineHeight, 1.12);
+      // Dibujar el texto directamente sin espaciado adicional entre letras
+      ctx.fillText(line, canvasWidth / 2, startY + index * lineHeight);
     });
     
     // Restaurar el estado del contexto
     ctx.restore();
     
     console.log('Texto de la cita dibujado exitosamente');
-  }
-  
-  // Método para dibujar texto con espaciado entre letras personalizado
-  private drawTextWithLetterSpacing(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, spacing: number): void {
-    // Reducir el espaciado para que las letras no se vean tan separadas
-    const adjustedSpacing = spacing * 0.5; // Reducir el espaciado a la mitad
-    
-    const characters = text.split('');
-    let offsetX = 0;
-    
-    // Calcular el ancho total para centrar correctamente
-    const totalWidth = characters.reduce((width, char) => {
-      const charWidth = ctx.measureText(char).width + adjustedSpacing;
-      return width + charWidth;
-    }, 0);
-    
-    // Posición inicial (centrada)
-    let startX = x - totalWidth / 2;
-    
-    // Dibujar cada carácter con el espaciado deseado
-    characters.forEach(char => {
-      ctx.fillText(char, startX + offsetX, y);
-      offsetX += ctx.measureText(char).width + adjustedSpacing;
-    });
   }
   
   // Método para dividir el texto en líneas
