@@ -187,10 +187,10 @@ export class ShareMobileSheetComponent {
   private createBackgroundFromUrl(imageNumber: string): Promise<HTMLImageElement> {
     console.log(`Creando fondo a partir del número de imagen: ${imageNumber}`);
     return new Promise((resolve) => {
-      // Aumentar la resolución del canvas para mejor calidad
+      // Aumentar la resolución del canvas a Full HD manteniendo la proporción
       const canvas = document.createElement('canvas');
-      canvas.width = 796; // Doble de resolución (398 * 2)
-      canvas.height = 960; // Doble de resolución (480 * 2)
+      canvas.width = 1080; // Ancho Full HD (proporción vertical)
+      canvas.height = 1920; // Alto Full HD (proporción vertical)
       const ctx = canvas.getContext('2d', { alpha: false });
       
       if (!ctx) {
@@ -444,68 +444,23 @@ export class ShareMobileSheetComponent {
   
   // Método para generar la imagen con los datos proporcionados
   private generateImageWithData(data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Generando imagen con datos y logo');
+    console.log('Generando imagen con datos:', data);
     
-    // Intentar cargar la imagen de fondo
-    if (data.backgroundImage) {
-      console.log('Intentando cargar imagen de fondo desde URL:', data.backgroundImage);
-      
+    try {
+      // Cargar la imagen de fondo
       this.loadImage(data.backgroundImage)
         .then(backgroundImg => {
-          console.log('Imagen de fondo cargada exitosamente, dimensiones:', backgroundImg.width, 'x', backgroundImg.height);
+          console.log('Imagen de fondo cargada exitosamente');
           this.createImageWithBackground(data, backgroundImg, resolve, reject);
         })
         .catch(error => {
           console.error('Error al cargar la imagen de fondo:', error);
-          console.log('Intentando crear fondo basado en el número de imagen');
-          
-          // Extraer el número de la imagen de la URL
-          let imageNumber = '1'; // Valor predeterminado
-          try {
-            const match = data.backgroundImage.match(/motivacional(\d+)\.jpg/);
-            if (match && match[1]) {
-              imageNumber = match[1];
-              console.log('Número extraído de la URL:', imageNumber);
-            }
-          } catch (e) {
-            console.error('Error al extraer número de imagen:', e);
-          }
-          
-          // Crear fondo basado en el número de imagen
-          this.createBackgroundFromUrl(imageNumber)
-            .then(backgroundImg => {
-              console.log('Fondo generado exitosamente, dimensiones:', backgroundImg.width, 'x', backgroundImg.height);
-              this.createImageWithBackground(data, backgroundImg, resolve, reject);
-            })
-            .catch(error => {
-              console.error('Error al generar fondo:', error);
-              console.log('Usando imagen en memoria como último recurso');
-              
-              // Usar imagen en memoria como último recurso
-              this.createMemoryImage()
-                .then(memoryImg => {
-                  console.log('Imagen en memoria creada exitosamente, dimensiones:', memoryImg.width, 'x', memoryImg.height);
-                  this.createImageWithBackground(data, memoryImg, resolve, reject);
-                })
-                .catch(finalError => {
-                  console.error('Error final al crear imagen:', finalError);
-                  reject(finalError);
-                });
-            });
+          // Intentar crear una imagen completamente en memoria como respaldo
+          this.createCompletelyInMemoryImage(resolve, reject);
         });
-    } else {
-      console.log('No se proporcionó URL de imagen de fondo, creando imagen en memoria');
-      
-      // No hay URL de imagen de fondo, crear imagen en memoria
-      this.createMemoryImage()
-        .then(memoryImg => {
-          console.log('Imagen en memoria creada exitosamente, dimensiones:', memoryImg.width, 'x', memoryImg.height);
-          this.createImageWithBackground(data, memoryImg, resolve, reject);
-        })
-        .catch(error => {
-          console.error('Error al crear imagen en memoria:', error);
-          reject(error);
-        });
+    } catch (error) {
+      console.error('Error al generar la imagen:', error);
+      this.createCompletelyInMemoryImage(resolve, reject);
     }
   }
   
@@ -737,12 +692,13 @@ export class ShareMobileSheetComponent {
   
   // Método para crear una imagen completamente en memoria como último recurso
   private createCompletelyInMemoryImage(resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Creando imagen completamente en memoria como último recurso');
+    console.log('Creando imagen completamente en memoria');
     
-    // Crear un canvas pequeño con contenido mínimo
+    try {
+      // Crear un canvas con resolución Full HD
     const canvas = document.createElement('canvas');
-    canvas.width = 398;
-    canvas.height = 480;
+      canvas.width = 1080;
+      canvas.height = 1920;
     const ctx = canvas.getContext('2d');
     
     if (!ctx) {
@@ -750,101 +706,68 @@ export class ShareMobileSheetComponent {
       return;
     }
     
-    // Fondo negro simple
-    ctx.fillStyle = 'black';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // Texto blanco simple
-    ctx.font = 'bold 24px Arial';
-    ctx.fillStyle = 'white';
-    ctx.textAlign = 'center';
-    ctx.fillText('SoyZen', canvas.width / 2, canvas.height / 2 - 40);
-    ctx.fillText('Motivación', canvas.width / 2, canvas.height / 2);
-    
-    try {
-      // Intentar convertir a Blob directamente
-      canvas.toBlob(blob => {
-        if (blob) {
-          const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
-          resolve(file);
-        } else {
-          reject(new Error('No se pudo crear la imagen'));
-        }
-      }, 'image/jpeg', 0.9);
+      // Aplicar configuración para mejorar la calidad
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      
+      // Crear un fondo con gradiente
+      this.drawFallbackBackground(ctx, canvas.width, canvas.height)
+        .then(() => {
+          // Finalizar la imagen con logo y texto
+          this.finalizeCanvasImage({ quote: this.data.quote }, ctx, canvas, resolve, reject);
+        })
+        .catch(error => {
+          console.error('Error al crear el fondo de respaldo:', error);
+          reject(error);
+        });
     } catch (error) {
-      console.error('Error final al crear imagen:', error);
+      console.error('Error al crear imagen en memoria:', error);
       reject(error);
     }
   }
 
   private async drawLogoOnCanvas(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): Promise<void> {
-    console.log('Intentando dibujar logo en canvas, logoImage disponible:', !!this.logoImage);
+    console.log('Dibujando logo en el canvas');
     
-    // Si ya tenemos el logo precargado, lo usamos
-    if (this.logoImage && this.logoImage.complete) {
-      const logoWidth = 150; // Ancho deseado del logo
-      const logoHeight = (logoWidth * this.logoImage.height) / this.logoImage.width;
-      
-      // Centrar el logo horizontalmente
-      const xPosition = (canvasWidth - logoWidth) / 2;
-      
-      console.log('Dibujando logo en posición:', xPosition, yPosition - 30, 'dimensiones:', logoWidth, logoHeight);
-      console.log('Estado del logo - completo:', this.logoImage.complete, 'naturalWidth:', this.logoImage.naturalWidth, 'naturalHeight:', this.logoImage.naturalHeight);
-      
-      // Verificar que el logo tenga dimensiones válidas
-      if (this.logoImage.naturalWidth === 0 || this.logoImage.naturalHeight === 0) {
-        console.warn('Logo tiene dimensiones inválidas, intentando recargar');
-        
-        // Cargar el logo directamente
-        const reloadLogo = new Image();
-        reloadLogo.crossOrigin = "anonymous"; // Añadir crossOrigin
-        
-        await new Promise<void>((resolveLogoLoad) => {
-          reloadLogo.onload = () => {
-            console.log('Logo recargado correctamente para dibujar');
-            this.logoImage = reloadLogo;
-            resolveLogoLoad();
-          };
-          
-          reloadLogo.onerror = () => {
-            console.error('Error al recargar el logo para dibujar, usando base64');
-            const base64Logo = new Image();
-            base64Logo.onload = () => {
-              this.logoImage = base64Logo;
-              resolveLogoLoad();
-            };
-            base64Logo.onerror = () => {
-              resolveLogoLoad(); // Continuamos incluso si falla
-            };
-            base64Logo.src = this.logoBase64;
-          };
-          
-          // Usar la ruta correcta para el logo
-          reloadLogo.src = 'assets/images/logoSZWhite.svg';
-        });
+    // Ajustar el tamaño del logo proporcionalmente a la resolución Full HD
+    const sizeRatio = canvasWidth / 398; // Relación entre el ancho actual y el ancho original
+    
+    try {
+      // Verificar si el logo está cargado
+      if (!this.logoImage || !this.logoImage.complete || this.logoImage.naturalWidth === 0) {
+        console.log('Logo no disponible, intentando cargar nuevamente');
+        await this.preloadLogo();
       }
       
-      // Dibujar el logo
+      // Calcular dimensiones y posición del logo
+      const logoWidth = 160 * sizeRatio;
+      const logoHeight = 50 * sizeRatio;
+      const xPosition = (canvasWidth - logoWidth) / 2;
+      
+      // Dibujar el logo sin fondo ni subrayado
       try {
         // Verificar si el logo es seguro para el canvas
+        if (this.logoImage) {
         const isLogoSafe = this.isImageSafeForCanvas(this.logoImage);
         
         if (isLogoSafe) {
-          // Dibujar el logo sin fondo ni subrayado
-          ctx.drawImage(this.logoImage, xPosition, yPosition - 30, logoWidth, logoHeight);
-          console.log('Logo dibujado exitosamente en el canvas');
+          // IMPORTANTE: Dibujar SOLO el logo, sin fondo ni subrayado
+          ctx.drawImage(this.logoImage, xPosition, yPosition - (30 * sizeRatio), logoWidth, logoHeight);
+          console.log('Logo dibujado exitosamente en el canvas sin fondo ni subrayado');
         } else {
           console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
         }
+      } else {
+          console.warn('Logo no disponible después de intentar cargarlo, usando texto como respaldo');
+          this.drawTextLogo(ctx, canvasWidth, yPosition);
+        }
       } catch (error) {
         console.error('Error al dibujar el logo en el canvas:', error);
-        // Intentar dibujar manualmente un SVG básico del logo
-        this.drawSvgLogoManually(ctx, xPosition, yPosition - 30, logoWidth, logoHeight);
+        this.drawTextLogo(ctx, canvasWidth, yPosition);
       }
-    } else {
-      console.warn('Logo no disponible o no completamente cargado, dibujando texto como respaldo');
-      // Si no se pudo cargar el logo, dibujar texto como respaldo
+    } catch (error) {
+      console.error('Error al preparar el logo para el canvas:', error);
       this.drawTextLogo(ctx, canvasWidth, yPosition);
     }
   }
@@ -899,28 +822,29 @@ export class ShareMobileSheetComponent {
   
   // Método para verificar si una imagen es segura para el canvas
   private isImageSafeForCanvas(img: HTMLImageElement): boolean {
+    // Verificar que la imagen sea válida
+    if (!img || !img.complete || img.naturalWidth === 0) {
+      return false;
+    }
+    
     try {
-      // Crear un canvas pequeño para probar
-      const testCanvas = document.createElement('canvas');
-      testCanvas.width = 1;
-      testCanvas.height = 1;
-      const testCtx = testCanvas.getContext('2d');
+      // Intentar acceder a los datos de la imagen para verificar si es segura para el canvas
+      const tempCanvas = document.createElement('canvas');
+      const tempCtx = tempCanvas.getContext('2d');
+      tempCanvas.width = 1;
+      tempCanvas.height = 1;
       
-      if (!testCtx) {
-        console.error('No se pudo obtener el contexto del canvas de prueba');
+      if (!tempCtx) {
         return false;
       }
       
-      // Intentar dibujar la imagen en el canvas de prueba
-      testCtx.drawImage(img, 0, 0, 1, 1);
+      // Intentar dibujar la imagen en un canvas temporal
+      tempCtx.drawImage(img, 0, 0, 1, 1);
+      tempCtx.getImageData(0, 0, 1, 1);
       
-      // Intentar obtener los datos del canvas
-      testCanvas.toDataURL();
-      
-      console.log('La imagen es segura para el canvas');
       return true;
-    } catch (error) {
-      console.error('La imagen no es segura para el canvas:', error);
+    } catch (e) {
+      console.error('La imagen no es segura para el canvas:', e);
       return false;
     }
   }
@@ -932,27 +856,32 @@ export class ShareMobileSheetComponent {
     // Guardar el estado actual del contexto
     ctx.save();
     
-    // Configurar el estilo del texto según las especificaciones
-    ctx.font = 'italic 28px Helvetica, Arial, sans-serif';
+    // Ajustar el tamaño de la fuente proporcionalmente a la resolución Full HD
+    const fontSizeRatio = canvasWidth / 398; // Relación entre el ancho actual y el ancho original
+    const fontSize = Math.round(28 * fontSizeRatio);
+    const lineHeightRatio = 36 * fontSizeRatio;
+    
+    // Configurar el estilo del texto según las especificaciones, con tamaño ajustado
+    ctx.font = `italic ${fontSize}px Helvetica, Arial, sans-serif`;
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     
     // Añadir sombra al texto para mejorar legibilidad
     ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
+    ctx.shadowBlur = 10 * fontSizeRatio; // Ajustar el desenfoque de sombra a la resolución
+    ctx.shadowOffsetX = 2 * fontSizeRatio;
+    ctx.shadowOffsetY = 2 * fontSizeRatio;
     
     // Calcular la posición vertical del texto (centrado)
-    const textY = canvasHeight / 2 + 20;
+    const textY = canvasHeight / 2 + (20 * fontSizeRatio);
     
-    // Dividir el texto en líneas con padding de 20px a cada lado
-    const maxWidth = canvasWidth - 40; // 20px de padding a cada lado
+    // Dividir el texto en líneas con padding de 20px a cada lado (ajustado a la resolución)
+    const maxWidth = canvasWidth - (40 * fontSizeRatio); // 20px de padding a cada lado, ajustado
     const lines = this.getLines(ctx, text, maxWidth);
     
     // Dibujar cada línea de texto
-    const lineHeight = 36; // Según las especificaciones
+    const lineHeight = lineHeightRatio; // Ajustado a la resolución
     const totalTextHeight = lines.length * lineHeight;
     const startY = textY - totalTextHeight / 2;
     
