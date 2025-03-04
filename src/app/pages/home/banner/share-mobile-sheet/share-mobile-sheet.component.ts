@@ -938,32 +938,37 @@ export class ShareMobileSheetComponent {
       switch (platform) {
         case 'instagram':
           try {
-            // Generamos y guardamos la imagen en silencio
             console.log('Iniciando compartir con Instagram...');
             
-            // Desactivar mensajes
-            this.snackBar.dismiss();
+            // Generar nombre único con timestamp
+            const timestamp = Date.now();
+            const uniqueFileName = `soyzen-motivacion-${timestamp}.jpg`;
             
-            // Guardar imagen sin mostrar mensajes
-            await this.saveImageSilently(file);
+            // Guardar imagen con nombre único sin mostrar mensajes
+            await this.saveImageSilently(file, uniqueFileName);
             
-            // Abrir Instagram inmediatamente - método directo
+            // Pequeña pausa para asegurar que se guardó la imagen
+            await new Promise(resolve => setTimeout(resolve, 300));
+            
+            // Método más básico y compatible para abrir Instagram
             const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
             
             if (isIOS) {
-              // Método más directo para iOS
-              window.location.href = 'instagram://camera';
+              // Método básico para iOS (sólo abre Instagram)
+              window.open('instagram://', '_self');
             } else {
-              // Método más directo para Android
-              window.location.href = 'instagram://camera';
+              // Método básico para Android (sólo abre Instagram)
+              window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
             }
             
-            // Cerrar el diálogo inmediatamente
-            this.bottomSheetRef.dismiss();
+            // Cerrar el diálogo después de un breve retraso
+            setTimeout(() => {
+              this.bottomSheetRef.dismiss();
+            }, 500);
           } catch (error) {
             console.error('Error crítico al compartir con Instagram:', error);
-            // Último recurso - simplemente abrir Instagram
-            window.location.href = 'instagram://';
+            // Intento alternativo usando window.open
+            window.open('https://instagram.com', '_blank');
             this.bottomSheetRef.dismiss();
           }
           break;
@@ -1136,19 +1141,27 @@ export class ShareMobileSheetComponent {
     }
   }
   
-  // Método para guardar imagen sin mostrar mensajes
-  private async saveImageSilently(file: File): Promise<void> {
+  // Método para guardar imagen sin mostrar mensajes, con nombre personalizable
+  private async saveImageSilently(file: File, customFileName?: string): Promise<void> {
     try {
+      // Usar nombre personalizado o generar uno con timestamp
+      const fileName = customFileName || `soyzen-motivacion-${Date.now()}.jpg`;
+      
+      // Crear nuevo blob con el nombre personalizado
+      const newFile = new File([file], fileName, { type: file.type });
+      
       // Crear y guardar sin UI
       const link = document.createElement('a');
-      link.href = URL.createObjectURL(file);
-      link.download = 'soyzen-motivacion.jpg';
+      link.href = URL.createObjectURL(newFile);
+      link.download = fileName;
       
-      // Ejecutar el clic sin añadir al DOM
-      link.dispatchEvent(new MouseEvent('click'));
+      // Añadir al DOM brevemente para mayor compatibilidad
+      document.body.appendChild(link);
+      link.click();
       
       // Limpiar
       setTimeout(() => {
+        document.body.removeChild(link);
         URL.revokeObjectURL(link.href);
       }, 100);
       
