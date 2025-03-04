@@ -942,57 +942,39 @@ export class ShareMobileSheetComponent {
             if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
               console.log('Dispositivo móvil detectado, intentando compartir con Instagram');
               
-              // Informar al usuario qué está pasando
-              this.snackBar.open('Preparando para compartir en Instagram...', '', {
-                duration: 2000
+              // Primero guardamos la imagen localmente (paso importante)
+              await this.downloadImage(file, 'Imagen guardada para compartir en Instagram');
+              
+              // Mostrar mensaje claro al usuario sobre cómo proceder
+              this.snackBar.open('Para compartir: Abre Instagram manualmente, crea una publicación y selecciona la imagen guardada', 'Entendido', {
+                duration: 8000,
+                panelClass: ['multiline-snackbar']
               });
               
-              // Primero guardamos la imagen localmente (paso importante)
-              await this.downloadImage(file, 'Imagen guardada para Instagram');
-              
-              // Intento directo a Instagram sin Web Share API primero
-              const isShared = await this.openDirectInstagramShare(file);
-              
-              if (!isShared) {
-                // Si falla el intento directo, intentamos con Web Share API
-                if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-                  console.log('Intentando con Web Share API');
-                  
-                  // Mostrar instrucciones
-                  this.snackBar.open('Selecciona Instagram en el menú que aparecerá', '', {
-                    duration: 3000
-                  });
-                  
-                  setTimeout(async () => {
-                    try {
-                      await navigator.share({
-                        files: [file]
-                      });
-                      console.log('Selector de Web Share API mostrado');
-                      
-                      // No cerramos el bottom sheet inmediatamente para 
-                      // dar tiempo a que el usuario complete el proceso
-                      setTimeout(() => {
-                        this.bottomSheetRef.dismiss();
-                      }, 1000);
-                      
-                    } catch (shareError: any) {
-                      console.error('Error con Web Share API:', shareError);
-                      
-                      // Si todo falla, intentamos abrir Instagram directamente
-                      this.forcedInstagramOpen(file);
-                    }
-                  }, 500);
+              // Esperar brevemente y luego intentar abrir Instagram de manera confiable
+              setTimeout(() => {
+                const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+                
+                if (isIOS) {
+                  // En iOS intentamos la URL básica que es menos propensa a errores
+                  window.location.href = 'instagram://';
                 } else {
-                  this.forcedInstagramOpen(file);
+                  // En Android usamos un intent genérico
+                  window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
                 }
-              }
+                
+                // Cerrar el bottom sheet después de un breve retraso
+                setTimeout(() => {
+                  this.bottomSheetRef.dismiss();
+                }, 1500);
+              }, 2000);
             } else {
-              // Desktop - instrucciones más claras
-              this.snackBar.open('En computadoras debes guardar la imagen y subirla manualmente a Instagram', 'Entendido', {
+              // En desktop mostramos instrucciones específicas
+              this.downloadImage(file, 'Imagen guardada para Instagram');
+              this.snackBar.open('Imagen guardada. Para compartir en Instagram, súbela manualmente desde tu cuenta', 'Entendido', {
                 duration: 5000
               });
-              this.downloadImage(file, 'Imagen lista para Instagram');
+              this.bottomSheetRef.dismiss();
             }
           } catch (error) {
             console.error('Error al compartir con Instagram:', error);
