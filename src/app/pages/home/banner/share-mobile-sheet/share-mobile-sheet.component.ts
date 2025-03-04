@@ -938,53 +938,33 @@ export class ShareMobileSheetComponent {
       switch (platform) {
         case 'instagram':
           try {
-            // En dispositivos móviles, intentamos abrir Instagram directamente
-            if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
-              console.log('Dispositivo móvil detectado, intentando compartir con Instagram');
-              
-              // Primero guardamos la imagen localmente (paso importante)
-              await this.downloadImage(file, 'Imagen guardada');
-              
-              // Mostrar mensaje corto (no instrucciones largas)
-              this.snackBar.open('Abriendo Instagram...', '', {
-                duration: 2000
-              });
-              
-              // Intentar abrir Instagram en modo cámara/galería
-              setTimeout(() => {
-                const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-                
-                if (isIOS) {
-                  // En iOS intentamos primero el modo cámara/galería
-                  window.location.href = 'instagram://library';
-                  
-                  // Si no funciona, intentamos abrir Instagram normalmente
-                  setTimeout(() => {
-                    window.location.href = 'instagram://camera';
-                  }, 300);
-                } else {
-                  // En Android intentamos abrir directamente en modo cámara
-                  window.location.href = 'intent://instagram.com/_n/mainfeed/#Intent;package=com.instagram.android;scheme=https;end';
-                  
-                  // Método alternativo si el anterior falla
-                  setTimeout(() => {
-                    window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
-                  }, 300);
-                }
-                
-                // Cerrar el bottom sheet después de un breve retraso
-                setTimeout(() => {
-                  this.bottomSheetRef.dismiss();
-                }, 1000);
-              }, 500);
+            // Generamos y guardamos la imagen en silencio
+            console.log('Iniciando compartir con Instagram...');
+            
+            // Desactivar mensajes
+            this.snackBar.dismiss();
+            
+            // Guardar imagen sin mostrar mensajes
+            await this.saveImageSilently(file);
+            
+            // Abrir Instagram inmediatamente - método directo
+            const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+            
+            if (isIOS) {
+              // Método más directo para iOS
+              window.location.href = 'instagram://camera';
             } else {
-              // En desktop simplemente descargamos la imagen
-              this.downloadImage(file, 'Imagen guardada para Instagram');
-              this.bottomSheetRef.dismiss();
+              // Método más directo para Android
+              window.location.href = 'instagram://camera';
             }
+            
+            // Cerrar el diálogo inmediatamente
+            this.bottomSheetRef.dismiss();
           } catch (error) {
-            console.error('Error al compartir con Instagram:', error);
-            this.handleSharingError(file, 'Instagram');
+            console.error('Error crítico al compartir con Instagram:', error);
+            // Último recurso - simplemente abrir Instagram
+            window.location.href = 'instagram://';
+            this.bottomSheetRef.dismiss();
           }
           break;
         case 'whatsapp':
@@ -1156,125 +1136,27 @@ export class ShareMobileSheetComponent {
     }
   }
   
-  // Método para intentar abrir Instagram directamente
-  private async openDirectInstagramShare(file: File): Promise<boolean> {
-    console.log('Intentando abrir Instagram directamente');
-    
-    return new Promise((resolve) => {
-      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-      const isAndroid = /Android/i.test(navigator.userAgent);
-      let success = false;
+  // Método para guardar imagen sin mostrar mensajes
+  private async saveImageSilently(file: File): Promise<void> {
+    try {
+      // Crear y guardar sin UI
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(file);
+      link.download = 'soyzen-motivacion.jpg';
       
-      try {
-        if (isIOS) {
-          // En iOS intentamos múltiples esquemas de URL de Instagram
-          const schemes = [
-            'instagram://library',
-            'instagram://camera',
-            'instagram://share'
-          ];
-          
-          // Usar un iframe oculto para abrir el esquema sin cambiar la página actual
-          const iframe = document.createElement('iframe');
-          iframe.style.display = 'none';
-          document.body.appendChild(iframe);
-          
-          // Intentar cada esquema
-          for (const scheme of schemes) {
-            try {
-              iframe.src = scheme;
-              success = true;
-              console.log(`Intentando abrir Instagram con: ${scheme}`);
-              
-              window.location.href = scheme;
-              break;
-            } catch (e) {
-              console.log(`Error con esquema ${scheme}:`, e);
-            }
-          }
-          
-          // Limpiar iframe
-          setTimeout(() => {
-            document.body.removeChild(iframe);
-          }, 2000);
-          
-        } else if (isAndroid) {
-          // En Android usamos un intent explícito
-          const intent = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
-          window.location.href = intent;
-          success = true;
-          
-          // También intentamos el método directo
-          setTimeout(() => {
-            window.location.href = 'instagram://camera';
-          }, 500);
-        }
-        
-        // Si detectamos que la app se abrió, consideramos éxito
-        const startTime = Date.now();
-        
-        // Detectar si la página pierde el foco (señal de que otra app se abrió)
-        const blurHandler = () => {
-          success = true;
-          window.removeEventListener('blur', blurHandler);
-          clearTimeout(timeoutId);
-          
-          // Dar tiempo para que el usuario complete la acción
-          setTimeout(() => {
-            this.bottomSheetRef.dismiss();
-            resolve(true);
-          }, 1000);
-        };
-        
-        window.addEventListener('blur', blurHandler);
-        
-        // Establecer un timeout para resolver si no detectamos apertura
-        const timeoutId = setTimeout(() => {
-          window.removeEventListener('blur', blurHandler);
-          resolve(success);
-        }, 2000);
-        
-      } catch (error) {
-        console.error('Error al intentar abrir Instagram directamente:', error);
-        resolve(false);
-      }
-    });
-  }
-
-  // Método para forzar apertura de Instagram con instrucciones claras
-  private forcedInstagramOpen(file: File) {
-    console.log('Forzando apertura de Instagram con instrucciones específicas');
-    
-    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
-    const isAndroid = /Android/i.test(navigator.userAgent);
-    
-    // Mostrar instrucciones detalladas
-    const message = 'Sigue estos pasos:\n' +
-                   '1. La imagen ya se ha guardado en tu dispositivo\n' +
-                   '2. Ahora abriremos Instagram\n' +
-                   '3. Toca en "+" para crear una publicación\n' + 
-                   '4. Selecciona la imagen que acabas de guardar';
-    
-    this.snackBar.open(message, 'Entendido', {
-      duration: 10000,
-      panelClass: ['multiline-snackbar']
-    });
-    
-    // Esperar a que el usuario lea las instrucciones
-    setTimeout(() => {
-      if (isIOS) {
-        window.location.href = 'instagram://';
-      } else if (isAndroid) {
-        window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
-      } else {
-        window.open('https://www.instagram.com', '_blank');
-      }
+      // Ejecutar el clic sin añadir al DOM
+      link.dispatchEvent(new MouseEvent('click'));
       
-      // Cerrar el bottom sheet después de intentar abrir Instagram
+      // Limpiar
       setTimeout(() => {
-        this.bottomSheetRef.dismiss();
-      }, 1500);
-    }, 3000);
+        URL.revokeObjectURL(link.href);
+      }, 100);
+      
+      return Promise.resolve();
+    } catch (error) {
+      console.error('Error silencioso al guardar imagen:', error);
+      return Promise.resolve(); // Continuamos a pesar del error
+    }
   }
 
   // Método para compartir genéricamente con cualquier plataforma
