@@ -739,9 +739,9 @@ export class ShareMobileSheetComponent {
         await this.preloadLogo();
       }
       
-      // Calcular dimensiones y posición del logo
-      const logoWidth = 160 * sizeRatio;
-      const logoHeight = 50 * sizeRatio;
+      // Calcular dimensiones y posición del logo - Ajustar proporciones
+      const logoWidth = 200 * sizeRatio; // Aumentar el ancho
+      const logoHeight = 40 * sizeRatio; // Reducir la altura para mantener proporciones correctas
       const xPosition = (canvasWidth - logoWidth) / 2;
       
       // Dibujar el logo sin fondo ni subrayado
@@ -752,7 +752,15 @@ export class ShareMobileSheetComponent {
         
         if (isLogoSafe) {
           // IMPORTANTE: Dibujar SOLO el logo, sin fondo ni subrayado
-          ctx.drawImage(this.logoImage, xPosition, yPosition - (30 * sizeRatio), logoWidth, logoHeight);
+            // Aplicar técnica de anti-aliasing para mejorar calidad
+            ctx.save();
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+            
+            // Dibujar el logo con dimensiones ajustadas
+            ctx.drawImage(this.logoImage, xPosition, yPosition - (20 * sizeRatio), logoWidth, logoHeight);
+            
+            ctx.restore();
           console.log('Logo dibujado exitosamente en el canvas sin fondo ni subrayado');
         } else {
           console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
@@ -772,50 +780,37 @@ export class ShareMobileSheetComponent {
     }
   }
   
-  // Método para dibujar manualmente un SVG del logo como respaldo
-  private drawSvgLogoManually(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, height: number): void {
-    console.log('Dibujando SVG del logo manualmente como respaldo');
-    
-    // Guardar estado actual del contexto
-    ctx.save();
-    
-    // Dibujar el texto "SoyZen" en color blanco sin fondo
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 32px Helvetica, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('SoyZen', x + width/2, y + height/2);
-    
-    // Restaurar el estado del contexto
-    ctx.restore();
-    
-    console.log('Logo SVG dibujado manualmente como respaldo');
-  }
-  
   // Método de respaldo para dibujar el logo como texto
   private drawTextLogo(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): void {
     console.log('Dibujando logo como texto (último recurso)');
     
+    // Guardar el contexto actual
+    ctx.save();
+    
+    // Ajustar el tamaño proporcionalmente a la resolución
+    const sizeRatio = canvasWidth / 398;
+    
     // Dibujar el texto "SoyZen" con estilo mejorado
-    ctx.font = 'bold 36px Helvetica, Arial, sans-serif';
+    ctx.font = `bold ${36 * sizeRatio}px Helvetica, Arial, sans-serif`;
     ctx.fillStyle = 'white';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     
+    // Aplicar técnicas para mejorar la calidad del texto
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    
     // Añadir sombra al texto para mejorar legibilidad
     ctx.shadowColor = 'rgba(0, 0, 0, 0.5)';
-    ctx.shadowBlur = 5;
-    ctx.shadowOffsetX = 2;
-    ctx.shadowOffsetY = 2;
+    ctx.shadowBlur = 5 * sizeRatio;
+    ctx.shadowOffsetX = 2 * sizeRatio;
+    ctx.shadowOffsetY = 2 * sizeRatio;
     
     // Dibujar el texto
     ctx.fillText('SoyZen', canvasWidth / 2, yPosition);
     
-    // Quitar sombra
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetX = 0;
-    ctx.shadowOffsetY = 0;
+    // Restaurar el contexto
+    ctx.restore();
     
     console.log('Logo dibujado como texto exitosamente');
   }
