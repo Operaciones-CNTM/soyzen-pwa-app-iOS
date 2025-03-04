@@ -1171,17 +1171,148 @@ export class ShareMobileSheetComponent {
     reader.onloadend = () => {
       const dataUrl = reader.result as string;
       
-      // Intentar abrir Instagram
-      const instagramUrl = `instagram://library?AssetPath=${encodeURIComponent(dataUrl)}`;
-      window.location.href = instagramUrl;
-      
-      // Cerrar el bottom sheet después de un breve retraso
-      setTimeout(() => {
-        this.bottomSheetRef.dismiss();
-      }, 1000);
+      // Guardar la imagen en el dispositivo primero (esto ayuda en iOS)
+      this.downloadImage(file, 'Imagen lista para Instagram').then(() => {
+        // Intentamos múltiples métodos para abrir Instagram
+        this.openInstagramWithMultipleOptions(dataUrl);
+      });
     };
   }
-  
+
+  // Método para intentar múltiples opciones de apertura de Instagram
+  private openInstagramWithMultipleOptions(dataUrl: string) {
+    const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+    const isAndroid = /Android/i.test(navigator.userAgent);
+    
+    console.log(`Detectado: ${isIOS ? 'iOS' : isAndroid ? 'Android' : 'Otro dispositivo'}`);
+    
+    // Guardar información para métodos de apertura
+    const intentFailed = { value: false };
+    
+    // 1. Intento con URL Scheme específico de la plataforma
+    setTimeout(() => {
+      if (isIOS) {
+        // iOS tiene más posibilidades de éxito con estos métodos
+        this.tryOpenInstagramIOS(intentFailed);
+      } else if (isAndroid) {
+        // Android tiene mejores resultados con Intents
+        this.tryOpenInstagramAndroid(intentFailed);
+      } else {
+        // En otros dispositivos o desktop abrimos Instagram web
+        window.open('https://www.instagram.com', '_blank');
+        this.bottomSheetRef.dismiss();
+      }
+    }, 300);
+  }
+
+  // Método específico para iOS
+  private tryOpenInstagramIOS(intentFailed: {value: boolean}) {
+    console.log('Intentando abrir Instagram en iOS');
+    
+    // Array de métodos para intentar en iOS
+    const iosSchemes = [
+      'instagram://library?OpenInEditor=1', // Abrir biblioteca
+      'instagram://camera',                 // Abrir cámara 
+      'instagram://app',                    // Abrir app
+      'instagram://'                        // URL general
+    ];
+    
+    // Intentamos cada esquema con un pequeño retraso entre ellos
+    let attemptCount = 0;
+    
+    const tryNextScheme = () => {
+      if (attemptCount < iosSchemes.length && !intentFailed.value) {
+        const scheme = iosSchemes[attemptCount];
+        const iframe = document.createElement('iframe');
+        iframe.style.display = 'none';
+        iframe.src = scheme;
+        
+        document.body.appendChild(iframe);
+        
+        // Limpiar después de intentar
+        setTimeout(() => {
+          document.body.removeChild(iframe);
+          attemptCount++;
+          tryNextScheme();
+        }, 300);
+      } else {
+        // Si todos fallan, abrimos Instagram web
+        if (!intentFailed.value) {
+          window.open('https://www.instagram.com', '_blank');
+          this.showHelperInstructions('Instagram');
+        }
+        this.bottomSheetRef.dismiss();
+      }
+    };
+    
+    // Comenzar a intentar los esquemas
+    tryNextScheme();
+    
+    // También intentamos el método tradicional
+    window.location.href = 'instagram://library';
+  }
+
+  // Método específico para Android
+  private tryOpenInstagramAndroid(intentFailed: {value: boolean}) {
+    console.log('Intentando abrir Instagram en Android');
+    
+    // Intent URI para Android
+    const intentUri = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
+    
+    // Crear un elemento <a> para simular clic
+    const link = document.createElement('a');
+    link.href = intentUri;
+    link.style.display = 'none';
+    
+    // Detectar si la apertura funciona o no
+    const startTime = Date.now();
+    const timeout = setTimeout(() => {
+      // Si pasamos más de 2 segundos aquí, asumimos que el intent falló
+      if (Date.now() - startTime > 2000) {
+        intentFailed.value = true;
+        
+        // Intento alternativo: usar Play Store para instalar Instagram
+        this.snackBar.open('¿Instagram no instalado? Abriendo Play Store...', 'OK', {
+          duration: 3000
+        });
+        
+        window.location.href = 'market://details?id=com.instagram.android';
+      }
+    }, 2000);
+    
+    // Escuchar eventos para detectar si cambiamos de aplicación
+    window.addEventListener('blur', () => {
+      clearTimeout(timeout);
+      intentFailed.value = true; // Marcamos como exitoso
+    }, { once: true });
+    
+    // Ejecutar el intent
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    
+    // También intentamos el método alternativo
+    setTimeout(() => {
+      if (!intentFailed.value) {
+        window.location.href = intentUri;
+      }
+    }, 500);
+  }
+
+  // Método para mostrar instrucciones útiles al usuario
+  private showHelperInstructions(platform: string) {
+    const message = `Instrucciones para compartir en ${platform}:
+    1. Guarda la imagen (ya descargada)
+    2. Abre ${platform} manualmente
+    3. Crea una nueva publicación/historia
+    4. Selecciona la imagen guardada`;
+    
+    this.snackBar.open(message, 'Entendido', {
+      duration: 10000,
+      panelClass: ['instructions-snackbar']
+    });
+  }
+
   // Método para compartir genéricamente con cualquier plataforma
   private genericShare(file: File, shareText: string, platform: string) {
     try {
