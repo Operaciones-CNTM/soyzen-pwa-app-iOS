@@ -943,37 +943,43 @@ export class ShareMobileSheetComponent {
               console.log('Dispositivo móvil detectado, intentando compartir con Instagram');
               
               // Primero guardamos la imagen localmente (paso importante)
-              await this.downloadImage(file, 'Imagen guardada para compartir en Instagram');
+              await this.downloadImage(file, 'Imagen guardada');
               
-              // Mostrar mensaje claro al usuario sobre cómo proceder
-              this.snackBar.open('Para compartir: Abre Instagram manualmente, crea una publicación y selecciona la imagen guardada', 'Entendido', {
-                duration: 8000,
-                panelClass: ['multiline-snackbar']
+              // Mostrar mensaje corto (no instrucciones largas)
+              this.snackBar.open('Abriendo Instagram...', '', {
+                duration: 2000
               });
               
-              // Esperar brevemente y luego intentar abrir Instagram de manera confiable
+              // Intentar abrir Instagram en modo cámara/galería
               setTimeout(() => {
                 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
                 
                 if (isIOS) {
-                  // En iOS intentamos la URL básica que es menos propensa a errores
-                  window.location.href = 'instagram://';
+                  // En iOS intentamos primero el modo cámara/galería
+                  window.location.href = 'instagram://library';
+                  
+                  // Si no funciona, intentamos abrir Instagram normalmente
+                  setTimeout(() => {
+                    window.location.href = 'instagram://camera';
+                  }, 300);
                 } else {
-                  // En Android usamos un intent genérico
-                  window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
+                  // En Android intentamos abrir directamente en modo cámara
+                  window.location.href = 'intent://instagram.com/_n/mainfeed/#Intent;package=com.instagram.android;scheme=https;end';
+                  
+                  // Método alternativo si el anterior falla
+                  setTimeout(() => {
+                    window.location.href = 'intent://instagram.com/#Intent;package=com.instagram.android;scheme=https;end';
+                  }, 300);
                 }
                 
                 // Cerrar el bottom sheet después de un breve retraso
                 setTimeout(() => {
                   this.bottomSheetRef.dismiss();
-                }, 1500);
-              }, 2000);
+                }, 1000);
+              }, 500);
             } else {
-              // En desktop mostramos instrucciones específicas
+              // En desktop simplemente descargamos la imagen
               this.downloadImage(file, 'Imagen guardada para Instagram');
-              this.snackBar.open('Imagen guardada. Para compartir en Instagram, súbela manualmente desde tu cuenta', 'Entendido', {
-                duration: 5000
-              });
               this.bottomSheetRef.dismiss();
             }
           } catch (error) {
