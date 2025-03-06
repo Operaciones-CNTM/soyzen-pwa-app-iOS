@@ -137,23 +137,13 @@ export class ImageGeneratorService {
 
       console.log('Generando imagen con datos:', data);
       
-      // Verificar si la imagen de fondo es externa
-      const isExternalImage = data.backgroundImage && 
-                             data.backgroundImage.startsWith('http') && 
-                             !data.backgroundImage.includes(window.location.hostname);
-      
-      // Si es una imagen externa, intentar convertirla a data URI primero
-      if (isExternalImage) {
-        try {
-          console.log('Intentando convertir imagen externa a data URI...');
-          const dataUri = await this.convertExternalImageToDataUri(data.backgroundImage);
-          if (dataUri) {
-            console.log('Imagen externa convertida a data URI correctamente');
-            data = { ...data, backgroundImage: dataUri };
-          }
-        } catch (error) {
-          console.warn('No se pudo convertir la imagen externa a data URI:', error);
-        }
+      // Si tenemos una imagen de fondo externa, usamos el método de respaldo directamente
+      // que maneja mejor las imágenes externas
+      if (data.backgroundImage && 
+          data.backgroundImage.startsWith('http') && 
+          !data.backgroundImage.includes(window.location.hostname)) {
+        console.log('Detectada imagen externa, usando método de respaldo directo');
+        return this.generateFallbackImage(data);
       }
 
       // Crear el contenedor para la imagen
@@ -235,50 +225,126 @@ export class ImageGeneratorService {
    * @returns Promise con la data URI de la imagen
    */
   private async convertExternalImageToDataUri(url: string): Promise<string> {
-    return new Promise((resolve, reject) => {
-      // Crear un canvas temporal
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+    try {
+      // Primero intentar con un proxy CORS
+      const imageUrl = await this.getImageUrlThroughProxy(url);
       
-      if (!ctx) {
-        reject(new Error('No se pudo obtener el contexto del canvas'));
-        return;
-      }
-      
-      // Cargar la imagen
-      const img = new Image();
-      img.crossOrigin = 'anonymous'; // Importante para CORS
-      
-      img.onload = () => {
-        // Establecer el tamaño del canvas
-        canvas.width = img.width;
-        canvas.height = img.height;
+      return new Promise((resolve, reject) => {
+        // Crear un canvas temporal
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
         
-        // Dibujar la imagen en el canvas
-        ctx.drawImage(img, 0, 0);
-        
-        // Convertir el canvas a data URI
-        try {
-          const dataUri = canvas.toDataURL('image/jpeg', 0.95);
-          resolve(dataUri);
-        } catch (error) {
-          console.error('Error al convertir canvas a data URI:', error);
-          reject(error);
+        if (!ctx) {
+          reject(new Error('No se pudo obtener el contexto del canvas'));
+          return;
         }
-      };
+        
+        // Cargar la imagen
+        const img = new Image();
+        img.crossOrigin = 'anonymous'; // Importante para CORS
+        
+        img.onload = () => {
+          // Establecer el tamaño del canvas
+          canvas.width = img.width;
+          canvas.height = img.height;
+          
+          // Dibujar la imagen en el canvas
+          ctx.drawImage(img, 0, 0);
+          
+          // Convertir el canvas a data URI
+          try {
+            const dataUri = canvas.toDataURL('image/jpeg', 0.95);
+            resolve(dataUri);
+          } catch (error) {
+            console.error('Error al convertir canvas a data URI:', error);
+            reject(error);
+          }
+        };
+        
+        img.onerror = (error) => {
+          console.error('Error al cargar la imagen para convertir a data URI:', error);
+          reject(error);
+        };
+        
+        // Añadir un parámetro de tiempo para evitar caché
+        const cacheBuster = `?t=${new Date().getTime()}`;
+        img.src = imageUrl.includes('?') ? imageUrl : imageUrl + cacheBuster;
+        
+        // Establecer un tiempo máximo de espera
+        setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
+      });
+    } catch (error) {
+      console.error('Error al convertir imagen a data URI:', error);
+      throw error;
+    }
+  }
+  
+  /**
+   * Obtiene la URL de una imagen a través de un proxy para evitar problemas de CORS
+   * @param url URL original de la imagen
+   * @returns URL modificada a través de un proxy
+   */
+  private async getImageUrlThroughProxy(url: string): Promise<string> {
+    // Intentar diferentes proxies en orden de preferencia
+    
+    // 1. Técnica: Usar un proxy CORS confiable
+    const corsProxies = [
+      'https://corsproxy.io/?url=',
+      'https://api.codetabs.com/v1/proxy?quest=',
+      'https://cors-anywhere.herokuapp.com/'
+    ];
+    
+    // Intentar con el proxy interno de la aplicación si existe
+    try {
+      const response = await this.http.get('/api/proxy-image?url=' + encodeURIComponent(url), {
+        responseType: 'blob'
+      }).toPromise();
       
-      img.onerror = (error) => {
-        console.error('Error al cargar la imagen para convertir a data URI:', error);
-        reject(error);
-      };
+      if (response) {
+        return URL.createObjectURL(response);
+      }
+    } catch (error) {
+      console.warn('No se pudo usar el proxy interno:', error);
+    }
+    
+    // Intentar con proxies públicos
+    for (const proxy of corsProxies) {
+      try {
+        // Verificar si el proxy funciona
+        const response = await fetch(proxy + url, {
+          method: 'HEAD',
+          mode: 'cors'
+        });
+        
+        if (response.ok) {
+          console.log('Usando proxy CORS:', proxy);
+          return proxy + url;
+        }
+      } catch (error) {
+        console.warn(`Proxy ${proxy} no disponible:`, error);
+      }
+    }
+    
+    // Si ningún proxy funciona, intentar con una técnica de URL de datos
+    try {
+      // Cargar la imagen directamente con no-cors
+      const response = await fetch(url, {
+        mode: 'no-cors',
+        cache: 'no-cache'
+      });
       
-      // Añadir un parámetro de tiempo para evitar caché
-      const cacheBuster = `?t=${new Date().getTime()}`;
-      img.src = url.includes('?') ? url : url + cacheBuster;
-      
-      // Establecer un tiempo máximo de espera
-      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
-    });
+      // Esto no funciona para extraer datos debido a CORS, pero vale la pena intentarlo
+      if (response) {
+        console.log('Usando no-cors para la imagen');
+        return url;
+      }
+    } catch (error) {
+      console.warn('No se pudo usar no-cors:', error);
+    }
+    
+    // 3. Como último recurso, devolver la URL original y manejar el error arriba
+    console.warn('No se pudo obtener la imagen a través de un proxy, devolviendo URL original');
+    return url;
   }
 
   /**
@@ -495,17 +561,22 @@ export class ImageGeneratorService {
         try {
           console.log('Intentando cargar imagen de fondo en el método de respaldo');
           
-          // Intentar convertir a data URI primero si es una URL externa
+          // Si la URL contiene soyzen.com, usamos un proxy especial
           let backgroundUrl = data.backgroundImage;
-          if (backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname)) {
+          if (backgroundUrl.includes('soyzen.com')) {
+            console.log('Detectada imagen de soyzen.com, usando proxy específico');
+            
+            // Para imágenes de soyzen.com, usamos un proxy específico con credenciales
             try {
-              backgroundUrl = await this.convertExternalImageToDataUri(backgroundUrl);
+              // Usar corsproxy.io que es muy confiable para esto
+              backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
+              console.log('URL con proxy:', backgroundUrl);
             } catch (error) {
-              console.warn('No se pudo convertir la imagen de fondo a data URI:', error);
+              console.warn('Error al usar proxy para soyzen.com:', error);
             }
           }
           
-          // Cargar la imagen
+          // Cargar la imagen con CORS
           const backgroundImg = await this.loadImageWithCORS(backgroundUrl);
           
           // Dibujar la imagen de fondo
@@ -514,6 +585,24 @@ export class ImageGeneratorService {
           console.log('Imagen de fondo cargada correctamente en el método de respaldo');
         } catch (error) {
           console.error('Error al cargar la imagen de fondo en el método de respaldo:', error);
+          
+          // Segundo intento: Usar un blob URL
+          if (data.backgroundImage.startsWith('http')) {
+            try {
+              console.log('Intentando segundo método para cargar la imagen...');
+              
+              // Obtener la imagen a través de XMLHttpRequest con credenciales
+              const blobUrl = await this.getBlobUrlWithCredentials(data.backgroundImage);
+              const img = await this.loadImageWithCORS(blobUrl);
+              
+              // Dibujar la imagen
+              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              backgroundLoaded = true;
+              console.log('Imagen cargada correctamente con método alternativo');
+            } catch (secondError) {
+              console.error('Error en segundo intento de carga:', secondError);
+            }
+          }
         }
       }
       
@@ -584,10 +673,86 @@ export class ImageGeneratorService {
       return canvas.toDataURL('image/jpeg', 0.95);
     } catch (error) {
       console.error('Error al generar la imagen de respaldo:', error);
-      throw error;
+      
+      // Como último recurso, crear una imagen totalmente sin fondo
+      return this.createEmergencyImage(data);
     }
   }
   
+  /**
+   * Obtiene una URL blob para una imagen usando XMLHttpRequest con credenciales
+   * @param url URL de la imagen
+   * @returns Promise con la URL blob
+   */
+  private getBlobUrlWithCredentials(url: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.responseType = 'blob';
+      xhr.withCredentials = true;
+      
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          const blob = xhr.response;
+          const blobUrl = URL.createObjectURL(blob);
+          resolve(blobUrl);
+        } else {
+          reject(new Error(`Error al cargar la imagen: ${xhr.status}`));
+        }
+      };
+      
+      xhr.onerror = () => {
+        reject(new Error('Error de red al cargar la imagen'));
+      };
+      
+      xhr.open('GET', url, true);
+      xhr.send();
+      
+      // Establecer un tiempo máximo de espera
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
+    });
+  }
+  
+  /**
+   * Crea una imagen de emergencia sin fondo
+   * @param data Datos para generar la imagen
+   * @returns Data URI de la imagen
+   */
+  private createEmergencyImage(data: ImageData): string {
+    console.log('Creando imagen de emergencia sin fondo');
+    
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    
+    if (!ctx) {
+      throw new Error('No se pudo obtener el contexto del canvas');
+    }
+    
+    // Fondo sólido
+    ctx.fillStyle = '#1a2a5a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    // Texto del logo
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 64px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
+    
+    // Cita
+    ctx.font = 'italic 48px Arial, sans-serif';
+    const lines = this.getLines(ctx, `"${data.quote}"`, canvas.width - 200);
+    const lineHeight = 60;
+    let y = canvas.height * 0.6;
+    
+    for (let i = 0; i < lines.length; i++) {
+      ctx.fillText(lines[i], canvas.width / 2, y + (i * lineHeight));
+    }
+    
+    return canvas.toDataURL('image/jpeg', 0.95);
+  }
+
   /**
    * Carga una imagen con soporte para CORS
    * @param url URL de la imagen
