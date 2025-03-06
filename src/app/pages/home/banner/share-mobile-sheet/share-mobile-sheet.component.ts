@@ -8,6 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 // Creamos un archivo de declaración para dom-to-image
 import domtoimage from 'dom-to-image';
+import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -27,7 +28,8 @@ export class ShareMobileSheetComponent {
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
     private http: HttpClient,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private imageGenerator: ImageGeneratorService
   ) {
     console.log('Inicializando ShareMobileSheetComponent con datos:', data);
     
@@ -1336,217 +1338,35 @@ export class ShareMobileSheetComponent {
     }
   }
 
+  /**
+   * Crea y descarga una imagen para Instagram
+   */
   async createAndDownloadForInstagram() {
     console.log('Datos para Instagram:', this.data);
     
     try {
-      // Mostrar indicador de carga
-      this.snackBar.open('Preparando imagen...', '', {
-        duration: 2000
-      });
-      
-      // Primero, inyectar un estilo que redefina la fuente Helvetica Neue para evitar la carga externa
-      const styleOverride = document.createElement('style');
-      styleOverride.id = 'soyzen-font-override';
-      styleOverride.textContent = `
-        @font-face {
-          font-family: 'Helvetica Neue';
-          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
-          font-weight: normal;
-          font-style: normal;
-          font-display: swap;
-        }
-        @font-face {
-          font-family: 'Helvetica Neue';
-          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
-          font-weight: bold;
-          font-style: normal;
-          font-display: swap;
-        }
-        @font-face {
-          font-family: 'Helvetica Neue';
-          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
-          font-weight: normal;
-          font-style: italic;
-          font-display: swap;
-        }
-      `;
-      document.head.appendChild(styleOverride);
-      
-      // Crear un elemento HTML con el diseño deseado
-      const node = document.createElement('div');
-      node.style.position = 'fixed';
-      node.style.top = '-9999px';
-      node.style.left = '-9999px';
-      node.style.width = '1080px';
-      node.style.height = '1350px';
-      node.style.background = 'linear-gradient(180deg, #1a2a5a 0%, #0a1a3a 100%)';
-      
-      // Añadir el contenido HTML
-      node.innerHTML = `
-        <div style="
-          width: 100%;
-          height: 100%;
-          padding: 40px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
-          font-family: 'Helvetica Neue', Arial, sans-serif;
-        ">
-          <div style="
-            color: white;
-            font-size: 64px;
-            font-weight: bold;
-            margin-bottom: 48px;
-          ">SOY ZEN</div>
-          <div style="
-            color: white;
-            font-size: 48px;
-            font-style: italic;
-            text-align: center;
-            max-width: 80%;
-          ">"${this.data.quote}"</div>
-        </div>
-      `;
-      
-      // Añadir al DOM para renderizar
-      document.body.appendChild(node);
-      
-      // Esperar a que las fuentes se carguen
-      await new Promise(resolve => setTimeout(resolve, 500));
-      
-      // Importar html-to-image dinámicamente
-      const htmlToImage = await import('html-to-image');
-      
-      // Usar html-to-image para convertir a imagen
-      const dataUrl = await htmlToImage.toJpeg(node, { 
-        quality: 0.95,
-        width: 1080,
-        height: 1350,
-        backgroundColor: '#1a2a5a',
-        skipFonts: false,
-        fontEmbedCSS: styleOverride.textContent
-      });
-      
-      // Eliminar el nodo temporal y el estilo de override
-      document.body.removeChild(node);
-      const overrideStyle = document.getElementById('soyzen-font-override');
-      if (overrideStyle) {
-        document.head.removeChild(overrideStyle);
+      // Verificar que tenemos los datos necesarios
+      if (!this.data || !this.data.quote) {
+        throw new Error('No hay datos suficientes para generar la imagen');
       }
       
-      // Crear un enlace de descarga
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = 'soyzen-instagram.jpg';
+      // Generar la imagen usando el servicio
+      const imageData: ImageData = {
+        quote: this.data.quote,
+        backgroundImage: this.data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
+      };
       
-      // Añadir al DOM, hacer clic y eliminar
-      document.body.appendChild(link);
-      link.click();
+      console.log('Enviando datos al servicio:', imageData);
       
-      // Limpiar después de la descarga
-      setTimeout(() => {
-        document.body.removeChild(link);
-      }, 100);
+      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
-      // Mostrar mensaje de éxito
-      this.snackBar.open('Imagen lista para Instagram', 'OK', {
-        duration: 3000
-      });
+      // Descargar la imagen
+      this.imageGenerator.downloadImage(dataUrl, 'soyzen-instagram.jpg');
       
       // Cerrar el bottom sheet
       this.bottomSheetRef.dismiss();
-      
     } catch (error) {
       console.error('Error al crear imagen para Instagram:', error);
-      
-      // Si falla, intentar con un enfoque más simple
-      this.createSimpleFallbackImage();
-    }
-  }
-  
-  // Método de respaldo si html-to-image falla
-  private createSimpleFallbackImage() {
-    try {
-      // Crear un canvas para dibujar manualmente
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-      
-      if (!ctx) {
-        throw new Error('No se pudo obtener el contexto del canvas');
-      }
-      
-      // Dibujar un fondo de color sólido
-      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      gradient.addColorStop(0, '#1a2a5a');
-      gradient.addColorStop(1, '#0a1a3a');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      // Dibujar el gradiente de superposición
-      const overlayGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-      overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
-      overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
-      ctx.fillStyle = overlayGradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      
-      // Dibujar el logo como texto
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'bold 32px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
-      
-      // Dibujar el texto de la cita
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'italic 28px Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      
-      // Dividir el texto en líneas para que quepa bien
-      const maxWidth = canvas.width - 100;
-      const lines = this.getLines(ctx, `"${this.data.quote}"`, maxWidth);
-      const lineHeight = 36;
-      const totalTextHeight = lines.length * lineHeight;
-      let textY = canvas.height * 0.6;
-      
-      // Centrar verticalmente el bloque de texto
-      textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
-      
-      // Dibujar cada línea
-      for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], canvas.width / 2, textY + (i * lineHeight));
-      }
-      
-      // Intentar usar toDataURL
-      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
-      
-      // Crear un enlace de descarga
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = 'soyzen-instagram.jpg';
-      
-      // Añadir al DOM, hacer clic y eliminar
-      document.body.appendChild(link);
-      link.click();
-      
-      // Limpiar después de la descarga
-      setTimeout(() => {
-        document.body.removeChild(link);
-      }, 100);
-      
-      // Mostrar mensaje de éxito
-      this.snackBar.open('Imagen lista para Instagram (modo alternativo)', 'OK', {
-        duration: 3000
-      });
-      
-      // Cerrar el bottom sheet
-      this.bottomSheetRef.dismiss();
-    } catch (error) {
-      console.error('Error en método de respaldo:', error);
       this.snackBar.open('No se pudo crear la imagen para Instagram', 'OK', {
         duration: 3000
       });
