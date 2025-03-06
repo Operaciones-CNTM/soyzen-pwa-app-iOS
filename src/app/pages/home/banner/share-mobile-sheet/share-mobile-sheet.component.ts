@@ -1339,57 +1339,95 @@ export class ShareMobileSheetComponent {
     console.log('Datos para Instagram:', this.data);
     
     try {
+      // Importar html2canvas
+      const html2canvasModule = await import('html2canvas');
+      const html2canvas = html2canvasModule.default;
+      
+      // Crear un elemento HTML temporal para renderizar la imagen
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'preview-image-container';
+      
       // Obtener la URL de la imagen de fondo y la cita
       const backgroundImage = this.data.backgroundImage;
       const quote = this.data.quote;
       
-      // Mostrar indicador de carga
-      this.snackBar.open('Preparando imagen...', '', {
-        duration: 2000
+      // Aplicar estilos al contenedor
+      tempDiv.style.position = 'fixed';
+      tempDiv.style.top = '-9999px';
+      tempDiv.style.left = '-9999px';
+      tempDiv.style.width = '1080px'; // Tamaño óptimo para Instagram
+      tempDiv.style.height = '1350px'; // Relación de aspecto 4:5 para Instagram
+      
+      // Crear el HTML con la estructura deseada
+      tempDiv.innerHTML = `
+        <div class="preview-image" style="
+          display: flex;
+          height: 100%;
+          width: 100%;
+          padding: 40px 29px 32px 29px;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 48px;
+          aspect-ratio: 3/4;
+          border-radius: 12px;
+          background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${backgroundImage}');
+          background-position: center;
+          background-size: cover;
+          position: relative;
+          overflow: hidden;
+        ">
+          <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo" style="
+            width: 146.497px;
+            height: 32px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+          ">
+          <p class="quote" style="
+            color: #FFFFFF;
+            text-align: center;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: 'Helvetica';
+            font-size: 28px;
+            font-style: italic;
+            font-weight: 400;
+            line-height: 36px;
+            letter-spacing: 1.12px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+          ">"${quote}"</p>
+        </div>
+      `;
+      
+      // Añadir el elemento al DOM para poder renderizarlo
+      document.body.appendChild(tempDiv);
+      
+      // Renderizar el HTML a un canvas
+      const canvas = await html2canvas(tempDiv, {
+        useCORS: true,
+        allowTaint: true
       });
       
-      console.log('Generando imagen con fondo:', backgroundImage);
-      
-      // Crear un canvas para dibujar manualmente
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-      
-      if (!ctx) {
-        throw new Error('No se pudo obtener el contexto del canvas');
-      }
-      
-      // ENFOQUE DIRECTO: Dibujar un fondo de color en lugar de intentar cargar la imagen
-      // Esto garantiza que siempre tendremos algo que mostrar
-      await this.drawFallbackBackground(ctx, canvas.width, canvas.height);
-      
-      // Intentar cargar la imagen de fondo de manera asíncrona
-      // Si funciona, la dibujamos; si no, ya tenemos el fondo de respaldo
-      this.tryLoadBackgroundImage(backgroundImage)
-        .then(img => {
-          // Si se cargó la imagen, la dibujamos
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      // Convertir el canvas a un archivo
+      canvas.toBlob((blob: Blob | null) => {
+        if (blob) {
+          const timestamp = Date.now();
+          const file = new File([blob], `soyzen-instagram${timestamp}.jpg`, { type: 'image/jpeg' });
           
-          // Redibujar el gradiente y el contenido
-          this.drawGradientAndContent(ctx, canvas, quote);
-          
-          // Generar la imagen actualizada
-          this.generateAndDownloadImage(canvas, 'Imagen actualizada para Instagram');
-        })
-        .catch(error => {
-          console.error('No se pudo cargar la imagen de fondo, usando fallback:', error);
-          // Continuar con el fondo de respaldo
-          this.drawGradientAndContent(ctx, canvas, quote);
-          this.generateAndDownloadImage(canvas, 'Imagen lista para Instagram');
-        });
-      
-      // Mientras tanto, dibujamos el gradiente y el contenido sobre el fondo de respaldo
-      this.drawGradientAndContent(ctx, canvas, quote);
-      
-      // Generar y descargar la imagen con el fondo de respaldo
-      // Si la carga de la imagen de fondo tiene éxito, se generará una segunda imagen actualizada
-      this.generateAndDownloadImage(canvas, 'Imagen lista para Instagram');
+          // Descargar la imagen
+          this.downloadImage(file, 'Imagen lista para Instagram').then(() => {
+            // Eliminar el elemento temporal
+            document.body.removeChild(tempDiv);
+            
+            // Cerrar el bottom sheet
+            this.bottomSheetRef.dismiss();
+          });
+        } else {
+          throw new Error('No se pudo generar la imagen');
+        }
+      }, 'image/jpeg', 0.95);
       
     } catch (error) {
       console.error('Error al crear imagen para Instagram:', error);
@@ -1397,166 +1435,5 @@ export class ShareMobileSheetComponent {
         duration: 3000
       });
     }
-  }
-  
-  // Método para dibujar el gradiente y el contenido (logo y texto)
-  private drawGradientAndContent(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, quote: string): void {
-    // 1. Dibujar el gradiente
-    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    gradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
-    gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    
-    // 2. Dibujar el logo como texto (evitamos problemas de carga de imágenes)
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 32px Helvetica';
-    ctx.textAlign = 'center';
-    ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
-    
-    // 3. Dibujar el texto de la cita
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'italic 28px Helvetica';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    
-    // Dividir el texto en líneas para que quepa bien
-    const maxWidth = canvas.width - 100;
-    const lines = this.getLines(ctx, `"${quote}"`, maxWidth);
-    const lineHeight = 36;
-    const totalTextHeight = lines.length * lineHeight;
-    let textY = canvas.height * 0.6;
-    
-    // Centrar verticalmente el bloque de texto
-    textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
-    
-    // Dibujar cada línea
-    lines.forEach((line: string, index: number) => {
-      ctx.fillText(line, canvas.width / 2, textY + (index * lineHeight));
-    });
-  }
-  
-  // Método para generar y descargar la imagen
-  private generateAndDownloadImage(canvas: HTMLCanvasElement, message: string): void {
-    canvas.toBlob((blob: Blob | null) => {
-      if (blob) {
-        console.log('Blob generado:', blob.size, 'bytes');
-        const file = new File([blob], 'soyzen-instagram.jpg', { type: 'image/jpeg' });
-        
-        // Descargar la imagen
-        this.downloadImage(file, message).then(() => {
-          // Cerrar el bottom sheet solo si es la primera imagen (con mensaje "Imagen lista para Instagram")
-          if (message === 'Imagen lista para Instagram') {
-            this.bottomSheetRef.dismiss();
-          }
-        });
-      } else {
-        console.error('No se pudo generar la imagen');
-      }
-    }, 'image/jpeg', 0.95);
-  }
-  
-  // Método para intentar cargar la imagen de fondo de manera asíncrona
-  // Este método intenta varias técnicas para cargar la imagen
-  private tryLoadBackgroundImage(url: string): Promise<HTMLImageElement> {
-    return new Promise((resolve, reject) => {
-      // Intentar con Image() directamente primero
-      const img = new Image();
-      
-      // Configurar un timeout para no esperar demasiado
-      const timeoutId = setTimeout(() => {
-        console.log('Timeout al cargar la imagen, intentando con técnica alternativa');
-        this.tryAlternativeImageLoading(url)
-          .then(resolve)
-          .catch(reject);
-      }, 3000);
-      
-      img.onload = () => {
-        clearTimeout(timeoutId);
-        resolve(img);
-      };
-      
-      img.onerror = () => {
-        clearTimeout(timeoutId);
-        console.log('Error al cargar la imagen, intentando con técnica alternativa');
-        this.tryAlternativeImageLoading(url)
-          .then(resolve)
-          .catch(reject);
-      };
-      
-      // Intentar cargar la imagen
-      img.crossOrigin = 'anonymous';
-      img.src = url;
-    });
-  }
-  
-  // Método para intentar cargar la imagen con técnicas alternativas
-  private tryAlternativeImageLoading(url: string): Promise<HTMLImageElement> {
-    return new Promise(async (resolve, reject) => {
-      try {
-        // Técnica 1: Usar un objeto Image con un timestamp para evitar caché
-        const img1 = new Image();
-        img1.crossOrigin = 'anonymous';
-        
-        const loadPromise1 = new Promise<HTMLImageElement>((res, rej) => {
-          img1.onload = () => res(img1);
-          img1.onerror = rej;
-          img1.src = `${url}?nocache=${Date.now()}`;
-        });
-        
-        // Técnica 2: Usar XMLHttpRequest con responseType blob
-        const xhrPromise = new Promise<HTMLImageElement>((res, rej) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('GET', url, true);
-          xhr.responseType = 'blob';
-          
-          xhr.onload = function() {
-            if (this.status === 200) {
-              const blob = this.response;
-              const img = new Image();
-              img.onload = () => {
-                // Liberar el objeto URL después de que la imagen se cargue
-                URL.revokeObjectURL(img.src);
-                res(img);
-              };
-              img.onerror = rej;
-              img.src = URL.createObjectURL(blob);
-            } else {
-              rej(new Error(`XHR error: ${this.status}`));
-            }
-          };
-          
-          xhr.onerror = rej;
-          xhr.send();
-        });
-        
-        // Técnica 3: Usar fetch con mode 'no-cors' (aunque esto dará una respuesta opaca)
-        const fetchPromise = new Promise<HTMLImageElement>(async (res, rej) => {
-          try {
-            // Nota: esto dará una respuesta opaca que no se puede usar directamente
-            // pero intentamos de todos modos
-            const response = await fetch(url, { mode: 'no-cors' });
-            const blob = await response.blob();
-            const img = new Image();
-            img.onload = () => {
-              URL.revokeObjectURL(img.src);
-              res(img);
-            };
-            img.onerror = rej;
-            img.src = URL.createObjectURL(blob);
-          } catch (e) {
-            rej(e);
-          }
-        });
-        
-        // Intentar todas las técnicas en paralelo y usar la primera que funcione
-        Promise.any([loadPromise1, xhrPromise, fetchPromise])
-          .then(resolve)
-          .catch(reject);
-          
-      } catch (error) {
-        reject(error);
-      }
-    });
   }
 } 
