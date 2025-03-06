@@ -297,9 +297,13 @@ export class ImageGeneratorService {
     console.log('¿Es imagen externa?', isExternalImage);
     
     // Ajustar tamaños en función del ancho y alto proporcionados
-    const logoPct = 0.3;  // 30% del ancho
-    const logoWidth = Math.round(width * logoPct);
-    const quoteFontSize = Math.max(Math.round(width * 0.055), 16); // 5.5% del ancho, mínimo 16px
+    // Calcular el escalado basado en la resolución final (398px) y la resolución de generación
+    const scaleFactor = width / 398;
+    
+    // Tamaños específicos escalados según la resolución
+    const logoWidth = 146.497 * scaleFactor; // Logo width según especificación, escalado
+    const logoHeight = 32 * scaleFactor; // Logo height según especificación, escalado
+    const quoteFontSize = 28 * scaleFactor; // Tamaño de fuente para cita según especificación, escalado
     const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
     const paddingSize = Math.round(width * 0.05);  // 5% del ancho
     
@@ -360,7 +364,7 @@ export class ImageGeneratorService {
         .logo {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
-          height: auto;
+          height: ${logoHeight}px;
         }
         .quote {
           color: white;
@@ -697,16 +701,21 @@ export class ImageGeneratorService {
       hdCtx.fillStyle = overlayGradient;
       hdCtx.fillRect(0, 0, genWidth, genHeight);
       
-      // Calcular tamaños proporcionales para la resolución alta
-      const logoWidth = Math.round(genWidth * 0.3);  // 30% del ancho
-      const fontSize = Math.round(genWidth * 0.055);  // 5.5% del ancho
-      const authorFontSize = Math.round(genWidth * 0.04);  // 4% del ancho
-      const lineHeight = Math.round(fontSize * 1.2);  // 120% del tamaño de fuente
+      // Calcular el factor de escala basado en la resolución final y la de generación
+      const scaleFactor = genWidth / targetWidth;
+      
+      // Dimensiones exactas para el logo, escaladas
+      const logoWidth = 146.497 * scaleFactor;
+      const logoHeight = 32 * scaleFactor;
+      
+      // Tamaño de fuente para la cita, escalado
+      const quoteFontSize = 28 * scaleFactor;
+      const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
       try {
         const logoImg = await this.loadLogoImage();
-        const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
+        // Calcular la posición del logo para que quede centrado
         const logoX = (genWidth - logoWidth) / 2;
         const logoY = genHeight * 0.3 - logoHeight / 2;
         
@@ -723,7 +732,7 @@ export class ImageGeneratorService {
       
       // Dibujar la cita con alta calidad
       hdCtx.fillStyle = '#FFFFFF';
-      hdCtx.font = `italic ${fontSize}px 'Helvetica Neue', Arial, sans-serif`;
+      hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
       hdCtx.textAlign = 'center';
       hdCtx.textBaseline = 'middle';
       
@@ -743,6 +752,7 @@ export class ImageGeneratorService {
       
       // Si hay autor, dibujarlo
       if (data.author) {
+        const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
         hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
         hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
@@ -832,20 +842,24 @@ export class ImageGeneratorService {
     hdCtx.fillStyle = gradient;
     hdCtx.fillRect(0, 0, genWidth, genHeight);
     
-    // Calcular tamaños proporcionales para la resolución alta
-    const fontSize = Math.round(genWidth * 0.055);  // 5.5% del ancho
-    const logoFontSize = Math.round(genWidth * 0.08);  // 8% del ancho
-    const lineHeight = Math.round(fontSize * 1.2);  // 120% del tamaño de fuente
+    // Calcular el factor de escala basado en la resolución final y la de generación
+    const scaleFactor = genWidth / targetWidth;
     
-    // Texto del logo
+    // Dimensiones exactas para el logo y fuentes, escaladas
+    const logoWidth = 146.497 * scaleFactor; // Ancho del logo escalado
+    const logoHeight = 32 * scaleFactor;     // Alto del logo escalado
+    const quoteFontSize = 28 * scaleFactor;  // Tamaño de fuente para cita
+    const lineHeight = Math.round(quoteFontSize * 1.2);
+    
+    // Intentar dibujar el logo como texto (caso de emergencia)
     hdCtx.fillStyle = '#FFFFFF';
-    hdCtx.font = `bold ${logoFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
     hdCtx.textAlign = 'center';
     hdCtx.textBaseline = 'middle';
     hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
     
     // Cita
-    hdCtx.font = `italic ${fontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
     const maxWidth = genWidth * 0.8;  // 80% del ancho
     const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
     const totalTextHeight = lines.length * lineHeight;
@@ -861,7 +875,7 @@ export class ImageGeneratorService {
     
     // Si hay autor, dibujarlo
     if (data.author) {
-      const authorFontSize = Math.round(genWidth * 0.04);  // 4% del ancho
+      const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
       hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
       hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
     }
