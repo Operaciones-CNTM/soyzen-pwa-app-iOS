@@ -1365,7 +1365,7 @@ export class ShareMobileSheetComponent {
           justify-content: center;
           align-items: center;
           background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
-          font-family: Helvetica, Arial, sans-serif;
+          font-family: Arial, sans-serif;
         ">
           <div style="
             color: white;
@@ -1386,8 +1386,18 @@ export class ShareMobileSheetComponent {
       // Añadir al DOM para renderizar
       document.body.appendChild(node);
       
+      // Esperar un momento para asegurar que todo se renderice correctamente
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       // Usar dom-to-image para convertir a imagen
-      const dataUrl = await domtoimage.toJpeg(node, { quality: 0.95 });
+      const dataUrl = await domtoimage.toJpeg(node, { 
+        quality: 0.95,
+        width: 1080,
+        height: 1350,
+        style: {
+          'font-family': 'Arial, sans-serif'
+        }
+      });
       
       // Eliminar el nodo temporal
       document.body.removeChild(node);
@@ -1415,7 +1425,93 @@ export class ShareMobileSheetComponent {
       this.bottomSheetRef.dismiss();
       
     } catch (error) {
-      console.error('Error al crear imagen para Instagram 232:', error);
+      console.error('Error al crear imagen para Instagram:', error);
+      
+      // Si falla, intentar con un enfoque más simple
+      this.createSimpleFallbackImage();
+    }
+  }
+  
+  // Método de respaldo si dom-to-image falla
+  private createSimpleFallbackImage() {
+    try {
+      // Crear un canvas para dibujar manualmente
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        throw new Error('No se pudo obtener el contexto del canvas');
+      }
+      
+      // Dibujar un fondo de color sólido
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, '#1a2a5a');
+      gradient.addColorStop(1, '#0a1a3a');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Dibujar el gradiente de superposición
+      const overlayGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
+      overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+      ctx.fillStyle = overlayGradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Dibujar el logo como texto
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'bold 32px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
+      
+      // Dibujar el texto de la cita
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'italic 28px Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Dividir el texto en líneas para que quepa bien
+      const maxWidth = canvas.width - 100;
+      const lines = this.getLines(ctx, `"${this.data.quote}"`, maxWidth);
+      const lineHeight = 36;
+      const totalTextHeight = lines.length * lineHeight;
+      let textY = canvas.height * 0.6;
+      
+      // Centrar verticalmente el bloque de texto
+      textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
+      
+      // Dibujar cada línea
+      for (let i = 0; i < lines.length; i++) {
+        ctx.fillText(lines[i], canvas.width / 2, textY + (i * lineHeight));
+      }
+      
+      // Intentar usar toDataURL
+      const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
+      
+      // Crear un enlace de descarga
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = 'soyzen-instagram.jpg';
+      
+      // Añadir al DOM, hacer clic y eliminar
+      document.body.appendChild(link);
+      link.click();
+      
+      // Limpiar después de la descarga
+      setTimeout(() => {
+        document.body.removeChild(link);
+      }, 100);
+      
+      // Mostrar mensaje de éxito
+      this.snackBar.open('Imagen lista para Instagram (modo alternativo)', 'OK', {
+        duration: 3000
+      });
+      
+      // Cerrar el bottom sheet
+      this.bottomSheetRef.dismiss();
+    } catch (error) {
+      console.error('Error en método de respaldo:', error);
       this.snackBar.open('No se pudo crear la imagen para Instagram', 'OK', {
         duration: 3000
       });
