@@ -1345,6 +1345,34 @@ export class ShareMobileSheetComponent {
         duration: 2000
       });
       
+      // Primero, inyectar un estilo que redefina la fuente Helvetica Neue para evitar la carga externa
+      const styleOverride = document.createElement('style');
+      styleOverride.id = 'soyzen-font-override';
+      styleOverride.textContent = `
+        @font-face {
+          font-family: 'Helvetica Neue';
+          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
+          font-weight: normal;
+          font-style: normal;
+          font-display: swap;
+        }
+        @font-face {
+          font-family: 'Helvetica Neue';
+          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
+          font-weight: bold;
+          font-style: normal;
+          font-display: swap;
+        }
+        @font-face {
+          font-family: 'Helvetica Neue';
+          src: url('/assets/font/helvetica/Helvetica.woff') format('woff');
+          font-weight: normal;
+          font-style: italic;
+          font-display: swap;
+        }
+      `;
+      document.head.appendChild(styleOverride);
+      
       // Crear un elemento HTML con el diseño deseado
       const node = document.createElement('div');
       node.style.position = 'fixed';
@@ -1354,28 +1382,9 @@ export class ShareMobileSheetComponent {
       node.style.height = '1350px';
       node.style.background = 'linear-gradient(180deg, #1a2a5a 0%, #0a1a3a 100%)';
       
-      // Crear un estilo para usar fuentes locales
-      const style = document.createElement('style');
-      style.textContent = `
-        @font-face {
-          font-family: 'Helvetica';
-          src: url('/assets/fonts/helvetica/Helvetica.woff') format('woff');
-          font-weight: normal;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Helvetica';
-          src: url('/assets/fonts/helvetica/Helvetica-Bold.woff') format('woff');
-          font-weight: bold;
-          font-style: normal;
-        }
-        @font-face {
-          font-family: 'Helvetica';
-          src: url('/assets/fonts/helvetica/Helvetica-Oblique.woff') format('woff');
-          font-weight: normal;
-          font-style: italic;
-        }
-        .quote-container {
+      // Añadir el contenido HTML
+      node.innerHTML = `
+        <div style="
           width: 100%;
           height: 100%;
           padding: 40px;
@@ -1384,57 +1393,49 @@ export class ShareMobileSheetComponent {
           justify-content: center;
           align-items: center;
           background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
-          font-family: 'Helvetica', Arial, sans-serif;
-        }
-        .logo-text {
-          color: white;
-          font-size: 32px;
-          font-weight: bold;
-          margin-bottom: 48px;
-        }
-        .quote-text {
-          color: white;
-          font-size: 28px;
-          font-style: italic;
-          text-align: center;
-          max-width: 80%;
-        }
+          font-family: 'Helvetica Neue', Arial, sans-serif;
+        ">
+          <div style="
+            color: white;
+            font-size: 64px;
+            font-weight: bold;
+            margin-bottom: 48px;
+          ">SOY ZEN</div>
+          <div style="
+            color: white;
+            font-size: 48px;
+            font-style: italic;
+            text-align: center;
+            max-width: 80%;
+          ">"${this.data.quote}"</div>
+        </div>
       `;
-      
-      // Añadir el estilo al nodo
-      node.appendChild(style);
-      
-      // Añadir el contenido HTML
-      const content = document.createElement('div');
-      content.className = 'quote-container';
-      
-      const logo = document.createElement('div');
-      logo.className = 'logo-text';
-      logo.textContent = 'SOY ZEN';
-      
-      const quote = document.createElement('div');
-      quote.className = 'quote-text';
-      quote.textContent = `"${this.data.quote}"`;
-      
-      content.appendChild(logo);
-      content.appendChild(quote);
-      node.appendChild(content);
       
       // Añadir al DOM para renderizar
       document.body.appendChild(node);
       
-      // Esperar un momento para asegurar que todo se renderice correctamente
-      await new Promise(resolve => setTimeout(resolve, 300));
+      // Esperar a que las fuentes se carguen
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Importar dom-to-image dinámicamente
+      const domtoimage = await import('dom-to-image');
       
       // Usar dom-to-image para convertir a imagen
-      const dataUrl = await domtoimage.toJpeg(node, { 
+      const dataUrl = await domtoimage.default.toJpeg(node, { 
         quality: 0.95,
         width: 1080,
-        height: 1350
+        height: 1350,
+        style: {
+          'font-family': "'Helvetica Neue', Arial, sans-serif"
+        }
       });
       
-      // Eliminar el nodo temporal
+      // Eliminar el nodo temporal y el estilo de override
       document.body.removeChild(node);
+      const overrideStyle = document.getElementById('soyzen-font-override');
+      if (overrideStyle) {
+        document.head.removeChild(overrideStyle);
+      }
       
       // Crear un enlace de descarga
       const link = document.createElement('a');
