@@ -1354,9 +1354,28 @@ export class ShareMobileSheetComponent {
       node.style.height = '1350px';
       node.style.background = 'linear-gradient(180deg, #1a2a5a 0%, #0a1a3a 100%)';
       
-      // Añadir el contenido HTML
-      node.innerHTML = `
-        <div style="
+      // Crear un estilo para usar fuentes locales
+      const style = document.createElement('style');
+      style.textContent = `
+        @font-face {
+          font-family: 'Helvetica';
+          src: url('/assets/fonts/helvetica/Helvetica.woff') format('woff');
+          font-weight: normal;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'Helvetica';
+          src: url('/assets/fonts/helvetica/Helvetica-Bold.woff') format('woff');
+          font-weight: bold;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'Helvetica';
+          src: url('/assets/fonts/helvetica/Helvetica-Oblique.woff') format('woff');
+          font-weight: normal;
+          font-style: italic;
+        }
+        .quote-container {
           width: 100%;
           height: 100%;
           padding: 40px;
@@ -1365,38 +1384,53 @@ export class ShareMobileSheetComponent {
           justify-content: center;
           align-items: center;
           background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
-          font-family: Arial, sans-serif;
-        ">
-          <div style="
-            color: white;
-            font-size: 32px;
-            font-weight: bold;
-            margin-bottom: 48px;
-          ">SOY ZEN</div>
-          <div style="
-            color: white;
-            font-size: 28px;
-            font-style: italic;
-            text-align: center;
-            max-width: 80%;
-          ">"${this.data.quote}"</div>
-        </div>
+          font-family: 'Helvetica', Arial, sans-serif;
+        }
+        .logo-text {
+          color: white;
+          font-size: 32px;
+          font-weight: bold;
+          margin-bottom: 48px;
+        }
+        .quote-text {
+          color: white;
+          font-size: 28px;
+          font-style: italic;
+          text-align: center;
+          max-width: 80%;
+        }
       `;
+      
+      // Añadir el estilo al nodo
+      node.appendChild(style);
+      
+      // Añadir el contenido HTML
+      const content = document.createElement('div');
+      content.className = 'quote-container';
+      
+      const logo = document.createElement('div');
+      logo.className = 'logo-text';
+      logo.textContent = 'SOY ZEN';
+      
+      const quote = document.createElement('div');
+      quote.className = 'quote-text';
+      quote.textContent = `"${this.data.quote}"`;
+      
+      content.appendChild(logo);
+      content.appendChild(quote);
+      node.appendChild(content);
       
       // Añadir al DOM para renderizar
       document.body.appendChild(node);
       
       // Esperar un momento para asegurar que todo se renderice correctamente
-      await new Promise(resolve => setTimeout(resolve, 100));
+      await new Promise(resolve => setTimeout(resolve, 300));
       
       // Usar dom-to-image para convertir a imagen
       const dataUrl = await domtoimage.toJpeg(node, { 
         quality: 0.95,
         width: 1080,
-        height: 1350,
-        style: {
-          'font-family': 'Arial, sans-serif'
-        }
+        height: 1350
       });
       
       // Eliminar el nodo temporal
