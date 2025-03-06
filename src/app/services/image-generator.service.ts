@@ -146,8 +146,16 @@ export class ImageGeneratorService {
         return this.generateFallbackImage(data);
       }
 
-      // Crear el contenedor para la imagen
-      const container = this.createImageContainer(data);
+      // Tamaño final deseado
+      const targetWidth = 398;
+      const targetHeight = 480;
+      
+      // Usar el doble de resolución para generar y luego escalar (supersampling)
+      const genWidth = targetWidth * 2;  // 796
+      const genHeight = targetHeight * 2; // 960
+      
+      // Crear el contenedor para la imagen a mayor resolución
+      const container = this.createImageContainerHD(data, genWidth, genHeight);
       
       // Añadir al DOM para renderizar
       document.body.appendChild(container);
@@ -192,10 +200,11 @@ export class ImageGeneratorService {
         }
       }
       
-      const dataUrl = await htmlToImage.toJpeg(targetElement as HTMLElement, { 
+      // Generar la imagen a alta resolución
+      const hdDataUrl = await htmlToImage.toJpeg(targetElement as HTMLElement, { 
         quality: 0.95,
-        width: 398,  // Cambiado de 1080 a 398
-        height: 480, // Cambiado de 1350 a 480
+        width: genWidth,
+        height: genHeight,
         cacheBust: true,
         skipFonts: false,
         fetchRequestInit: {
@@ -205,18 +214,187 @@ export class ImageGeneratorService {
         }
       });
       
-      console.log('Imagen generada correctamente');
+      // Escalar la imagen a la resolución final deseada
+      const finalDataUrl = await this.scaleImageToSize(hdDataUrl, targetWidth, targetHeight);
+      
+      console.log('Imagen generada y escalada correctamente');
       
       // Limpiar el DOM
       document.body.removeChild(container);
       
-      return dataUrl;
+      return finalDataUrl;
     } catch (error) {
       console.error('Error al generar la imagen:', error);
       
       // Si falla, intentar con el método de respaldo
       return this.generateFallbackImage(data);
     }
+  }
+
+  /**
+   * Escala una imagen a un tamaño específico con alta calidad
+   * @param dataUrl URL de datos de la imagen original
+   * @param targetWidth Ancho objetivo
+   * @param targetHeight Alto objetivo
+   * @returns URL de datos de la imagen escalada
+   */
+  private scaleImageToSize(dataUrl: string, targetWidth: number, targetHeight: number): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        // Crear un canvas para la imagen escalada
+        const canvas = document.createElement('canvas');
+        canvas.width = targetWidth;
+        canvas.height = targetHeight;
+        const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+        
+        if (!ctx) {
+          reject(new Error('No se pudo obtener el contexto del canvas'));
+          return;
+        }
+        
+        // Configurar la máxima calidad de interpolación
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        // Dibujar la imagen escalada
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        
+        // Obtener la URL de datos
+        resolve(canvas.toDataURL('image/jpeg', 1.0));
+      };
+      
+      img.onerror = (error) => {
+        reject(error);
+      };
+      
+      img.src = dataUrl;
+    });
+  }
+  
+  /**
+   * Crea el contenedor HTML para la imagen en alta definición
+   * @param data Datos para generar la imagen
+   * @param width Ancho del contenedor
+   * @param height Alto del contenedor
+   * @returns Elemento HTML con la imagen
+   */
+  private createImageContainerHD(data: ImageData, width: number, height: number): HTMLElement {
+    // Crear el contenedor
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.top = '-9999px';
+    container.style.left = '-9999px';
+    container.style.width = `${width}px`;
+    container.style.height = `${height}px`;
+    
+    // Verificar la URL de la imagen de fondo
+    const backgroundUrl = data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg';
+    console.log('URL de imagen de fondo:', backgroundUrl);
+    
+    // Determinar si la imagen es externa (de otro dominio)
+    const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
+    console.log('¿Es imagen externa?', isExternalImage);
+    
+    // Ajustar tamaños en función del ancho y alto proporcionados
+    const logoPct = 0.3;  // 30% del ancho
+    const logoWidth = Math.round(width * logoPct);
+    const quoteFontSize = Math.max(Math.round(width * 0.055), 16); // 5.5% del ancho, mínimo 16px
+    const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
+    const paddingSize = Math.round(width * 0.05);  // 5% del ancho
+    
+    // Crear el HTML directamente
+    container.innerHTML = `
+      <style>
+        ${this.fontStyles}
+        
+        .soyzen-image-container {
+          width: ${width}px;
+          height: ${height}px;
+          position: relative;
+          font-family: 'Helvetica Neue', Arial, sans-serif;
+          background-color: #1a2a5a; /* Color de respaldo */
+        }
+        .background-container {
+          width: 100%;
+          height: 100%;
+          ${isExternalImage 
+            ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
+            : `background-image: url('${backgroundUrl}');
+               background-size: cover;
+               background-position: center;`
+          }
+          position: relative;
+        }
+        .background-img {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+        }
+        .overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
+          z-index: 1;
+        }
+        .content {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          padding: ${paddingSize}px;
+          box-sizing: border-box;
+          z-index: 2;
+        }
+        .logo {
+          margin-bottom: ${paddingSize}px;
+          width: ${logoWidth}px;
+          height: auto;
+        }
+        .quote {
+          color: white;
+          font-size: ${quoteFontSize}px;
+          font-style: italic;
+          text-align: center;
+          max-width: 90%;
+          margin-bottom: ${Math.round(paddingSize/2)}px;
+          text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+        }
+        .author {
+          color: white;
+          font-size: ${authorFontSize}px;
+          text-align: center;
+          text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+        }
+      </style>
+      <div class="soyzen-image-container">
+        <div class="background-container">
+          ${isExternalImage 
+            ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />`
+            : ''
+          }
+          <div class="overlay"></div>
+          <div class="content">
+            <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+            <div class="quote">"${data.quote}"</div>
+            ${data.author ? `<div class="author">${data.author}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    
+    return container;
   }
 
   /**
@@ -381,122 +559,6 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Crea el contenedor HTML para la imagen
-   * @param data Datos para generar la imagen
-   * @returns Elemento HTML con la imagen
-   */
-  private createImageContainer(data: ImageData): HTMLElement {
-    // Crear el contenedor
-    const container = document.createElement('div');
-    container.style.position = 'fixed';
-    container.style.top = '-9999px';
-    container.style.left = '-9999px';
-    container.style.width = '398px';  // Cambio de 1080px a 398px
-    container.style.height = '480px'; // Cambio de 1350px a 480px
-    
-    // Verificar la URL de la imagen de fondo
-    const backgroundUrl = data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg';
-    console.log('URL de imagen de fondo:', backgroundUrl);
-    
-    // Determinar si la imagen es externa (de otro dominio)
-    const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
-    console.log('¿Es imagen externa?', isExternalImage);
-    
-    // Crear el HTML directamente
-    container.innerHTML = `
-      <style>
-        ${this.fontStyles}
-        
-        .soyzen-image-container {
-          width: 398px;  /* Cambio de 1080px a 398px */
-          height: 480px; /* Cambio de 1350px a 480px */
-          position: relative;
-          font-family: 'Helvetica Neue', Arial, sans-serif;
-          background-color: #1a2a5a; /* Color de respaldo */
-        }
-        .background-container {
-          width: 100%;
-          height: 100%;
-          ${isExternalImage 
-            ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
-            : `background-image: url('${backgroundUrl}');
-               background-size: cover;
-               background-position: center;`
-          }
-          position: relative;
-        }
-        .background-img {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-        }
-        .overlay {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
-          z-index: 1;
-        }
-        .content {
-          position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          padding: 20px; /* Reducido de 40px a 20px */
-          box-sizing: border-box;
-          z-index: 2;
-        }
-        .logo {
-          margin-bottom: 20px; /* Reducido de 48px a 20px */
-          width: 120px; /* Reducido de 240px a 120px */
-          height: auto;
-        }
-        .quote {
-          color: white;
-          font-size: 22px; /* Reducido de 48px a 22px */
-          font-style: italic;
-          text-align: center;
-          max-width: 90%; /* Aumentado de 80% a 90% */
-          margin-bottom: 10px; /* Reducido de 24px a 10px */
-          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Reducido */
-        }
-        .author {
-          color: white;
-          font-size: 16px; /* Reducido de 32px a 16px */
-          text-align: center;
-          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Reducido */
-        }
-      </style>
-      <div class="soyzen-image-container">
-        <div class="background-container">
-          ${isExternalImage 
-            ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />`
-            : ''
-          }
-          <div class="overlay"></div>
-          <div class="content">
-            <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
-            <div class="quote">"${data.quote}"</div>
-            ${data.author ? `<div class="author">${data.author}</div>` : ''}
-          </div>
-        </div>
-      </div>
-    `;
-    
-    return container;
-  }
-
-  /**
    * Precarga una imagen para asegurar que se cargue correctamente
    * @param url URL de la imagen
    * @returns Promise que se resuelve cuando la imagen se ha cargado
@@ -545,15 +607,27 @@ export class ImageGeneratorService {
     try {
       console.log('Usando método de respaldo para generar la imagen');
       
-      // Crear un canvas para dibujar manualmente
-      const canvas = document.createElement('canvas');
-      canvas.width = 398;  // Cambiado de 1080 a 398
-      canvas.height = 480; // Cambiado de 1350 a 480
-      const ctx = canvas.getContext('2d');
+      // Tamaño final deseado
+      const targetWidth = 398;
+      const targetHeight = 480;
       
-      if (!ctx) {
+      // Usar el doble de resolución para generar y luego escalar (supersampling)
+      const genWidth = targetWidth * 2;  // 796
+      const genHeight = targetHeight * 2; // 960
+      
+      // Crear un canvas de alta resolución
+      const hdCanvas = document.createElement('canvas');
+      hdCanvas.width = genWidth;
+      hdCanvas.height = genHeight;
+      const hdCtx = hdCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+      
+      if (!hdCtx) {
         throw new Error('No se pudo obtener el contexto del canvas');
       }
+      
+      // Habilitar suavizado de alta calidad
+      hdCtx.imageSmoothingEnabled = true;
+      hdCtx.imageSmoothingQuality = 'high';
       
       // Intentar cargar la imagen de fondo si existe
       let backgroundLoaded = false;
@@ -579,8 +653,8 @@ export class ImageGeneratorService {
           // Cargar la imagen con CORS
           const backgroundImg = await this.loadImageWithCORS(backgroundUrl);
           
-          // Dibujar la imagen de fondo
-          ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
+          // Dibujar la imagen de fondo con alta calidad
+          hdCtx.drawImage(backgroundImg, 0, 0, genWidth, genHeight);
           backgroundLoaded = true;
           console.log('Imagen de fondo cargada correctamente en el método de respaldo');
         } catch (error) {
@@ -595,8 +669,8 @@ export class ImageGeneratorService {
               const blobUrl = await this.getBlobUrlWithCredentials(data.backgroundImage);
               const img = await this.loadImageWithCORS(blobUrl);
               
-              // Dibujar la imagen
-              ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+              // Dibujar la imagen con alta calidad
+              hdCtx.drawImage(img, 0, 0, genWidth, genHeight);
               backgroundLoaded = true;
               console.log('Imagen cargada correctamente con método alternativo');
             } catch (secondError) {
@@ -609,68 +683,77 @@ export class ImageGeneratorService {
       // Si no se pudo cargar la imagen de fondo, usar un gradiente
       if (!backgroundLoaded) {
         console.log('Usando gradiente como fondo');
-        const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        const gradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
         gradient.addColorStop(0, '#1a2a5a');
         gradient.addColorStop(1, '#0a1a3a');
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        hdCtx.fillStyle = gradient;
+        hdCtx.fillRect(0, 0, genWidth, genHeight);
       }
       
       // Dibujar el gradiente de superposición
-      const overlayGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      const overlayGradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
       overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
       overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
-      ctx.fillStyle = overlayGradient;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      hdCtx.fillStyle = overlayGradient;
+      hdCtx.fillRect(0, 0, genWidth, genHeight);
+      
+      // Calcular tamaños proporcionales para la resolución alta
+      const logoWidth = Math.round(genWidth * 0.3);  // 30% del ancho
+      const fontSize = Math.round(genWidth * 0.055);  // 5.5% del ancho
+      const authorFontSize = Math.round(genWidth * 0.04);  // 4% del ancho
+      const lineHeight = Math.round(fontSize * 1.2);  // 120% del tamaño de fuente
       
       // Intentar cargar y dibujar el logo
       try {
         const logoImg = await this.loadLogoImage();
-        const logoWidth = 120;  // Cambiado de 240 a 120
         const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
-        const logoX = (canvas.width - logoWidth) / 2;
-        const logoY = canvas.height * 0.3 - logoHeight / 2;
+        const logoX = (genWidth - logoWidth) / 2;
+        const logoY = genHeight * 0.3 - logoHeight / 2;
         
-        ctx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+        hdCtx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
       } catch (error) {
         console.error('Error al cargar el logo, usando texto como respaldo:', error);
         // Si falla, dibujar el logo como texto
-        ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 30px Arial, sans-serif';  // Cambiado de 64px a 30px
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
+        hdCtx.fillStyle = '#FFFFFF';
+        hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
+        hdCtx.textAlign = 'center';
+        hdCtx.textBaseline = 'middle';
+        hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
       }
       
-      // Dibujar la cita
-      ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'italic 22px Arial, sans-serif';  // Cambiado de 48px a 22px
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
+      // Dibujar la cita con alta calidad
+      hdCtx.fillStyle = '#FFFFFF';
+      hdCtx.font = `italic ${fontSize}px 'Helvetica Neue', Arial, sans-serif`;
+      hdCtx.textAlign = 'center';
+      hdCtx.textBaseline = 'middle';
       
       // Dividir el texto en líneas para que quepa bien
-      const maxWidth = canvas.width - 80;  // Cambiado de 200 a 80
-      const lines = this.getLines(ctx, `"${data.quote}"`, maxWidth);
-      const lineHeight = 26;  // Cambiado de 60 a 26
+      const maxWidth = genWidth * 0.8;  // 80% del ancho
+      const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
       const totalTextHeight = lines.length * lineHeight;
-      let textY = canvas.height * 0.6;
+      let textY = genHeight * 0.6;
       
       // Centrar verticalmente el bloque de texto
       textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
       
-      // Dibujar cada línea
+      // Dibujar cada línea con suavizado
       for (let i = 0; i < lines.length; i++) {
-        ctx.fillText(lines[i], canvas.width / 2, textY + (i * lineHeight));
+        hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
       }
       
       // Si hay autor, dibujarlo
       if (data.author) {
-        ctx.font = 'normal 16px Arial, sans-serif';  // Cambiado de 32px a 16px
-        ctx.fillText(data.author, canvas.width / 2, textY + totalTextHeight + 30);  // Cambiado de 60 a 30
+        hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+        hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
-      // Convertir el canvas a una imagen
-      return canvas.toDataURL('image/jpeg', 0.95);
+      // Obtener la imagen de alta resolución
+      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 0.95);
+      
+      // Escalar a la resolución final
+      const finalDataUrl = await this.scaleImageToSize(hdDataUrl, targetWidth, targetHeight);
+      
+      return finalDataUrl;
     } catch (error) {
       console.error('Error al generar la imagen de respaldo:', error);
       
@@ -717,40 +800,84 @@ export class ImageGeneratorService {
    * @param data Datos para generar la imagen
    * @returns Data URI de la imagen
    */
-  private createEmergencyImage(data: ImageData): string {
+  private async createEmergencyImage(data: ImageData): Promise<string> {
     console.log('Creando imagen de emergencia sin fondo');
     
-    const canvas = document.createElement('canvas');
-    canvas.width = 398;  // Cambiado de 1080 a 398
-    canvas.height = 480; // Cambiado de 1350 a 480
-    const ctx = canvas.getContext('2d');
+    // Tamaño final deseado
+    const targetWidth = 398;
+    const targetHeight = 480;
     
-    if (!ctx) {
+    // Usar el doble de resolución para generar y luego escalar (supersampling)
+    const genWidth = targetWidth * 2;  // 796
+    const genHeight = targetHeight * 2; // 960
+    
+    // Crear un canvas de alta resolución
+    const hdCanvas = document.createElement('canvas');
+    hdCanvas.width = genWidth;
+    hdCanvas.height = genHeight;
+    const hdCtx = hdCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    
+    if (!hdCtx) {
       throw new Error('No se pudo obtener el contexto del canvas');
     }
     
+    // Habilitar suavizado de alta calidad
+    hdCtx.imageSmoothingEnabled = true;
+    hdCtx.imageSmoothingQuality = 'high';
+    
     // Fondo sólido
-    ctx.fillStyle = '#1a2a5a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const gradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
+    gradient.addColorStop(0, '#1a2a5a');
+    gradient.addColorStop(1, '#0a1a3a');
+    hdCtx.fillStyle = gradient;
+    hdCtx.fillRect(0, 0, genWidth, genHeight);
+    
+    // Calcular tamaños proporcionales para la resolución alta
+    const fontSize = Math.round(genWidth * 0.055);  // 5.5% del ancho
+    const logoFontSize = Math.round(genWidth * 0.08);  // 8% del ancho
+    const lineHeight = Math.round(fontSize * 1.2);  // 120% del tamaño de fuente
     
     // Texto del logo
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 30px Arial, sans-serif';  // Cambiado de 64px a 30px
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
+    hdCtx.fillStyle = '#FFFFFF';
+    hdCtx.font = `bold ${logoFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    hdCtx.textAlign = 'center';
+    hdCtx.textBaseline = 'middle';
+    hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
     
     // Cita
-    ctx.font = 'italic 22px Arial, sans-serif';  // Cambiado de 48px a 22px
-    const lines = this.getLines(ctx, `"${data.quote}"`, canvas.width - 80);  // Cambiado de 200 a 80
-    const lineHeight = 26;  // Cambiado de 60 a 26
-    let y = canvas.height * 0.6;
+    hdCtx.font = `italic ${fontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    const maxWidth = genWidth * 0.8;  // 80% del ancho
+    const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
+    const totalTextHeight = lines.length * lineHeight;
+    let textY = genHeight * 0.6;
     
+    // Centrar verticalmente
+    textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
+    
+    // Dibujar cada línea con suavizado
     for (let i = 0; i < lines.length; i++) {
-      ctx.fillText(lines[i], canvas.width / 2, y + (i * lineHeight));
+      hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
     }
     
-    return canvas.toDataURL('image/jpeg', 0.95);
+    // Si hay autor, dibujarlo
+    if (data.author) {
+      const authorFontSize = Math.round(genWidth * 0.04);  // 4% del ancho
+      hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+      hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+    }
+    
+    // Obtener la imagen de alta resolución
+    const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+    
+    // Escalar a la resolución final
+    try {
+      const finalDataUrl = await this.scaleImageToSize(hdDataUrl, targetWidth, targetHeight);
+      return finalDataUrl;
+    } catch (error) {
+      console.error('Error al escalar la imagen de emergencia:', error);
+      // Si falla el escalado, devolver la imagen HD directamente
+      return hdDataUrl;
+    }
   }
 
   /**
