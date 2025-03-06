@@ -1333,4 +1333,106 @@ export class ShareMobileSheetComponent {
       });
     }
   }
+
+  async createAndDownloadForInstagram() {
+    // Mostrar en consola los datos recibidos
+    console.log('Datos para Instagram:', this.data);
+    
+    try {
+      // Importar html2canvas
+      const html2canvasModule = await import('html2canvas');
+      const html2canvas = html2canvasModule.default;
+      
+      // Crear un elemento HTML temporal para renderizar la imagen
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'preview-image-container';
+      
+      // Obtener la URL de la imagen de fondo y la cita
+      const backgroundImage = this.data.backgroundImage;
+      const quote = this.data.quote;
+      
+      // Aplicar estilos al contenedor
+      tempDiv.style.position = 'fixed';
+      tempDiv.style.top = '-9999px';
+      tempDiv.style.left = '-9999px';
+      tempDiv.style.width = '1080px'; // Tamaño óptimo para Instagram
+      tempDiv.style.height = '1350px'; // Relación de aspecto 4:5 para Instagram
+      
+      // Crear el HTML con la estructura deseada
+      tempDiv.innerHTML = `
+        <div class="preview-image" style="
+          display: flex;
+          height: 100%;
+          width: 100%;
+          padding: 40px 29px 32px 29px;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          gap: 48px;
+          aspect-ratio: 3/4;
+          border-radius: 12px;
+          background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${backgroundImage}');
+          background-position: center;
+          background-size: cover;
+          position: relative;
+          overflow: hidden;
+        ">
+          <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo" style="
+            width: 146.497px;
+            height: 32px;
+            flex-shrink: 0;
+            position: relative;
+            z-index: 2;
+          ">
+          <p class="quote" style="
+            color: #FFFFFF;
+            text-align: center;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: 'Helvetica';
+            font-size: 28px;
+            font-style: italic;
+            font-weight: 400;
+            line-height: 36px;
+            letter-spacing: 1.12px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+          ">"${quote}"</p>
+        </div>
+      `;
+      
+      // Añadir el elemento al DOM para poder renderizarlo
+      document.body.appendChild(tempDiv);
+      
+      // Renderizar el HTML a un canvas
+      const canvas = await html2canvas(tempDiv, {
+        useCORS: true,
+        allowTaint: true
+      });
+      
+      // Convertir el canvas a un archivo
+      canvas.toBlob((blob: Blob | null) => {
+        if (blob) {
+          const file = new File([blob], 'soyzen-instagram.jpg', { type: 'image/jpeg' });
+          
+          // Descargar la imagen
+          this.downloadImage(file, 'Imagen lista para Instagram').then(() => {
+            // Eliminar el elemento temporal
+            document.body.removeChild(tempDiv);
+            
+            // Cerrar el bottom sheet
+            this.bottomSheetRef.dismiss();
+          });
+        } else {
+          throw new Error('No se pudo generar la imagen');
+        }
+      }, 'image/jpeg', 0.95);
+      
+    } catch (error) {
+      console.error('Error al crear imagen para Instagram:', error);
+      this.snackBar.open('No se pudo crear la imagen para Instagram', 'OK', {
+        duration: 3000
+      });
+    }
+  }
 } 
