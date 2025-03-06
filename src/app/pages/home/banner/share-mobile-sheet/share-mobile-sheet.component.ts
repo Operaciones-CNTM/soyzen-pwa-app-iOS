@@ -1343,13 +1343,17 @@ export class ShareMobileSheetComponent {
       const html2canvasModule = await import('html2canvas');
       const html2canvas = html2canvasModule.default;
       
-      // Crear un elemento HTML temporal para renderizar la imagen
-      const tempDiv = document.createElement('div');
-      tempDiv.className = 'preview-image-container';
-      
       // Obtener la URL de la imagen de fondo y la cita
       const backgroundImage = this.data.backgroundImage;
       const quote = this.data.quote;
+      
+      // Primero, precargar la imagen de fondo para asegurarnos de que esté disponible
+      const bgImage = await this.loadImagePromise(backgroundImage);
+      console.log('Imagen de fondo cargada:', bgImage.width, 'x', bgImage.height);
+      
+      // Crear un elemento HTML temporal para renderizar la imagen
+      const tempDiv = document.createElement('div');
+      tempDiv.className = 'preview-image-container';
       
       // Aplicar estilos al contenedor
       tempDiv.style.position = 'fixed';
@@ -1359,6 +1363,7 @@ export class ShareMobileSheetComponent {
       tempDiv.style.height = '1350px'; // Relación de aspecto 4:5 para Instagram
       
       // Crear el HTML con la estructura deseada
+      // Usamos una imagen de fondo precargada como elemento img en lugar de background-image CSS
       tempDiv.innerHTML = `
         <div class="preview-image" style="
           display: flex;
@@ -1371,18 +1376,36 @@ export class ShareMobileSheetComponent {
           gap: 48px;
           aspect-ratio: 3/4;
           border-radius: 12px;
-          background-image: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${backgroundImage}');
-          background-position: center;
-          background-size: cover;
           position: relative;
           overflow: hidden;
         ">
+          <!-- Imagen de fondo como elemento img -->
+          <img src="${backgroundImage}" alt="Fondo" style="
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 1;
+          ">
+          <!-- Gradiente como overlay -->
+          <div style="
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
+            z-index: 2;
+          "></div>
+          
           <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo" style="
             width: 146.497px;
             height: 32px;
             flex-shrink: 0;
             position: relative;
-            z-index: 2;
+            z-index: 3;
           ">
           <p class="quote" style="
             color: #FFFFFF;
@@ -1396,7 +1419,7 @@ export class ShareMobileSheetComponent {
             letter-spacing: 1.12px;
             padding: 0 20px;
             position: relative;
-            z-index: 2;
+            z-index: 3;
           ">"${quote}"</p>
         </div>
       `;
@@ -1404,15 +1427,21 @@ export class ShareMobileSheetComponent {
       // Añadir el elemento al DOM para poder renderizarlo
       document.body.appendChild(tempDiv);
       
-      // Renderizar el HTML a un canvas
+      // Esperar un momento para asegurarnos de que todo se ha renderizado correctamente
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Renderizar el HTML a un canvas con opciones mejoradas para dispositivos móviles
       const canvas = await html2canvas(tempDiv, {
         useCORS: true,
         allowTaint: true
       });
       
+      console.log('Canvas generado:', canvas.width, 'x', canvas.height);
+      
       // Convertir el canvas a un archivo
       canvas.toBlob((blob: Blob | null) => {
         if (blob) {
+          console.log('Blob generado:', blob.size, 'bytes');
           const file = new File([blob], 'soyzen-instagram.jpg', { type: 'image/jpeg' });
           
           // Descargar la imagen
@@ -1434,5 +1463,24 @@ export class ShareMobileSheetComponent {
         duration: 3000
       });
     }
+  }
+  
+  // Función auxiliar para cargar una imagen y asegurarse de que esté completamente cargada
+  private loadImagePromise(src: string): Promise<HTMLImageElement> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous'; // Importante para CORS
+      
+      img.onload = () => {
+        resolve(img);
+      };
+      
+      img.onerror = (e) => {
+        console.error('Error al cargar la imagen:', src, e);
+        reject(new Error(`No se pudo cargar la imagen: ${src}`));
+      };
+      
+      img.src = src;
+    });
   }
 } 
