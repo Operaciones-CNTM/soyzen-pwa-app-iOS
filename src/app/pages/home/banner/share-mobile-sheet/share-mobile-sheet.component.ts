@@ -1417,17 +1417,17 @@ export class ShareMobileSheetComponent {
       // Esperar a que las fuentes se carguen
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      // Importar dom-to-image dinámicamente
-      const domtoimage = await import('dom-to-image');
+      // Importar html-to-image dinámicamente
+      const htmlToImage = await import('html-to-image');
       
-      // Usar dom-to-image para convertir a imagen
-      const dataUrl = await domtoimage.default.toJpeg(node, { 
+      // Usar html-to-image para convertir a imagen
+      const dataUrl = await htmlToImage.toJpeg(node, { 
         quality: 0.95,
         width: 1080,
         height: 1350,
-        style: {
-          'font-family': "'Helvetica Neue', Arial, sans-serif"
-        }
+        backgroundColor: '#1a2a5a',
+        skipFonts: false,
+        fontEmbedCSS: styleOverride.textContent
       });
       
       // Eliminar el nodo temporal y el estilo de override
@@ -1467,7 +1467,7 @@ export class ShareMobileSheetComponent {
     }
   }
   
-  // Método de respaldo si dom-to-image falla
+  // Método de respaldo si html-to-image falla
   private createSimpleFallbackImage() {
     try {
       // Crear un canvas para dibujar manualmente
