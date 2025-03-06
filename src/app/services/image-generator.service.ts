@@ -1055,4 +1055,94 @@ export class ImageGeneratorService {
     lines.push(currentLine);
     return lines;
   }
+
+  /**
+   * Comparte una imagen usando la Web Share API o descarga como fallback
+   * @param dataUrl URL de datos de la imagen
+   * @param fileName Nombre del archivo (para la descarga de respaldo)
+   * @param shareText Texto opcional para compartir junto con la imagen
+   */
+  async shareImage(dataUrl: string, fileName: string = 'soyzen-image.jpg', shareText: string = 'Imagen creada con SoyZen'): Promise<void> {
+    try {
+      // Verificar si la Web Share API está disponible
+      if (typeof navigator.share === 'function' && typeof (navigator as any).canShare === 'function') {
+        // Convertir dataURL a Blob
+        const blob = await this.dataURLtoBlob(dataUrl);
+        
+        // Crear un objeto File a partir del Blob
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        
+        // Crear objeto para compartir
+        const shareData = {
+          files: [file],
+          title: 'SoyZen',
+          text: shareText
+        };
+        
+        // Verificar si podemos compartir este contenido
+        if ((navigator as any).canShare(shareData)) {
+          console.log('Compartiendo imagen usando Web Share API');
+          
+          // Mostrar mensaje
+          this.snackBar.open('Preparando para compartir...', '', {
+            duration: 1000
+          });
+          
+          // Compartir usando la API
+          await (navigator as any).share(shareData);
+          
+          // Mostrar mensaje de éxito
+          this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+            duration: 2000
+          });
+          
+          return;
+        } else {
+          console.log('Web Share API no soporta compartir archivos en este dispositivo');
+        }
+      }
+      
+      // Si Web Share API no está disponible o no puede compartir archivos,
+      // usar el método de descarga como respaldo
+      console.log('Usando descarga como método de respaldo para compartir');
+      this.downloadImage(dataUrl, fileName);
+    } catch (error) {
+      console.error('Error al compartir la imagen:', error);
+      
+      // En caso de error, intentar descargar
+      this.snackBar.open('No se pudo compartir la imagen, descargando...', '', {
+        duration: 2000
+      });
+      
+      this.downloadImage(dataUrl, fileName);
+    }
+  }
+  
+  /**
+   * Convierte una URL de datos a un objeto Blob
+   * @param dataUrl URL de datos
+   * @returns Objeto Blob
+   */
+  private dataURLtoBlob(dataUrl: string): Promise<Blob> {
+    return new Promise((resolve, reject) => {
+      try {
+        // Separar el tipo MIME y los datos
+        const arr = dataUrl.split(',');
+        const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+        const bstr = atob(arr[1]);
+        let n = bstr.length;
+        const u8arr = new Uint8Array(n);
+        
+        // Convertir a array binario
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
+        }
+        
+        // Crear y devolver el Blob
+        resolve(new Blob([u8arr], { type: mime }));
+      } catch (error) {
+        reject(error);
+      }
+    });
+  }
 }

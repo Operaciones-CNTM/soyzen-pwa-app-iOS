@@ -1339,7 +1339,7 @@ export class ShareMobileSheetComponent {
   }
 
   /**
-   * Crea y descarga una imagen para Instagram
+   * Crea y comparte una imagen para Instagram
    */
   async createAndDownloadForInstagram() {
     console.log('Datos para Instagram:', this.data);
@@ -1360,8 +1360,12 @@ export class ShareMobileSheetComponent {
       
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
-      // Descargar la imagen
-      this.imageGenerator.downloadImage(dataUrl, 'soyzen-instagram.jpg');
+      // Compartir la imagen usando Web Share API (o descargar como respaldo)
+      await this.imageGenerator.shareImage(
+        dataUrl, 
+        'soyzen-instagram.jpg',
+        '¡He creado esta imagen inspiradora con SoyZen!'
+      );
       
       // Cerrar el bottom sheet
       this.bottomSheetRef.dismiss();
