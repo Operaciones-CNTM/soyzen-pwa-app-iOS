@@ -194,8 +194,8 @@ export class ImageGeneratorService {
       
       const dataUrl = await htmlToImage.toJpeg(targetElement as HTMLElement, { 
         quality: 0.95,
-        width: 1080,
-        height: 1350,
+        width: 398,  // Cambiado de 1080 a 398
+        height: 480, // Cambiado de 1350 a 480
         cacheBust: true,
         skipFonts: false,
         fetchRequestInit: {
@@ -391,8 +391,8 @@ export class ImageGeneratorService {
     container.style.position = 'fixed';
     container.style.top = '-9999px';
     container.style.left = '-9999px';
-    container.style.width = '1080px';
-    container.style.height = '1350px';
+    container.style.width = '398px';  // Cambio de 1080px a 398px
+    container.style.height = '480px'; // Cambio de 1350px a 480px
     
     // Verificar la URL de la imagen de fondo
     const backgroundUrl = data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg';
@@ -408,8 +408,8 @@ export class ImageGeneratorService {
         ${this.fontStyles}
         
         .soyzen-image-container {
-          width: 1080px;
-          height: 1350px;
+          width: 398px;  /* Cambio de 1080px a 398px */
+          height: 480px; /* Cambio de 1350px a 480px */
           position: relative;
           font-family: 'Helvetica Neue', Arial, sans-serif;
           background-color: #1a2a5a; /* Color de respaldo */
@@ -452,29 +452,29 @@ export class ImageGeneratorService {
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          padding: 40px;
+          padding: 20px; /* Reducido de 40px a 20px */
           box-sizing: border-box;
           z-index: 2;
         }
         .logo {
-          margin-bottom: 48px;
-          width: 240px;
+          margin-bottom: 20px; /* Reducido de 48px a 20px */
+          width: 120px; /* Reducido de 240px a 120px */
           height: auto;
         }
         .quote {
           color: white;
-          font-size: 48px;
+          font-size: 22px; /* Reducido de 48px a 22px */
           font-style: italic;
           text-align: center;
-          max-width: 80%;
-          margin-bottom: 24px;
-          text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+          max-width: 90%; /* Aumentado de 80% a 90% */
+          margin-bottom: 10px; /* Reducido de 24px a 10px */
+          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Reducido */
         }
         .author {
           color: white;
-          font-size: 32px;
+          font-size: 16px; /* Reducido de 32px a 16px */
           text-align: center;
-          text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+          text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5); /* Reducido */
         }
       </style>
       <div class="soyzen-image-container">
@@ -547,8 +547,8 @@ export class ImageGeneratorService {
       
       // Crear un canvas para dibujar manualmente
       const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
+      canvas.width = 398;  // Cambiado de 1080 a 398
+      canvas.height = 480; // Cambiado de 1350 a 480
       const ctx = canvas.getContext('2d');
       
       if (!ctx) {
@@ -626,7 +626,7 @@ export class ImageGeneratorService {
       // Intentar cargar y dibujar el logo
       try {
         const logoImg = await this.loadLogoImage();
-        const logoWidth = 240;
+        const logoWidth = 120;  // Cambiado de 240 a 120
         const logoHeight = (logoImg.height / logoImg.width) * logoWidth;
         const logoX = (canvas.width - logoWidth) / 2;
         const logoY = canvas.height * 0.3 - logoHeight / 2;
@@ -636,7 +636,7 @@ export class ImageGeneratorService {
         console.error('Error al cargar el logo, usando texto como respaldo:', error);
         // Si falla, dibujar el logo como texto
         ctx.fillStyle = '#FFFFFF';
-        ctx.font = 'bold 64px Arial, sans-serif';
+        ctx.font = 'bold 30px Arial, sans-serif';  // Cambiado de 64px a 30px
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
@@ -644,14 +644,14 @@ export class ImageGeneratorService {
       
       // Dibujar la cita
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = 'italic 48px Arial, sans-serif';
+      ctx.font = 'italic 22px Arial, sans-serif';  // Cambiado de 48px a 22px
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       
       // Dividir el texto en líneas para que quepa bien
-      const maxWidth = canvas.width - 200;
+      const maxWidth = canvas.width - 80;  // Cambiado de 200 a 80
       const lines = this.getLines(ctx, `"${data.quote}"`, maxWidth);
-      const lineHeight = 60;
+      const lineHeight = 26;  // Cambiado de 60 a 26
       const totalTextHeight = lines.length * lineHeight;
       let textY = canvas.height * 0.6;
       
@@ -665,8 +665,8 @@ export class ImageGeneratorService {
       
       // Si hay autor, dibujarlo
       if (data.author) {
-        ctx.font = 'normal 32px Arial, sans-serif';
-        ctx.fillText(data.author, canvas.width / 2, textY + totalTextHeight + 60);
+        ctx.font = 'normal 16px Arial, sans-serif';  // Cambiado de 32px a 16px
+        ctx.fillText(data.author, canvas.width / 2, textY + totalTextHeight + 30);  // Cambiado de 60 a 30
       }
       
       // Convertir el canvas a una imagen
@@ -721,8 +721,8 @@ export class ImageGeneratorService {
     console.log('Creando imagen de emergencia sin fondo');
     
     const canvas = document.createElement('canvas');
-    canvas.width = 1080;
-    canvas.height = 1350;
+    canvas.width = 398;  // Cambiado de 1080 a 398
+    canvas.height = 480; // Cambiado de 1350 a 480
     const ctx = canvas.getContext('2d');
     
     if (!ctx) {
@@ -735,15 +735,15 @@ export class ImageGeneratorService {
     
     // Texto del logo
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = 'bold 64px Arial, sans-serif';
+    ctx.font = 'bold 30px Arial, sans-serif';  // Cambiado de 64px a 30px
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
     
     // Cita
-    ctx.font = 'italic 48px Arial, sans-serif';
-    const lines = this.getLines(ctx, `"${data.quote}"`, canvas.width - 200);
-    const lineHeight = 60;
+    ctx.font = 'italic 22px Arial, sans-serif';  // Cambiado de 48px a 22px
+    const lines = this.getLines(ctx, `"${data.quote}"`, canvas.width - 80);  // Cambiado de 200 a 80
+    const lineHeight = 26;  // Cambiado de 60 a 26
     let y = canvas.height * 0.6;
     
     for (let i = 0; i < lines.length; i++) {
