@@ -1310,7 +1310,7 @@ export class ShareMobileSheetComponent {
       // Crear un enlace de descarga
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
-      link.download = 'soyzen-motivacion.jpg';
+      link.download = 'soyzen-motivacion232.jpg';
       
       // Añadir al DOM, hacer clic y eliminar
       document.body.appendChild(link);
@@ -1406,7 +1406,7 @@ export class ShareMobileSheetComponent {
       
       // Renderizar el HTML a un canvas
       const canvas = await html2canvas(tempDiv, {
-        useCORS: true,
+        useCORS: false,
         allowTaint: true
       });
       
@@ -1414,7 +1414,7 @@ export class ShareMobileSheetComponent {
       canvas.toBlob((blob: Blob | null) => {
         if (blob) {
           const timestamp = Date.now();
-          const file = new File([blob], `soyzen-instagram${timestamp}.jpg`, { type: 'image/jpeg' });
+          const file = new File([blob], `soyzen-instagram.jpg`, { type: 'image/jpeg' });
           
           // Descargar la imagen
           this.downloadImage(file, 'Imagen lista para Instagram').then(() => {
