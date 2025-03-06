@@ -1347,9 +1347,21 @@ export class ShareMobileSheetComponent {
       const backgroundImage = this.data.backgroundImage;
       const quote = this.data.quote;
       
-      // Primero, precargar la imagen de fondo para asegurarnos de que esté disponible
-      const bgImage = await this.loadImagePromise(backgroundImage);
-      console.log('Imagen de fondo cargada:', bgImage.width, 'x', bgImage.height);
+      // Mostrar indicador de carga
+      this.snackBar.open('Preparando imagen...', '', {
+        duration: 2000
+      });
+      
+      // Convertir la imagen externa a una imagen data URI para evitar problemas de CORS
+      let safeBackgroundImage = '';
+      try {
+        safeBackgroundImage = await this.convertImageToDataURI(backgroundImage);
+        console.log('Imagen convertida a data URI');
+      } catch (error) {
+        console.error('Error al convertir imagen a data URI:', error);
+        // Si falla, intentamos usar un proxy CORS como fallback
+        safeBackgroundImage = await this.getImageThroughProxy(backgroundImage);
+      }
       
       // Crear un elemento HTML temporal para renderizar la imagen
       const tempDiv = document.createElement('div');
@@ -1362,81 +1374,68 @@ export class ShareMobileSheetComponent {
       tempDiv.style.width = '1080px'; // Tamaño óptimo para Instagram
       tempDiv.style.height = '1350px'; // Relación de aspecto 4:5 para Instagram
       
-      // Crear el HTML con la estructura deseada
-      // Usamos una imagen de fondo precargada como elemento img en lugar de background-image CSS
-      tempDiv.innerHTML = `
-        <div class="preview-image" style="
-          display: flex;
-          height: 100%;
-          width: 100%;
-          padding: 40px 29px 32px 29px;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          gap: 48px;
-          aspect-ratio: 3/4;
-          border-radius: 12px;
-          position: relative;
-          overflow: hidden;
-        ">
-          <!-- Imagen de fondo como elemento img -->
-          <img src="${backgroundImage}" alt="Fondo" style="
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            z-index: 1;
-          ">
-          <!-- Gradiente como overlay -->
-          <div style="
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
-            z-index: 2;
-          "></div>
-          
-          <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo" style="
-            width: 146.497px;
-            height: 32px;
-            flex-shrink: 0;
-            position: relative;
-            z-index: 3;
-          ">
-          <p class="quote" style="
-            color: #FFFFFF;
-            text-align: center;
-            font-feature-settings: 'liga' off, 'clig' off;
-            font-family: 'Helvetica';
-            font-size: 28px;
-            font-style: italic;
-            font-weight: 400;
-            line-height: 36px;
-            letter-spacing: 1.12px;
-            padding: 0 20px;
-            position: relative;
-            z-index: 3;
-          ">"${quote}"</p>
-        </div>
-      `;
+      // Crear un canvas para dibujar manualmente (enfoque alternativo a html2canvas)
+      const canvas = document.createElement('canvas');
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext('2d');
       
-      // Añadir el elemento al DOM para poder renderizarlo
-      document.body.appendChild(tempDiv);
+      if (!ctx) {
+        throw new Error('No se pudo obtener el contexto del canvas');
+      }
       
-      // Esperar un momento para asegurarnos de que todo se ha renderizado correctamente
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Dibujar manualmente todos los elementos en el canvas
+      // 1. Primero dibujamos la imagen de fondo
+      const bgImg = await this.loadImagePromise(safeBackgroundImage);
+      ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
       
-      // Renderizar el HTML a un canvas con opciones mejoradas para dispositivos móviles
-      const canvas = await html2canvas(tempDiv, {
-        useCORS: true,
-        allowTaint: true
+      // 2. Dibujar el gradiente
+      const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
+      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // 3. Cargar y dibujar el logo
+      try {
+        // Intentar cargar el logo desde assets
+        const logoImg = await this.loadImagePromise('assets/images/logoSZWhite.svg');
+        const logoWidth = 146;
+        const logoHeight = 32;
+        const logoX = (canvas.width - logoWidth) / 2;
+        const logoY = canvas.height * 0.3;
+        ctx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+      } catch (error) {
+        console.error('Error al cargar el logo:', error);
+        // Dibujar texto como fallback
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = 'bold 32px Helvetica';
+        ctx.textAlign = 'center';
+        ctx.fillText('SOY ZEN', canvas.width / 2, canvas.height * 0.3);
+      }
+      
+      // 4. Dibujar el texto de la cita
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = 'italic 28px Helvetica';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      
+      // Dividir el texto en líneas para que quepa bien
+      const maxWidth = canvas.width - 100;
+      const lines = this.getTextLines(ctx, `"${quote}"`, maxWidth);
+      const lineHeight = 36;
+      const totalTextHeight = lines.length * lineHeight;
+      let textY = canvas.height * 0.6;
+      
+      // Centrar verticalmente el bloque de texto
+      textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
+      
+      // Dibujar cada línea
+      lines.forEach((line, index) => {
+        ctx.fillText(line, canvas.width / 2, textY + (index * lineHeight));
       });
       
-      console.log('Canvas generado:', canvas.width, 'x', canvas.height);
+      console.log('Canvas generado manualmente');
       
       // Convertir el canvas a un archivo
       canvas.toBlob((blob: Blob | null) => {
@@ -1446,9 +1445,6 @@ export class ShareMobileSheetComponent {
           
           // Descargar la imagen
           this.downloadImage(file, 'Imagen lista para Instagram').then(() => {
-            // Eliminar el elemento temporal
-            document.body.removeChild(tempDiv);
-            
             // Cerrar el bottom sheet
             this.bottomSheetRef.dismiss();
           });
@@ -1465,11 +1461,125 @@ export class ShareMobileSheetComponent {
     }
   }
   
+  // Función para convertir una imagen externa a data URI
+  private async convertImageToDataURI(url: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      // Si ya es una data URI, la devolvemos directamente
+      if (url.startsWith('data:')) {
+        resolve(url);
+        return;
+      }
+      
+      // Crear un canvas temporal para la conversión
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      if (!ctx) {
+        reject(new Error('No se pudo obtener el contexto del canvas'));
+        return;
+      }
+      
+      // Cargar la imagen
+      const img = new Image();
+      img.crossOrigin = 'anonymous'; // Intentar cargar con CORS
+      
+      // Manejar errores de carga
+      img.onerror = () => {
+        reject(new Error(`No se pudo cargar la imagen: ${url}`));
+      };
+      
+      // Cuando la imagen se carga, convertirla a data URI
+      img.onload = () => {
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+        
+        try {
+          // Convertir a data URI
+          const dataURI = canvas.toDataURL('image/jpeg');
+          resolve(dataURI);
+        } catch (e) {
+          reject(new Error('Error al convertir a data URI: ' + e));
+        }
+      };
+      
+      // Añadir un timestamp para evitar caché
+      const cacheBuster = `?cache=${Date.now()}`;
+      img.src = url + cacheBuster;
+      
+      // Timeout para evitar esperas infinitas
+      setTimeout(() => {
+        reject(new Error('Timeout al cargar la imagen'));
+      }, 10000);
+    });
+  }
+  
+  // Función para obtener una imagen a través de un proxy CORS
+  private async getImageThroughProxy(url: string): Promise<string> {
+    // Opciones de proxy CORS
+    const corsProxies = [
+      'https://cors-anywhere.herokuapp.com/',
+      'https://api.allorigins.win/raw?url=',
+      'https://crossorigin.me/'
+    ];
+    
+    // Intentar con cada proxy hasta que uno funcione
+    for (const proxy of corsProxies) {
+      try {
+        const proxyUrl = proxy + encodeURIComponent(url);
+        const response = await fetch(proxyUrl);
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      } catch (error) {
+        console.error(`Error con proxy ${proxy}:`, error);
+        // Continuar con el siguiente proxy
+      }
+    }
+    
+    // Si todos los proxies fallan, intentar con un enfoque de servidor
+    try {
+      // Aquí podrías implementar una llamada a tu propio backend
+      // que actúe como proxy CORS
+      // Por ahora, usamos un color de fondo como fallback
+      return this.createFallbackImage();
+    } catch (error) {
+      console.error('Error al crear imagen de fallback:', error);
+      throw new Error('No se pudo obtener la imagen a través de ningún método');
+    }
+  }
+  
+  // Crear una imagen de fallback cuando todo lo demás falla
+  private createFallbackImage(): string {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1080;
+    canvas.height = 1350;
+    const ctx = canvas.getContext('2d');
+    
+    if (!ctx) {
+      throw new Error('No se pudo obtener el contexto del canvas');
+    }
+    
+    // Crear un gradiente como fondo
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, '#1a2a5a');
+    gradient.addColorStop(1, '#0a1a3a');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    return canvas.toDataURL('image/jpeg');
+  }
+  
   // Función auxiliar para cargar una imagen y asegurarse de que esté completamente cargada
   private loadImagePromise(src: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous'; // Importante para CORS
+      
+      // Si es una data URI o un blob URL, no necesitamos crossOrigin
+      if (src.startsWith('data:') || src.startsWith('blob:')) {
+        img.crossOrigin = null;
+      } else {
+        img.crossOrigin = 'anonymous'; // Importante para CORS
+      }
       
       img.onload = () => {
         resolve(img);
@@ -1480,7 +1590,39 @@ export class ShareMobileSheetComponent {
         reject(new Error(`No se pudo cargar la imagen: ${src}`));
       };
       
+      // Añadir un timestamp para evitar caché
+      if (!src.startsWith('data:') && !src.startsWith('blob:')) {
+        src = `${src}${src.includes('?') ? '&' : '?'}cache=${Date.now()}`;
+      }
+      
       img.src = src;
+      
+      // Para imágenes que ya están en caché
+      if (img.complete) {
+        resolve(img);
+      }
     });
+  }
+  
+  // Función para dividir texto en líneas
+  private getTextLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+    const words = text.split(' ');
+    const lines: string[] = [];
+    let currentLine = words[0];
+
+    for (let i = 1; i < words.length; i++) {
+      const word = words[i];
+      const width = ctx.measureText(currentLine + ' ' + word).width;
+      
+      if (width < maxWidth) {
+        currentLine += ' ' + word;
+      } else {
+        lines.push(currentLine);
+        currentLine = word;
+      }
+    }
+    
+    lines.push(currentLine);
+    return lines;
   }
 } 
