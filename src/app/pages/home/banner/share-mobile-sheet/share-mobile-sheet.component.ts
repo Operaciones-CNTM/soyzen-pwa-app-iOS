@@ -1415,7 +1415,7 @@ export class ShareMobileSheetComponent {
       this.bottomSheetRef.dismiss();
       
     } catch (error) {
-      console.error('Error al crear imagen para Instagram:', error);
+      console.error('Error al crear imagen para Instagram 232:', error);
       this.snackBar.open('No se pudo crear la imagen para Instagram', 'OK', {
         duration: 3000
       });
