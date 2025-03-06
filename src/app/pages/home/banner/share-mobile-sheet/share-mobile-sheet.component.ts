@@ -1352,13 +1352,23 @@ export class ShareMobileSheetComponent {
         duration: 2000
       });
       
+      // Verificar si es una imagen de soyzen.com
+      const isSoyzenImage = backgroundImage.includes('soyzen.com');
+      console.log('Es imagen de Soyzen:', isSoyzenImage);
+      
       // Convertir la imagen externa a una imagen data URI para evitar problemas de CORS
       let safeBackgroundImage = '';
       try {
-        safeBackgroundImage = await this.convertImageToDataURI(backgroundImage);
-        console.log('Imagen convertida a data URI');
+        if (isSoyzenImage) {
+          // Para imágenes de soyzen.com, intentamos primero con un endpoint específico
+          safeBackgroundImage = await this.handleSoyzenImage(backgroundImage);
+        } else {
+          // Para otras imágenes, usamos el método general
+          safeBackgroundImage = await this.convertImageToDataURI(backgroundImage);
+        }
+        console.log('Imagen convertida a formato seguro');
       } catch (error) {
-        console.error('Error al convertir imagen a data URI:', error);
+        console.error('Error al convertir imagen:', error);
         // Si falla, intentamos usar un proxy CORS como fallback
         safeBackgroundImage = await this.getImageThroughProxy(backgroundImage);
       }
@@ -1386,8 +1396,16 @@ export class ShareMobileSheetComponent {
       
       // Dibujar manualmente todos los elementos en el canvas
       // 1. Primero dibujamos la imagen de fondo
-      const bgImg = await this.loadImagePromise(safeBackgroundImage);
-      ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+      try {
+        const bgImg = await this.loadImagePromise(safeBackgroundImage);
+        ctx.drawImage(bgImg, 0, 0, canvas.width, canvas.height);
+        console.log('Imagen de fondo dibujada correctamente');
+      } catch (error) {
+        console.error('Error al dibujar imagen de fondo:', error);
+        // Si falla, dibujamos un fondo de respaldo
+        await this.drawFallbackBackground(ctx, canvas.width, canvas.height);
+        console.log('Usando fondo de respaldo');
+      }
       
       // 2. Dibujar el gradiente
       const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -1461,12 +1479,114 @@ export class ShareMobileSheetComponent {
     }
   }
   
+  // Función específica para manejar imágenes de soyzen.com
+  private async handleSoyzenImage(url: string): Promise<string> {
+    console.log('Manejando imagen de Soyzen:', url);
+    
+    // Intentar diferentes métodos para obtener la imagen
+    const methods = [
+      // Método 1: Usar un endpoint de proxy en el mismo dominio
+      async () => {
+        const apiProxyUrl = `/api/proxy-image?url=${encodeURIComponent(url)}`;
+        console.log('Intentando con proxy interno:', apiProxyUrl);
+        
+        const response = await fetch(apiProxyUrl);
+        if (!response.ok) throw new Error(`Error en proxy interno: ${response.status}`);
+        
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      },
+      
+      // Método 2: Usar fetch con credentials
+      async () => {
+        console.log('Intentando con fetch y credentials');
+        const response = await fetch(url, {
+          credentials: 'include',
+          mode: 'cors',
+          headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+          }
+        });
+        
+        if (!response.ok) throw new Error(`Error en fetch con credentials: ${response.status}`);
+        
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      },
+      
+      // Método 3: Usar XMLHttpRequest con withCredentials
+      async () => {
+        console.log('Intentando con XMLHttpRequest');
+        return new Promise<string>((resolve, reject) => {
+          const xhr = new XMLHttpRequest();
+          xhr.open('GET', url, true);
+          xhr.responseType = 'blob';
+          xhr.withCredentials = true;
+          
+          xhr.onload = () => {
+            if (xhr.status === 200) {
+              const blob = xhr.response;
+              resolve(URL.createObjectURL(blob));
+            } else {
+              reject(new Error(`Error en XMLHttpRequest: ${xhr.status}`));
+            }
+          };
+          
+          xhr.onerror = () => {
+            reject(new Error('Error en XMLHttpRequest'));
+          };
+          
+          xhr.send();
+        });
+      },
+      
+      // Método 4: Usar un proxy CORS externo específico para soyzen
+      async () => {
+        console.log('Intentando con proxy CORS externo específico');
+        // Este es un proxy CORS específico para soyzen que deberías configurar
+        const corsProxy = 'https://front-dev.soyzen.com/api/proxy-image?url=';
+        const proxyUrl = corsProxy + encodeURIComponent(url);
+        
+        const response = await fetch(proxyUrl);
+        if (!response.ok) throw new Error(`Error en proxy externo: ${response.status}`);
+        
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      }
+    ];
+    
+    // Intentar cada método en secuencia
+    for (const method of methods) {
+      try {
+        return await method();
+      } catch (error) {
+        console.error('Método falló:', error);
+        // Continuar con el siguiente método
+      }
+    }
+    
+    // Si todos los métodos fallan, crear una imagen de fallback
+    console.warn('Todos los métodos fallaron, usando imagen de fallback');
+    return this.createFallbackImage();
+  }
+  
   // Función para convertir una imagen externa a data URI
   private async convertImageToDataURI(url: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       // Si ya es una data URI, la devolvemos directamente
       if (url.startsWith('data:')) {
         resolve(url);
+        return;
+      }
+      
+      // Para imágenes de soyzen.com, intentamos un enfoque diferente
+      if (url.includes('soyzen.com')) {
+        this.fetchImageWithNoCors(url)
+          .then(dataUrl => resolve(dataUrl))
+          .catch(error => {
+            console.error('Error al obtener imagen con no-cors:', error);
+            reject(error);
+          });
         return;
       }
       
@@ -1514,8 +1634,169 @@ export class ShareMobileSheetComponent {
     });
   }
   
+  // Función específica para obtener imágenes de soyzen.com usando no-cors
+  private async fetchImageWithNoCors(url: string): Promise<string> {
+    try {
+      // Primero intentamos con fetch y modo no-cors
+      const response = await fetch(url, {
+        mode: 'no-cors',
+        cache: 'no-cache'
+      });
+      
+      // Nota: con modo no-cors, no podemos acceder al contenido directamente
+      // Así que usamos un enfoque alternativo
+      
+      // Intentar con XMLHttpRequest que a veces funciona mejor en estos casos
+      return new Promise<string>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.responseType = 'blob';
+        xhr.onload = () => {
+          if (xhr.status === 200) {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              resolve(reader.result as string);
+            };
+            reader.readAsDataURL(xhr.response);
+          } else {
+            reject(new Error(`Error al cargar la imagen: ${xhr.status}`));
+          }
+        };
+        xhr.onerror = () => {
+          // Si falla, intentamos con un iframe como último recurso
+          this.getImageWithIframe(url)
+            .then(dataUrl => resolve(dataUrl))
+            .catch(error => reject(error));
+        };
+        xhr.open('GET', url);
+        xhr.send();
+      });
+    } catch (error) {
+      console.error('Error en fetchImageWithNoCors:', error);
+      
+      // Si todo falla, intentamos con un proxy específico para soyzen
+      // Este es un enfoque que requiere configuración en el servidor
+      const proxyUrl = `https://front-dev.soyzen.com/api/proxy-image?url=${encodeURIComponent(url)}`;
+      
+      try {
+        const response = await fetch(proxyUrl);
+        const blob = await response.blob();
+        return URL.createObjectURL(blob);
+      } catch (proxyError) {
+        console.error('Error con proxy específico:', proxyError);
+        
+        // Como último recurso, generamos una imagen de fallback
+        return this.createFallbackImage();
+      }
+    }
+  }
+  
+  // Método para intentar obtener una imagen usando un iframe (técnica avanzada)
+  private getImageWithIframe(url: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      // Crear un iframe invisible
+      const iframe = document.createElement('iframe');
+      iframe.style.display = 'none';
+      document.body.appendChild(iframe);
+      
+      // Establecer un timeout
+      const timeoutId = setTimeout(() => {
+        document.body.removeChild(iframe);
+        reject(new Error('Timeout al cargar la imagen con iframe'));
+      }, 5000);
+      
+      // Cuando el iframe se carga, intentamos acceder a la imagen
+      iframe.onload = () => {
+        try {
+          // Crear un canvas en el iframe
+          const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+          if (!iframeDoc) {
+            throw new Error('No se pudo acceder al documento del iframe');
+          }
+          
+          // Crear un elemento de imagen en el iframe
+          const img = iframeDoc.createElement('img');
+          img.onload = () => {
+            try {
+              // Crear un canvas y dibujar la imagen
+              const canvas = document.createElement('canvas');
+              canvas.width = img.width || 1080;
+              canvas.height = img.height || 1350;
+              const ctx = canvas.getContext('2d');
+              if (ctx) {
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const dataUrl = canvas.toDataURL('image/jpeg');
+                
+                // Limpiar
+                clearTimeout(timeoutId);
+                document.body.removeChild(iframe);
+                
+                resolve(dataUrl);
+              } else {
+                throw new Error('No se pudo obtener el contexto del canvas');
+              }
+            } catch (e) {
+              reject(e);
+            }
+          };
+          
+          img.onerror = () => {
+            clearTimeout(timeoutId);
+            document.body.removeChild(iframe);
+            reject(new Error('Error al cargar la imagen en el iframe'));
+          };
+          
+          // Intentar cargar la imagen
+          img.src = url;
+          iframeDoc.body.appendChild(img);
+          
+        } catch (e) {
+          clearTimeout(timeoutId);
+          document.body.removeChild(iframe);
+          reject(e);
+        }
+      };
+      
+      iframe.onerror = () => {
+        clearTimeout(timeoutId);
+        document.body.removeChild(iframe);
+        reject(new Error('Error al cargar el iframe'));
+      };
+      
+      // Cargar una página en blanco en el iframe
+      const iframeContent = `
+        <!DOCTYPE html>
+        <html>
+        <head><title>Image Proxy</title></head>
+        <body></body>
+        </html>
+      `;
+      
+      // Escribir el contenido en el iframe
+      iframe.srcdoc = iframeContent;
+    });
+  }
+  
   // Función para obtener una imagen a través de un proxy CORS
   private async getImageThroughProxy(url: string): Promise<string> {
+    // Para imágenes de soyzen.com, intentamos primero con un endpoint específico
+    if (url.includes('soyzen.com')) {
+      try {
+        // Verificar si existe un endpoint de proxy en el mismo dominio
+        // Este endpoint debería configurarse en el backend para permitir CORS
+        const apiProxyUrl = `/api/proxy-image?url=${encodeURIComponent(url)}`;
+        console.log('Intentando con proxy interno:', apiProxyUrl);
+        
+        const response = await fetch(apiProxyUrl);
+        if (response.ok) {
+          const blob = await response.blob();
+          return URL.createObjectURL(blob);
+        }
+      } catch (error) {
+        console.error('Error con proxy interno:', error);
+        // Continuar con otros métodos
+      }
+    }
+    
     // Opciones de proxy CORS
     const corsProxies = [
       'https://cors-anywhere.herokuapp.com/',
@@ -1527,6 +1808,8 @@ export class ShareMobileSheetComponent {
     for (const proxy of corsProxies) {
       try {
         const proxyUrl = proxy + encodeURIComponent(url);
+        console.log('Intentando con proxy externo:', proxy);
+        
         const response = await fetch(proxyUrl);
         const blob = await response.blob();
         return URL.createObjectURL(blob);
@@ -1538,14 +1821,88 @@ export class ShareMobileSheetComponent {
     
     // Si todos los proxies fallan, intentar con un enfoque de servidor
     try {
-      // Aquí podrías implementar una llamada a tu propio backend
-      // que actúe como proxy CORS
-      // Por ahora, usamos un color de fondo como fallback
-      return this.createFallbackImage();
+      // Intentar con una técnica de "image stealing" (solo para imágenes públicas)
+      console.log('Intentando con técnica alternativa');
+      return await this.stealImage(url);
     } catch (error) {
-      console.error('Error al crear imagen de fallback:', error);
-      throw new Error('No se pudo obtener la imagen a través de ningún método');
+      console.error('Error al obtener imagen con técnica alternativa:', error);
+      
+      // Como último recurso, usamos un color de fondo como fallback
+      return this.createFallbackImage();
     }
+  }
+  
+  // Técnica alternativa para "robar" imágenes (solo para imágenes públicas)
+  private async stealImage(url: string): Promise<string> {
+    // Crear un elemento de imagen temporal
+    const img = document.createElement('img');
+    img.style.position = 'fixed';
+    img.style.left = '-9999px';
+    img.style.top = '-9999px';
+    
+    // Intentar cargar la imagen directamente (puede funcionar para algunas imágenes)
+    return new Promise<string>((resolve, reject) => {
+      img.onload = () => {
+        try {
+          // Crear un canvas y dibujar la imagen
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 1080;
+          canvas.height = img.naturalHeight || 1350;
+          
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            throw new Error('No se pudo obtener el contexto del canvas');
+          }
+          
+          // Dibujar la imagen en el canvas
+          ctx.drawImage(img, 0, 0);
+          
+          // Convertir a data URI
+          try {
+            const dataURI = canvas.toDataURL('image/jpeg');
+            document.body.removeChild(img);
+            resolve(dataURI);
+          } catch (e) {
+            // Si falla la conversión a data URI, probablemente es por CORS
+            document.body.removeChild(img);
+            reject(new Error('Error al convertir a data URI: ' + e));
+          }
+        } catch (e) {
+          document.body.removeChild(img);
+          reject(e);
+        }
+      };
+      
+      img.onerror = () => {
+        document.body.removeChild(img);
+        reject(new Error('Error al cargar la imagen'));
+      };
+      
+      // Añadir la imagen al DOM
+      document.body.appendChild(img);
+      
+      // Intentar cargar la imagen con un referrer que coincida con el dominio de la imagen
+      // Esto puede engañar a algunos servidores que verifican el referrer
+      const urlParts = new URL(url);
+      const origin = urlParts.origin;
+      
+      // Establecer atributos para intentar evitar restricciones CORS
+      img.setAttribute('referrerpolicy', 'no-referrer-when-downgrade');
+      img.setAttribute('loading', 'eager');
+      img.setAttribute('decoding', 'sync');
+      
+      // Añadir un timestamp para evitar caché
+      const cacheBuster = `?cache=${Date.now()}`;
+      img.src = url + cacheBuster;
+      
+      // Timeout para evitar esperas infinitas
+      setTimeout(() => {
+        if (document.body.contains(img)) {
+          document.body.removeChild(img);
+        }
+        reject(new Error('Timeout al cargar la imagen'));
+      }, 5000);
+    });
   }
   
   // Crear una imagen de fallback cuando todo lo demás falla
