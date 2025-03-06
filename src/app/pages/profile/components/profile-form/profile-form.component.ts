@@ -10,6 +10,16 @@ import { UserAuth } from '@shared/interfaces/user-request.interface';
 import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
 import { UserServiceService } from '@shared/services/userService.service';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatNativeDateModule, NativeDateAdapter } from '@angular/material/core';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import dayjs from 'dayjs';
+import customParseFormat from 'dayjs/plugin/customParseFormat';
+import utc from 'dayjs/plugin/utc';
+import { CustomDateAdapter, MY_DATE_FORMATS } from '@shared/customs/custom-date.adapter';
+
+// Inicializar los plugins de dayjs
+dayjs.extend(customParseFormat);
+dayjs.extend(utc);
 
 @Component({
   selector: 'app-profile-form',
@@ -22,7 +32,14 @@ import { MatSnackBar } from '@angular/material/snack-bar';
     MatIconModule,
     MatRadioModule,
     MatSelectModule,
-    OnlyNumberDirective
+    OnlyNumberDirective,
+    MatDatepickerModule,
+    MatNativeDateModule
+  ],
+  providers: [
+    { provide: DateAdapter, useClass: CustomDateAdapter, deps: [MAT_DATE_LOCALE] },
+    { provide: MAT_DATE_FORMATS, useValue: MY_DATE_FORMATS },
+    { provide: MAT_DATE_LOCALE, useValue: 'es-ES' }
   ],
   templateUrl: './profile-form.component.html',
   styleUrl: './profile-form.component.scss'
@@ -42,7 +59,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     email: ['', [Validators.email, Validators.pattern('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$')]],
     phonePrefix: [''],
     phone: [''],
-    birthdate: [''],
+    birthdate: [new Date()],
     gender: ['']
   });
 
@@ -75,15 +92,16 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     // Extraemos los datos del teléfono
     this.extractPhoneData();
 
-    // Formateamos la fecha
-    let formattedDate = '';
+    // Formatear la fecha usando dayjs
+    let birthdate: any = null;
     if (this.userData.birthdate) {
-      // Extraemos solo la parte de la fecha (YYYY-MM-DD)
-      const dateOnly = this.userData.birthdate.split('T')[0];
-      const parts = dateOnly.split('-');
-      if (parts.length === 3) {
-        formattedDate = `${parts[2]}/${parts[1]}/${parts[0]}`;
-      }
+      console.log('this.userData.birthdate', this.userData.birthdate);
+      // Convertir la fecha a un objeto Date para el datepicker
+      // Usar la fecha sin modificar la zona horaria
+      const parts = this.userData.birthdate.split('T')[0].split('-');
+      const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
+      birthdate = date;
+      console.log('birthdate', birthdate);
     }
 
     // Actualizamos el formulario con todos los valores
@@ -93,10 +111,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       email: this.userData.email || '',
       phonePrefix: this.phonePrefix || '412',
       phone: this.phoneNumber || '',
-      birthdate: formattedDate,
+      birthdate: birthdate,
       gender: this.userData.gender || ''
     }, { emitEvent: false });
-
+    console.log('profileForm', this.profileForm.value);
     // Aplicamos las restricciones después de cargar los datos
     this.checkEmailRestrictions();
     
@@ -112,7 +130,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   private checkEmailRestrictions() {
     const email = this.profileForm.get('email')?.value;
-    this.isGuestEmail = email?.includes('@soyzenguest.com') || false;
+    this.isGuestEmail = email?.includes('@soyzenguest.') || false;
     
     if (email && !this.isGuestEmail) {
       this.profileForm.get('email')?.disable();
@@ -132,6 +150,11 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       return;
     }
     this.profileForm.get(fieldName)?.setValue('');
+    
+    // Si es el campo de fecha, actualizar el estado del formulario
+    if (fieldName === 'birthdate') {
+      this.hasFormChanges.set(true);
+    }
   }
 
   allowOnlyLetters(event: KeyboardEvent, maxLength: number = 40) {
@@ -144,44 +167,16 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     }
   }
 
-  formatDate(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    let value = input.value.replace(/\D/g, '');
-    
-    if (value.length > 0) {
-      if (value.length >= 2) {
-        const day = parseInt(value.substring(0, 2));
-        if (day > 31) value = '31' + value.substring(2);
-        value = value.substring(0, 2) + '/' + value.substring(2);
-      }
-      
-      if (value.length >= 5) {
-        const month = parseInt(value.substring(3, 5));
-        if (month > 12) value = value.substring(0, 3) + '12' + value.substring(5);
-        value = value.substring(0, 5) + '/' + value.substring(5);
-      }
-      
-      if (value.length >= 8) {
-        const year = parseInt(value.substring(6));
-        const currentYear = new Date().getFullYear();
-        if (year > currentYear) {
-          value = value.substring(0, 6) + currentYear.toString();
-        }
-      }
-    }
-
-    this.profileForm.patchValue({
-      birthdate: value
-    }, { emitEvent: false });
-  }
-
   async onSubmit() {
     if (this.profileForm.valid) {
       try {
-        let birthdate = this.profileForm.value.birthdate ?? '';
-        if (birthdate) {
-          const [day, month, year] = birthdate.split('/');
-          birthdate = `${year}-${month}-${day}`;
+        const birthDateStr = this.profileForm.get('birthdate')?.value;
+        let birthdate = '';
+        
+        if (birthDateStr) {
+          console.log('birthDateStr', birthDateStr);
+          // Convertir de DD/MM/YYYY a YYYY-MM-DD usando dayjs
+          birthdate = dayjs(birthDateStr).format('YYYY-MM-DD');
         }
 
         const updateData: Partial<UserAuth> = {
@@ -226,9 +221,9 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       const fullPhone = this.userData.phone;
       // Eliminamos el prefijo del país (58) si existe
       const phoneWithoutCountry = fullPhone.startsWith('58') ? fullPhone.substring(2) : fullPhone;
-      
+      console.log('phoneWithoutCountry', phoneWithoutCountry);
       if (phoneWithoutCountry.length >= 4) {
-        const phoneWithoutCountryAndPrefix = fullPhone.startsWith('0') ? fullPhone.substring(1) : fullPhone;
+        const phoneWithoutCountryAndPrefix = fullPhone.startsWith('0') ? fullPhone.substring(1) : phoneWithoutCountry;
         // Extraemos los primeros 3 dígitos para el prefijo
         this.phonePrefix = phoneWithoutCountryAndPrefix.substring(0, 3);
         // El resto es el número de teléfono
@@ -253,7 +248,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       email: this.userData.email || '',
       phonePrefix: this.phonePrefix || '412',
       phone: this.phoneNumber || '',
-      birthdate: this.userData.birthdate ? this.formatDateToDisplay(this.userData.birthdate) : '',
+      birthdate: this.userData.birthdate ? dayjs(this.userData.birthdate).format('DD/MM/YYYY') : '',
       gender: this.userData.gender || ''
     };
 
@@ -262,17 +257,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     });
 
     this.hasFormChanges.set(hasChanges);
-  }
-
-  private formatDateToDisplay(date: string): string {
-    if (!date) return '';
-    // Extraemos solo la parte de la fecha (YYYY-MM-DD)
-    const dateOnly = date.split('T')[0];
-    const parts = dateOnly.split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-    return date;
   }
 
   private validateMaxLength(value: string | null | undefined, maxLength: number): string {
@@ -294,5 +278,24 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       return 'Formato de correo electrónico inválido';
     }
     return '';
+  }
+
+  // Reemplazar el método onDateChange por onDateSelected
+  onDateSelected() {
+    const dateValue = this.profileForm.get('birthdate')?.value;
+    console.log('dateValue', dateValue);
+    if (dateValue) {
+      // Si es un objeto Date, formatearlo como string
+      if (Object.prototype.toString.call(dateValue) === '[object Date]') {
+        console.log('dateValue es un objeto Date');
+        const formattedDate = dayjs(dateValue).toDate();
+        console.log('formattedDate', formattedDate);
+        this.profileForm.patchValue({
+          birthdate: formattedDate
+        }, { emitEvent: false });
+      }
+      
+      this.hasFormChanges.set(true);
+    }
   }
 }
