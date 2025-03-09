@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Output, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -12,7 +12,7 @@ import { ImageGeneratorService, ImageData } from '../../../../services/image-gen
   templateUrl: './preview-mobile.component.html',
   styleUrls: ['./preview-mobile.component.scss']
 })
-export class PreviewMobileComponent {
+export class PreviewMobileComponent implements OnInit, OnDestroy {
   @Input() quote: string = '';
   @Input() backgroundImage: string = '';
   @Output() close = new EventEmitter<void>();
@@ -23,6 +23,50 @@ export class PreviewMobileComponent {
     private snackBar: MatSnackBar,
     private imageGenerator: ImageGeneratorService
   ) {}
+
+  ngOnInit(): void {
+    // Deshabilitar scroll en el body cuando el componente se inicializa
+    this.disableBodyScroll();
+  }
+
+  ngOnDestroy(): void {
+    // Restaurar scroll en el body cuando el componente se destruye
+    this.enableBodyScroll();
+  }
+
+  /**
+   * Deshabilita el scroll en el body
+   */
+  private disableBodyScroll(): void {
+    // Guardar la posición actual del scroll
+    const scrollY = window.scrollY;
+    
+    // Añadir clase para deshabilitar scroll
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.width = '100%';
+    document.body.style.overflow = 'hidden';
+    
+    // Guardar la posición del scroll como atributo de datos
+    document.body.setAttribute('data-scroll-position', scrollY.toString());
+  }
+
+  /**
+   * Habilita el scroll en el body
+   */
+  private enableBodyScroll(): void {
+    // Restaurar la posición del scroll
+    const scrollY = parseInt(document.body.getAttribute('data-scroll-position') || '0', 10);
+    
+    // Eliminar estilos que deshabilitan el scroll
+    document.body.style.position = '';
+    document.body.style.top = '';
+    document.body.style.width = '';
+    document.body.style.overflow = '';
+    
+    // Restaurar la posición del scroll
+    window.scrollTo(0, scrollY);
+  }
 
   onClose() {
     this.close.emit();
