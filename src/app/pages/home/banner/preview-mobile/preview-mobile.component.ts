@@ -105,9 +105,9 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       // this.share.emit();
     } catch (error) {
       console.error('Error al crear imagen para compartir:', error);
-      this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-        duration: 3000
-      });
+      // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
+      //   duration: 3000
+      // });
     }
   }
 

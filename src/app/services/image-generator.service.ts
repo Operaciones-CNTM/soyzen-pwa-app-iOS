@@ -131,9 +131,9 @@ export class ImageGeneratorService {
   async generateImage(data: ImageData, platform: string = 'instagram'): Promise<string> {
     try {
       // Mostrar indicador de carga
-      this.snackBar.open('Preparando imagen...', '', {
-        duration: 2000
-      });
+      // this.snackBar.open('Preparando imagen...', '', {
+      //   duration: 2000
+      // });
 
       console.log('Generando imagen con datos:', data);
       
@@ -150,9 +150,9 @@ export class ImageGeneratorService {
       const targetWidth = 398;
       const targetHeight = 480;
       
-      // Usar cuatro veces la resolución para generar y luego escalar (supersampling de alta calidad)
-      const genWidth = targetWidth * 4;  // 1592
-      const genHeight = targetHeight * 4; // 1920
+      // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
+      const genWidth = targetWidth * 6;  // 2388
+      const genHeight = targetHeight * 6; // 2880
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -174,7 +174,7 @@ export class ImageGeneratorService {
       await Promise.all(preloadPromises);
       
       // Esperar a que las fuentes se carguen (tiempo aumentado)
-      await new Promise(resolve => setTimeout(resolve, 1500));
+      await new Promise(resolve => setTimeout(resolve, 2000));
       
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
@@ -196,7 +196,7 @@ export class ImageGeneratorService {
         
         // Si la imagen no está cargada, esperar un poco más
         if (!img.complete) {
-          await new Promise(resolve => setTimeout(resolve, 500));
+          await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }
       
@@ -208,7 +208,7 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 1,
+        pixelRatio: 2, // Aumentar el pixelRatio para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -217,10 +217,13 @@ export class ImageGeneratorService {
         }
       });
       
-      // Escalar a la resolución final con alta calidad
-      const finalDataUrl = await this.scaleImageToBestQuality(hdPngUrl, targetWidth, targetHeight);
+      // Aplicar mejoras adicionales a la imagen PNG
+      const enhancedPngUrl = await this.enhanceImage(hdPngUrl);
       
-      console.log('Imagen generada y escalada correctamente con alta calidad');
+      // Escalar a la resolución final con alta calidad
+      const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
+      
+      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
       
       // Limpiar el DOM
       document.body.removeChild(container);
@@ -232,6 +235,111 @@ export class ImageGeneratorService {
       // Si falla, intentar con el método de respaldo
       return this.generateFallbackImage(data);
     }
+  }
+  
+  /**
+   * Aplica mejoras adicionales a la imagen para aumentar la nitidez y calidad
+   * @param dataUrl URL de datos de la imagen
+   * @returns URL de datos de la imagen mejorada
+   */
+  private async enhanceImage(dataUrl: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => {
+        // Crear un canvas del mismo tamaño que la imagen
+        const canvas = document.createElement('canvas');
+        canvas.width = img.width;
+        canvas.height = img.height;
+        
+        // Obtener contexto con opciones de alta calidad
+        const ctx = canvas.getContext('2d', { 
+          alpha: false,
+          willReadFrequently: true,
+          desynchronized: false
+        });
+        
+        if (!ctx) {
+          reject(new Error('No se pudo obtener el contexto del canvas'));
+          return;
+        }
+        
+        // Configurar para máxima calidad
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        
+        // Dibujar la imagen original
+        ctx.drawImage(img, 0, 0);
+        
+        // Aplicar un filtro de nitidez mejorado
+        this.applyEnhancedSharpening(ctx, img.width, img.height);
+        
+        // Convertir a PNG de alta calidad
+        resolve(canvas.toDataURL('image/png', 1.0));
+      };
+      
+      img.onerror = (error) => {
+        reject(error);
+      };
+      
+      img.src = dataUrl;
+    });
+  }
+  
+  /**
+   * Aplica un filtro de nitidez mejorado al contexto del canvas
+   * @param ctx Contexto del canvas
+   * @param width Ancho
+   * @param height Alto
+   */
+  private applyEnhancedSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    // Obtener los datos de la imagen
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    
+    // Crear una copia de los datos para no afectar la manipulación
+    const dataCopy = new Uint8ClampedArray(data);
+    
+    // Aplicar un kernel de nitidez avanzado
+    // Esto mejora significativamente la nitidez de texto y bordes
+    const amount = 0.8; // Factor de nitidez aumentado (0-1)
+    const threshold = 10; // Umbral para aplicar nitidez solo a bordes significativos
+    
+    // Aplicar solo a píxeles con diferencias significativas (bordes)
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const idx = (y * width + x) * 4;
+        
+        // Para cada canal RGB
+        for (let c = 0; c < 3; c++) {
+          const current = dataCopy[idx + c];
+          
+          // Calcular el valor medio de los píxeles vecinos (kernel 3x3)
+          const neighbors = [
+            dataCopy[((y-1) * width + (x-1)) * 4 + c], // arriba-izquierda
+            dataCopy[((y-1) * width + x) * 4 + c],     // arriba
+            dataCopy[((y-1) * width + (x+1)) * 4 + c], // arriba-derecha
+            dataCopy[(y * width + (x-1)) * 4 + c],     // izquierda
+            dataCopy[(y * width + (x+1)) * 4 + c],     // derecha
+            dataCopy[((y+1) * width + (x-1)) * 4 + c], // abajo-izquierda
+            dataCopy[((y+1) * width + x) * 4 + c],     // abajo
+            dataCopy[((y+1) * width + (x+1)) * 4 + c]  // abajo-derecha
+          ];
+          
+          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
+          
+          // Calcular la diferencia y aumentar el contraste en los bordes
+          const diff = current - avg;
+          
+          // Aplicar el efecto de nitidez solo si la diferencia supera el umbral
+          if (Math.abs(diff) > threshold) {
+            data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
+          }
+        }
+      }
+    }
+    
+    // Colocar los datos procesados de vuelta en el canvas
+    ctx.putImageData(imageData, 0, 0);
   }
   
   /**
@@ -266,17 +374,17 @@ export class ImageGeneratorService {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         
-        // Limpiamos el canvas antes de dibujar (fondo transparente)
+        // Limpiamos el canvas antes de dibujar
         ctx.clearRect(0, 0, targetWidth, targetHeight);
         
         // Dibujar la imagen escalada con alta calidad
         ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
         
-        // Aplicar un ligero filtro de nitidez (unsharp masking)
+        // Aplicar un ligero filtro de nitidez final
         try {
-          this.applySharpening(ctx, targetWidth, targetHeight);
+          this.applyFinalSharpening(ctx, targetWidth, targetHeight);
         } catch (e) {
-          console.warn('No se pudo aplicar el filtro de nitidez:', e);
+          console.warn('No se pudo aplicar el filtro de nitidez final:', e);
         }
         
         // Convertir a JPEG de alta calidad
@@ -292,12 +400,12 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Aplica un filtro de nitidez al contexto del canvas
+   * Aplica un filtro de nitidez final al contexto del canvas
    * @param ctx Contexto del canvas
    * @param width Ancho
    * @param height Alto
    */
-  private applySharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  private applyFinalSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     // Obtener los datos de la imagen
     const imageData = ctx.getImageData(0, 0, width, height);
     const data = imageData.data;
@@ -305,11 +413,10 @@ export class ImageGeneratorService {
     // Crear una copia de los datos para no afectar la manipulación
     const dataCopy = new Uint8ClampedArray(data);
     
-    // Aplicar un kernel de nitidez simple (unsharp masking)
-    // Esto mejora la percepción de nitidez de bordes y texto
-    const amount = 0.5; // Factor de nitidez (0-1)
+    // Aplicar un kernel de nitidez suave para la imagen final
+    const amount = 0.3; // Factor de nitidez suave para la imagen final
     
-    // Aplicar solo a píxeles con diferencias significativas (bordes)
+    // Aplicar a toda la imagen
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
         const idx = (y * width + x) * 4;
@@ -318,12 +425,12 @@ export class ImageGeneratorService {
         for (let c = 0; c < 3; c++) {
           const current = dataCopy[idx + c];
           
-          // Calcular el valor medio de los píxeles vecinos
+          // Calcular el valor medio de los píxeles vecinos (solo los 4 adyacentes)
           const neighbors = [
             dataCopy[((y-1) * width + x) * 4 + c], // arriba
-            dataCopy[((y+1) * width + x) * 4 + c], // abajo
             dataCopy[(y * width + (x-1)) * 4 + c], // izquierda
-            dataCopy[(y * width + (x+1)) * 4 + c]  // derecha
+            dataCopy[(y * width + (x+1)) * 4 + c], // derecha
+            dataCopy[((y+1) * width + x) * 4 + c]  // abajo
           ];
           
           const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
@@ -620,14 +727,14 @@ export class ImageGeneratorService {
       }, 100);
       
       // Mostrar mensaje de éxito
-      this.snackBar.open('Imagen lista para compartir', 'OK', {
-        duration: 3000
-      });
+      // this.snackBar.open('Imagen lista para compartir', 'OK', {
+      //   duration: 3000
+      // });
     } catch (error) {
       console.error('Error al descargar la imagen:', error);
-      this.snackBar.open('No se pudo descargar la imagen', 'OK', {
-        duration: 3000
-      });
+      // this.snackBar.open('No se pudo descargar la imagen', 'OK', {
+      //   duration: 3000
+      // });
     }
   }
 
@@ -837,7 +944,7 @@ export class ImageGeneratorService {
             hdCanvas.width = tempImg.width;
             hdCanvas.height = tempImg.height;
             hdCtx.drawImage(tempImg, 0, 0);
-            this.applySharpening(hdCtx, tempImg.width, tempImg.height);
+            this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
             resolve();
           };
           tempImg.src = hdDataUrl;
@@ -971,7 +1078,7 @@ export class ImageGeneratorService {
     
     // Aplicar el filtro de nitidez
     try {
-      this.applySharpening(hdCtx, genWidth, genHeight);
+      this.applyEnhancedSharpening(hdCtx, genWidth, genHeight);
     } catch (e) {
       console.warn('No se pudo aplicar el filtro de nitidez:', e);
     }
@@ -1144,5 +1251,30 @@ export class ImageGeneratorService {
         reject(error);
       }
     });
+  }
+
+  /**
+   * Aplica el filtro de nitidez antes de escalar
+   */
+  private async applyPreScaleSharpening(hdCanvas: HTMLCanvasElement, hdCtx: CanvasRenderingContext2D, hdDataUrl: string): Promise<string> {
+    try {
+      const tempImg = new Image();
+      await new Promise<void>((resolve) => {
+        tempImg.onload = () => {
+          hdCanvas.width = tempImg.width;
+          hdCanvas.height = tempImg.height;
+          hdCtx.drawImage(tempImg, 0, 0);
+          this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
+          resolve();
+        };
+        tempImg.src = hdDataUrl;
+      });
+      
+      // Obtener la imagen con nitidez aplicada
+      return hdCanvas.toDataURL('image/jpeg', 1.0);
+    } catch (e) {
+      console.warn('No se pudo aplicar el filtro de nitidez pre-escala:', e);
+      return hdDataUrl;
+    }
   }
 }
