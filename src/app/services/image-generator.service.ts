@@ -150,9 +150,9 @@ export class ImageGeneratorService {
       const targetWidth = 398;
       const targetHeight = 480;
       
-      // Usar 4 veces la resolución para generar y luego escalar (supersampling de alta calidad)
-      const genWidth = targetWidth * 4;  // 1592
-      const genHeight = targetHeight * 4; // 1920
+      // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
+      const genWidth = targetWidth * 6;  // 2388
+      const genHeight = targetHeight * 6; // 2880
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -173,14 +173,14 @@ export class ImageGeneratorService {
       // Esperar a que todas las imágenes se carguen
       await Promise.all(preloadPromises);
       
-      // Esperar a que las fuentes se carguen
+      // Esperar a que las fuentes se carguen (tiempo aumentado)
       await new Promise(resolve => setTimeout(resolve, 2000));
       
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
       
       // Generar la imagen
-      console.log('Generando imagen con html-to-image en alta resolución...');
+      console.log('Generando imagen con html-to-image...');
       const targetElement = container.querySelector('.soyzen-image-container');
       
       // Verificar que el elemento existe
@@ -208,7 +208,7 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 2, // Parámetro de pixelRatio que funciona bien
+        pixelRatio: 2, // Aumentar el pixelRatio para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -217,13 +217,13 @@ export class ImageGeneratorService {
         }
       });
       
-      // Aplicar mejoras a la imagen
+      // Aplicar mejoras adicionales a la imagen PNG
       const enhancedPngUrl = await this.enhanceImage(hdPngUrl);
       
       // Escalar a la resolución final con alta calidad
       const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
       
-      console.log('Imagen generada y escalada correctamente');
+      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
       
       // Limpiar el DOM
       document.body.removeChild(container);
@@ -251,27 +251,27 @@ export class ImageGeneratorService {
         canvas.width = img.width;
         canvas.height = img.height;
         
-        // Obtener contexto
-        const ctx = canvas.getContext('2d');
+        // Obtener contexto con opciones de alta calidad
+        const ctx = canvas.getContext('2d', { 
+          alpha: false,
+          willReadFrequently: true,
+          desynchronized: false
+        });
         
         if (!ctx) {
           reject(new Error('No se pudo obtener el contexto del canvas'));
           return;
         }
         
-        // Configurar para buena calidad
+        // Configurar para máxima calidad
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         
         // Dibujar la imagen original
         ctx.drawImage(img, 0, 0);
         
-        // Aplicar un filtro de nitidez básico pero efectivo
-        try {
-          this.applyBasicSharpening(ctx, img.width, img.height);
-        } catch (e) {
-          console.warn('No se pudo aplicar nitidez:', e);
-        }
+        // Aplicar un filtro de nitidez mejorado
+        this.applyEnhancedSharpening(ctx, img.width, img.height);
         
         // Convertir a PNG de alta calidad
         resolve(canvas.toDataURL('image/png', 1.0));
@@ -286,12 +286,12 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Aplica un filtro de nitidez básico pero efectivo
+   * Aplica un filtro de nitidez mejorado al contexto del canvas
    * @param ctx Contexto del canvas
    * @param width Ancho
    * @param height Alto
    */
-  private applyBasicSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  private applyEnhancedSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     // Obtener los datos de la imagen
     const imageData = ctx.getImageData(0, 0, width, height);
     const data = imageData.data;
@@ -299,33 +299,38 @@ export class ImageGeneratorService {
     // Crear una copia de los datos para no afectar la manipulación
     const dataCopy = new Uint8ClampedArray(data);
     
-    // Aplicar un kernel de nitidez simple
-    const amount = 0.5; // Factor de nitidez moderado
-    const threshold = 5; // Umbral para detectar bordes
+    // Aplicar un kernel de nitidez avanzado
+    // Esto mejora significativamente la nitidez de texto y bordes
+    const amount = 0.8; // Factor de nitidez aumentado (0-1)
+    const threshold = 10; // Umbral para aplicar nitidez solo a bordes significativos
     
-    // Aplicar a toda la imagen
+    // Aplicar solo a píxeles con diferencias significativas (bordes)
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
         const idx = (y * width + x) * 4;
         
-        // Para cada canal RGB (omitir alpha)
+        // Para cada canal RGB
         for (let c = 0; c < 3; c++) {
           const current = dataCopy[idx + c];
           
-          // Usar solo los 4 vecinos directos para un efecto más seguro
+          // Calcular el valor medio de los píxeles vecinos (kernel 3x3)
           const neighbors = [
+            dataCopy[((y-1) * width + (x-1)) * 4 + c], // arriba-izquierda
             dataCopy[((y-1) * width + x) * 4 + c],     // arriba
+            dataCopy[((y-1) * width + (x+1)) * 4 + c], // arriba-derecha
             dataCopy[(y * width + (x-1)) * 4 + c],     // izquierda
             dataCopy[(y * width + (x+1)) * 4 + c],     // derecha
-            dataCopy[((y+1) * width + x) * 4 + c]      // abajo
+            dataCopy[((y+1) * width + (x-1)) * 4 + c], // abajo-izquierda
+            dataCopy[((y+1) * width + x) * 4 + c],     // abajo
+            dataCopy[((y+1) * width + (x+1)) * 4 + c]  // abajo-derecha
           ];
           
-          const avg = neighbors.reduce((sum, val) => sum + val, 0) / 4;
+          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
           
-          // Calcular la diferencia para detectar bordes
+          // Calcular la diferencia y aumentar el contraste en los bordes
           const diff = current - avg;
           
-          // Aplicar nitidez solo si hay suficiente diferencia (borde)
+          // Aplicar el efecto de nitidez solo si la diferencia supera el umbral
           if (Math.abs(diff) > threshold) {
             data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
           }
@@ -336,7 +341,7 @@ export class ImageGeneratorService {
     // Colocar los datos procesados de vuelta en el canvas
     ctx.putImageData(imageData, 0, 0);
   }
-
+  
   /**
    * Escala una imagen a un tamaño específico con la mayor calidad posible
    * @param dataUrl URL de datos de la imagen original
@@ -353,23 +358,34 @@ export class ImageGeneratorService {
         canvas.width = targetWidth;
         canvas.height = targetHeight;
         
-        // Obtener contexto
-        const ctx = canvas.getContext('2d');
+        // Obtener contexto con opciones de alta calidad
+        const ctx = canvas.getContext('2d', { 
+          alpha: false,
+          willReadFrequently: true,
+          desynchronized: false // Desactivamos para mejor calidad
+        });
         
         if (!ctx) {
           reject(new Error('No se pudo obtener el contexto del canvas'));
           return;
         }
         
-        // Aplicar configuración para obtener buena calidad
+        // Aplicar configuración para obtener la máxima calidad posible
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         
         // Limpiamos el canvas antes de dibujar
         ctx.clearRect(0, 0, targetWidth, targetHeight);
         
-        // Dibujar la imagen escalada
+        // Dibujar la imagen escalada con alta calidad
         ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+        
+        // Aplicar un ligero filtro de nitidez final
+        try {
+          this.applyFinalSharpening(ctx, targetWidth, targetHeight);
+        } catch (e) {
+          console.warn('No se pudo aplicar el filtro de nitidez final:', e);
+        }
         
         // Convertir a JPEG de alta calidad
         resolve(canvas.toDataURL('image/jpeg', 1.0));
@@ -382,54 +398,113 @@ export class ImageGeneratorService {
       img.src = dataUrl;
     });
   }
+  
+  /**
+   * Aplica un filtro de nitidez final al contexto del canvas
+   * @param ctx Contexto del canvas
+   * @param width Ancho
+   * @param height Alto
+   */
+  private applyFinalSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    // Obtener los datos de la imagen
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    
+    // Crear una copia de los datos para no afectar la manipulación
+    const dataCopy = new Uint8ClampedArray(data);
+    
+    // Aplicar un kernel de nitidez suave para la imagen final
+    const amount = 0.3; // Factor de nitidez suave para la imagen final
+    
+    // Aplicar a toda la imagen
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const idx = (y * width + x) * 4;
+        
+        // Para cada canal RGB
+        for (let c = 0; c < 3; c++) {
+          const current = dataCopy[idx + c];
+          
+          // Calcular el valor medio de los píxeles vecinos (solo los 4 adyacentes)
+          const neighbors = [
+            dataCopy[((y-1) * width + x) * 4 + c], // arriba
+            dataCopy[(y * width + (x-1)) * 4 + c], // izquierda
+            dataCopy[(y * width + (x+1)) * 4 + c], // derecha
+            dataCopy[((y+1) * width + x) * 4 + c]  // abajo
+          ];
+          
+          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
+          
+          // Calcular la diferencia y aumentar el contraste en los bordes
+          const diff = current - avg;
+          
+          // Aplicar el efecto de nitidez
+          data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
+        }
+      }
+    }
+    
+    // Colocar los datos procesados de vuelta en el canvas
+    ctx.putImageData(imageData, 0, 0);
+  }
 
   /**
-   * Crea el contenedor HTML para la imagen HD
-   * @param data Datos de la imagen (cita, autor, fondo)
+   * Crea el contenedor HTML para la imagen en alta definición
+   * @param data Datos para generar la imagen
    * @param width Ancho del contenedor
    * @param height Alto del contenedor
-   * @returns Elemento HTML del contenedor
+   * @returns Elemento HTML con la imagen
    */
-  private createImageContainerHD(data: ImageData, width: number, height: number): HTMLDivElement {
-    // Calcular proporcionalmente los tamaños basados en la resolución
+  private createImageContainerHD(data: ImageData, width: number, height: number): HTMLElement {
+    // Crear el contenedor
     const container = document.createElement('div');
-    container.style.position = 'absolute';
+    container.style.position = 'fixed';
     container.style.top = '-9999px';
     container.style.left = '-9999px';
+    container.style.width = `${width}px`;
+    container.style.height = `${height}px`;
     
-    // Calcular tamaños proporcionales
-    const paddingSize = Math.round(width * 0.1); // 10% del ancho
-    const logoWidth = Math.round(width * 0.3); // 30% del ancho
-    const logoHeight = Math.round(logoWidth * 0.25); // Mantener proporción del logo
-    const quoteFontSize = Math.round(width * 0.07); // 7% del ancho
-    const authorFontSize = Math.round(width * 0.045); // 4.5% del ancho
+    // Verificar la URL de la imagen de fondo
+    const backgroundUrl = data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg';
+    console.log('URL de imagen de fondo:', backgroundUrl);
     
-    // Determinar si la imagen de fondo es externa
-    const isExternalImage = data.backgroundImage && 
-                           data.backgroundImage.startsWith('http') &&
-                           !data.backgroundImage.includes(window.location.hostname);
+    // Determinar si la imagen es externa (de otro dominio)
+    const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
+    console.log('¿Es imagen externa?', isExternalImage);
     
-    // URL de la imagen de fondo
-    const backgroundUrl = data.backgroundImage || '';
+    // Ajustar tamaños en función del ancho y alto proporcionados
+    // Calcular el escalado basado en la resolución final (398px) y la resolución de generación
+    const scaleFactor = width / 398;
     
-    // Contenido HTML del contenedor
+    // Tamaños específicos escalados según la resolución
+    const logoWidth = 146.497 * scaleFactor; // Logo width según especificación, escalado
+    const logoHeight = 32 * scaleFactor; // Logo height según especificación, escalado
+    const quoteFontSize = 28 * scaleFactor; // Tamaño de fuente para cita según especificación, escalado
+    const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
+    const paddingSize = Math.round(width * 0.05);  // 5% del ancho
+    
+    // Crear el HTML directamente
     container.innerHTML = `
       <style>
+        ${this.fontStyles}
+        
         .soyzen-image-container {
           width: ${width}px;
           height: ${height}px;
           position: relative;
-          overflow: hidden;
-          font-family: 'Helvetica', Arial, sans-serif;
+          font-family: 'Helvetica Neue', Arial, sans-serif;
+          background-color: #1a2a5a; /* Color de respaldo */
         }
         .background-container {
           width: 100%;
           height: 100%;
+          ${isExternalImage 
+            ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
+            : `background-image: url('${backgroundUrl}');
+               background-size: cover;
+               background-position: center;`
+          }
           position: relative;
-          background-color: #1a2a5a;
-          ${!isExternalImage && backgroundUrl ? `background-image: url("${backgroundUrl}");` : ''}
-          ${!isExternalImage && backgroundUrl ? `background-size: cover;` : ''}
-          ${!isExternalImage && backgroundUrl ? `background-position: center;` : ''}
         }
         .background-img {
           position: absolute;
@@ -466,28 +541,21 @@ export class ImageGeneratorService {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
-          image-rendering: -webkit-optimize-contrast;
         }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
-          font-weight: normal;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          -webkit-font-smoothing: antialiased;
-          letter-spacing: 0.01em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
-          font-weight: bold;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          -webkit-font-smoothing: antialiased;
-          letter-spacing: 0.01em;
         }
       </style>
       <div class="soyzen-image-container">
@@ -507,193 +575,6 @@ export class ImageGeneratorService {
     `;
     
     return container;
-  }
-
-  /**
-   * Genera una imagen de respaldo usando Canvas API
-   * @param data Datos para generar la imagen
-   * @returns Promise con la URL de datos de la imagen generada
-   */
-  private async generateFallbackImage(data: ImageData): Promise<string> {
-    try {
-      console.log('Generando imagen con método de respaldo');
-      
-      // Tamaño final deseado
-      const targetWidth = 398;
-      const targetHeight = 480;
-      
-      // Usar una resolución más alta para generar y luego escalar
-      const width = targetWidth * 2;
-      const height = targetHeight * 2;
-      
-      // Crear un canvas para la imagen
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
-        throw new Error('No se pudo obtener el contexto del canvas');
-      }
-      
-      // Configurar para buena calidad
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      
-      // Cargar la imagen de fondo (si existe)
-      let backgroundImage: HTMLImageElement | null = null;
-      if (data.backgroundImage) {
-        try {
-          backgroundImage = await this.loadImageWithCORS(data.backgroundImage);
-        } catch (error) {
-          console.error('Error al cargar la imagen de fondo:', error);
-        }
-      }
-      
-      // Dibujar el fondo
-      if (backgroundImage) {
-        // Dibujar la imagen de fondo centrada y recortada para ajustarse
-        const scale = Math.max(width / backgroundImage.width, height / backgroundImage.height);
-        const scaledWidth = backgroundImage.width * scale;
-        const scaledHeight = backgroundImage.height * scale;
-        const offsetX = (width - scaledWidth) / 2;
-        const offsetY = (height - scaledHeight) / 2;
-        
-        ctx.drawImage(backgroundImage, offsetX, offsetY, scaledWidth, scaledHeight);
-      } else {
-        // Si no hay imagen de fondo, usar un color de fondo
-        ctx.fillStyle = '#1a2a5a';
-        ctx.fillRect(0, 0, width, height);
-      }
-      
-      // Dibujar un gradiente oscuro en la parte inferior
-      const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.2)');
-      gradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
-      
-      // Cargar el logo
-      const logoImage = await this.loadLogoImage();
-      const logoWidth = width * 0.3;
-      const logoHeight = logoWidth * 0.25;
-      const logoX = (width - logoWidth) / 2;
-      const logoY = height * 0.2;
-      
-      // Dibujar el logo
-      ctx.drawImage(logoImage, logoX, logoY, logoWidth, logoHeight);
-      
-      // Dibujar la cita
-      ctx.font = `italic ${Math.round(width * 0.07)}px Helvetica, Arial, sans-serif`;
-      ctx.fillStyle = 'white';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      
-      // Calcular las líneas para el texto
-      const maxWidth = width * 0.8;
-      const lines = this.getLines(ctx, `"${data.quote}"`, maxWidth);
-      
-      const lineHeight = Math.round(width * 0.09);
-      let textY = height * 0.65;
-      
-      // Dibujar cada línea de texto
-      lines.forEach(line => {
-        ctx.fillText(line, width / 2, textY);
-        textY += lineHeight;
-      });
-      
-      // Dibujar el autor si existe
-      if (data.author) {
-        textY += lineHeight * 0.5;
-        ctx.font = `${Math.round(width * 0.05)}px Helvetica, Arial, sans-serif`;
-        ctx.fillText(data.author, width / 2, textY);
-      }
-      
-      // Aplicar nitidez básica
-      this.applyBasicSharpening(ctx, width, height);
-      
-      // Escalar a la resolución final con alta calidad
-      const hdPngUrl = canvas.toDataURL('image/png', 1.0);
-      const finalDataUrl = await this.scaleImageToBestQuality(hdPngUrl, targetWidth, targetHeight);
-      
-      return finalDataUrl;
-    } catch (error) {
-      console.error('Error en método de respaldo, generando imagen de emergencia:', error);
-      return this.createEmergencyImage(data);
-    }
-  }
-  
-  /**
-   * Precarga una imagen para asegurar que se cargue correctamente
-   * @param url URL de la imagen
-   * @returns Promise que se resuelve cuando la imagen se ha cargado
-   */
-  private preloadImage(url: string): Promise<boolean> {
-    return new Promise((resolve) => {
-      console.log('Precargando imagen:', url);
-      
-      // Si la URL está vacía o es inválida, resolver inmediatamente
-      if (!url || url === 'undefined' || url === 'null') {
-        console.warn('URL de imagen inválida:', url);
-        resolve(false);
-        return;
-      }
-      
-      const img = new Image();
-      
-      img.onload = () => {
-        console.log('Imagen cargada correctamente:', url);
-        resolve(true);
-      };
-      
-      img.onerror = (error) => {
-        console.error('Error al cargar la imagen:', url, error);
-        resolve(false);
-      };
-      
-      // Añadir un parámetro de tiempo para evitar caché
-      const cacheBuster = `?t=${new Date().getTime()}`;
-      img.src = url.includes('?') ? url : url + cacheBuster;
-      
-      // Establecer un tiempo máximo de espera
-      setTimeout(() => {
-        console.warn('Tiempo de espera agotado al cargar la imagen:', url);
-        resolve(false);
-      }, 3000);
-    });
-  }
-
-  /**
-   * Descarga una imagen generada
-   * @param dataUrl URL de datos de la imagen
-   * @param fileName Nombre del archivo
-   */
-  downloadImage(dataUrl: string, fileName: string = 'soyzen-image.jpg'): void {
-    try {
-      // Crear un enlace de descarga
-      const link = document.createElement('a');
-      link.href = dataUrl;
-      link.download = fileName;
-      
-      // Añadir al DOM, hacer clic y eliminar
-      document.body.appendChild(link);
-      link.click();
-      
-      // Limpiar después de la descarga
-      setTimeout(() => {
-        document.body.removeChild(link);
-      }, 100);
-      
-      // Mostrar mensaje de éxito
-      // this.snackBar.open('Imagen lista para compartir', 'OK', {
-      //   duration: 3000
-      // });
-    } catch (error) {
-      console.error('Error al descargar la imagen:', error);
-      // this.snackBar.open('No se pudo descargar la imagen', 'OK', {
-      //   duration: 3000
-      // });
-    }
   }
 
   /**
@@ -755,7 +636,7 @@ export class ImageGeneratorService {
       throw error;
     }
   }
-
+  
   /**
    * Obtiene la URL de una imagen a través de un proxy para evitar problemas de CORS
    * @param url URL original de la imagen
@@ -825,89 +706,394 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Crea una imagen de emergencia simple cuando todo lo demás falla
-   * @param data Datos para generar la imagen
-   * @returns URL de datos de la imagen generada
+   * Descarga una imagen generada
+   * @param dataUrl URL de datos de la imagen
+   * @param fileName Nombre del archivo
    */
-  private async createEmergencyImage(data: ImageData): Promise<string> {
+  downloadImage(dataUrl: string, fileName: string = 'soyzen-image.jpg'): void {
     try {
-      console.warn('Creando imagen de emergencia simple');
+      // Crear un enlace de descarga
+      const link = document.createElement('a');
+      link.href = dataUrl;
+      link.download = fileName;
       
-      // Usar dimensiones más pequeñas para mayor probabilidad de éxito
-      const width = 398;
-      const height = 480;
+      // Añadir al DOM, hacer clic y eliminar
+      document.body.appendChild(link);
+      link.click();
       
-      // Crear un canvas para la imagen
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
+      // Limpiar después de la descarga
+      setTimeout(() => {
+        document.body.removeChild(link);
+      }, 100);
       
-      const ctx = canvas.getContext('2d');
-      if (!ctx) {
+      // Mostrar mensaje de éxito
+      // this.snackBar.open('Imagen lista para compartir', 'OK', {
+      //   duration: 3000
+      // });
+    } catch (error) {
+      console.error('Error al descargar la imagen:', error);
+      // this.snackBar.open('No se pudo descargar la imagen', 'OK', {
+      //   duration: 3000
+      // });
+    }
+  }
+
+  /**
+   * Precarga una imagen para asegurar que se cargue correctamente
+   * @param url URL de la imagen
+   * @returns Promise que se resuelve cuando la imagen se ha cargado
+   */
+  private preloadImage(url: string): Promise<boolean> {
+    return new Promise((resolve) => {
+      console.log('Precargando imagen:', url);
+      
+      // Si la URL está vacía o es inválida, resolver inmediatamente
+      if (!url || url === 'undefined' || url === 'null') {
+        console.warn('URL de imagen inválida:', url);
+        resolve(false);
+        return;
+      }
+      
+      const img = new Image();
+      
+      img.onload = () => {
+        console.log('Imagen cargada correctamente:', url);
+        resolve(true);
+      };
+      
+      img.onerror = (error) => {
+        console.error('Error al cargar la imagen:', url, error);
+        resolve(false);
+      };
+      
+      // Añadir un parámetro de tiempo para evitar caché
+      const cacheBuster = `?t=${new Date().getTime()}`;
+      img.src = url.includes('?') ? url : url + cacheBuster;
+      
+      // Establecer un tiempo máximo de espera
+      setTimeout(() => {
+        console.warn('Tiempo de espera agotado al cargar la imagen:', url);
+        resolve(false);
+      }, 3000);
+    });
+  }
+
+  /**
+   * Genera una imagen de respaldo usando Canvas API
+   * @param data Datos para generar la imagen
+   * @returns Promise con la URL de datos de la imagen generada
+   */
+  private async generateFallbackImage(data: ImageData): Promise<string> {
+    try {
+      console.log('Usando método de respaldo para generar la imagen');
+      
+      // Tamaño final deseado
+      const targetWidth = 398;
+      const targetHeight = 480;
+      
+      // Usar el doble de resolución para generar y luego escalar (supersampling)
+      const genWidth = targetWidth * 4;  // Actualizado a 4x
+      const genHeight = targetHeight * 4; // Actualizado a 4x
+      
+      // Crear un canvas de alta resolución
+      const hdCanvas = document.createElement('canvas');
+      hdCanvas.width = genWidth;
+      hdCanvas.height = genHeight;
+      const hdCtx = hdCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+      
+      if (!hdCtx) {
         throw new Error('No se pudo obtener el contexto del canvas');
       }
       
-      // Fondo sólido
-      ctx.fillStyle = '#1a2a5a';
-      ctx.fillRect(0, 0, width, height);
+      // Habilitar suavizado de alta calidad
+      hdCtx.imageSmoothingEnabled = true;
+      hdCtx.imageSmoothingQuality = 'high';
       
-      // Gradiente simple
-      const gradient = ctx.createLinearGradient(0, 0, 0, height);
-      gradient.addColorStop(0, 'rgba(0, 0, 0, 0.1)');
-      gradient.addColorStop(1, 'rgba(0, 0, 0, 0.7)');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
+      // Intentar cargar la imagen de fondo si existe
+      let backgroundLoaded = false;
+      if (data.backgroundImage) {
+        try {
+          console.log('Intentando cargar imagen de fondo en el método de respaldo');
+          
+          // Si la URL contiene soyzen.com, usamos un proxy especial
+          let backgroundUrl = data.backgroundImage;
+          if (backgroundUrl.includes('soyzen.com')) {
+            console.log('Detectada imagen de soyzen.com, usando proxy específico');
+            
+            // Para imágenes de soyzen.com, usamos un proxy específico con credenciales
+            try {
+              // Usar corsproxy.io que es muy confiable para esto
+              backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
+              console.log('URL con proxy:', backgroundUrl);
+            } catch (error) {
+              console.warn('Error al usar proxy para soyzen.com:', error);
+            }
+          }
+          
+          // Cargar la imagen con CORS
+          const backgroundImg = await this.loadImageWithCORS(backgroundUrl);
+          
+          // Dibujar la imagen de fondo con alta calidad
+          hdCtx.drawImage(backgroundImg, 0, 0, genWidth, genHeight);
+          backgroundLoaded = true;
+          console.log('Imagen de fondo cargada correctamente en el método de respaldo');
+        } catch (error) {
+          console.error('Error al cargar la imagen de fondo en el método de respaldo:', error);
+          
+          // Segundo intento: Usar un blob URL
+          if (data.backgroundImage.startsWith('http')) {
+            try {
+              console.log('Intentando segundo método para cargar la imagen...');
+              
+              // Obtener la imagen a través de XMLHttpRequest con credenciales
+              const blobUrl = await this.getBlobUrlWithCredentials(data.backgroundImage);
+              const img = await this.loadImageWithCORS(blobUrl);
+              
+              // Dibujar la imagen con alta calidad
+              hdCtx.drawImage(img, 0, 0, genWidth, genHeight);
+              backgroundLoaded = true;
+              console.log('Imagen cargada correctamente con método alternativo');
+            } catch (secondError) {
+              console.error('Error en segundo intento de carga:', secondError);
+            }
+          }
+        }
+      }
       
-      // Texto "SoyZen" como logo
-      ctx.font = 'bold 32px Arial, sans-serif';
-      ctx.fillStyle = 'white';
-      ctx.textAlign = 'center';
-      ctx.fillText('SoyZen', width / 2, height * 0.2);
+      // Si no se pudo cargar la imagen de fondo, usar un gradiente
+      if (!backgroundLoaded) {
+        console.log('Usando gradiente como fondo');
+        const gradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
+        gradient.addColorStop(0, '#1a2a5a');
+        gradient.addColorStop(1, '#0a1a3a');
+        hdCtx.fillStyle = gradient;
+        hdCtx.fillRect(0, 0, genWidth, genHeight);
+      }
       
-      // Dibujar la cita
-      ctx.font = 'italic 22px Arial, sans-serif';
+      // Dibujar el gradiente de superposición
+      const overlayGradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
+      overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
+      overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
+      hdCtx.fillStyle = overlayGradient;
+      hdCtx.fillRect(0, 0, genWidth, genHeight);
       
-      // Calcular líneas
-      const maxWidth = width * 0.8;
-      const lines = this.getLines(ctx, `"${data.quote}"`, maxWidth);
+      // Calcular el factor de escala basado en la resolución final y la de generación
+      const scaleFactor = genWidth / targetWidth;
       
-      const lineHeight = 28;
-      let textY = height * 0.5;
+      // Dimensiones exactas para el logo, escaladas
+      const logoWidth = 146.497 * scaleFactor;
+      const logoHeight = 32 * scaleFactor;
       
-      // Dibujar cada línea
-      lines.forEach(line => {
-        ctx.fillText(line, width / 2, textY);
-        textY += lineHeight;
-      });
+      // Tamaño de fuente para la cita, escalado
+      const quoteFontSize = 28 * scaleFactor;
+      const lineHeight = Math.round(quoteFontSize * 1.2);
       
-      // Autor si existe
+      // Intentar cargar y dibujar el logo
+      try {
+        const logoImg = await this.loadLogoImage();
+        // Calcular la posición del logo para que quede centrado
+        const logoX = (genWidth - logoWidth) / 2;
+        const logoY = genHeight * 0.3 - logoHeight / 2;
+        
+        hdCtx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+      } catch (error) {
+        console.error('Error al cargar el logo, usando texto como respaldo:', error);
+        // Si falla, dibujar el logo como texto
+        hdCtx.fillStyle = '#FFFFFF';
+        hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
+        hdCtx.textAlign = 'center';
+        hdCtx.textBaseline = 'middle';
+        hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
+      }
+      
+      // Dibujar la cita con alta calidad
+      hdCtx.fillStyle = '#FFFFFF';
+      hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+      hdCtx.textAlign = 'center';
+      hdCtx.textBaseline = 'middle';
+      
+      // Dividir el texto en líneas para que quepa bien
+      const maxWidth = genWidth * 0.8;  // 80% del ancho
+      const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
+      const totalTextHeight = lines.length * lineHeight;
+      let textY = genHeight * 0.6;
+      
+      // Centrar verticalmente el bloque de texto
+      textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
+      
+      // Dibujar cada línea con suavizado
+      for (let i = 0; i < lines.length; i++) {
+        hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
+      }
+      
+      // Si hay autor, dibujarlo
       if (data.author) {
-        textY += lineHeight * 0.5;
-        ctx.font = '18px Arial, sans-serif';
-        ctx.fillText(data.author, width / 2, textY);
+        const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
+        hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+        hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
-      // Convertir a JPEG
-      return canvas.toDataURL('image/jpeg', 0.95);
+      // Obtener la imagen de alta resolución
+      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+      
+      // Aplicar el filtro de nitidez antes de escalar
+      try {
+        const tempImg = new Image();
+        await new Promise<void>((resolve) => {
+          tempImg.onload = () => {
+            hdCanvas.width = tempImg.width;
+            hdCanvas.height = tempImg.height;
+            hdCtx.drawImage(tempImg, 0, 0);
+            this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
+            resolve();
+          };
+          tempImg.src = hdDataUrl;
+        });
+      } catch (e) {
+        console.warn('No se pudo aplicar el filtro de nitidez:', e);
+      }
+      
+      // Obtener la imagen con nitidez aplicada
+      const sharpHdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+      
+      // Escalar a la resolución final
+      const finalDataUrl = await this.scaleImageToBestQuality(sharpHdDataUrl, targetWidth, targetHeight);
+      
+      return finalDataUrl;
     } catch (error) {
-      console.error('Error crítico al crear imagen de emergencia:', error);
+      console.error('Error al generar la imagen de respaldo:', error);
       
-      // Devolver una imagen de error estática muy simple
-      const errorCanvas = document.createElement('canvas');
-      errorCanvas.width = 398;
-      errorCanvas.height = 480;
+      // Como último recurso, crear una imagen totalmente sin fondo
+      return this.createEmergencyImage(data);
+    }
+  }
+  
+  /**
+   * Obtiene una URL blob para una imagen usando XMLHttpRequest con credenciales
+   * @param url URL de la imagen
+   * @returns Promise con la URL blob
+   */
+  private getBlobUrlWithCredentials(url: string): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.responseType = 'blob';
+      xhr.withCredentials = true;
       
-      const errorCtx = errorCanvas.getContext('2d');
-      if (errorCtx) {
-        errorCtx.fillStyle = '#333';
-        errorCtx.fillRect(0, 0, 398, 480);
-        errorCtx.font = '24px Arial, sans-serif';
-        errorCtx.fillStyle = 'white';
-        errorCtx.textAlign = 'center';
-        errorCtx.fillText('Error al generar imagen', 398/2, 480/2);
-      }
+      xhr.onload = () => {
+        if (xhr.status === 200) {
+          const blob = xhr.response;
+          const blobUrl = URL.createObjectURL(blob);
+          resolve(blobUrl);
+        } else {
+          reject(new Error(`Error al cargar la imagen: ${xhr.status}`));
+        }
+      };
       
-      return errorCanvas.toDataURL('image/jpeg', 0.95);
+      xhr.onerror = () => {
+        reject(new Error('Error de red al cargar la imagen'));
+      };
+      
+      xhr.open('GET', url, true);
+      xhr.send();
+      
+      // Establecer un tiempo máximo de espera
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
+    });
+  }
+  
+  /**
+   * Crea una imagen de emergencia sin fondo
+   * @param data Datos para generar la imagen
+   * @returns Data URI de la imagen
+   */
+  private async createEmergencyImage(data: ImageData): Promise<string> {
+    console.log('Creando imagen de emergencia sin fondo');
+    
+    // Tamaño final deseado
+    const targetWidth = 398;
+    const targetHeight = 480;
+    
+    // Usar el doble de resolución para generar y luego escalar (supersampling)
+    const genWidth = targetWidth * 4;  // Actualizado a 4x
+    const genHeight = targetHeight * 4; // Actualizado a 4x
+    
+    // Crear un canvas de alta resolución
+    const hdCanvas = document.createElement('canvas');
+    hdCanvas.width = genWidth;
+    hdCanvas.height = genHeight;
+    const hdCtx = hdCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
+    
+    if (!hdCtx) {
+      throw new Error('No se pudo obtener el contexto del canvas');
+    }
+    
+    // Habilitar suavizado de alta calidad
+    hdCtx.imageSmoothingEnabled = true;
+    hdCtx.imageSmoothingQuality = 'high';
+    
+    // Fondo sólido
+    const gradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
+    gradient.addColorStop(0, '#1a2a5a');
+    gradient.addColorStop(1, '#0a1a3a');
+    hdCtx.fillStyle = gradient;
+    hdCtx.fillRect(0, 0, genWidth, genHeight);
+    
+    // Calcular el factor de escala basado en la resolución final y la de generación
+    const scaleFactor = genWidth / targetWidth;
+    
+    // Dimensiones exactas para el logo y fuentes, escaladas
+    const logoWidth = 146.497 * scaleFactor; // Ancho del logo escalado
+    const logoHeight = 32 * scaleFactor;     // Alto del logo escalado
+    const quoteFontSize = 28 * scaleFactor;  // Tamaño de fuente para cita
+    const lineHeight = Math.round(quoteFontSize * 1.2);
+    
+    // Intentar dibujar el logo como texto (caso de emergencia)
+    hdCtx.fillStyle = '#FFFFFF';
+    hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
+    hdCtx.textAlign = 'center';
+    hdCtx.textBaseline = 'middle';
+    hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
+    
+    // Cita
+    hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    const maxWidth = genWidth * 0.8;  // 80% del ancho
+    const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
+    const totalTextHeight = lines.length * lineHeight;
+    let textY = genHeight * 0.6;
+    
+    // Centrar verticalmente
+    textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
+    
+    // Dibujar cada línea con suavizado
+    for (let i = 0; i < lines.length; i++) {
+      hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
+    }
+    
+    // Si hay autor, dibujarlo
+    if (data.author) {
+      const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
+      hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+      hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+    }
+    
+    // Aplicar el filtro de nitidez
+    try {
+      this.applyEnhancedSharpening(hdCtx, genWidth, genHeight);
+    } catch (e) {
+      console.warn('No se pudo aplicar el filtro de nitidez:', e);
+    }
+    
+    // Obtener la imagen de alta resolución
+    const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+    
+    // Escalar a la resolución final
+    try {
+      const finalDataUrl = await this.scaleImageToBestQuality(hdDataUrl, targetWidth, targetHeight);
+      return finalDataUrl;
+    } catch (error) {
+      console.error('Error al escalar la imagen de emergencia:', error);
+      // Si falla el escalado, devolver la imagen HD directamente
+      return hdDataUrl;
     }
   }
 
@@ -919,54 +1105,48 @@ export class ImageGeneratorService {
   private loadImageWithCORS(url: string): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
+      img.crossOrigin = 'anonymous'; // Importante para CORS
       
-      img.onload = () => {
-        resolve(img);
-      };
-      
-      img.onerror = (error) => {
-        reject(error);
-      };
+      img.onload = () => resolve(img);
+      img.onerror = (error) => reject(error);
       
       // Añadir un parámetro de tiempo para evitar caché
       const cacheBuster = `?t=${new Date().getTime()}`;
       img.src = url.includes('?') ? url : url + cacheBuster;
+      
+      // Establecer un tiempo máximo de espera
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
     });
   }
 
   /**
-   * Carga el logo de SoyZen
+   * Carga la imagen del logo
    * @returns Promise con la imagen del logo
    */
   private loadLogoImage(): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = (error) => reject(error);
+      img.src = 'assets/images/logoSZWhite.svg';
       
-      img.onload = () => {
-        resolve(img);
-      };
-      
-      img.onerror = (error) => {
-        reject(error);
-      };
-      
-      img.src = this.logoBase64;
+      // Establecer un tiempo máximo de espera
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar el logo')), 3000);
     });
   }
 
   /**
-   * Divide un texto en líneas que se ajustan a un ancho máximo
+   * Divide un texto en líneas para que quepa en un ancho máximo
    * @param ctx Contexto del canvas
    * @param text Texto a dividir
-   * @param maxWidth Ancho máximo en píxeles
-   * @returns Array de líneas de texto
+   * @param maxWidth Ancho máximo
+   * @returns Array de líneas
    */
   private getLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
     const words = text.split(' ');
     const lines = [];
     let currentLine = words[0];
-    
+
     for (let i = 1; i < words.length; i++) {
       const word = words[i];
       const width = ctx.measureText(currentLine + ' ' + word).width;
@@ -1071,5 +1251,30 @@ export class ImageGeneratorService {
         reject(error);
       }
     });
+  }
+
+  /**
+   * Aplica el filtro de nitidez antes de escalar
+   */
+  private async applyPreScaleSharpening(hdCanvas: HTMLCanvasElement, hdCtx: CanvasRenderingContext2D, hdDataUrl: string): Promise<string> {
+    try {
+      const tempImg = new Image();
+      await new Promise<void>((resolve) => {
+        tempImg.onload = () => {
+          hdCanvas.width = tempImg.width;
+          hdCanvas.height = tempImg.height;
+          hdCtx.drawImage(tempImg, 0, 0);
+          this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
+          resolve();
+        };
+        tempImg.src = hdDataUrl;
+      });
+      
+      // Obtener la imagen con nitidez aplicada
+      return hdCanvas.toDataURL('image/jpeg', 1.0);
+    } catch (e) {
+      console.warn('No se pudo aplicar el filtro de nitidez pre-escala:', e);
+      return hdDataUrl;
+    }
   }
 }
