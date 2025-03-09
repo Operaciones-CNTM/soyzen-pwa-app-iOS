@@ -1271,7 +1271,7 @@ export class ImageGeneratorService {
       });
       
       // Obtener la imagen con nitidez aplicada
-      return hdCanvas.toDataURL('image/jpeg', 1.0);
+      return hdCanvas.toDataURL('image/jpeg', 1);
     } catch (e) {
       console.warn('No se pudo aplicar el filtro de nitidez pre-escala:', e);
       return hdDataUrl;
