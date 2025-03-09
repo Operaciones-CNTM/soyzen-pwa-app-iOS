@@ -6,6 +6,9 @@ import { environment } from '../../../../../environments/environment';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
+// Creamos un archivo de declaración para dom-to-image
+import domtoimage from 'dom-to-image';
+import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
 
 @Component({
   selector: 'app-share-mobile-sheet',
@@ -25,7 +28,8 @@ export class ShareMobileSheetComponent {
     private bottomSheetRef: MatBottomSheetRef<ShareMobileSheetComponent>,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { quote: string, backgroundImage: string },
     private http: HttpClient,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private imageGenerator: ImageGeneratorService
   ) {
     console.log('Inicializando ShareMobileSheetComponent con datos:', data);
     
@@ -1310,7 +1314,7 @@ export class ShareMobileSheetComponent {
       // Crear un enlace de descarga
       const link = document.createElement('a');
       link.href = URL.createObjectURL(file);
-      link.download = 'soyzen-motivacion.jpg';
+      link.download = 'soyzen-motivacion232.jpg';
       
       // Añadir al DOM, hacer clic y eliminar
       document.body.appendChild(link);
@@ -1331,6 +1335,46 @@ export class ShareMobileSheetComponent {
       this.snackBar.open('No se pudo descargar la imagen', 'OK', {
         duration: 3000
       });
+    }
+  }
+
+  /**
+   * Crea y comparte una imagen para Instagram
+   */
+  async createAndDownloadForInstagram() {
+    console.log('Datos para Instagram:', this.data);
+    
+    try {
+      // Verificar que tenemos los datos necesarios
+      if (!this.data || !this.data.quote) {
+        throw new Error('No hay datos suficientes para generar la imagen');
+      }
+      
+      // Generar la imagen usando el servicio
+      const imageData: ImageData = {
+        quote: this.data.quote,
+        backgroundImage: this.data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
+      };
+      
+      console.log('Enviando datos al servicio:', imageData);
+      
+      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      
+      // Compartir la imagen usando Web Share API (o descargar como respaldo)
+      await this.imageGenerator.shareImage(
+        dataUrl, 
+        'soyzen-instagram.jpg',
+        '¡He creado esta imagen inspiradora con SoyZen!'
+      );
+      
+      // Cerrar el bottom sheet
+      this.bottomSheetRef.dismiss();
+    } catch (error) {
+      console.error('Error al crear imagen para Instagram:', error);
+      this.snackBar.open('No se pudo crear la imagen para Instagram', 'OK', {
+        duration: 3000
+      });
+      this.bottomSheetRef.dismiss();
     }
   }
 } 

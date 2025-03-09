@@ -11,13 +11,17 @@
       <p class="quote">"{{quote}}"</p>
     </div>
     <div class="preview-footer">
-      <div class="color-palette">
-        <div class="color-option" [ngStyle]="{'--preview-bg-image': 'url(' + backgroundImage + ')'}"></div>
+   
+      <div class="action-buttons">
+        <button class="copy-link-btn" (click)="onCopyLink()">
+          Copiar enlace
+          <mat-icon svgIcon="my-icoLinkWhite"></mat-icon>
+        </button>
+        <button class="share-btn white" (click)="createAndDownloadForInstagram()">
+          Compartir
+          <mat-icon svgIcon="my-share-androidBlack"></mat-icon>
+        </button>
       </div>
-      <button class="share-btn" (click)="onShare()">
-        Compartir
-        <mat-icon svgIcon="my-share-android"></mat-icon>
-      </button>
     </div>
   </div>
 </div> 

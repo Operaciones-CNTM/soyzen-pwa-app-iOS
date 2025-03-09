@@ -41,7 +41,8 @@
             "scripts": [],
             "allowedCommonJsDependencies": [
               "clevertap-web-sdk",
-              "dayjs"
+              "dayjs",
+              "dom-to-image"
             ]
           },
           "configurations": {

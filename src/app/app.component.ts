@@ -45,6 +45,8 @@ export class AppComponent {
     const cancelClose = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelClose.svg');
     const link = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/link.svg');
     const cancelClosito = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelClosito.svg');
+    const icoLinkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/icoLinkWhite.svg');
+    const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -69,6 +71,8 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-cancelClose', cancelClose);
     this.matIconRegistry.addSvgIcon('my-link', link);
     this.matIconRegistry.addSvgIcon('my-cancelClosito', cancelClosito);
+    this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
+    this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');

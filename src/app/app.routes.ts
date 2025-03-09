@@ -4,6 +4,7 @@ import { authGuard, unauthGuard } from '@shared/guards/auth.guard';
 import { PhoneNumberComponent } from './pages/phone-number/phone-number.component';
 import { PlayerComponent } from './pages/player/player.component';
 import { BannerComponent } from './pages/home/banner/banner.component';
+import { SocialRedirectGuard } from './shared/guards/social-redirect.guard';
 
 export const routes: Routes = [
 
@@ -187,7 +188,13 @@ export const routes: Routes = [
   },
   {
     path: 'motivacion-diaria',
-    component: BannerComponent
+    component: BannerComponent,
+    canActivate: [SocialRedirectGuard]
+  },
+  {
+    path: 'motivacion-diaria/**',
+    component: BannerComponent,
+    canActivate: [SocialRedirectGuard]
   },
   {
     path: ':encodedPhoneNumber',

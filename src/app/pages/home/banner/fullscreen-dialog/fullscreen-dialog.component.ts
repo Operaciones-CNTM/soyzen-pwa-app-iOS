@@ -2,9 +2,12 @@ import { Component, Inject, EventEmitter, Output, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { DailyMotivationService } from '@services/daily-motivation.service';
+import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ShareDialogComponent } from '../share-dialog/share-dialog.component';
 
 @Component({
   selector: 'app-fullscreen-dialog',
@@ -12,7 +15,8 @@ import { DailyMotivationService } from '@services/daily-motivation.service';
   imports: [
     CommonModule,
     MatIconModule,
-    MatButtonModule
+    MatButtonModule,
+    MatSnackBarModule
   ],
   templateUrl: './fullscreen-dialog.component.html',
   styleUrls: ['./fullscreen-dialog.component.scss']
@@ -21,12 +25,16 @@ export class FullscreenDialogComponent implements OnInit {
   @Output() onShare = new EventEmitter<void>();
   quote: string = '';
   backgroundImage: string = '';
+  isMobile: boolean = false;
 
   constructor(
     public dialogRef: MatDialogRef<FullscreenDialogComponent>,
     @Inject(MAT_DIALOG_DATA) public data: { quote: string, backgroundImage: string },
     private router: Router,
-    private dailyMotivationService: DailyMotivationService
+    private dailyMotivationService: DailyMotivationService,
+    private imageGenerator: ImageGeneratorService,
+    private snackBar: MatSnackBar,
+    private dialog: MatDialog
   ) {
     // Prevenir scroll del body
     document.body.style.overflow = 'hidden';
@@ -35,6 +43,18 @@ export class FullscreenDialogComponent implements OnInit {
     this.dialogRef.afterClosed().subscribe(() => {
       document.body.style.overflow = 'auto';
     });
+
+    // Detectar si es dispositivo móvil
+    this.isMobile = this.detectMobile();
+  }
+
+  /**
+   * Detecta si el dispositivo es móvil
+   * @returns true si es móvil, false si es desktop
+   */
+  private detectMobile(): boolean {
+    const userAgent = navigator.userAgent || navigator.vendor;
+    return /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
   }
 
   ngOnInit() {
@@ -58,5 +78,109 @@ export class FullscreenDialogComponent implements OnInit {
   closeAndNavigate() {
     this.dialogRef.close();
     this.router.navigate(['/home']);
+  }
+
+  /**
+   * Maneja la acción de compartir según el dispositivo
+   * En móvil: Genera y comparte una imagen usando Web Share API
+   * En desktop: Muestra un diálogo para copiar el enlace
+   */
+  handleShare() {
+    if (this.isMobile) {
+      this.createAndShareImage();
+    } else {
+      this.openShareDialog();
+    }
+  }
+
+  /**
+   * Crea y comparte una imagen para dispositivos móviles
+   * Utiliza el Web Share API
+   */
+  async createAndShareImage() {
+    console.log('Datos para compartir:', { quote: this.quote, backgroundImage: this.backgroundImage });
+    
+    try {
+      // Verificar que tenemos los datos necesarios
+      if (!this.quote) {
+        throw new Error('No hay datos suficientes para generar la imagen');
+      }
+      
+      // Generar la imagen usando el servicio
+      const imageData: ImageData = {
+        quote: this.quote,
+        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
+      };
+      
+      console.log('Enviando datos al servicio:', imageData);
+      
+      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      
+      // Compartir la imagen usando Web Share API
+      await this.imageGenerator.shareImage(
+        dataUrl, 
+        'soyzen-instagram.jpg',
+        '¡He creado esta imagen inspiradora con SoyZen!'
+      );
+      
+    } catch (error) {
+      console.error('Error al crear imagen para compartir:', error);
+      this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
+        duration: 3000
+      });
+    }
+  }
+
+  /**
+   * Abre el diálogo de compartir para desktop
+   */
+  openShareDialog() {
+    // Ya no cerramos el diálogo actual para mantener la vista de pantalla completa
+    
+    try {
+      // Abrir el diálogo de compartir con las mismas dimensiones que en el banner
+      this.dialog.open(ShareDialogComponent, {
+        width: '600px',
+        panelClass: 'share-dialog-container',
+        hasBackdrop: true,
+        backdropClass: 'share-dialog-backdrop',
+        // Asegurar que se muestre por encima del diálogo actual
+        position: { top: '50px' },
+        // Evitar que el usuario pueda cerrar el diálogo haciendo clic fuera
+        disableClose: false,
+        data: {
+          quote: this.quote,
+          backgroundImage: this.backgroundImage
+        }
+      });
+    } catch (error) {
+      console.error('Error al abrir el diálogo de compartir:', error);
+      // Fallback: copiar directamente al portapapeles
+      this.copyLink();
+    }
+  }
+
+  /**
+   * Copia el enlace al portapapeles (fallback para cuando no se puede abrir el diálogo)
+   */
+  copyLink() {
+    // Obtener la URL base y construir la URL específica
+    const baseUrl = window.location.origin;
+    const shareUrl = `${baseUrl}/motivacion-diaria`;
+    
+    // Intentar copiar al portapapeles
+    navigator.clipboard.writeText(shareUrl)
+      .then(() => {
+        // Mostrar mensaje de éxito
+        this.snackBar.open('Enlace copiado al portapapeles', 'OK', {
+          duration: 3000
+        });
+      })
+      .catch(err => {
+        console.error('No se pudo copiar el enlace:', err);
+        this.snackBar.open('No se pudo copiar el enlace', 'OK', {
+          duration: 3000
+        });
+      });
   }
 } 
