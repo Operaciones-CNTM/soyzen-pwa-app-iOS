@@ -6,7 +6,7 @@
     <button class="close-preview" (click)="closeAndNavigate()">
       <mat-icon svgIcon="my-cancel2"></mat-icon>
     </button>
-    <button id="share" class="share-btn" (click)="dialogRef.close(); onShare.emit()">
+    <button id="share" class="share-btn" (click)="handleShare()">
       Compartir
       <mat-icon svgIcon="my-share-android"></mat-icon>
     </button>
