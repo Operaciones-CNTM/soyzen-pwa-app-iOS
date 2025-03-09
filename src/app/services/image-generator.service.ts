@@ -209,7 +209,7 @@ export class ImageGeneratorService {
         canvasHeight: genHeight,
         skipFonts: false,
         pixelRatio: 1,
-        quality: 1.0,
+        quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
           cache: 'no-cache',
