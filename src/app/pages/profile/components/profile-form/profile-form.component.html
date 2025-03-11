@@ -59,7 +59,9 @@
           [maxlength]="10"
           readonly
           (click)="picker.open()"
+          [max]="maxDate"
           [matDatepicker]="picker"
+
         >
         <button 
           type="button" 

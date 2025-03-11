@@ -52,6 +52,9 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private phoneNumber: string = '';
   private userService = inject(UserServiceService);
   private snackBar = inject(MatSnackBar);
+  
+  // Fecha máxima seleccionable (hoy)
+  maxDate: Date = new Date();
 
   profileForm = this.formBuilder.group({
     firstname: ['', [Validators.maxLength(40)]],
