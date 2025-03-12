@@ -477,9 +477,9 @@ export class ImageGeneratorService {
     const scaleFactor = width / 398;
     
     // Tamaños específicos escalados según la resolución
-    const logoWidth = 146.497 * scaleFactor; // Logo width según especificación, escalado
-    const logoHeight = 32 * scaleFactor; // Logo height según especificación, escalado
-    const quoteFontSize = 28 * scaleFactor; // Tamaño de fuente para cita según especificación, escalado
+    const logoWidth = 146.497 ; // Logo width según especificación, escalado
+    const logoHeight = 32 ; // Logo height según especificación, escalado
+    const quoteFontSize = 28 ; // Tamaño de fuente para cita según especificación, escalado
     const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
     const paddingSize = Math.round(width * 0.05);  // 5% del ancho
     
