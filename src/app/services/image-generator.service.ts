@@ -1191,17 +1191,17 @@ export class ImageGeneratorService {
           console.log('Compartiendo imagen usando Web Share API');
           
           // Mostrar mensaje
-          this.snackBar.open('Preparando para compartir...', '', {
-            duration: 1000
-          });
+          // this.snackBar.open('Preparando para compartir...', '', {
+          //   duration: 1000
+          // });
           
           // Compartir usando la API
           await (navigator as any).share(shareData);
           
           // Mostrar mensaje de éxito
-          this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-            duration: 2000
-          });
+          // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+          //   duration: 2000
+          // });
           
           return;
         } else {
@@ -1217,9 +1217,9 @@ export class ImageGeneratorService {
       console.error('Error al compartir la imagen:', error);
       
       // En caso de error, intentar descargar
-      this.snackBar.open('No se pudo compartir la imagen, descargando...', '', {
-        duration: 2000
-      });
+      // this.snackBar.open('No se pudo compartir la imagen, descargando...', '', {
+      //   duration: 2000
+      // });
       
       this.downloadImage(dataUrl, fileName);
     }

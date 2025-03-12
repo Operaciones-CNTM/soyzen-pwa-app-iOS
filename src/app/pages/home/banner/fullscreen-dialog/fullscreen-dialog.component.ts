@@ -125,9 +125,13 @@ export class FullscreenDialogComponent implements OnInit {
       
     } catch (error) {
       console.error('Error al crear imagen para compartir:', error);
-      this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-        duration: 3000
-      });
+      // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
+      //   duration: 3000,
+      //   verticalPosition: 'bottom',
+      //   horizontalPosition: 'center',
+      //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+      //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+      // });
     }
   }
 
@@ -173,14 +177,22 @@ export class FullscreenDialogComponent implements OnInit {
       .then(() => {
         // Mostrar mensaje de éxito
         this.snackBar.open('Enlace copiado', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
       })
       .catch(err => {
         console.error('No se pudo copiar el enlace:', err);
-        this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-          duration: 3000
-        });
+        // this.snackBar.open('No se pudo copiar el enlace', 'OK', {
+        //   duration: 3000,
+        //   verticalPosition: 'bottom',
+        //   horizontalPosition: 'center',
+        //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+        //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+        // });
       });
   }
 } 

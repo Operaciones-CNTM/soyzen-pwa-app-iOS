@@ -105,8 +105,12 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       // this.share.emit();
     } catch (error) {
       console.error('Error al crear imagen para compartir:', error);
+      // Si se descomenta este código, el SnackBar aparecerá en la parte inferior
       // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-      //   duration: 3000
+      //   duration: 3000,
+      //   verticalPosition: 'bottom',
+      //   horizontalPosition: 'center',
+      //   panelClass: ['mobile-snackbar']
       // });
     }
   }
@@ -119,9 +123,13 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
     // Intentar copiar al portapapeles
     navigator.clipboard.writeText(shareUrl)
       .then(() => {
-        // Mostrar mensaje de éxito
+        // Mostrar mensaje de éxito con posición en la parte inferior
         this.snackBar.open('Enlace copiado', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
         
         // Emitir evento
@@ -130,7 +138,11 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       .catch(err => {
         console.error('Error al copiar el enlace:', err);
         this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
       });
   }
