@@ -1170,7 +1170,7 @@ export class ImageGeneratorService {
       
       // Usar URL con parámetros para forzar tamaño de renderizado más grande
       // Esto ayuda a que el SVG se renderice a mayor resolución
-      img.src = 'assets/images/logoSZWhite.svg?width=1000&height=250';
+      img.src = 'assets/images/logoSZ-positivoZen.png';
       
       // Establecer un tiempo máximo de espera
       setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar el logo')), 3000);
