@@ -146,14 +146,13 @@ export class ImageGeneratorService {
         return this.generateFallbackImage(data);
       }
 
-      // Tamaño final deseado (volvemos al tamaño original)
+      // Tamaño final deseado
       const targetWidth = 398;
       const targetHeight = 480;
       
-      // Usar ocho veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
-      // Aumentamos el factor de supersampling para mejorar la calidad del texto y logo
-      const genWidth = targetWidth * 8;  // 3184 (antes era 6x)
-      const genHeight = targetHeight * 8; // 3840 (antes era 6x)
+      // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
+      const genWidth = targetWidth * 6;  // 2388
+      const genHeight = targetHeight * 6; // 2880
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -209,7 +208,7 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 4, // Aumentado a 4 para mejor calidad
+        pixelRatio: 2, // Aumentar el pixelRatio para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -302,110 +301,45 @@ export class ImageGeneratorService {
     
     // Aplicar un kernel de nitidez avanzado
     // Esto mejora significativamente la nitidez de texto y bordes
-    const amount = 0.9; // Factor de nitidez aumentado (0-1)
-    const threshold = 8; // Umbral para aplicar nitidez solo a bordes significativos (reducido para capturar más detalles)
+    const amount = 0.8; // Factor de nitidez aumentado (0-1)
+    const threshold = 10; // Umbral para aplicar nitidez solo a bordes significativos
     
-    // Kernel de convolución para detección de bordes (Laplaciano)
-    // Este kernel detecta bordes en todas direcciones
-    const kernel = [
-      -1, -1, -1,
-      -1,  9, -1,
-      -1, -1, -1
-    ];
-    
-    // Aplicar el kernel a la imagen
+    // Aplicar solo a píxeles con diferencias significativas (bordes)
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
         const idx = (y * width + x) * 4;
         
         // Para cada canal RGB
         for (let c = 0; c < 3; c++) {
-          // Aplicar el kernel de convolución
-          let sum = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const kernelIdx = (ky + 1) * 3 + (kx + 1);
-              const pixelIdx = ((y + ky) * width + (x + kx)) * 4 + c;
-              sum += dataCopy[pixelIdx] * kernel[kernelIdx];
-            }
-          }
+          const current = dataCopy[idx + c];
           
-          // Limitar el valor resultante
-          sum = Math.min(255, Math.max(0, sum));
+          // Calcular el valor medio de los píxeles vecinos (kernel 3x3)
+          const neighbors = [
+            dataCopy[((y-1) * width + (x-1)) * 4 + c], // arriba-izquierda
+            dataCopy[((y-1) * width + x) * 4 + c],     // arriba
+            dataCopy[((y-1) * width + (x+1)) * 4 + c], // arriba-derecha
+            dataCopy[(y * width + (x-1)) * 4 + c],     // izquierda
+            dataCopy[(y * width + (x+1)) * 4 + c],     // derecha
+            dataCopy[((y+1) * width + (x-1)) * 4 + c], // abajo-izquierda
+            dataCopy[((y+1) * width + x) * 4 + c],     // abajo
+            dataCopy[((y+1) * width + (x+1)) * 4 + c]  // abajo-derecha
+          ];
           
-          // Calcular la diferencia con el valor original
-          const diff = sum - dataCopy[idx + c];
+          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
+          
+          // Calcular la diferencia y aumentar el contraste en los bordes
+          const diff = current - avg;
           
           // Aplicar el efecto de nitidez solo si la diferencia supera el umbral
           if (Math.abs(diff) > threshold) {
-            // Mezclar el valor original con el valor procesado según el factor de nitidez
-            data[idx + c] = Math.min(255, Math.max(0, dataCopy[idx + c] + diff * amount));
+            data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
           }
         }
       }
     }
-    
-    // Aplicar un segundo paso de mejora de contraste local
-    this.enhanceLocalContrast(data, width, height);
     
     // Colocar los datos procesados de vuelta en el canvas
     ctx.putImageData(imageData, 0, 0);
-  }
-  
-  /**
-   * Mejora el contraste local de la imagen para resaltar detalles
-   * @param data Datos de la imagen
-   * @param width Ancho
-   * @param height Alto
-   */
-  private enhanceLocalContrast(data: Uint8ClampedArray, width: number, height: number): void {
-    // Tamaño de la ventana para el contraste local
-    const windowSize = 5;
-    const halfWindow = Math.floor(windowSize / 2);
-    
-    // Factor de mejora de contraste
-    const contrastFactor = 0.2;
-    
-    // Crear una copia de los datos para no afectar la manipulación
-    const dataCopy = new Uint8ClampedArray(data);
-    
-    // Recorrer la imagen (excluyendo los bordes)
-    for (let y = halfWindow; y < height - halfWindow; y++) {
-      for (let x = halfWindow; x < width - halfWindow; x++) {
-        const idx = (y * width + x) * 4;
-        
-        // Para cada canal RGB
-        for (let c = 0; c < 3; c++) {
-          // Calcular el valor medio y la desviación estándar en la ventana
-          let sum = 0;
-          let sumSq = 0;
-          let count = 0;
-          
-          for (let wy = -halfWindow; wy <= halfWindow; wy++) {
-            for (let wx = -halfWindow; wx <= halfWindow; wx++) {
-              const pixelIdx = ((y + wy) * width + (x + wx)) * 4 + c;
-              const val = dataCopy[pixelIdx];
-              sum += val;
-              sumSq += val * val;
-              count++;
-            }
-          }
-          
-          const mean = sum / count;
-          const variance = (sumSq / count) - (mean * mean);
-          const stdDev = Math.sqrt(variance);
-          
-          // Aplicar mejora de contraste local
-          const pixelValue = dataCopy[idx + c];
-          const diff = pixelValue - mean;
-          
-          // Ajustar el valor según la diferencia con la media y la desviación estándar
-          data[idx + c] = Math.min(255, Math.max(0, 
-            pixelValue + diff * contrastFactor * (stdDev > 0 ? 1 : 0)
-          ));
-        }
-      }
-    }
   }
   
   /**
@@ -443,72 +377,8 @@ export class ImageGeneratorService {
         // Limpiamos el canvas antes de dibujar
         ctx.clearRect(0, 0, targetWidth, targetHeight);
         
-        // Técnica de escalado de alta calidad en múltiples pasos
-        // Esto produce mejores resultados que escalar directamente
-        const steps = 3; // Número de pasos para el escalado
-        const tempCanvas = document.createElement('canvas');
-        const tempCtx = tempCanvas.getContext('2d', {
-          alpha: false,
-          willReadFrequently: true
-        });
-        
-        if (!tempCtx) {
-          // Si no podemos usar el canvas temporal, usar el método directo
-          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        } else {
-          // Escalado en múltiples pasos para mejor calidad
-          let currentWidth = img.width;
-          let currentHeight = img.height;
-          
-          // Configurar el canvas temporal con el tamaño de la imagen original
-          tempCanvas.width = currentWidth;
-          tempCanvas.height = currentHeight;
-          
-          // Dibujar la imagen original en el canvas temporal
-          tempCtx.drawImage(img, 0, 0, currentWidth, currentHeight);
-          
-          // Calcular el factor de escala para cada paso
-          const widthStep = (targetWidth - currentWidth) / steps;
-          const heightStep = (targetHeight - currentHeight) / steps;
-          
-          // Escalar gradualmente en varios pasos
-          for (let i = 0; i < steps; i++) {
-            // Calcular el nuevo tamaño para este paso
-            const newWidth = Math.round(currentWidth + widthStep);
-            const newHeight = Math.round(currentHeight + heightStep);
-            
-            // Crear un canvas intermedio para este paso
-            const stepCanvas = document.createElement('canvas');
-            stepCanvas.width = newWidth;
-            stepCanvas.height = newHeight;
-            const stepCtx = stepCanvas.getContext('2d', {
-              alpha: false,
-              willReadFrequently: true
-            });
-            
-            if (stepCtx) {
-              // Configurar para máxima calidad
-              stepCtx.imageSmoothingEnabled = true;
-              stepCtx.imageSmoothingQuality = 'high';
-              
-              // Dibujar la imagen del paso anterior en este canvas
-              stepCtx.drawImage(tempCanvas, 0, 0, newWidth, newHeight);
-              
-              // Actualizar el canvas temporal con este paso
-              tempCanvas.width = newWidth;
-              tempCanvas.height = newHeight;
-              tempCtx.clearRect(0, 0, newWidth, newHeight);
-              tempCtx.drawImage(stepCanvas, 0, 0);
-              
-              // Actualizar las dimensiones actuales
-              currentWidth = newWidth;
-              currentHeight = newHeight;
-            }
-          }
-          
-          // Dibujar la imagen final en el canvas de destino
-          ctx.drawImage(tempCanvas, 0, 0, targetWidth, targetHeight);
-        }
+        // Dibujar la imagen escalada con alta calidad
+        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
         
         // Aplicar un ligero filtro de nitidez final
         try {
@@ -518,7 +388,7 @@ export class ImageGeneratorService {
         }
         
         // Convertir a JPEG de alta calidad
-        resolve(canvas.toDataURL('image/jpeg', 0.95)); // Calidad 0.95 para mejor balance entre calidad y tamaño
+        resolve(canvas.toDataURL('image/jpeg', 1.0));
       };
       
       img.onerror = (error) => {
@@ -543,17 +413,8 @@ export class ImageGeneratorService {
     // Crear una copia de los datos para no afectar la manipulación
     const dataCopy = new Uint8ClampedArray(data);
     
-    // Kernel de nitidez suave (Unsharp Mask)
-    // Este kernel es más suave que el usado en applyEnhancedSharpening
-    // y es ideal para el toque final
-    const kernel = [
-      0, -0.2, 0,
-      -0.2, 1.8, -0.2,
-      0, -0.2, 0
-    ];
-    
-    // Factor de nitidez para la imagen final
-    const amount = 0.5; // Valor moderado para evitar artefactos
+    // Aplicar un kernel de nitidez suave para la imagen final
+    const amount = 0.3; // Factor de nitidez suave para la imagen final
     
     // Aplicar a toda la imagen
     for (let y = 1; y < height - 1; y++) {
@@ -562,137 +423,29 @@ export class ImageGeneratorService {
         
         // Para cada canal RGB
         for (let c = 0; c < 3; c++) {
-          // Aplicar el kernel de convolución
-          let sum = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            for (let kx = -1; kx <= 1; kx++) {
-              const kernelIdx = (ky + 1) * 3 + (kx + 1);
-              const pixelIdx = ((y + ky) * width + (x + kx)) * 4 + c;
-              sum += dataCopy[pixelIdx] * kernel[kernelIdx];
-            }
-          }
+          const current = dataCopy[idx + c];
           
-          // Limitar el valor resultante
-          sum = Math.min(255, Math.max(0, sum));
+          // Calcular el valor medio de los píxeles vecinos (solo los 4 adyacentes)
+          const neighbors = [
+            dataCopy[((y-1) * width + x) * 4 + c], // arriba
+            dataCopy[(y * width + (x-1)) * 4 + c], // izquierda
+            dataCopy[(y * width + (x+1)) * 4 + c], // derecha
+            dataCopy[((y+1) * width + x) * 4 + c]  // abajo
+          ];
           
-          // Mezclar el valor original con el valor procesado
-          const original = dataCopy[idx + c];
-          data[idx + c] = Math.min(255, Math.max(0, 
-            original * (1 - amount) + sum * amount
-          ));
+          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
+          
+          // Calcular la diferencia y aumentar el contraste en los bordes
+          const diff = current - avg;
+          
+          // Aplicar el efecto de nitidez
+          data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
         }
       }
     }
     
-    // Aplicar mejora de saturación para colores más vivos
-    this.enhanceSaturation(data, width, height, 0.15); // 15% de aumento de saturación
-    
     // Colocar los datos procesados de vuelta en el canvas
     ctx.putImageData(imageData, 0, 0);
-  }
-  
-  /**
-   * Mejora la saturación de los colores en la imagen
-   * @param data Datos de la imagen
-   * @param width Ancho
-   * @param height Alto
-   * @param amount Factor de saturación (0-1)
-   */
-  private enhanceSaturation(data: Uint8ClampedArray, width: number, height: number, amount: number): void {
-    // Recorrer todos los píxeles
-    for (let i = 0; i < width * height; i++) {
-      const idx = i * 4;
-      
-      // Obtener valores RGB
-      const r = data[idx];
-      const g = data[idx + 1];
-      const b = data[idx + 2];
-      
-      // Convertir RGB a HSL
-      const [h, s, l] = this.rgbToHsl(r, g, b);
-      
-      // Aumentar la saturación
-      const newS = Math.min(1, s * (1 + amount));
-      
-      // Convertir de vuelta a RGB
-      const [newR, newG, newB] = this.hslToRgb(h, newS, l);
-      
-      // Actualizar los valores
-      data[idx] = newR;
-      data[idx + 1] = newG;
-      data[idx + 2] = newB;
-    }
-  }
-  
-  /**
-   * Convierte RGB a HSL
-   * @param r Rojo (0-255)
-   * @param g Verde (0-255)
-   * @param b Azul (0-255)
-   * @returns Array [h, s, l] donde h es 0-360, s y l son 0-1
-   */
-  private rgbToHsl(r: number, g: number, b: number): [number, number, number] {
-    r /= 255;
-    g /= 255;
-    b /= 255;
-    
-    const max = Math.max(r, g, b);
-    const min = Math.min(r, g, b);
-    let h = 0, s = 0;
-    const l = (max + min) / 2;
-    
-    if (max !== min) {
-      const d = max - min;
-      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-      
-      switch (max) {
-        case r: h = (g - b) / d + (g < b ? 6 : 0); break;
-        case g: h = (b - r) / d + 2; break;
-        case b: h = (r - g) / d + 4; break;
-      }
-      
-      h /= 6;
-    }
-    
-    return [h * 360, s, l];
-  }
-  
-  /**
-   * Convierte HSL a RGB
-   * @param h Tono (0-360)
-   * @param s Saturación (0-1)
-   * @param l Luminosidad (0-1)
-   * @returns Array [r, g, b] donde r, g, b son 0-255
-   */
-  private hslToRgb(h: number, s: number, l: number): [number, number, number] {
-    h /= 360;
-    let r, g, b;
-    
-    if (s === 0) {
-      r = g = b = l; // Escala de grises
-    } else {
-      const hue2rgb = (p: number, q: number, t: number) => {
-        if (t < 0) t += 1;
-        if (t > 1) t -= 1;
-        if (t < 1/6) return p + (q - p) * 6 * t;
-        if (t < 1/2) return q;
-        if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-        return p;
-      };
-      
-      const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-      const p = 2 * l - q;
-      
-      r = hue2rgb(p, q, h + 1/3);
-      g = hue2rgb(p, q, h);
-      b = hue2rgb(p, q, h - 1/3);
-    }
-    
-    return [
-      Math.round(r * 255),
-      Math.round(g * 255),
-      Math.round(b * 255)
-    ];
   }
 
   /**
@@ -788,34 +541,21 @@ export class ImageGeneratorService {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
-          /* Mejora para evitar pixelación del logo */
-          image-rendering: -webkit-optimize-contrast;
-          image-rendering: crisp-edges;
         }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
-          font-weight: 400;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          /* Mejoras para evitar pixelación del texto */
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
-          letter-spacing: 0.02em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          /* Mejoras para evitar pixelación del texto */
-          -webkit-font-smoothing: antialiased;
-          -moz-osx-font-smoothing: grayscale;
-          text-rendering: optimizeLegibility;
         }
       </style>
       <div class="soyzen-image-container">
@@ -1047,13 +787,13 @@ export class ImageGeneratorService {
     try {
       console.log('Usando método de respaldo para generar la imagen');
       
-      // Tamaño final deseado (volvemos al tamaño original)
+      // Tamaño final deseado
       const targetWidth = 398;
       const targetHeight = 480;
       
       // Usar el doble de resolución para generar y luego escalar (supersampling)
-      const genWidth = targetWidth * 6;  // Aumentado a 6x para mejor calidad
-      const genHeight = targetHeight * 6; // Aumentado a 6x para mejor calidad
+      const genWidth = targetWidth * 4;  // Actualizado a 4x
+      const genHeight = targetHeight * 4; // Actualizado a 4x
       
       // Crear un canvas de alta resolución
       const hdCanvas = document.createElement('canvas');
@@ -1145,7 +885,7 @@ export class ImageGeneratorService {
       const logoHeight = 32 * scaleFactor;
       
       // Tamaño de fuente para la cita, escalado
-      const quoteFontSize = 32 * scaleFactor; // Aumentado de 28 a 32 para mejor legibilidad
+      const quoteFontSize = 28 * scaleFactor;
       const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
@@ -1155,8 +895,7 @@ export class ImageGeneratorService {
         const logoX = (genWidth - logoWidth) / 2;
         const logoY = genHeight * 0.3 - logoHeight / 2;
         
-        // Dibujar el logo con técnica de alta calidad
-        this.drawImageWithHighQuality(hdCtx, logoImg, logoX, logoY, logoWidth, logoHeight);
+        hdCtx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
       } catch (error) {
         console.error('Error al cargar el logo, usando texto como respaldo:', error);
         // Si falla, dibujar el logo como texto
@@ -1164,7 +903,7 @@ export class ImageGeneratorService {
         hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
         hdCtx.textAlign = 'center';
         hdCtx.textBaseline = 'middle';
-        this.drawTextWithHighQuality(hdCtx, 'SOY ZEN', genWidth / 2, genHeight * 0.3);
+        hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
       }
       
       // Dibujar la cita con alta calidad
@@ -1184,15 +923,14 @@ export class ImageGeneratorService {
       
       // Dibujar cada línea con suavizado
       for (let i = 0; i < lines.length; i++) {
-        // Aplicar técnicas para mejorar la nitidez del texto
-        this.drawTextWithHighQuality(hdCtx, lines[i], genWidth / 2, textY + (i * lineHeight));
+        hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
       }
       
       // Si hay autor, dibujarlo
       if (data.author) {
         const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
         hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
-        this.drawTextWithHighQuality(hdCtx, data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+        hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
       // Obtener la imagen de alta resolución
@@ -1231,30 +969,6 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Dibuja una imagen con técnicas de alta calidad para evitar pixelación
-   * @param ctx Contexto del canvas
-   * @param img Imagen a dibujar
-   * @param x Posición X
-   * @param y Posición Y
-   * @param width Ancho
-   * @param height Alto
-   */
-  private drawImageWithHighQuality(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, width: number, height: number): void {
-    // Guardar el estado actual del contexto
-    ctx.save();
-    
-    // Configurar para máxima calidad
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    
-    // Dibujar la imagen
-    ctx.drawImage(img, x, y, width, height);
-    
-    // Restaurar el estado del contexto
-    ctx.restore();
-  }
-  
-  /**
    * Obtiene una URL blob para una imagen usando XMLHttpRequest con credenciales
    * @param url URL de la imagen
    * @returns Promise con la URL blob
@@ -1288,34 +1002,6 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Dibuja texto con técnicas de alta calidad para evitar pixelación
-   * @param ctx Contexto del canvas
-   * @param text Texto a dibujar
-   * @param x Posición X
-   * @param y Posición Y
-   */
-  private drawTextWithHighQuality(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): void {
-    // Guardar el estado actual del contexto
-    ctx.save();
-    
-    // Técnica 1: Dibujar el texto con un ligero desenfoque y luego nítido
-    // Esto crea un efecto de anti-aliasing mejorado
-    
-    // Primero, dibujar una versión ligeramente borrosa como base
-    ctx.shadowColor = 'rgba(255, 255, 255, 0.3)';
-    ctx.shadowBlur = 2;
-    ctx.fillText(text, x, y);
-    
-    // Luego, dibujar el texto nítido encima
-    ctx.shadowColor = 'transparent';
-    ctx.shadowBlur = 0;
-    ctx.fillText(text, x, y);
-    
-    // Restaurar el estado del contexto
-    ctx.restore();
-  }
-  
-  /**
    * Crea una imagen de emergencia sin fondo
    * @param data Datos para generar la imagen
    * @returns Data URI de la imagen
@@ -1323,13 +1009,13 @@ export class ImageGeneratorService {
   private async createEmergencyImage(data: ImageData): Promise<string> {
     console.log('Creando imagen de emergencia sin fondo');
     
-    // Tamaño final deseado (volvemos al tamaño original)
+    // Tamaño final deseado
     const targetWidth = 398;
     const targetHeight = 480;
     
     // Usar el doble de resolución para generar y luego escalar (supersampling)
-    const genWidth = targetWidth * 6;  // Aumentado a 6x para mejor calidad
-    const genHeight = targetHeight * 6; // Aumentado a 6x para mejor calidad
+    const genWidth = targetWidth * 4;  // Actualizado a 4x
+    const genHeight = targetHeight * 4; // Actualizado a 4x
     
     // Crear un canvas de alta resolución
     const hdCanvas = document.createElement('canvas');
@@ -1358,7 +1044,7 @@ export class ImageGeneratorService {
     // Dimensiones exactas para el logo y fuentes, escaladas
     const logoWidth = 146.497 * scaleFactor; // Ancho del logo escalado
     const logoHeight = 32 * scaleFactor;     // Alto del logo escalado
-    const quoteFontSize = 32 * scaleFactor;  // Tamaño de fuente para cita (aumentado)
+    const quoteFontSize = 28 * scaleFactor;  // Tamaño de fuente para cita
     const lineHeight = Math.round(quoteFontSize * 1.2);
     
     // Intentar dibujar el logo como texto (caso de emergencia)
@@ -1366,7 +1052,7 @@ export class ImageGeneratorService {
     hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
     hdCtx.textAlign = 'center';
     hdCtx.textBaseline = 'middle';
-    this.drawTextWithHighQuality(hdCtx, 'SOY ZEN', genWidth / 2, genHeight * 0.3);
+    hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
     
     // Cita
     hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
@@ -1380,14 +1066,14 @@ export class ImageGeneratorService {
     
     // Dibujar cada línea con suavizado
     for (let i = 0; i < lines.length; i++) {
-      this.drawTextWithHighQuality(hdCtx, lines[i], genWidth / 2, textY + (i * lineHeight));
+      hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
     }
     
     // Si hay autor, dibujarlo
     if (data.author) {
       const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
       hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
-      this.drawTextWithHighQuality(hdCtx, data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+      hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
     }
     
     // Aplicar el filtro de nitidez
@@ -1478,103 +1164,94 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Comparte una imagen usando la Web Share API
+   * Comparte una imagen usando la Web Share API o descarga como fallback
    * @param dataUrl URL de datos de la imagen
-   * @param fileName Nombre del archivo
-   * @param text Texto para compartir
+   * @param fileName Nombre del archivo (para la descarga de respaldo)
+   * @param shareText Texto opcional para compartir junto con la imagen
    */
-  async shareImage(dataUrl: string, fileName: string, text: string): Promise<void> {
+  async shareImage(dataUrl: string, fileName: string = 'soyzen-image.jpg', shareText: string = 'Imagen creada con SoyZen'): Promise<void> {
     try {
-      // Verificar si el navegador soporta la API Web Share (verificación rápida)
-      if (!navigator.share) {
-        throw new Error('Tu dispositivo no soporta la función de compartir');
+      // Verificar si la Web Share API está disponible
+      if (typeof navigator.share === 'function' && typeof (navigator as any).canShare === 'function') {
+        // Convertir dataURL a Blob
+        const blob = await this.dataURLtoBlob(dataUrl);
+        
+        // Crear un objeto File a partir del Blob
+        const file = new File([blob], fileName, { type: 'image/jpeg' });
+        
+        // Crear objeto para compartir
+        const shareData = {
+          files: [file],
+          title: 'SoyZen',
+          text: shareText
+        };
+        
+        // Verificar si podemos compartir este contenido
+        if ((navigator as any).canShare(shareData)) {
+          console.log('Compartiendo imagen usando Web Share API');
+          
+          // Mostrar mensaje
+          // this.snackBar.open('Preparando para compartir...', '', {
+          //   duration: 1000
+          // });
+          
+          // Compartir usando la API
+          await (navigator as any).share(shareData);
+          
+          // Mostrar mensaje de éxito
+          // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+          //   duration: 2000
+          // });
+          
+          return;
+        } else {
+          console.log('Web Share API no soporta compartir archivos en este dispositivo');
+          throw new Error('Tu dispositivo no permite compartir archivos');
+        }
+      } else {
+        // Si Web Share API no está disponible, lanzar error
+        console.log('Web Share API no disponible en este dispositivo');
+        throw new Error('Tu dispositivo no soporta compartir imágenes');
       }
-      
-      // Convertir dataURL a Blob de forma directa
-      const blob = await this.dataURLtoBlob(dataUrl);
-      const file = new File([blob], fileName, { type: 'image/jpeg' });
-      
-      // Verificación rápida de compatibilidad
-      if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
-        throw new Error('Tu dispositivo no permite compartir este tipo de archivos');
-      }
-      
-      // Datos para compartir (simplificados)
-      const shareData = {
-        files: [file],
-        title: 'Imagen creada con SoyZen',
-        text: text
-      };
-      
-      // Llamar directamente a navigator.share sin manipulaciones adicionales
-      console.log('Compartiendo con Web Share API');
-      await navigator.share(shareData);
-      
-      // Mostrar mensaje de éxito sólo si se completa correctamente
-      this.snackBar.open('¡Imagen compartida exitosamente!', '', {
-        duration: 2000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
       
-      // Determinar el mensaje de error específico
-      let errorMessage = 'No se pudo compartir la imagen';
+      // En caso de error, mostrar mensaje pero NO descargar
+      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+      //   duration: 3000,
+      //   verticalPosition: 'bottom',
+      //   horizontalPosition: 'center',
+      //   panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      // });
       
-      if (error instanceof Error) {
-        if (error.name === 'NotAllowedError') {
-          errorMessage = 'Error al compartir: la acción debe estar vinculada a un clic directo';
-        } else if (error.message.includes('no soporta') || error.message.includes('no permite')) {
-          errorMessage = error.message;
-        } else if (error.name === 'AbortError') {
-          errorMessage = 'Compartir cancelado';
-        }
-      }
-      
-      // Mostrar mensaje de error
-      this.snackBar.open(errorMessage, 'OK', {
-        duration: 3000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
-      
-      // Re-lanzar el error para manejo externo
+      // Propagar el error para que el componente pueda manejarlo
       throw error;
     }
   }
   
   /**
-   * Convierte una URL de datos a un objeto Blob de forma optimizada
+   * Convierte una URL de datos a un objeto Blob
    * @param dataUrl URL de datos
    * @returns Objeto Blob
    */
   private dataURLtoBlob(dataUrl: string): Promise<Blob> {
     return new Promise((resolve, reject) => {
       try {
-        // Separar la cabecera del cuerpo de la URL de datos
+        // Separar el tipo MIME y los datos
         const arr = dataUrl.split(',');
-        
-        // Asegurar que hay un tipo MIME válido
-        const mimeMatch = arr[0].match(/:(.*?);/);
-        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
-        
-        // Convertir la parte de datos en un blob directamente
+        const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
         const bstr = atob(arr[1]);
-        const n = bstr.length;
+        let n = bstr.length;
         const u8arr = new Uint8Array(n);
         
-        // Llenamos el array de bytes lo más rápido posible
-        for (let i = 0; i < n; i++) {
-          u8arr[i] = bstr.charCodeAt(i);
+        // Convertir a array binario
+        while (n--) {
+          u8arr[n] = bstr.charCodeAt(n);
         }
         
-        // Crear y devolver el blob inmediatamente
+        // Crear y devolver el Blob
         resolve(new Blob([u8arr], { type: mime }));
       } catch (error) {
-        console.error('Error al convertir dataURL a Blob:', error);
         reject(error);
       }
     });
