@@ -1217,12 +1217,12 @@ export class ImageGeneratorService {
       console.error('Error al compartir la imagen:', error);
       
       // En caso de error, mostrar mensaje pero NO descargar
-      this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-        duration: 3000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
+      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+      //   duration: 3000,
+      //   verticalPosition: 'bottom',
+      //   horizontalPosition: 'center',
+      //   panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      // });
       
       // Propagar el error para que el componente pueda manejarlo
       throw error;
