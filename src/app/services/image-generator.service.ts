@@ -155,7 +155,7 @@ export class ImageGeneratorService {
       const genHeight = targetHeight * 6 ; // 2880
       
       // Crear el contenedor para la imagen a mayor resolución
-      const container = this.createImageContainerHD(data, genWidth, genHeight);
+      const container = this.createImageContainerHD(data, targetWidth, targetHeight);
       
       // Añadir al DOM para renderizar
       document.body.appendChild(container);
