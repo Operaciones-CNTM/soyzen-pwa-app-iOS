@@ -141,13 +141,13 @@ export class FullscreenDialogComponent implements OnInit {
       // Abrir el diálogo de compartir con las mismas dimensiones que en el banner
       this.dialog.open(ShareDialogComponent, {
         width: '600px',
-        panelClass: 'share-dialog-container',
+        maxWidth: '90vw',
+        panelClass: ['share-dialog-container', 'centered-dialog'],
         hasBackdrop: true,
         backdropClass: 'share-dialog-backdrop',
-        // Asegurar que se muestre por encima del diálogo actual
-        position: { top: '50px' },
         // Evitar que el usuario pueda cerrar el diálogo haciendo clic fuera
         disableClose: false,
+        autoFocus: false,
         data: {
           quote: this.quote,
           backgroundImage: this.backgroundImage
@@ -172,7 +172,7 @@ export class FullscreenDialogComponent implements OnInit {
     navigator.clipboard.writeText(shareUrl)
       .then(() => {
         // Mostrar mensaje de éxito
-        this.snackBar.open('Enlace copiado al portapapeles', 'OK', {
+        this.snackBar.open('Enlace copiado', 'OK', {
           duration: 3000
         });
       })
