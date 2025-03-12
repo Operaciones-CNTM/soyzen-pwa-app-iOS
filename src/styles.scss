@@ -89,8 +89,28 @@ vg-player {
 
 .cdk-global-overlay-wrapper {
   overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 .cdk-overlay-container {
   overflow: hidden !important;
+}
+
+// Estilos específicos para el diálogo de compartir en pantalla completa
+.share-dialog-backdrop {
+  background-color: rgba(0, 0, 0, 0.7) !important;
+}
+
+// Clase para centrar diálogos
+.centered-dialog {
+  .mat-mdc-dialog-container {
+    .mdc-dialog__container {
+      height: 100%;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+  }
 }

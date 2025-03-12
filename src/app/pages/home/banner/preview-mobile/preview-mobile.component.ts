@@ -120,7 +120,7 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
     navigator.clipboard.writeText(shareUrl)
       .then(() => {
         // Mostrar mensaje de éxito
-        this.snackBar.open('Enlace copiado al portapapeles', 'OK', {
+        this.snackBar.open('Enlace copiado', 'OK', {
           duration: 3000
         });
         
