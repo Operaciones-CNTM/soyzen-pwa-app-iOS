@@ -208,7 +208,6 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 2, // Aumentar el pixelRatio para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -217,12 +216,9 @@ export class ImageGeneratorService {
         }
       });
       
-      // Aplicar mejoras adicionales a la imagen PNG
-      const enhancedPngUrl = await this.enhanceImage(hdPngUrl);
-      
       // PRUEBA: Devolver la imagen sin escalar (a resolución completa de generación)
-      console.log('Devolviendo imagen sin escalar a resolución completa para pruebas');
-      return enhancedPngUrl;
+      console.log('Devolviendo imagen sin escalar ni mejorar a resolución completa para pruebas');
+      return hdPngUrl;
       
       // COMENTADO PARA PRUEBAS: Escalar a la resolución final con alta calidad
       // const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
@@ -882,11 +878,11 @@ export class ImageGeneratorService {
       const scaleFactor = genWidth / targetWidth;
       
       // Dimensiones exactas para el logo, escaladas
-      const logoWidth = 146.497 * scaleFactor;
-      const logoHeight = 32 * scaleFactor;
+      const logoWidth = 146.497 ;
+      const logoHeight = 32 ;
       
-      // Tamaño de fuente para la cita, escalado
-      const quoteFontSize = 28 * scaleFactor;
+      // Tamaño de fuente para la cita, escalado        
+      const quoteFontSize = 28 ;
       const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
