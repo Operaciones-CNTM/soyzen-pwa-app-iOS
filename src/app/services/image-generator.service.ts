@@ -472,13 +472,19 @@ export class ImageGeneratorService {
     const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
     console.log('¿Es imagen externa?', isExternalImage);
     
-    // Usar tamaños absolutos para el logo y texto como solicitado por el usuario
-    // (sin escalado)
-    const logoWidth = 146.497; // Logo width según especificación
-    const logoHeight = 32;     // Logo height según especificación
-    const quoteFontSize = 28;  // Tamaño de fuente para cita según especificación
+    // Calcular el factor de escala basado en el tamaño de la imagen
+    // 398px parece ser el ancho de referencia en el diseño original
+    const scaleFactor = width / 398;
+    console.log('Factor de escala aplicado:', scaleFactor);
+    
+    // Aplicar escala a los elementos para mantener proporción visual
+    const logoWidth = 146.497 * scaleFactor; // Logo width escalado proporcionalmente
+    const logoHeight = 32 * scaleFactor;     // Logo height escalado proporcionalmente
+    const quoteFontSize = 28 * scaleFactor;  // Texto escalado proporcionalmente
     const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
     const paddingSize = Math.round(width * 0.05);  // 5% del ancho
+    
+    console.log('Dimensiones escaladas - Logo:', logoWidth, 'x', logoHeight, 'Texto:', quoteFontSize);
     
     // Crear el HTML directamente
     container.innerHTML = `
@@ -491,6 +497,9 @@ export class ImageGeneratorService {
           position: relative;
           font-family: 'Helvetica Neue', Arial, sans-serif;
           background-color: #1a2a5a; /* Color de respaldo */
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
         }
         .background-container {
           width: 100%;
@@ -539,20 +548,32 @@ export class ImageGeneratorService {
           width: ${logoWidth}px;
           height: ${logoHeight}px;
         }
+        .logo-svg {
+          width: 100%;
+          height: 100%;
+          shape-rendering: geometricPrecision;
+          text-rendering: geometricPrecision;
+          image-rendering: optimizeQuality;
+        }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
+          font-weight: normal;
+          line-height: 1.4;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          letter-spacing: 0.02em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
+          font-weight: normal;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          letter-spacing: 0.01em;
         }
       </style>
       <div class="soyzen-image-container">
@@ -563,7 +584,9 @@ export class ImageGeneratorService {
           }
           <div class="overlay"></div>
           <div class="content">
-            <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+            <div class="logo">
+              <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo-svg">
+            </div>
             <div class="quote">"${data.quote}"</div>
             ${data.author ? `<div class="author">${data.author}</div>` : ''}
           </div>
@@ -878,11 +901,11 @@ export class ImageGeneratorService {
       const scaleFactor = genWidth / targetWidth;
       
       // Dimensiones exactas para el logo, escaladas
-      const logoWidth = 146.497 ;
-      const logoHeight = 32 ;
+      const logoWidth = 146.497 * scaleFactor;
+      const logoHeight = 32 * scaleFactor;
       
       // Tamaño de fuente para la cita, escalado        
-      const quoteFontSize = 28 ;
+      const quoteFontSize = 28 * scaleFactor;
       const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
@@ -1011,8 +1034,8 @@ export class ImageGeneratorService {
     const targetHeight = 480;
     
     // Usar el doble de resolución para generar y luego escalar (supersampling)
-    const genWidth = targetWidth * 4;  // Actualizado a 4x
-    const genHeight = targetHeight * 4; // Actualizado a 4x
+    const genWidth = targetWidth ;  // Actualizado a 4x
+    const genHeight = targetHeight ; // Actualizado a 4x
     
     // Crear un canvas de alta resolución
     const hdCanvas = document.createElement('canvas');
