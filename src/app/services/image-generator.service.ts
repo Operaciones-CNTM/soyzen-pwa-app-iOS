@@ -147,7 +147,7 @@ export class ImageGeneratorService {
       }
 
       // Tamaño final deseado
-      const targetWidth = 500;
+      const targetWidth = 780;
       const targetHeight = 480;
       
       // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
