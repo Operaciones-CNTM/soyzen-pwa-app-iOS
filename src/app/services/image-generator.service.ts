@@ -1485,35 +1485,32 @@ export class ImageGeneratorService {
    */
   async shareImage(dataUrl: string, fileName: string, text: string): Promise<void> {
     try {
-      // Verificar si el navegador soporta la API Web Share
+      // Verificar si el navegador soporta la API Web Share (verificación rápida)
       if (!navigator.share) {
         throw new Error('Tu dispositivo no soporta la función de compartir');
       }
       
-      // Convertir dataUrl a Blob
+      // Convertir dataURL a Blob de forma directa
       const blob = await this.dataURLtoBlob(dataUrl);
-      
-      // Crear un archivo a partir del blob
       const file = new File([blob], fileName, { type: 'image/jpeg' });
       
-      // Verificar si el dispositivo puede compartir archivos
+      // Verificación rápida de compatibilidad
       if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
         throw new Error('Tu dispositivo no permite compartir este tipo de archivos');
       }
       
-      // Preparar los datos para compartir
+      // Datos para compartir (simplificados)
       const shareData = {
         files: [file],
         title: 'Imagen creada con SoyZen',
-        text: text || '¡He creado esta imagen inspiradora con SoyZen!'
+        text: text
       };
       
-      // Intentar compartir
-      console.log('Intentando compartir con Web Share API:', shareData);
+      // Llamar directamente a navigator.share sin manipulaciones adicionales
+      console.log('Compartiendo con Web Share API');
       await navigator.share(shareData);
-      console.log('Imagen compartida exitosamente');
       
-      // Mostrar mensaje de éxito
+      // Mostrar mensaje de éxito sólo si se completa correctamente
       this.snackBar.open('¡Imagen compartida exitosamente!', '', {
         duration: 2000,
         verticalPosition: 'bottom',
@@ -1527,9 +1524,8 @@ export class ImageGeneratorService {
       let errorMessage = 'No se pudo compartir la imagen';
       
       if (error instanceof Error) {
-        // Si es un error específico de la Web Share API
         if (error.name === 'NotAllowedError') {
-          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
+          errorMessage = 'Error al compartir: la acción debe estar vinculada a un clic directo';
         } else if (error.message.includes('no soporta') || error.message.includes('no permite')) {
           errorMessage = error.message;
         } else if (error.name === 'AbortError') {
@@ -1545,13 +1541,13 @@ export class ImageGeneratorService {
         panelClass: ['mobile-snackbar', 'bottom-snackbar']
       });
       
-      // Re-lanzar el error para que pueda ser manejado por el componente
+      // Re-lanzar el error para manejo externo
       throw error;
     }
   }
   
   /**
-   * Convierte una URL de datos a un objeto Blob
+   * Convierte una URL de datos a un objeto Blob de forma optimizada
    * @param dataUrl URL de datos
    * @returns Objeto Blob
    */
@@ -1560,19 +1556,25 @@ export class ImageGeneratorService {
       try {
         // Separar la cabecera del cuerpo de la URL de datos
         const arr = dataUrl.split(',');
-        const mime = arr[0].match(/:(.*?);/)?.[1];
+        
+        // Asegurar que hay un tipo MIME válido
+        const mimeMatch = arr[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        
+        // Convertir la parte de datos en un blob directamente
         const bstr = atob(arr[1]);
-        let n = bstr.length;
+        const n = bstr.length;
         const u8arr = new Uint8Array(n);
         
-        // Convertir a array de bytes
-        while (n--) {
-          u8arr[n] = bstr.charCodeAt(n);
+        // Llenamos el array de bytes lo más rápido posible
+        for (let i = 0; i < n; i++) {
+          u8arr[i] = bstr.charCodeAt(i);
         }
         
-        // Crear y devolver el blob
+        // Crear y devolver el blob inmediatamente
         resolve(new Blob([u8arr], { type: mime }));
       } catch (error) {
+        console.error('Error al convertir dataURL a Blob:', error);
         reject(error);
       }
     });

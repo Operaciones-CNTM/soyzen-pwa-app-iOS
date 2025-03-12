@@ -84,15 +84,7 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
         throw new Error('No hay datos suficientes para generar la imagen');
       }
       
-      // Generar la imagen usando el servicio
-      const imageData: ImageData = {
-        quote: this.quote,
-        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
-      };
-      
-      console.log('Enviando datos al servicio:', imageData);
-      
-      // Mostrar un indicador de carga
+      // Generar la imagen usando el servicio - Mostrar indicador durante la generación
       this.snackBar.open('Preparando imagen...', '', {
         duration: 2000,
         verticalPosition: 'bottom',
@@ -100,20 +92,20 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
         panelClass: ['mobile-snackbar', 'bottom-snackbar']
       });
       
-      // Generar la imagen
-      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      // Generar la imagen sin awaits adicionales entre el clic y la función share
+      const imageData: ImageData = {
+        quote: this.quote,
+        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
+      };
       
-      // Compartir la imagen usando Web Share API (sin descarga como respaldo)
-      // IMPORTANTE: Esta acción debe ejecutarse dentro del mismo contexto del evento de clic
-      // para cumplir con los requisitos de seguridad de la Web Share API
+      // Generación y compartir en secuencia directa para mantener el contexto del evento de usuario
+      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-instagram.jpg',
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
       
-      // Ya no emitimos el evento share para evitar que aparezca el sheet
-      // this.share.emit();
     } catch (error) {
       console.error('Error al crear o compartir imagen:', error);
       

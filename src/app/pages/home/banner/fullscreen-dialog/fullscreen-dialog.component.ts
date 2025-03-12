@@ -97,23 +97,13 @@ export class FullscreenDialogComponent implements OnInit {
    * Crea y comparte una imagen
    */
   async createAndShareImage() {
-    console.log('Datos para compartir:', { quote: this.quote, backgroundImage: this.backgroundImage });
-    
     try {
       // Verificar que tenemos los datos necesarios
       if (!this.quote) {
         throw new Error('No hay datos suficientes para generar la imagen');
       }
       
-      // Generar la imagen usando el servicio
-      const imageData: ImageData = {
-        quote: this.quote,
-        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
-      };
-      
-      console.log('Enviando datos al servicio:', imageData);
-      
-      // Mostrar un indicador de carga
+      // Mostrar indicador de carga
       this.snackBar.open('Preparando imagen...', '', {
         duration: 2000,
         verticalPosition: 'bottom',
@@ -121,12 +111,14 @@ export class FullscreenDialogComponent implements OnInit {
         panelClass: ['mobile-snackbar', 'bottom-snackbar']
       });
       
-      // Generar la imagen
-      const dataUrl = await this.imageGenerator.generateImage(imageData);
+      // Generar y compartir la imagen en secuencia directa
+      const imageData: ImageData = {
+        quote: this.quote,
+        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
+      };
       
-      // Compartir la imagen usando Web Share API (sin descarga como respaldo)
-      // IMPORTANTE: Esta acción debe ejecutarse dentro del mismo contexto del evento de clic
-      // para cumplir con los requisitos de seguridad de la Web Share API
+      // Eliminar todos los logs y operaciones innecesarias entre el clic y compartir
+      const dataUrl = await this.imageGenerator.generateImage(imageData);
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-quote.jpg',
@@ -142,7 +134,7 @@ export class FullscreenDialogComponent implements OnInit {
         if (error.message.includes('no soporta') || error.message.includes('no permite')) {
           errorMessage = error.message;
         } else if (error.name === 'NotAllowedError') {
-          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
+          errorMessage = 'Error al compartir: intenta presionar el botón directamente';
         }
       }
       
