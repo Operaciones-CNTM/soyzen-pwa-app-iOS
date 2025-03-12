@@ -155,7 +155,7 @@ export class ImageGeneratorService {
       const genHeight = targetHeight * 6 ; // 2880
       
       // Crear el contenedor para la imagen a mayor resolución
-      const container = this.createImageContainerHD(data, targetWidth, targetHeight);
+      const container = this.createImageContainerHD(data, genWidth, genHeight);
       
       // Añadir al DOM para renderizar
       document.body.appendChild(container);
@@ -472,14 +472,11 @@ export class ImageGeneratorService {
     const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
     console.log('¿Es imagen externa?', isExternalImage);
     
-    // Ajustar tamaños en función del ancho y alto proporcionados
-    // Calcular el escalado basado en la resolución final (398px) y la resolución de generación
-    const scaleFactor = width / 398;
-    
-    // Tamaños específicos escalados según la resolución
-    const logoWidth = 146.497 ; // Logo width según especificación, escalado
-    const logoHeight = 32 ; // Logo height según especificación, escalado
-    const quoteFontSize = 28 ; // Tamaño de fuente para cita según especificación, escalado
+    // Usar tamaños absolutos para el logo y texto como solicitado por el usuario
+    // (sin escalado)
+    const logoWidth = 146.497; // Logo width según especificación
+    const logoHeight = 32;     // Logo height según especificación
+    const quoteFontSize = 28;  // Tamaño de fuente para cita según especificación
     const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
     const paddingSize = Math.round(width * 0.05);  // 5% del ancho
     
