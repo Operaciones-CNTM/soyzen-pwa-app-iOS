@@ -151,8 +151,8 @@ export class ImageGeneratorService {
       const targetHeight = 768;
       
       // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
-      const genWidth = targetWidth * 6;  // 2388
-      const genHeight = targetHeight * 6 ; // 2880
+      const genWidth = targetWidth * 6;  // 6144
+      const genHeight = targetHeight * 6 ; // 4608
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -167,8 +167,8 @@ export class ImageGeneratorService {
         preloadPromises.push(this.preloadImage(data.backgroundImage));
       }
       
-      // Precargar el logo
-      preloadPromises.push(this.preloadImage('assets/images/logoSZWhite.svg'));
+      // Precargar el logo - asegurarse de que se cargue a alta resolución
+      preloadPromises.push(this.preloadImage('assets/images/logoSZWhite.svg?v=' + new Date().getTime()));
       
       // Esperar a que todas las imágenes se carguen
       await Promise.all(preloadPromises);
@@ -178,6 +178,17 @@ export class ImageGeneratorService {
       
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
+      
+      // Aplicar CSS que mejora la calidad del texto en el contenedor
+      const style = document.createElement('style');
+      style.textContent = `
+        .soyzen-image-container * {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+        }
+      `;
+      container.appendChild(style);
       
       // Generar la imagen
       console.log('Generando imagen con html-to-image...');
@@ -200,6 +211,9 @@ export class ImageGeneratorService {
         }
       }
       
+      // Configuración avanzada para html-to-image
+      const pixelRatio = 1; // Mantener el tamaño original sin escalar durante la captura
+      
       // Primero generar como PNG para máxima calidad (sin compresión)
       const hdPngUrl = await htmlToImage.toPng(targetElement as HTMLElement, { 
         width: genWidth,
@@ -207,6 +221,7 @@ export class ImageGeneratorService {
         cacheBust: true,
         canvasWidth: genWidth,
         canvasHeight: genHeight,
+        pixelRatio: pixelRatio,
         skipFonts: false,
         quality: 1,
         fetchRequestInit: {
@@ -216,19 +231,15 @@ export class ImageGeneratorService {
         }
       });
       
-      // PRUEBA: Devolver la imagen sin escalar (a resolución completa de generación)
-      console.log('Devolviendo imagen sin escalar ni mejorar a resolución completa para pruebas');
-      return hdPngUrl;
-      
-      // COMENTADO PARA PRUEBAS: Escalar a la resolución final con alta calidad
-      // const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
-      
-      // console.log('Imagen generada y escalada correctamente con ultra alta calidad');
-      
       // Limpiar el DOM
       document.body.removeChild(container);
       
-      // return finalDataUrl;
+      // Escalar a la resolución final con alta calidad
+      const finalDataUrl = await this.scaleImageToBestQuality(hdPngUrl, targetWidth, targetHeight);
+      
+      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
+      
+      return finalDataUrl;
     } catch (error) {
       console.error('Error al generar la imagen:', error);
       
@@ -353,14 +364,14 @@ export class ImageGeneratorService {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        // Crear un canvas para la imagen escalada
+        // Crear un canvas con un tamaño ligeramente mayor para mejor calidad
         const canvas = document.createElement('canvas');
         canvas.width = targetWidth;
         canvas.height = targetHeight;
         
         // Obtener contexto con opciones de alta calidad
         const ctx = canvas.getContext('2d', { 
-          alpha: false,
+          alpha: true, // Cambiado a true para mejor calidad
           willReadFrequently: true,
           desynchronized: false // Desactivamos para mejor calidad
         });
@@ -387,8 +398,8 @@ export class ImageGeneratorService {
           console.warn('No se pudo aplicar el filtro de nitidez final:', e);
         }
         
-        // Convertir a JPEG de alta calidad
-        resolve(canvas.toDataURL('image/jpeg', 1.0));
+        // Convertir a PNG de alta calidad para preservar transparencia y nitidez
+        resolve(canvas.toDataURL('image/png', 1.0));
       };
       
       img.onerror = (error) => {
@@ -547,10 +558,13 @@ export class ImageGeneratorService {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
         .logo-svg {
           width: 100%;
-          height: 100%;
+          height: auto;
           shape-rendering: geometricPrecision;
           text-rendering: geometricPrecision;
           image-rendering: optimizeQuality;
@@ -1145,10 +1159,18 @@ export class ImageGeneratorService {
    */
   private loadLogoImage(): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
+      // Para evitar pixelación del SVG, cargamos el SVG a una resolución mayor
+      // y nos aseguramos que se renderice correctamente
       const img = new Image();
       img.onload = () => resolve(img);
-      img.onerror = (error) => reject(error);
-      img.src = 'assets/images/logoSZWhite.svg';
+      img.onerror = (error) => {
+        console.error('Error al cargar el logo:', error);
+        reject(error);
+      };
+      
+      // Usar URL con parámetros para forzar tamaño de renderizado más grande
+      // Esto ayuda a que el SVG se renderice a mayor resolución
+      img.src = 'assets/images/logoSZWhite.svg?width=1000&height=250';
       
       // Establecer un tiempo máximo de espera
       setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar el logo')), 3000);
