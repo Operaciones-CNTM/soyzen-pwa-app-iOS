@@ -220,15 +220,19 @@ export class ImageGeneratorService {
       // Aplicar mejoras adicionales a la imagen PNG
       const enhancedPngUrl = await this.enhanceImage(hdPngUrl);
       
-      // Escalar a la resolución final con alta calidad
-      const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
+      // PRUEBA: Devolver la imagen sin escalar (a resolución completa de generación)
+      console.log('Devolviendo imagen sin escalar a resolución completa para pruebas');
+      return enhancedPngUrl;
       
-      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
+      // COMENTADO PARA PRUEBAS: Escalar a la resolución final con alta calidad
+      // const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
+      
+      // console.log('Imagen generada y escalada correctamente con ultra alta calidad');
       
       // Limpiar el DOM
       document.body.removeChild(container);
       
-      return finalDataUrl;
+      // return finalDataUrl;
     } catch (error) {
       console.error('Error al generar la imagen:', error);
       
