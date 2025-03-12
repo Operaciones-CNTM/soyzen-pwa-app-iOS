@@ -146,13 +146,14 @@ export class ImageGeneratorService {
         return this.generateFallbackImage(data);
       }
 
-      // Tamaño final deseado (aumentado para mejor calidad)
-      const targetWidth = 600; // Aumentado de 398 a 600
-      const targetHeight = 720; // Aumentado de 480 a 720
+      // Tamaño final deseado (volvemos al tamaño original)
+      const targetWidth = 398;
+      const targetHeight = 480;
       
-      // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
-      const genWidth = targetWidth * 6;  // 3600 (antes 2388)
-      const genHeight = targetHeight * 6; // 4320 (antes 2880)
+      // Usar ocho veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
+      // Aumentamos el factor de supersampling para mejorar la calidad del texto y logo
+      const genWidth = targetWidth * 8;  // 3184 (antes era 6x)
+      const genHeight = targetHeight * 8; // 3840 (antes era 6x)
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -208,7 +209,7 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 3, // Aumentado de 2 a 3 para mejor calidad
+        pixelRatio: 4, // Aumentado a 4 para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -787,21 +788,34 @@ export class ImageGeneratorService {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
+          /* Mejora para evitar pixelación del logo */
+          image-rendering: -webkit-optimize-contrast;
+          image-rendering: crisp-edges;
         }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
+          font-weight: 400;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          /* Mejoras para evitar pixelación del texto */
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+          letter-spacing: 0.02em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          /* Mejoras para evitar pixelación del texto */
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
         }
       </style>
       <div class="soyzen-image-container">
@@ -1033,13 +1047,13 @@ export class ImageGeneratorService {
     try {
       console.log('Usando método de respaldo para generar la imagen');
       
-      // Tamaño final deseado (aumentado para mejor calidad)
-      const targetWidth = 600; // Aumentado de 398 a 600
-      const targetHeight = 720; // Aumentado de 480 a 720
+      // Tamaño final deseado (volvemos al tamaño original)
+      const targetWidth = 398;
+      const targetHeight = 480;
       
       // Usar el doble de resolución para generar y luego escalar (supersampling)
-      const genWidth = targetWidth * 4;  // 2400 (antes 1592)
-      const genHeight = targetHeight * 4; // 2880 (antes 1920)
+      const genWidth = targetWidth * 6;  // Aumentado a 6x para mejor calidad
+      const genHeight = targetHeight * 6; // Aumentado a 6x para mejor calidad
       
       // Crear un canvas de alta resolución
       const hdCanvas = document.createElement('canvas');
@@ -1131,7 +1145,7 @@ export class ImageGeneratorService {
       const logoHeight = 32 * scaleFactor;
       
       // Tamaño de fuente para la cita, escalado
-      const quoteFontSize = 28 * scaleFactor;
+      const quoteFontSize = 32 * scaleFactor; // Aumentado de 28 a 32 para mejor legibilidad
       const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
@@ -1141,7 +1155,8 @@ export class ImageGeneratorService {
         const logoX = (genWidth - logoWidth) / 2;
         const logoY = genHeight * 0.3 - logoHeight / 2;
         
-        hdCtx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
+        // Dibujar el logo con técnica de alta calidad
+        this.drawImageWithHighQuality(hdCtx, logoImg, logoX, logoY, logoWidth, logoHeight);
       } catch (error) {
         console.error('Error al cargar el logo, usando texto como respaldo:', error);
         // Si falla, dibujar el logo como texto
@@ -1149,7 +1164,7 @@ export class ImageGeneratorService {
         hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
         hdCtx.textAlign = 'center';
         hdCtx.textBaseline = 'middle';
-        hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
+        this.drawTextWithHighQuality(hdCtx, 'SOY ZEN', genWidth / 2, genHeight * 0.3);
       }
       
       // Dibujar la cita con alta calidad
@@ -1169,14 +1184,15 @@ export class ImageGeneratorService {
       
       // Dibujar cada línea con suavizado
       for (let i = 0; i < lines.length; i++) {
-        hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
+        // Aplicar técnicas para mejorar la nitidez del texto
+        this.drawTextWithHighQuality(hdCtx, lines[i], genWidth / 2, textY + (i * lineHeight));
       }
       
       // Si hay autor, dibujarlo
       if (data.author) {
         const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
         hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
-        hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+        this.drawTextWithHighQuality(hdCtx, data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
       // Obtener la imagen de alta resolución
@@ -1215,6 +1231,30 @@ export class ImageGeneratorService {
   }
   
   /**
+   * Dibuja una imagen con técnicas de alta calidad para evitar pixelación
+   * @param ctx Contexto del canvas
+   * @param img Imagen a dibujar
+   * @param x Posición X
+   * @param y Posición Y
+   * @param width Ancho
+   * @param height Alto
+   */
+  private drawImageWithHighQuality(ctx: CanvasRenderingContext2D, img: HTMLImageElement, x: number, y: number, width: number, height: number): void {
+    // Guardar el estado actual del contexto
+    ctx.save();
+    
+    // Configurar para máxima calidad
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    
+    // Dibujar la imagen
+    ctx.drawImage(img, x, y, width, height);
+    
+    // Restaurar el estado del contexto
+    ctx.restore();
+  }
+  
+  /**
    * Obtiene una URL blob para una imagen usando XMLHttpRequest con credenciales
    * @param url URL de la imagen
    * @returns Promise con la URL blob
@@ -1248,6 +1288,34 @@ export class ImageGeneratorService {
   }
   
   /**
+   * Dibuja texto con técnicas de alta calidad para evitar pixelación
+   * @param ctx Contexto del canvas
+   * @param text Texto a dibujar
+   * @param x Posición X
+   * @param y Posición Y
+   */
+  private drawTextWithHighQuality(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): void {
+    // Guardar el estado actual del contexto
+    ctx.save();
+    
+    // Técnica 1: Dibujar el texto con un ligero desenfoque y luego nítido
+    // Esto crea un efecto de anti-aliasing mejorado
+    
+    // Primero, dibujar una versión ligeramente borrosa como base
+    ctx.shadowColor = 'rgba(255, 255, 255, 0.3)';
+    ctx.shadowBlur = 2;
+    ctx.fillText(text, x, y);
+    
+    // Luego, dibujar el texto nítido encima
+    ctx.shadowColor = 'transparent';
+    ctx.shadowBlur = 0;
+    ctx.fillText(text, x, y);
+    
+    // Restaurar el estado del contexto
+    ctx.restore();
+  }
+  
+  /**
    * Crea una imagen de emergencia sin fondo
    * @param data Datos para generar la imagen
    * @returns Data URI de la imagen
@@ -1255,13 +1323,13 @@ export class ImageGeneratorService {
   private async createEmergencyImage(data: ImageData): Promise<string> {
     console.log('Creando imagen de emergencia sin fondo');
     
-    // Tamaño final deseado (aumentado para mejor calidad)
-    const targetWidth = 600; // Aumentado de 398 a 600
-    const targetHeight = 720; // Aumentado de 480 a 720
+    // Tamaño final deseado (volvemos al tamaño original)
+    const targetWidth = 398;
+    const targetHeight = 480;
     
     // Usar el doble de resolución para generar y luego escalar (supersampling)
-    const genWidth = targetWidth * 4;  // 2400 (antes 1592)
-    const genHeight = targetHeight * 4; // 2880 (antes 1920)
+    const genWidth = targetWidth * 6;  // Aumentado a 6x para mejor calidad
+    const genHeight = targetHeight * 6; // Aumentado a 6x para mejor calidad
     
     // Crear un canvas de alta resolución
     const hdCanvas = document.createElement('canvas');
@@ -1290,7 +1358,7 @@ export class ImageGeneratorService {
     // Dimensiones exactas para el logo y fuentes, escaladas
     const logoWidth = 146.497 * scaleFactor; // Ancho del logo escalado
     const logoHeight = 32 * scaleFactor;     // Alto del logo escalado
-    const quoteFontSize = 28 * scaleFactor;  // Tamaño de fuente para cita
+    const quoteFontSize = 32 * scaleFactor;  // Tamaño de fuente para cita (aumentado)
     const lineHeight = Math.round(quoteFontSize * 1.2);
     
     // Intentar dibujar el logo como texto (caso de emergencia)
@@ -1298,7 +1366,7 @@ export class ImageGeneratorService {
     hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
     hdCtx.textAlign = 'center';
     hdCtx.textBaseline = 'middle';
-    hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
+    this.drawTextWithHighQuality(hdCtx, 'SOY ZEN', genWidth / 2, genHeight * 0.3);
     
     // Cita
     hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
@@ -1312,14 +1380,14 @@ export class ImageGeneratorService {
     
     // Dibujar cada línea con suavizado
     for (let i = 0; i < lines.length; i++) {
-      hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
+      this.drawTextWithHighQuality(hdCtx, lines[i], genWidth / 2, textY + (i * lineHeight));
     }
     
     // Si hay autor, dibujarlo
     if (data.author) {
       const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
       hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
-      hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
+      this.drawTextWithHighQuality(hdCtx, data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
     }
     
     // Aplicar el filtro de nitidez
