@@ -94,8 +94,7 @@ export class FullscreenDialogComponent implements OnInit {
   }
 
   /**
-   * Crea y comparte una imagen para dispositivos móviles
-   * Utiliza el Web Share API
+   * Crea y comparte una imagen
    */
   async createAndShareImage() {
     console.log('Datos para compartir:', { quote: this.quote, backgroundImage: this.backgroundImage });
@@ -114,15 +113,25 @@ export class FullscreenDialogComponent implements OnInit {
       
       console.log('Enviando datos al servicio:', imageData);
       
-      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      // Mostrar un indicador de carga
+      this.snackBar.open('Preparando imagen...', '', {
+        duration: 2000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
+      
+      // Generar la imagen
+      const dataUrl = await this.imageGenerator.generateImage(imageData);
       
       // Compartir la imagen usando Web Share API (sin descarga como respaldo)
+      // IMPORTANTE: Esta acción debe ejecutarse dentro del mismo contexto del evento de clic
+      // para cumplir con los requisitos de seguridad de la Web Share API
       await this.imageGenerator.shareImage(
         dataUrl, 
-        'soyzen-instagram.jpg',
+        'soyzen-quote.jpg',
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
-      
     } catch (error) {
       console.error('Error al crear o compartir imagen:', error);
       
@@ -132,6 +141,8 @@ export class FullscreenDialogComponent implements OnInit {
       if (error instanceof Error) {
         if (error.message.includes('no soporta') || error.message.includes('no permite')) {
           errorMessage = error.message;
+        } else if (error.name === 'NotAllowedError') {
+          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
         }
       }
       
@@ -139,8 +150,7 @@ export class FullscreenDialogComponent implements OnInit {
         duration: 3000,
         verticalPosition: 'bottom',
         horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar'],
-        viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
       });
     }
   }

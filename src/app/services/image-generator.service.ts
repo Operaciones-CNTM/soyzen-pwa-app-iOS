@@ -1478,67 +1478,74 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Comparte una imagen usando la Web Share API o descarga como fallback
+   * Comparte una imagen usando la Web Share API
    * @param dataUrl URL de datos de la imagen
-   * @param fileName Nombre del archivo (para la descarga de respaldo)
-   * @param shareText Texto opcional para compartir junto con la imagen
+   * @param fileName Nombre del archivo
+   * @param text Texto para compartir
    */
-  async shareImage(dataUrl: string, fileName: string = 'soyzen-image.jpg', shareText: string = 'Imagen creada con SoyZen'): Promise<void> {
+  async shareImage(dataUrl: string, fileName: string, text: string): Promise<void> {
     try {
-      // Verificar si la Web Share API está disponible
-      if (typeof navigator.share === 'function' && typeof (navigator as any).canShare === 'function') {
-        // Convertir dataURL a Blob
-        const blob = await this.dataURLtoBlob(dataUrl);
-        
-        // Crear un objeto File a partir del Blob
-        const file = new File([blob], fileName, { type: 'image/jpeg' });
-        
-        // Crear objeto para compartir
-        const shareData = {
-          files: [file],
-          title: 'SoyZen',
-          text: shareText
-        };
-        
-        // Verificar si podemos compartir este contenido
-        if ((navigator as any).canShare(shareData)) {
-          console.log('Compartiendo imagen usando Web Share API');
-          
-          // Mostrar mensaje
-          // this.snackBar.open('Preparando para compartir...', '', {
-          //   duration: 1000
-          // });
-          
-          // Compartir usando la API
-          await (navigator as any).share(shareData);
-          
-          // Mostrar mensaje de éxito
-          // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-          //   duration: 2000
-          // });
-          
-          return;
-        } else {
-          console.log('Web Share API no soporta compartir archivos en este dispositivo');
-          throw new Error('Tu dispositivo no permite compartir archivos');
-        }
-      } else {
-        // Si Web Share API no está disponible, lanzar error
-        console.log('Web Share API no disponible en este dispositivo');
-        throw new Error('Tu dispositivo no soporta compartir imágenes');
+      // Verificar si el navegador soporta la API Web Share
+      if (!navigator.share) {
+        throw new Error('Tu dispositivo no soporta la función de compartir');
       }
+      
+      // Convertir dataUrl a Blob
+      const blob = await this.dataURLtoBlob(dataUrl);
+      
+      // Crear un archivo a partir del blob
+      const file = new File([blob], fileName, { type: 'image/jpeg' });
+      
+      // Verificar si el dispositivo puede compartir archivos
+      if (!navigator.canShare || !navigator.canShare({ files: [file] })) {
+        throw new Error('Tu dispositivo no permite compartir este tipo de archivos');
+      }
+      
+      // Preparar los datos para compartir
+      const shareData = {
+        files: [file],
+        title: 'Imagen creada con SoyZen',
+        text: text || '¡He creado esta imagen inspiradora con SoyZen!'
+      };
+      
+      // Intentar compartir
+      console.log('Intentando compartir con Web Share API:', shareData);
+      await navigator.share(shareData);
+      console.log('Imagen compartida exitosamente');
+      
+      // Mostrar mensaje de éxito
+      this.snackBar.open('¡Imagen compartida exitosamente!', '', {
+        duration: 2000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
       
-      // En caso de error, mostrar mensaje pero NO descargar
-      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-      //   duration: 3000,
-      //   verticalPosition: 'bottom',
-      //   horizontalPosition: 'center',
-      //   panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      // });
+      // Determinar el mensaje de error específico
+      let errorMessage = 'No se pudo compartir la imagen';
       
-      // Propagar el error para que el componente pueda manejarlo
+      if (error instanceof Error) {
+        // Si es un error específico de la Web Share API
+        if (error.name === 'NotAllowedError') {
+          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
+        } else if (error.message.includes('no soporta') || error.message.includes('no permite')) {
+          errorMessage = error.message;
+        } else if (error.name === 'AbortError') {
+          errorMessage = 'Compartir cancelado';
+        }
+      }
+      
+      // Mostrar mensaje de error
+      this.snackBar.open(errorMessage, 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
+      
+      // Re-lanzar el error para que pueda ser manejado por el componente
       throw error;
     }
   }
@@ -1551,19 +1558,19 @@ export class ImageGeneratorService {
   private dataURLtoBlob(dataUrl: string): Promise<Blob> {
     return new Promise((resolve, reject) => {
       try {
-        // Separar el tipo MIME y los datos
+        // Separar la cabecera del cuerpo de la URL de datos
         const arr = dataUrl.split(',');
-        const mime = arr[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
+        const mime = arr[0].match(/:(.*?);/)?.[1];
         const bstr = atob(arr[1]);
         let n = bstr.length;
         const u8arr = new Uint8Array(n);
         
-        // Convertir a array binario
+        // Convertir a array de bytes
         while (n--) {
           u8arr[n] = bstr.charCodeAt(n);
         }
         
-        // Crear y devolver el Blob
+        // Crear y devolver el blob
         resolve(new Blob([u8arr], { type: mime }));
       } catch (error) {
         reject(error);

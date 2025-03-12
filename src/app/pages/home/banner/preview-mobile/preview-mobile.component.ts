@@ -92,9 +92,20 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       
       console.log('Enviando datos al servicio:', imageData);
       
+      // Mostrar un indicador de carga
+      this.snackBar.open('Preparando imagen...', '', {
+        duration: 2000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
+      
+      // Generar la imagen
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
       // Compartir la imagen usando Web Share API (sin descarga como respaldo)
+      // IMPORTANTE: Esta acción debe ejecutarse dentro del mismo contexto del evento de clic
+      // para cumplir con los requisitos de seguridad de la Web Share API
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-instagram.jpg',
@@ -112,6 +123,8 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       if (error instanceof Error) {
         if (error.message.includes('no soporta') || error.message.includes('no permite')) {
           errorMessage = error.message;
+        } else if (error.name === 'NotAllowedError') {
+          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
         }
       }
       
