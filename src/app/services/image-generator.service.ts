@@ -151,8 +151,8 @@ export class ImageGeneratorService {
       const targetHeight = 480;
       
       // Usar ocho veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
-      const genWidth = targetWidth * 8;  // 3184
-      const genHeight = targetHeight * 8; // 3840
+      const genWidth = targetWidth * 8;  // 3184 (aumentado de 6x a 8x)
+      const genHeight = targetHeight * 8; // 3840 (aumentado de 6x a 8x)
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -174,7 +174,7 @@ export class ImageGeneratorService {
       await Promise.all(preloadPromises);
       
       // Esperar a que las fuentes se carguen (tiempo aumentado)
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      await new Promise(resolve => setTimeout(resolve, 3000)); // Aumentado de 2000 a 3000ms
       
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
@@ -196,7 +196,7 @@ export class ImageGeneratorService {
         
         // Si la imagen no está cargada, esperar un poco más
         if (!img.complete) {
-          await new Promise(resolve => setTimeout(resolve, 1000));
+          await new Promise(resolve => setTimeout(resolve, 1500)); // Aumentado de 1000 a 1500ms
         }
       }
       
@@ -208,7 +208,7 @@ export class ImageGeneratorService {
         canvasWidth: genWidth,
         canvasHeight: genHeight,
         skipFonts: false,
-        pixelRatio: 3, // Aumentar el pixelRatio para mejor calidad
+        pixelRatio: 3, // Aumentado de 2 a 3 para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -253,7 +253,7 @@ export class ImageGeneratorService {
         
         // Obtener contexto con opciones de alta calidad
         const ctx = canvas.getContext('2d', { 
-          alpha: false,
+          alpha: true, // Cambiado a true para preservar la transparencia
           willReadFrequently: true,
           desynchronized: false
         });
@@ -267,11 +267,17 @@ export class ImageGeneratorService {
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = 'high';
         
+        // Limpiar canvas antes de dibujar
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        
         // Dibujar la imagen original
         ctx.drawImage(img, 0, 0);
         
-        // Aplicar un filtro optimizado para texto y logos
-        this.applyTextOptimizedSharpening(ctx, img.width, img.height);
+        // Aplicar un filtro de nitidez mejorado
+        this.applyEnhancedSharpening(ctx, img.width, img.height);
+        
+        // Aplicar mejoras adicionales para texto
+        this.applyTextEnhancement(ctx, img.width, img.height);
         
         // Convertir a PNG de alta calidad
         resolve(canvas.toDataURL('image/png', 1.0));
@@ -286,12 +292,65 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Aplica un filtro de nitidez optimizado para texto y logos
+   * Aplica mejoras específicas para mejorar la calidad del texto
    * @param ctx Contexto del canvas
    * @param width Ancho
    * @param height Alto
    */
-  private applyTextOptimizedSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  private applyTextEnhancement(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+    // Obtener los datos de la imagen
+    const imageData = ctx.getImageData(0, 0, width, height);
+    const data = imageData.data;
+    
+    // Umbral para identificar áreas de texto (bordes de alto contraste)
+    const threshold = 30;
+    
+    // Mejorar la nitidez solo en áreas detectadas como bordes de texto
+    for (let y = 1; y < height - 1; y++) {
+      for (let x = 1; x < width - 1; x++) {
+        const idx = (y * width + x) * 4;
+        
+        // Para cada canal RGB
+        for (let c = 0; c < 3; c++) {
+          // Obtener valores de píxeles vecinos en la dirección horizontal
+          const left = data[(y * width + (x-1)) * 4 + c];
+          const right = data[(y * width + (x+1)) * 4 + c];
+          
+          // Obtener valores de píxeles vecinos en la dirección vertical
+          const up = data[((y-1) * width + x) * 4 + c];
+          const down = data[((y+1) * width + x) * 4 + c];
+          
+          // Calcular diferencias para detectar bordes
+          const horizDiff = Math.abs(left - right);
+          const vertDiff = Math.abs(up - down);
+          
+          // Si detectamos un borde (alta diferencia), aumentar la nitidez
+          if (horizDiff > threshold || vertDiff > threshold) {
+            // Aplicar un factor de nitidez más alto para áreas de texto
+            const current = data[idx + c];
+            
+            // Calcular valor medio ponderado para resaltar bordes
+            const avg = (left + right + up + down) / 4;
+            const diff = current - avg;
+            
+            // Aplicar un factor de mejora más agresivo para texto (bordes)
+            data[idx + c] = Math.min(255, Math.max(0, current + diff * 1.2));
+          }
+        }
+      }
+    }
+    
+    // Colocar los datos procesados de vuelta en el canvas
+    ctx.putImageData(imageData, 0, 0);
+  }
+  
+  /**
+   * Aplica un filtro de nitidez mejorado al contexto del canvas
+   * @param ctx Contexto del canvas
+   * @param width Ancho
+   * @param height Alto
+   */
+  private applyEnhancedSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
     // Obtener los datos de la imagen
     const imageData = ctx.getImageData(0, 0, width, height);
     const data = imageData.data;
@@ -299,11 +358,12 @@ export class ImageGeneratorService {
     // Crear una copia de los datos para no afectar la manipulación
     const dataCopy = new Uint8ClampedArray(data);
     
-    // Parámetros optimizados para texto y logos (menos agresivos para evitar artefactos)
-    const amount = 0.45; // Factor de nitidez moderado (0-1)
-    const threshold = 4; // Umbral bajo para aplicar nitidez a detalles pequeños como texto
+    // Aplicar un kernel de nitidez avanzado
+    // Esto mejora significativamente la nitidez de texto y bordes
+    const amount = 1.0; // Factor de nitidez aumentado (de 0.8 a 1.0)
+    const threshold = 8; // Umbral reducido (de 10 a 8) para aplicar nitidez a más bordes
     
-    // Aplicar sólo donde hay grandes diferencias (bordes y texto)
+    // Aplicar solo a píxeles con diferencias significativas (bordes)
     for (let y = 1; y < height - 1; y++) {
       for (let x = 1; x < width - 1; x++) {
         const idx = (y * width + x) * 4;
@@ -331,8 +391,7 @@ export class ImageGeneratorService {
           
           // Aplicar el efecto de nitidez solo si la diferencia supera el umbral
           if (Math.abs(diff) > threshold) {
-            // Usar una fórmula más suave para texto - usar Math.floor para evitar antialiasing suave
-            data[idx + c] = Math.min(255, Math.max(0, Math.floor(current + diff * amount)));
+            data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
           }
         }
       }
@@ -360,7 +419,7 @@ export class ImageGeneratorService {
         
         // Obtener contexto con opciones de alta calidad
         const ctx = canvas.getContext('2d', { 
-          alpha: false,
+          alpha: true, // Cambiado a true para preservar transparencia
           willReadFrequently: true,
           desynchronized: false // Desactivamos para mejor calidad
         });
@@ -387,8 +446,8 @@ export class ImageGeneratorService {
           console.warn('No se pudo aplicar el filtro de nitidez final:', e);
         }
         
-        // Convertir a JPEG de alta calidad
-        resolve(canvas.toDataURL('image/jpeg', 1.0));
+        // Convertir a JPEG de alta calidad (calidad 0.95 en lugar de 1.0 para mejor compresión)
+        resolve(canvas.toDataURL('image/jpeg', 0.95));
       };
       
       img.onerror = (error) => {
@@ -414,7 +473,7 @@ export class ImageGeneratorService {
     const dataCopy = new Uint8ClampedArray(data);
     
     // Aplicar un kernel de nitidez suave para la imagen final
-    const amount = 0.3; // Factor de nitidez suave para la imagen final
+    const amount = 0.4; // Factor de nitidez aumentado (de 0.3 a 0.4)
     
     // Aplicar a toda la imagen
     for (let y = 1; y < height - 1; y++) {
@@ -483,7 +542,7 @@ export class ImageGeneratorService {
     const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
     const paddingSize = Math.round(width * 0.05);  // 5% del ancho
     
-    // Crear el HTML directamente
+    // Crear el HTML directamente - con mejoras para texto y logo SVG
     container.innerHTML = `
       <style>
         ${this.fontStyles}
@@ -496,7 +555,7 @@ export class ImageGeneratorService {
           background-color: #1a2a5a; /* Color de respaldo */
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
-          text-rendering: geometricPrecision;
+          text-rendering: optimizeLegibility;
         }
         .background-container {
           width: 100%;
@@ -544,25 +603,30 @@ export class ImageGeneratorService {
           margin-bottom: ${paddingSize}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
-          filter: drop-shadow(${Math.max(Math.round(width/600), 1)}px ${Math.max(Math.round(width/600), 1)}px ${Math.max(Math.round(width/300), 2)}px rgba(0, 0, 0, 0.5));
+        }
+        .logo-svg {
+          width: 100%;
+          height: 100%;
         }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
+          font-weight: normal;
+          line-height: 1.4;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          letter-spacing: 0.01em;
-          line-height: 1.3;
+          letter-spacing: 0.02em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
+          font-weight: normal;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
-          letter-spacing: 0.02em;
+          letter-spacing: 0.01em;
         }
       </style>
       <div class="soyzen-image-container">
@@ -573,7 +637,9 @@ export class ImageGeneratorService {
           }
           <div class="overlay"></div>
           <div class="content">
-            <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+            <div class="logo">
+              <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo-svg">
+            </div>
             <div class="quote">"${data.quote}"</div>
             ${data.author ? `<div class="author">${data.author}</div>` : ''}
           </div>
@@ -799,18 +865,14 @@ export class ImageGeneratorService {
       const targetHeight = 480;
       
       // Usar ocho veces la resolución para generar y luego escalar (supersampling)
-      const genWidth = targetWidth * 8;  // Actualizado a 8x
-      const genHeight = targetHeight * 8; // Actualizado a 8x
+      const genWidth = targetWidth * 8;  // 3184 (aumentado de 6x a 8x)
+      const genHeight = targetHeight * 8; // 3840 (aumentado de 6x a 8x)
       
       // Crear un canvas de alta resolución
       const hdCanvas = document.createElement('canvas');
       hdCanvas.width = genWidth;
       hdCanvas.height = genHeight;
-      const hdCtx = hdCanvas.getContext('2d', { 
-        alpha: false, 
-        willReadFrequently: true,
-        desynchronized: false
-      });
+      const hdCtx = hdCanvas.getContext('2d', { alpha: false, willReadFrequently: true });
       
       if (!hdCtx) {
         throw new Error('No se pudo obtener el contexto del canvas');
@@ -892,30 +954,29 @@ export class ImageGeneratorService {
       const scaleFactor = genWidth / targetWidth;
       
       // Dimensiones exactas para el logo, escaladas
-      const logoWidth = Math.floor(146.497 * scaleFactor);
-      const logoHeight = Math.floor(32 * scaleFactor);
+      const logoWidth = 146.497 * scaleFactor;
+      const logoHeight = 32 * scaleFactor;
       
       // Tamaño de fuente para la cita, escalado
-      const quoteFontSize = Math.floor(28 * scaleFactor);
-      const lineHeight = Math.floor(quoteFontSize * 1.3); // Aumentado para mejor legibilidad
+      const quoteFontSize = 28 * scaleFactor;
+      const lineHeight = Math.round(quoteFontSize * 1.2);
       
       // Intentar cargar y dibujar el logo
       try {
         const logoImg = await this.loadLogoImage();
         // Calcular la posición del logo para que quede centrado
-        const logoX = Math.floor((genWidth - logoWidth) / 2);
-        const logoY = Math.floor(genHeight * 0.3 - logoHeight / 2);
+        const logoX = (genWidth - logoWidth) / 2;
+        const logoY = genHeight * 0.3 - logoHeight / 2;
         
-        // Asegurar que el logo se dibuje con coordenadas enteras para evitar pixelación
         hdCtx.drawImage(logoImg, logoX, logoY, logoWidth, logoHeight);
       } catch (error) {
         console.error('Error al cargar el logo, usando texto como respaldo:', error);
         // Si falla, dibujar el logo como texto
         hdCtx.fillStyle = '#FFFFFF';
-        hdCtx.font = `bold ${Math.floor(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
+        hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
         hdCtx.textAlign = 'center';
         hdCtx.textBaseline = 'middle';
-        hdCtx.fillText('SOY ZEN', Math.floor(genWidth / 2), Math.floor(genHeight * 0.3));
+        hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
       }
       
       // Dibujar la cita con alta calidad
@@ -923,32 +984,30 @@ export class ImageGeneratorService {
       hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
       hdCtx.textAlign = 'center';
       hdCtx.textBaseline = 'middle';
-      hdCtx.lineWidth = 0; // Evitar bordes pixelados
       
       // Dividir el texto en líneas para que quepa bien
       const maxWidth = genWidth * 0.8;  // 80% del ancho
       const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
       const totalTextHeight = lines.length * lineHeight;
-      let textY = Math.floor(genHeight * 0.6);
+      let textY = genHeight * 0.6;
       
       // Centrar verticalmente el bloque de texto
-      textY = Math.floor(textY - (totalTextHeight / 2) + (lineHeight / 2));
+      textY = textY - (totalTextHeight / 2) + (lineHeight / 2);
       
       // Dibujar cada línea con suavizado
       for (let i = 0; i < lines.length; i++) {
-        // Usar coordenadas enteras para evitar pixelación
-        hdCtx.fillText(lines[i], Math.floor(genWidth / 2), Math.floor(textY + (i * lineHeight)));
+        hdCtx.fillText(lines[i], genWidth / 2, textY + (i * lineHeight));
       }
       
       // Si hay autor, dibujarlo
       if (data.author) {
-        const authorFontSize = Math.floor(quoteFontSize * 0.6); // 60% del tamaño de la cita
+        const authorFontSize = Math.round(quoteFontSize * 0.6); // 60% del tamaño de la cita
         hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
-        hdCtx.fillText(data.author, Math.floor(genWidth / 2), Math.floor(textY + totalTextHeight + Math.floor(lineHeight * 0.8)));
+        hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
       // Obtener la imagen de alta resolución
-      const hdDataUrl = hdCanvas.toDataURL('image/png', 1.0); // Mantener como PNG para mejor calidad
+      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
       
       // Aplicar el filtro de nitidez antes de escalar
       try {
@@ -958,7 +1017,7 @@ export class ImageGeneratorService {
             hdCanvas.width = tempImg.width;
             hdCanvas.height = tempImg.height;
             hdCtx.drawImage(tempImg, 0, 0);
-            this.applyTextOptimizedSharpening(hdCtx, tempImg.width, tempImg.height);
+            this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
             resolve();
           };
           tempImg.src = hdDataUrl;
@@ -968,9 +1027,9 @@ export class ImageGeneratorService {
       }
       
       // Obtener la imagen con nitidez aplicada
-      const sharpHdDataUrl = hdCanvas.toDataURL('image/png', 1.0); // Mantener como PNG
+      const sharpHdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
       
-      // Escalar a la resolución final con método mejorado
+      // Escalar a la resolución final
       const finalDataUrl = await this.scaleImageToBestQuality(sharpHdDataUrl, targetWidth, targetHeight);
       
       return finalDataUrl;
@@ -1028,8 +1087,8 @@ export class ImageGeneratorService {
     const targetHeight = 480;
     
     // Usar ocho veces la resolución para generar y luego escalar (supersampling)
-    const genWidth = targetWidth * 8;  // Actualizado a 8x
-    const genHeight = targetHeight * 8; // Actualizado a 8x
+    const genWidth = targetWidth * 8;  // 3184 (aumentado de 6x a 8x)
+    const genHeight = targetHeight * 8; // 3840 (aumentado de 6x a 8x)
     
     // Crear un canvas de alta resolución
     const hdCanvas = document.createElement('canvas');
@@ -1092,13 +1151,13 @@ export class ImageGeneratorService {
     
     // Aplicar el filtro de nitidez
     try {
-      this.applyTextOptimizedSharpening(hdCtx, genWidth, genHeight);
+      this.applyEnhancedSharpening(hdCtx, genWidth, genHeight);
     } catch (e) {
       console.warn('No se pudo aplicar el filtro de nitidez:', e);
     }
     
     // Obtener la imagen de alta resolución
-    const hdDataUrl = hdCanvas.toDataURL('image/png', 1.0);
+    const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
     
     // Escalar a la resolución final
     try {
@@ -1272,60 +1331,29 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Aplica un filtro de nitidez mejorado al contexto del canvas
-   * @param ctx Contexto del canvas
-   * @param width Ancho
-   * @param height Alto
-   * @deprecated Usar applyTextOptimizedSharpening en su lugar para mejor calidad en texto
+   * Aplica el filtro de nitidez antes de escalar
    */
-  private applyEnhancedSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    // Obtener los datos de la imagen
-    const imageData = ctx.getImageData(0, 0, width, height);
-    const data = imageData.data;
-    
-    // Crear una copia de los datos para no afectar la manipulación
-    const dataCopy = new Uint8ClampedArray(data);
-    
-    // Aplicar un kernel de nitidez avanzado
-    // Esto mejora significativamente la nitidez de texto y bordes
-    const amount = 0.8; // Factor de nitidez aumentado (0-1)
-    const threshold = 10; // Umbral para aplicar nitidez solo a bordes significativos
-    
-    // Aplicar solo a píxeles con diferencias significativas (bordes)
-    for (let y = 1; y < height - 1; y++) {
-      for (let x = 1; x < width - 1; x++) {
-        const idx = (y * width + x) * 4;
-        
-        // Para cada canal RGB
-        for (let c = 0; c < 3; c++) {
-          const current = dataCopy[idx + c];
-          
-          // Calcular el valor medio de los píxeles vecinos (kernel 3x3)
-          const neighbors = [
-            dataCopy[((y-1) * width + (x-1)) * 4 + c], // arriba-izquierda
-            dataCopy[((y-1) * width + x) * 4 + c],     // arriba
-            dataCopy[((y-1) * width + (x+1)) * 4 + c], // arriba-derecha
-            dataCopy[(y * width + (x-1)) * 4 + c],     // izquierda
-            dataCopy[(y * width + (x+1)) * 4 + c],     // derecha
-            dataCopy[((y+1) * width + (x-1)) * 4 + c], // abajo-izquierda
-            dataCopy[((y+1) * width + x) * 4 + c],     // abajo
-            dataCopy[((y+1) * width + (x+1)) * 4 + c]  // abajo-derecha
-          ];
-          
-          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
-          
-          // Calcular la diferencia y aumentar el contraste en los bordes
-          const diff = current - avg;
-          
-          // Aplicar el efecto de nitidez solo si la diferencia supera el umbral
-          if (Math.abs(diff) > threshold) {
-            data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
-          }
-        }
-      }
+  private async applyPreScaleSharpening(hdCanvas: HTMLCanvasElement, hdCtx: CanvasRenderingContext2D, hdDataUrl: string): Promise<string> {
+    try {
+      const tempImg = new Image();
+      await new Promise<void>((resolve) => {
+        tempImg.onload = () => {
+          hdCanvas.width = tempImg.width;
+          hdCanvas.height = tempImg.height;
+          hdCtx.drawImage(tempImg, 0, 0);
+          this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
+          // También aplicar mejora específica para texto
+          this.applyTextEnhancement(hdCtx, tempImg.width, tempImg.height);
+          resolve();
+        };
+        tempImg.src = hdDataUrl;
+      });
+      
+      // Obtener la imagen con nitidez aplicada
+      return hdCanvas.toDataURL('image/jpeg', 1);
+    } catch (e) {
+      console.warn('No se pudo aplicar el filtro de nitidez pre-escala:', e);
+      return hdDataUrl;
     }
-    
-    // Colocar los datos procesados de vuelta en el canvas
-    ctx.putImageData(imageData, 0, 0);
   }
 }
