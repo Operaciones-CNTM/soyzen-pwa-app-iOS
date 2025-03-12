@@ -94,7 +94,7 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
-      // Compartir la imagen usando Web Share API (o descargar como respaldo)
+      // Compartir la imagen usando Web Share API (sin descarga como respaldo)
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-instagram.jpg',
@@ -104,14 +104,24 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       // Ya no emitimos el evento share para evitar que aparezca el sheet
       // this.share.emit();
     } catch (error) {
-      console.error('Error al crear imagen para compartir:', error);
-      // Si se descomenta este código, el SnackBar aparecerá en la parte inferior
-      // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-      //   duration: 3000,
-      //   verticalPosition: 'bottom',
-      //   horizontalPosition: 'center',
-      //   panelClass: ['mobile-snackbar']
-      // });
+      console.error('Error al crear o compartir imagen:', error);
+      
+      // Mostrar mensaje de error específico según el tipo de error
+      let errorMessage = 'No se pudo crear la imagen para compartir';
+      
+      if (error instanceof Error) {
+        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
+          errorMessage = error.message;
+        }
+      }
+      
+      this.snackBar.open(errorMessage, 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+        viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+      });
     }
   }
 

@@ -116,7 +116,7 @@ export class FullscreenDialogComponent implements OnInit {
       
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
-      // Compartir la imagen usando Web Share API
+      // Compartir la imagen usando Web Share API (sin descarga como respaldo)
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-instagram.jpg',
@@ -124,14 +124,24 @@ export class FullscreenDialogComponent implements OnInit {
       );
       
     } catch (error) {
-      console.error('Error al crear imagen para compartir:', error);
-      // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-      //   duration: 3000,
-      //   verticalPosition: 'bottom',
-      //   horizontalPosition: 'center',
-      //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
-      //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
-      // });
+      console.error('Error al crear o compartir imagen:', error);
+      
+      // Mostrar mensaje de error específico según el tipo de error
+      let errorMessage = 'No se pudo crear la imagen para compartir';
+      
+      if (error instanceof Error) {
+        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
+          errorMessage = error.message;
+        }
+      }
+      
+      this.snackBar.open(errorMessage, 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+        viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+      });
     }
   }
 

@@ -1206,22 +1206,26 @@ export class ImageGeneratorService {
           return;
         } else {
           console.log('Web Share API no soporta compartir archivos en este dispositivo');
+          throw new Error('Tu dispositivo no permite compartir archivos');
         }
+      } else {
+        // Si Web Share API no está disponible, lanzar error
+        console.log('Web Share API no disponible en este dispositivo');
+        throw new Error('Tu dispositivo no soporta compartir imágenes');
       }
-      
-      // Si Web Share API no está disponible o no puede compartir archivos,
-      // usar el método de descarga como respaldo
-      console.log('Usando descarga como método de respaldo para compartir');
-      this.downloadImage(dataUrl, fileName);
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
       
-      // En caso de error, intentar descargar
-      // this.snackBar.open('No se pudo compartir la imagen, descargando...', '', {
-      //   duration: 2000
-      // });
+      // En caso de error, mostrar mensaje pero NO descargar
+      this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
       
-      this.downloadImage(dataUrl, fileName);
+      // Propagar el error para que el componente pueda manejarlo
+      throw error;
     }
   }
   
