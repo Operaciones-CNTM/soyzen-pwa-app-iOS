@@ -114,3 +114,86 @@ vg-player {
     }
   }
 }
+
+// Estilos para el SnackBar en dispositivos móviles
+.mobile-snackbar {
+  &.mat-mdc-snack-bar-container {
+    margin-bottom: 20px !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    max-width: 90% !important;
+    z-index: 10000 !important;
+  }
+  
+  .mdc-snackbar__surface {
+    background-color: rgba(0, 0, 0, 0.8) !important;
+    color: white !important;
+    border-radius: 8px !important;
+    min-width: 250px !important;
+    padding: 10px 16px !important;
+  }
+  
+  .mat-mdc-snack-bar-actions {
+    .mdc-button {
+      color: white !important;
+      font-weight: bold !important;
+    }
+  }
+}
+
+// Forzar posición del SnackBar global
+.mat-mdc-snack-bar-container {
+  &.mat-mdc-snack-bar-center {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin-bottom: 20px !important;
+    z-index: 10000 !important;
+  }
+}
+
+// Clase específica para forzar la posición del SnackBar en la parte inferior
+.bottom-snackbar {
+  position: fixed !important;
+  z-index: 10000 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  margin: 0 auto !important;
+  margin-bottom: 20px !important;
+  width: auto !important;
+  max-width: 90% !important;
+}
+
+// Sobrescribir estilos del overlay para el SnackBar
+.cdk-overlay-container .cdk-global-overlay-wrapper .bottom-snackbar {
+  position: fixed !important;
+  bottom: 0 !important;
+  z-index: 10000 !important;
+}
+
+// Sobrescribir la posición del SnackBar en el DOM
+body > .cdk-overlay-container .bottom-snackbar {
+  position: fixed !important;
+  bottom: 0 !important;
+  z-index: 10000 !important;
+}
+
+// Estilos específicos para el SnackBar en el componente FullscreenDialog
+app-fullscreen-dialog {
+  .cdk-overlay-container {
+    z-index: 10000 !important;
+  }
+  
+  .mat-mdc-snack-bar-container {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    margin-bottom: 20px !important;
+    z-index: 10000 !important;
+  }
+}

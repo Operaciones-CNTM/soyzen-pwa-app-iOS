@@ -94,39 +94,55 @@ export class FullscreenDialogComponent implements OnInit {
   }
 
   /**
-   * Crea y comparte una imagen para dispositivos móviles
-   * Utiliza el Web Share API
+   * Crea y comparte una imagen
    */
   async createAndShareImage() {
-    console.log('Datos para compartir:', { quote: this.quote, backgroundImage: this.backgroundImage });
-    
     try {
       // Verificar que tenemos los datos necesarios
       if (!this.quote) {
         throw new Error('No hay datos suficientes para generar la imagen');
       }
       
-      // Generar la imagen usando el servicio
+      // Mostrar indicador de carga
+      this.snackBar.open('Preparando imagen...', '', {
+        duration: 2000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
+      
+      // Generar y compartir la imagen en secuencia directa
       const imageData: ImageData = {
         quote: this.quote,
         backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
       };
       
-      console.log('Enviando datos al servicio:', imageData);
-      
-      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
-      
-      // Compartir la imagen usando Web Share API
+      // Eliminar todos los logs y operaciones innecesarias entre el clic y compartir
+      const dataUrl = await this.imageGenerator.generateImage(imageData);
       await this.imageGenerator.shareImage(
         dataUrl, 
-        'soyzen-instagram.jpg',
+        'soyzen-quote.jpg',
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
-      
     } catch (error) {
-      console.error('Error al crear imagen para compartir:', error);
-      this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-        duration: 3000
+      console.error('Error al crear o compartir imagen:', error);
+      
+      // Mostrar mensaje de error específico según el tipo de error
+      let errorMessage = 'No se pudo crear la imagen para compartir';
+      
+      if (error instanceof Error) {
+        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
+          errorMessage = error.message;
+        } else if (error.name === 'NotAllowedError') {
+          errorMessage = 'Error al compartir: intenta presionar el botón directamente';
+        }
+      }
+      
+      this.snackBar.open(errorMessage, 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
       });
     }
   }
@@ -173,14 +189,22 @@ export class FullscreenDialogComponent implements OnInit {
       .then(() => {
         // Mostrar mensaje de éxito
         this.snackBar.open('Enlace copiado', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
       })
       .catch(err => {
         console.error('No se pudo copiar el enlace:', err);
-        this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-          duration: 3000
-        });
+        // this.snackBar.open('No se pudo copiar el enlace', 'OK', {
+        //   duration: 3000,
+        //   verticalPosition: 'bottom',
+        //   horizontalPosition: 'center',
+        //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+        //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+        // });
       });
   }
 } 
