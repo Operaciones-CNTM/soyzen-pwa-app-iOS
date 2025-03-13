@@ -130,15 +130,9 @@ export class ImageGeneratorService {
    */
   async generateImage(data: ImageData, platform: string = 'instagram'): Promise<string> {
     try {
-      // Mostrar indicador de carga
-      // this.snackBar.open('Preparando imagen...', '', {
-      //   duration: 2000
-      // });
-
       console.log('Generando imagen con datos:', data);
       
       // Si tenemos una imagen de fondo externa, usamos el método de respaldo directamente
-      // que maneja mejor las imágenes externas
       if (data.backgroundImage && 
           data.backgroundImage.startsWith('http') && 
           !data.backgroundImage.includes(window.location.hostname)) {
@@ -147,12 +141,12 @@ export class ImageGeneratorService {
       }
 
       // Tamaño final deseado
-      const targetWidth = 398;
-      const targetHeight = 480;
+      const targetWidth = 1024;
+      const targetHeight = 768;
       
-      // Usar seis veces la resolución para generar y luego escalar (supersampling de ultra alta calidad)
-      const genWidth = targetWidth * 6;  // 2388
-      const genHeight = targetHeight * 6; // 2880
+      // Usar el triple de la resolución (suficiente para un buen resultado sin exagerar)
+      const genWidth = targetWidth * 3;
+      const genHeight = targetHeight * 3;
       
       // Crear el contenedor para la imagen a mayor resolución
       const container = this.createImageContainerHD(data, genWidth, genHeight);
@@ -167,23 +161,37 @@ export class ImageGeneratorService {
         preloadPromises.push(this.preloadImage(data.backgroundImage));
       }
       
-      // Precargar el logo
-      preloadPromises.push(this.preloadImage('assets/images/logoSZWhite.svg'));
+      // Precargar el logo PNG
+      preloadPromises.push(this.preloadImage('assets/images/logoSZ-positivoZeni.png'));
       
       // Esperar a que todas las imágenes se carguen
       await Promise.all(preloadPromises);
       
-      // Esperar a que las fuentes se carguen (tiempo aumentado)
-      await new Promise(resolve => setTimeout(resolve, 2000));
+      // Esperar a que las fuentes se carguen (tiempo reducido)
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
+      
+      // Aplicar CSS que mejora la calidad del texto en el contenedor
+      const style = document.createElement('style');
+      style.textContent = `
+        .soyzen-image-container * {
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+        }
+        img.logo-img {
+          image-rendering: -webkit-optimize-contrast;
+          image-rendering: crisp-edges;
+        }
+      `;
+      container.appendChild(style);
       
       // Generar la imagen
       console.log('Generando imagen con html-to-image...');
       const targetElement = container.querySelector('.soyzen-image-container');
       
-      // Verificar que el elemento existe
       if (!targetElement) {
         throw new Error('No se pudo encontrar el elemento .soyzen-image-container');
       }
@@ -194,21 +202,24 @@ export class ImageGeneratorService {
         const img = images[i] as HTMLImageElement;
         console.log(`Imagen ${i+1}:`, img.src, 'Cargada:', img.complete);
         
-        // Si la imagen no está cargada, esperar un poco más
         if (!img.complete) {
           await new Promise(resolve => setTimeout(resolve, 1000));
         }
       }
       
-      // Primero generar como PNG para máxima calidad (sin compresión)
+      // Configuración avanzada para html-to-image
+      // Usamos pixelRatio=3 para mantener la máxima calidad
+      const pixelRatio = 3;
+      
+      // Generar como PNG para máxima calidad
       const hdPngUrl = await htmlToImage.toPng(targetElement as HTMLElement, { 
         width: genWidth,
         height: genHeight,
         cacheBust: true,
         canvasWidth: genWidth,
         canvasHeight: genHeight,
+        pixelRatio: pixelRatio,
         skipFonts: false,
-        pixelRatio: 2, // Aumentar el pixelRatio para mejor calidad
         quality: 1,
         fetchRequestInit: {
           mode: 'no-cors',
@@ -217,22 +228,17 @@ export class ImageGeneratorService {
         }
       });
       
-      // Aplicar mejoras adicionales a la imagen PNG
-      const enhancedPngUrl = await this.enhanceImage(hdPngUrl);
-      
-      // Escalar a la resolución final con alta calidad
-      const finalDataUrl = await this.scaleImageToBestQuality(enhancedPngUrl, targetWidth, targetHeight);
-      
-      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
-      
       // Limpiar el DOM
       document.body.removeChild(container);
+      
+      // Escalar a la resolución final manteniendo la calidad
+      const finalDataUrl = await this.scaleImageWithBetterQuality(hdPngUrl, targetWidth, targetHeight);
+      
+      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
       
       return finalDataUrl;
     } catch (error) {
       console.error('Error al generar la imagen:', error);
-      
-      // Si falla, intentar con el método de respaldo
       return this.generateFallbackImage(data);
     }
   }
@@ -343,55 +349,56 @@ export class ImageGeneratorService {
   }
   
   /**
-   * Escala una imagen a un tamaño específico con la mayor calidad posible
+   * Escala una imagen a un tamaño específico con una mejor calidad
    * @param dataUrl URL de datos de la imagen original
    * @param targetWidth Ancho objetivo
    * @param targetHeight Alto objetivo
    * @returns URL de datos de la imagen escalada
    */
-  private scaleImageToBestQuality(dataUrl: string, targetWidth: number, targetHeight: number): Promise<string> {
+  private scaleImageWithBetterQuality(dataUrl: string, targetWidth: number, targetHeight: number): Promise<string> {
     return new Promise((resolve, reject) => {
       const img = new Image();
       img.onload = () => {
-        // Crear un canvas para la imagen escalada
-        const canvas = document.createElement('canvas');
-        canvas.width = targetWidth;
-        canvas.height = targetHeight;
-        
-        // Obtener contexto con opciones de alta calidad
-        const ctx = canvas.getContext('2d', { 
-          alpha: false,
-          willReadFrequently: true,
-          desynchronized: false // Desactivamos para mejor calidad
-        });
-        
-        if (!ctx) {
-          reject(new Error('No se pudo obtener el contexto del canvas'));
-          return;
-        }
-        
-        // Aplicar configuración para obtener la máxima calidad posible
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
-        
-        // Limpiamos el canvas antes de dibujar
-        ctx.clearRect(0, 0, targetWidth, targetHeight);
-        
-        // Dibujar la imagen escalada con alta calidad
-        ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
-        
-        // Aplicar un ligero filtro de nitidez final
         try {
-          this.applyFinalSharpening(ctx, targetWidth, targetHeight);
-        } catch (e) {
-          console.warn('No se pudo aplicar el filtro de nitidez final:', e);
+          // Crear un canvas del tamaño objetivo exacto
+          const canvas = document.createElement('canvas');
+          canvas.width = targetWidth;
+          canvas.height = targetHeight;
+          
+          // Obtener contexto con opciones optimizadas para calidad
+          const ctx = canvas.getContext('2d', { 
+            alpha: true,
+            willReadFrequently: false, // Cambiado a false para mejor rendimiento
+            desynchronized: false,
+            colorSpace: 'srgb' as PredefinedColorSpace // Espacio de color sRGB para mejor calidad
+          });
+          
+          if (!ctx) {
+            reject(new Error('No se pudo obtener el contexto del canvas'));
+            return;
+          }
+          
+          // Configuración para máxima calidad
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          
+          // Limpiamos el canvas antes de dibujar
+          ctx.clearRect(0, 0, targetWidth, targetHeight);
+          
+          // Dibujar la imagen escalada con alta calidad
+          ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+          
+          // Guardar como PNG de máxima calidad
+          const finalDataUrl = canvas.toDataURL('image/png', 1.0);
+          resolve(finalDataUrl);
+        } catch (error) {
+          console.error('Error durante el escalado de imagen:', error);
+          reject(error);
         }
-        
-        // Convertir a JPEG de alta calidad
-        resolve(canvas.toDataURL('image/jpeg', 1.0));
       };
       
       img.onerror = (error) => {
+        console.error('Error al cargar la imagen para escalar:', error);
         reject(error);
       };
       
@@ -399,55 +406,6 @@ export class ImageGeneratorService {
     });
   }
   
-  /**
-   * Aplica un filtro de nitidez final al contexto del canvas
-   * @param ctx Contexto del canvas
-   * @param width Ancho
-   * @param height Alto
-   */
-  private applyFinalSharpening(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    // Obtener los datos de la imagen
-    const imageData = ctx.getImageData(0, 0, width, height);
-    const data = imageData.data;
-    
-    // Crear una copia de los datos para no afectar la manipulación
-    const dataCopy = new Uint8ClampedArray(data);
-    
-    // Aplicar un kernel de nitidez suave para la imagen final
-    const amount = 0.3; // Factor de nitidez suave para la imagen final
-    
-    // Aplicar a toda la imagen
-    for (let y = 1; y < height - 1; y++) {
-      for (let x = 1; x < width - 1; x++) {
-        const idx = (y * width + x) * 4;
-        
-        // Para cada canal RGB
-        for (let c = 0; c < 3; c++) {
-          const current = dataCopy[idx + c];
-          
-          // Calcular el valor medio de los píxeles vecinos (solo los 4 adyacentes)
-          const neighbors = [
-            dataCopy[((y-1) * width + x) * 4 + c], // arriba
-            dataCopy[(y * width + (x-1)) * 4 + c], // izquierda
-            dataCopy[(y * width + (x+1)) * 4 + c], // derecha
-            dataCopy[((y+1) * width + x) * 4 + c]  // abajo
-          ];
-          
-          const avg = neighbors.reduce((sum, val) => sum + val, 0) / neighbors.length;
-          
-          // Calcular la diferencia y aumentar el contraste en los bordes
-          const diff = current - avg;
-          
-          // Aplicar el efecto de nitidez
-          data[idx + c] = Math.min(255, Math.max(0, current + diff * amount));
-        }
-      }
-    }
-    
-    // Colocar los datos procesados de vuelta en el canvas
-    ctx.putImageData(imageData, 0, 0);
-  }
-
   /**
    * Crea el contenedor HTML para la imagen en alta definición
    * @param data Datos para generar la imagen
@@ -472,16 +430,26 @@ export class ImageGeneratorService {
     const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
     console.log('¿Es imagen externa?', isExternalImage);
     
-    // Ajustar tamaños en función del ancho y alto proporcionados
-    // Calcular el escalado basado en la resolución final (398px) y la resolución de generación
-    const scaleFactor = width / 398;
+    // Ruta al logo PNG de alta resolución
+    const logoPngPath = 'assets/images/logoSZ-positivoZeni.png';
     
-    // Tamaños específicos escalados según la resolución
-    const logoWidth = 146.497 * scaleFactor; // Logo width según especificación, escalado
-    const logoHeight = 32 * scaleFactor; // Logo height según especificación, escalado
-    const quoteFontSize = 28 * scaleFactor; // Tamaño de fuente para cita según especificación, escalado
-    const authorFontSize = Math.max(Math.round(width * 0.04), 12);  // 4% del ancho, mínimo 12px
-    const paddingSize = Math.round(width * 0.05);  // 5% del ancho
+    // Usar las dimensiones originales del logo (441 × 96)
+    // Esto permite que el logo se muestre a su resolución original
+    const logoOriginalWidth = 441;
+    const logoOriginalHeight = 96;
+    
+    // Calcular el tamaño adecuado para el contenedor del logo
+    // Mantenemos la proporción pero ajustamos según el tamaño de la imagen
+    const logoContainerWidth = Math.round(width * 0.4); // 40% del ancho total
+    const logoContainerHeight = Math.round(logoContainerWidth * (logoOriginalHeight/logoOriginalWidth));
+    
+    console.log('Dimensiones del logo - Original:', logoOriginalWidth, 'x', logoOriginalHeight);
+    console.log('Dimensiones del contenedor del logo:', logoContainerWidth, 'x', logoContainerHeight);
+    
+    // Tamaño de fuente para la cita, basado en la resolución
+    const quoteFontSize = Math.max(Math.round(width * 0.03), 28);
+    const authorFontSize = Math.max(Math.round(width * 0.02), 18);
+    const paddingSize = Math.round(width * 0.05);
     
     // Crear el HTML directamente
     container.innerHTML = `
@@ -494,6 +462,9 @@ export class ImageGeneratorService {
           position: relative;
           font-family: 'Helvetica Neue', Arial, sans-serif;
           background-color: #1a2a5a; /* Color de respaldo */
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
         }
         .background-container {
           width: 100%;
@@ -537,25 +508,40 @@ export class ImageGeneratorService {
           box-sizing: border-box;
           z-index: 2;
         }
-        .logo {
+        .logo-container {
           margin-bottom: ${paddingSize}px;
-          width: ${logoWidth}px;
-          height: ${logoHeight}px;
+          width: ${logoContainerWidth}px;
+          height: ${logoContainerHeight}px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .logo-img {
+          width: 100%;
+          height: auto;
+          object-fit: contain;
+          image-rendering: -webkit-optimize-contrast; /* Para Chrome */
+          image-rendering: crisp-edges; /* CSS estándar */
         }
         .quote {
           color: white;
           font-size: ${quoteFontSize}px;
           font-style: italic;
+          font-weight: normal;
+          line-height: 1.4;
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          letter-spacing: 0.02em;
         }
         .author {
           color: white;
           font-size: ${authorFontSize}px;
+          font-weight: normal;
           text-align: center;
           text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          letter-spacing: 0.01em;
         }
       </style>
       <div class="soyzen-image-container">
@@ -566,7 +552,9 @@ export class ImageGeneratorService {
           }
           <div class="overlay"></div>
           <div class="content">
-            <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+            <div class="logo-container">
+              <img src="${logoPngPath}" alt="Soy Zen" class="logo-img">
+            </div>
             <div class="quote">"${data.quote}"</div>
             ${data.author ? `<div class="author">${data.author}</div>` : ''}
           </div>
@@ -884,7 +872,7 @@ export class ImageGeneratorService {
       const logoWidth = 146.497 * scaleFactor;
       const logoHeight = 32 * scaleFactor;
       
-      // Tamaño de fuente para la cita, escalado
+      // Tamaño de fuente para la cita, escalado        
       const quoteFontSize = 28 * scaleFactor;
       const lineHeight = Math.round(quoteFontSize * 1.2);
       
@@ -957,9 +945,14 @@ export class ImageGeneratorService {
       const sharpHdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
       
       // Escalar a la resolución final
-      const finalDataUrl = await this.scaleImageToBestQuality(sharpHdDataUrl, targetWidth, targetHeight);
-      
-      return finalDataUrl;
+      try {
+        const finalDataUrl = await this.scaleImageWithBetterQuality(sharpHdDataUrl, targetWidth, targetHeight);
+        return finalDataUrl;
+      } catch (error) {
+        console.error('Error al escalar la imagen de respaldo:', error);
+        // Si falla el escalado, devolver la imagen HD directamente
+        return hdDataUrl;
+      }
     } catch (error) {
       console.error('Error al generar la imagen de respaldo:', error);
       
@@ -1014,8 +1007,8 @@ export class ImageGeneratorService {
     const targetHeight = 480;
     
     // Usar el doble de resolución para generar y luego escalar (supersampling)
-    const genWidth = targetWidth * 4;  // Actualizado a 4x
-    const genHeight = targetHeight * 4; // Actualizado a 4x
+    const genWidth = targetWidth ;  // Actualizado a 4x
+    const genHeight = targetHeight ; // Actualizado a 4x
     
     // Crear un canvas de alta resolución
     const hdCanvas = document.createElement('canvas');
@@ -1088,7 +1081,7 @@ export class ImageGeneratorService {
     
     // Escalar a la resolución final
     try {
-      const finalDataUrl = await this.scaleImageToBestQuality(hdDataUrl, targetWidth, targetHeight);
+      const finalDataUrl = await this.scaleImageWithBetterQuality(hdDataUrl, targetWidth, targetHeight);
       return finalDataUrl;
     } catch (error) {
       console.error('Error al escalar la imagen de emergencia:', error);
@@ -1126,9 +1119,23 @@ export class ImageGeneratorService {
   private loadLogoImage(): Promise<HTMLImageElement> {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.onload = () => resolve(img);
-      img.onerror = (error) => reject(error);
-      img.src = 'assets/images/logoSZWhite.svg';
+      
+      // Configurar propiedades para mejorar la calidad de renderizado
+      img.style.imageRendering = '-webkit-optimize-contrast';
+      img.style.imageRendering = 'crisp-edges';
+      
+      img.onload = () => {
+        console.log('Logo cargado correctamente con dimensiones:', img.width, 'x', img.height);
+        resolve(img);
+      };
+      
+      img.onerror = (error) => {
+        console.error('Error al cargar el logo:', error);
+        reject(error);
+      };
+      
+      // Usar el logo PNG directamente
+      img.src = 'assets/images/logoSZ-positivoZeni.png';
       
       // Establecer un tiempo máximo de espera
       setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar el logo')), 3000);
@@ -1191,37 +1198,41 @@ export class ImageGeneratorService {
           console.log('Compartiendo imagen usando Web Share API');
           
           // Mostrar mensaje
-          this.snackBar.open('Preparando para compartir...', '', {
-            duration: 1000
-          });
+          // this.snackBar.open('Preparando para compartir...', '', {
+          //   duration: 1000
+          // });
           
           // Compartir usando la API
           await (navigator as any).share(shareData);
           
           // Mostrar mensaje de éxito
-          this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-            duration: 2000
-          });
+          // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+          //   duration: 2000
+          // });
           
           return;
         } else {
           console.log('Web Share API no soporta compartir archivos en este dispositivo');
+          throw new Error('Tu dispositivo no permite compartir archivos');
         }
+      } else {
+        // Si Web Share API no está disponible, lanzar error
+        console.log('Web Share API no disponible en este dispositivo');
+        throw new Error('Tu dispositivo no soporta compartir imágenes');
       }
-      
-      // Si Web Share API no está disponible o no puede compartir archivos,
-      // usar el método de descarga como respaldo
-      console.log('Usando descarga como método de respaldo para compartir');
-      this.downloadImage(dataUrl, fileName);
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
       
-      // En caso de error, intentar descargar
-      this.snackBar.open('No se pudo compartir la imagen, descargando...', '', {
-        duration: 2000
-      });
+      // En caso de error, mostrar mensaje pero NO descargar
+      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+      //   duration: 3000,
+      //   verticalPosition: 'bottom',
+      //   horizontalPosition: 'center',
+      //   panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      // });
       
-      this.downloadImage(dataUrl, fileName);
+      // Propagar el error para que el componente pueda manejarlo
+      throw error;
     }
   }
   

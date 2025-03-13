@@ -84,30 +84,49 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
         throw new Error('No hay datos suficientes para generar la imagen');
       }
       
-      // Generar la imagen usando el servicio
+      // Generar la imagen usando el servicio - Mostrar indicador durante la generación
+      this.snackBar.open('Preparando imagen...', '', {
+        duration: 2000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      });
+      
+      // Generar la imagen sin awaits adicionales entre el clic y la función share
       const imageData: ImageData = {
         quote: this.quote,
         backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
       };
       
-      console.log('Enviando datos al servicio:', imageData);
-      
+      // Generación y compartir en secuencia directa para mantener el contexto del evento de usuario
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
-      
-      // Compartir la imagen usando Web Share API (o descargar como respaldo)
       await this.imageGenerator.shareImage(
         dataUrl, 
         'soyzen-instagram.jpg',
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
       
-      // Ya no emitimos el evento share para evitar que aparezca el sheet
-      // this.share.emit();
     } catch (error) {
-      console.error('Error al crear imagen para compartir:', error);
-      // this.snackBar.open('No se pudo crear la imagen para compartir', 'OK', {
-      //   duration: 3000
-      // });
+      console.error('Error al crear o compartir imagen:', error);
+      
+      // Mostrar mensaje de error específico según el tipo de error
+      let errorMessage = 'No se pudo crear la imagen para compartir';
+      
+      if (error instanceof Error) {
+        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
+          errorMessage = error.message;
+        } else if (error.name === 'NotAllowedError') {
+          errorMessage = 'Para compartir, debes hacer clic directamente en el botón de compartir';
+        }
+      }
+      
+      this.snackBar.open(errorMessage, 'OK', {
+        duration: 3000,
+        verticalPosition: 'bottom',
+        horizontalPosition: 'center',
+        panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+        viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
+      });
     }
   }
 
@@ -119,9 +138,13 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
     // Intentar copiar al portapapeles
     navigator.clipboard.writeText(shareUrl)
       .then(() => {
-        // Mostrar mensaje de éxito
+        // Mostrar mensaje de éxito con posición en la parte inferior
         this.snackBar.open('Enlace copiado', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
         
         // Emitir evento
@@ -130,7 +153,11 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       .catch(err => {
         console.error('Error al copiar el enlace:', err);
         this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-          duration: 3000
+          duration: 3000,
+          verticalPosition: 'bottom',
+          horizontalPosition: 'center',
+          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
+          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
       });
   }
