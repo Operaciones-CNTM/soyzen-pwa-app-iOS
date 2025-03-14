@@ -21,7 +21,6 @@ export class ImageGeneratorService {
   private readonly imageTemplate = `
     <div class="soyzen-image-container">
       <div class="background-container">
-        <div class="overlay"></div>
         <div class="content">
           <div class="logo">SOY ZEN</div>
           <div class="quote">"{quote}"</div>
@@ -48,12 +47,14 @@ export class ImageGeneratorService {
       position: relative;
     }
     .overlay {
+      display: none;
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
+      z-index: 1;
     }
     .content {
       position: absolute;
@@ -73,7 +74,7 @@ export class ImageGeneratorService {
       font-size: 64px;
       font-weight: bold;
       margin-bottom: 48px;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
     }
     .quote {
       color: white;
@@ -82,13 +83,13 @@ export class ImageGeneratorService {
       text-align: center;
       max-width: 80%;
       margin-bottom: 24px;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
     }
     .author {
       color: white;
       font-size: 32px;
       text-align: center;
-      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
     }
   `;
 
@@ -486,6 +487,7 @@ export class ImageGeneratorService {
           object-fit: cover;
         }
         .overlay {
+          display: none;
           position: absolute;
           top: 0;
           left: 0;
@@ -522,6 +524,7 @@ export class ImageGeneratorService {
           object-fit: contain;
           image-rendering: -webkit-optimize-contrast; /* Para Chrome */
           image-rendering: crisp-edges; /* CSS estándar */
+          filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, 0.7));
         }
         .quote {
           color: white;
@@ -532,7 +535,7 @@ export class ImageGeneratorService {
           text-align: center;
           max-width: 90%;
           margin-bottom: ${Math.round(paddingSize/2)}px;
-          text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          text-shadow: ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/200), 4)}px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
           letter-spacing: 0.02em;
         }
         .author {
@@ -540,7 +543,7 @@ export class ImageGeneratorService {
           font-size: ${authorFontSize}px;
           font-weight: normal;
           text-align: center;
-          text-shadow: ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/400), 1)}px ${Math.max(Math.round(width/200), 2)}px rgba(0, 0, 0, 0.5);
+          text-shadow: ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/200), 4)}px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
           letter-spacing: 0.01em;
         }
       </style>
@@ -550,7 +553,6 @@ export class ImageGeneratorService {
             ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />`
             : ''
           }
-          <div class="overlay"></div>
           <div class="content">
             <div class="logo-container">
               <img src="${logoPngPath}" alt="Soy Zen" class="logo-img">
@@ -858,13 +860,6 @@ export class ImageGeneratorService {
         hdCtx.fillRect(0, 0, genWidth, genHeight);
       }
       
-      // Dibujar el gradiente de superposición
-      const overlayGradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
-      overlayGradient.addColorStop(0, 'rgba(0, 0, 0, 0.0)');
-      overlayGradient.addColorStop(0.7, 'rgba(0, 0, 0, 0.8)');
-      hdCtx.fillStyle = overlayGradient;
-      hdCtx.fillRect(0, 0, genWidth, genHeight);
-      
       // Calcular el factor de escala basado en la resolución final y la de generación
       const scaleFactor = genWidth / targetWidth;
       
@@ -921,32 +916,25 @@ export class ImageGeneratorService {
         hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
       }
       
-      // Obtener la imagen de alta resolución
-      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+      // Restablecer sombras
+      hdCtx.shadowColor = 'transparent';
+      hdCtx.shadowBlur = 0;
+      hdCtx.shadowOffsetX = 0;
+      hdCtx.shadowOffsetY = 0;
       
-      // Aplicar el filtro de nitidez antes de escalar
+      // Aplicar el filtro de nitidez
       try {
-        const tempImg = new Image();
-        await new Promise<void>((resolve) => {
-          tempImg.onload = () => {
-            hdCanvas.width = tempImg.width;
-            hdCanvas.height = tempImg.height;
-            hdCtx.drawImage(tempImg, 0, 0);
-            this.applyEnhancedSharpening(hdCtx, tempImg.width, tempImg.height);
-            resolve();
-          };
-          tempImg.src = hdDataUrl;
-        });
+        this.applyEnhancedSharpening(hdCtx, genWidth, genHeight);
       } catch (e) {
         console.warn('No se pudo aplicar el filtro de nitidez:', e);
       }
       
-      // Obtener la imagen con nitidez aplicada
-      const sharpHdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
+      // Obtener la imagen de alta resolución
+      const hdDataUrl = hdCanvas.toDataURL('image/jpeg', 1.0);
       
       // Escalar a la resolución final
       try {
-        const finalDataUrl = await this.scaleImageWithBetterQuality(sharpHdDataUrl, targetWidth, targetHeight);
+        const finalDataUrl = await this.scaleImageWithBetterQuality(hdDataUrl, targetWidth, targetHeight);
         return finalDataUrl;
       } catch (error) {
         console.error('Error al escalar la imagen de respaldo:', error);
@@ -1045,10 +1033,24 @@ export class ImageGeneratorService {
     hdCtx.font = `bold ${Math.round(genWidth * 0.08)}px 'Helvetica Neue', Arial, sans-serif`;
     hdCtx.textAlign = 'center';
     hdCtx.textBaseline = 'middle';
+    
+    // Añadir sombra al texto del logo
+    hdCtx.shadowColor = 'rgba(0, 0, 0, 0.7)';
+    hdCtx.shadowBlur = 10;
+    hdCtx.shadowOffsetX = 2;
+    hdCtx.shadowOffsetY = 2;
+    
     hdCtx.fillText('SOY ZEN', genWidth / 2, genHeight * 0.3);
     
     // Cita
     hdCtx.font = `italic ${quoteFontSize}px 'Helvetica Neue', Arial, sans-serif`;
+    
+    // Configurar sombra para la cita
+    hdCtx.shadowColor = 'rgba(0, 0, 0, 0.9)';
+    hdCtx.shadowBlur = 15;
+    hdCtx.shadowOffsetX = 2;
+    hdCtx.shadowOffsetY = 2;
+    
     const maxWidth = genWidth * 0.8;  // 80% del ancho
     const lines = this.getLines(hdCtx, `"${data.quote}"`, maxWidth);
     const totalTextHeight = lines.length * lineHeight;
@@ -1068,6 +1070,12 @@ export class ImageGeneratorService {
       hdCtx.font = `normal ${authorFontSize}px 'Helvetica Neue', Arial, sans-serif`;
       hdCtx.fillText(data.author, genWidth / 2, textY + totalTextHeight + Math.round(lineHeight * 0.8));
     }
+    
+    // Restablecer sombras
+    hdCtx.shadowColor = 'transparent';
+    hdCtx.shadowBlur = 0;
+    hdCtx.shadowOffsetX = 0;
+    hdCtx.shadowOffsetY = 0;
     
     // Aplicar el filtro de nitidez
     try {
