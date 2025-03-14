@@ -213,9 +213,6 @@ export class ImageGeneratorService {
               backgroundImg.style.left = '50%';
               backgroundImg.style.transform = 'translate(-50%, -50%)';
               
-              // Añadir un fondo de color para áreas no cubiertas
-              backgroundContainer.style.backgroundColor = '#1a2a5a';
-              
               // Ocultar el overlay para que no se muestre sobre la imagen
               const overlay = container.querySelector('.overlay') as HTMLElement;
               if (overlay) {
@@ -635,6 +632,12 @@ export class ImageGeneratorService {
         </div>
       </div>
     `;
+    
+    // Ocultar el overlay para que no se muestre sobre la imagen
+    const overlay = container.querySelector('.overlay') as HTMLElement;
+    if (overlay) {
+      overlay.style.display = 'none';
+    }
     
     return container;
   }
