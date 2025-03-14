@@ -171,6 +171,70 @@ export class ImageGeneratorService {
       // Esperar a que las fuentes se carguen (tiempo reducido)
       await new Promise(resolve => setTimeout(resolve, 1000));
       
+      // Ajustar manualmente las proporciones de la imagen de fondo si existe
+      if (data.backgroundImage) {
+        try {
+          // Buscar la imagen de fondo en el DOM
+          const backgroundImg = container.querySelector('.background-img') as HTMLImageElement;
+          if (backgroundImg && backgroundImg.complete) {
+            console.log('Ajustando proporciones de la imagen de fondo en el DOM');
+            
+            // Obtener las dimensiones originales de la imagen
+            const imgWidth = backgroundImg.naturalWidth;
+            const imgHeight = backgroundImg.naturalHeight;
+            const imgRatio = imgWidth / imgHeight;
+            
+            // Obtener el contenedor de la imagen
+            const backgroundContainer = container.querySelector('.background-container') as HTMLElement;
+            if (backgroundContainer) {
+              const containerWidth = backgroundContainer.offsetWidth;
+              const containerHeight = backgroundContainer.offsetHeight;
+              const containerRatio = containerWidth / containerHeight;
+              
+              console.log('Dimensiones de imagen:', imgWidth, 'x', imgHeight, 'ratio:', imgRatio);
+              console.log('Dimensiones de contenedor:', containerWidth, 'x', containerHeight, 'ratio:', containerRatio);
+              
+              // Ajustar el estilo de la imagen para mantener proporciones
+              if (imgRatio > containerRatio) {
+                // La imagen es más ancha que el contenedor en proporción
+                backgroundImg.style.width = 'auto';
+                backgroundImg.style.height = '100%';
+                backgroundImg.style.maxWidth = 'none';
+              } else {
+                // La imagen es más alta que el contenedor en proporción
+                backgroundImg.style.width = '100%';
+                backgroundImg.style.height = 'auto';
+                backgroundImg.style.maxHeight = 'none';
+              }
+              
+              // Asegurar que la imagen esté centrada
+              backgroundImg.style.position = 'absolute';
+              backgroundImg.style.top = '50%';
+              backgroundImg.style.left = '50%';
+              backgroundImg.style.transform = 'translate(-50%, -50%)';
+              
+              // Ocultar el overlay para que no se muestre sobre la imagen
+              const overlay = container.querySelector('.overlay') as HTMLElement;
+              if (overlay) {
+                overlay.style.display = 'none';
+              }
+            }
+          }
+          
+          // También ajustar el background-image si se está usando
+          const backgroundContainer = container.querySelector('.background-container') as HTMLElement;
+          if (backgroundContainer && !backgroundContainer.querySelector('.background-img')) {
+            console.log('Ajustando proporciones del background-image en el DOM');
+            backgroundContainer.style.backgroundSize = 'contain';
+            backgroundContainer.style.backgroundPosition = 'center';
+            backgroundContainer.style.backgroundRepeat = 'no-repeat';
+            backgroundContainer.style.backgroundColor = '#1a2a5a';
+          }
+        } catch (error) {
+          console.warn('Error al ajustar proporciones de la imagen:', error);
+        }
+      }
+      
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
       
@@ -466,6 +530,7 @@ export class ImageGeneratorService {
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
           text-rendering: optimizeLegibility;
+          overflow: hidden; /* Evitar que la imagen se salga del contenedor */
         }
         .background-container {
           width: 100%;
@@ -473,21 +538,23 @@ export class ImageGeneratorService {
           ${isExternalImage 
             ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
             : `background-image: url('${backgroundUrl}');
-               background-size: cover;
-               background-position: center;`
+               background-position: center;
+               background-repeat: no-repeat;
+               background-color: #1a2a5a; /* Color de fondo para áreas no cubiertas */`
           }
           position: relative;
         }
         .background-img {
           position: absolute;
-          top: 0;
-          left: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          max-width: 100%;
+          max-height: 100%;
+          width: auto; /* Permitir que la imagen mantenga su proporción */
+          height: auto; /* Permitir que la imagen mantenga su proporción */
         }
         .overlay {
-          display: none;
           position: absolute;
           top: 0;
           left: 0;
@@ -495,6 +562,7 @@ export class ImageGeneratorService {
           height: 100%;
           background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
           z-index: 1;
+          display: none; /* Ocultar el overlay por defecto */
         }
         .content {
           position: absolute;
@@ -553,6 +621,7 @@ export class ImageGeneratorService {
             ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />`
             : ''
           }
+          <div class="overlay"></div>
           <div class="content">
             <div class="logo-container">
               <img src="${logoPngPath}" alt="Soy Zen" class="logo-img">
@@ -563,6 +632,12 @@ export class ImageGeneratorService {
         </div>
       </div>
     `;
+    
+    // Ocultar el overlay para que no se muestre sobre la imagen
+    const overlay = container.querySelector('.overlay') as HTMLElement;
+    if (overlay) {
+      overlay.style.display = 'none';
+    }
     
     return container;
   }
@@ -823,8 +898,35 @@ export class ImageGeneratorService {
           // Cargar la imagen con CORS
           const backgroundImg = await this.loadImageWithCORS(backgroundUrl);
           
-          // Dibujar la imagen de fondo con alta calidad
-          hdCtx.drawImage(backgroundImg, 0, 0, genWidth, genHeight);
+          // Calcular dimensiones para mantener la proporción de la imagen
+          const imgRatio = backgroundImg.width / backgroundImg.height;
+          const canvasRatio = genWidth / genHeight;
+          
+          let drawWidth, drawHeight, offsetX = 0, offsetY = 0;
+          
+          if (imgRatio > canvasRatio) {
+            // La imagen es más ancha que el canvas en proporción
+            drawHeight = genHeight;
+            drawWidth = genHeight * imgRatio;
+            offsetX = (genWidth - drawWidth) / 2;
+          } else {
+            // La imagen es más alta que el canvas en proporción
+            drawWidth = genWidth;
+            drawHeight = genWidth / imgRatio;
+            offsetY = (genHeight - drawHeight) / 2;
+          }
+          
+          // Dibujar un fondo de color sólido primero
+          hdCtx.fillStyle = '#1a2a5a';
+          hdCtx.fillRect(0, 0, genWidth, genHeight);
+          
+          // Dibujar la imagen de fondo manteniendo su proporción
+          hdCtx.drawImage(backgroundImg, offsetX, offsetY, drawWidth, drawHeight);
+          
+          // Ya no añadimos el overlay para mejorar la legibilidad del texto
+          // hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          // hdCtx.fillRect(0, 0, genWidth, genHeight);
+          
           backgroundLoaded = true;
           console.log('Imagen de fondo cargada correctamente en el método de respaldo');
         } catch (error) {
@@ -839,8 +941,35 @@ export class ImageGeneratorService {
               const blobUrl = await this.getBlobUrlWithCredentials(data.backgroundImage);
               const img = await this.loadImageWithCORS(blobUrl);
               
-              // Dibujar la imagen con alta calidad
-              hdCtx.drawImage(img, 0, 0, genWidth, genHeight);
+              // Calcular dimensiones para mantener la proporción de la imagen
+              const imgRatio = img.width / img.height;
+              const canvasRatio = genWidth / genHeight;
+              
+              let drawWidth, drawHeight, offsetX = 0, offsetY = 0;
+              
+              if (imgRatio > canvasRatio) {
+                // La imagen es más ancha que el canvas en proporción
+                drawHeight = genHeight;
+                drawWidth = genHeight * imgRatio;
+                offsetX = (genWidth - drawWidth) / 2;
+              } else {
+                // La imagen es más alta que el canvas en proporción
+                drawWidth = genWidth;
+                drawHeight = genWidth / imgRatio;
+                offsetY = (genHeight - drawHeight) / 2;
+              }
+              
+              // Dibujar un fondo de color sólido primero
+              hdCtx.fillStyle = '#1a2a5a';
+              hdCtx.fillRect(0, 0, genWidth, genHeight);
+              
+              // Dibujar la imagen con alta calidad manteniendo su proporción
+              hdCtx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+              
+              // Ya no añadimos el overlay para mejorar la legibilidad del texto
+              // hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+              // hdCtx.fillRect(0, 0, genWidth, genHeight);
+              
               backgroundLoaded = true;
               console.log('Imagen cargada correctamente con método alternativo');
             } catch (secondError) {
