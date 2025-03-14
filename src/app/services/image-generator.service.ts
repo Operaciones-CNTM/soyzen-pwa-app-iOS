@@ -171,6 +171,73 @@ export class ImageGeneratorService {
       // Esperar a que las fuentes se carguen (tiempo reducido)
       await new Promise(resolve => setTimeout(resolve, 1000));
       
+      // Ajustar manualmente las proporciones de la imagen de fondo si existe
+      if (data.backgroundImage) {
+        try {
+          // Buscar la imagen de fondo en el DOM
+          const backgroundImg = container.querySelector('.background-img') as HTMLImageElement;
+          if (backgroundImg && backgroundImg.complete) {
+            console.log('Ajustando proporciones de la imagen de fondo en el DOM');
+            
+            // Obtener las dimensiones originales de la imagen
+            const imgWidth = backgroundImg.naturalWidth;
+            const imgHeight = backgroundImg.naturalHeight;
+            const imgRatio = imgWidth / imgHeight;
+            
+            // Obtener el contenedor de la imagen
+            const backgroundContainer = container.querySelector('.background-container') as HTMLElement;
+            if (backgroundContainer) {
+              const containerWidth = backgroundContainer.offsetWidth;
+              const containerHeight = backgroundContainer.offsetHeight;
+              const containerRatio = containerWidth / containerHeight;
+              
+              console.log('Dimensiones de imagen:', imgWidth, 'x', imgHeight, 'ratio:', imgRatio);
+              console.log('Dimensiones de contenedor:', containerWidth, 'x', containerHeight, 'ratio:', containerRatio);
+              
+              // Ajustar el estilo de la imagen para mantener proporciones
+              if (imgRatio > containerRatio) {
+                // La imagen es más ancha que el contenedor en proporción
+                backgroundImg.style.width = 'auto';
+                backgroundImg.style.height = '100%';
+                backgroundImg.style.maxWidth = 'none';
+              } else {
+                // La imagen es más alta que el contenedor en proporción
+                backgroundImg.style.width = '100%';
+                backgroundImg.style.height = 'auto';
+                backgroundImg.style.maxHeight = 'none';
+              }
+              
+              // Asegurar que la imagen esté centrada
+              backgroundImg.style.position = 'absolute';
+              backgroundImg.style.top = '50%';
+              backgroundImg.style.left = '50%';
+              backgroundImg.style.transform = 'translate(-50%, -50%)';
+              
+              // Añadir un fondo de color para áreas no cubiertas
+              backgroundContainer.style.backgroundColor = '#1a2a5a';
+              
+              // Ocultar el overlay para que no se muestre sobre la imagen
+              const overlay = container.querySelector('.overlay') as HTMLElement;
+              if (overlay) {
+                overlay.style.display = 'none';
+              }
+            }
+          }
+          
+          // También ajustar el background-image si se está usando
+          const backgroundContainer = container.querySelector('.background-container') as HTMLElement;
+          if (backgroundContainer && !backgroundContainer.querySelector('.background-img')) {
+            console.log('Ajustando proporciones del background-image en el DOM');
+            backgroundContainer.style.backgroundSize = 'contain';
+            backgroundContainer.style.backgroundPosition = 'center';
+            backgroundContainer.style.backgroundRepeat = 'no-repeat';
+            backgroundContainer.style.backgroundColor = '#1a2a5a';
+          }
+        } catch (error) {
+          console.warn('Error al ajustar proporciones de la imagen:', error);
+        }
+      }
+      
       // Importar html-to-image dinámicamente
       const htmlToImage = await import('html-to-image');
       
@@ -474,7 +541,6 @@ export class ImageGeneratorService {
           ${isExternalImage 
             ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
             : `background-image: url('${backgroundUrl}');
-               background-size: contain; /* Cambiado de 'cover' a 'contain' para evitar distorsión */
                background-position: center;
                background-repeat: no-repeat;
                background-color: #1a2a5a; /* Color de fondo para áreas no cubiertas */`
@@ -490,7 +556,6 @@ export class ImageGeneratorService {
           max-height: 100%;
           width: auto; /* Permitir que la imagen mantenga su proporción */
           height: auto; /* Permitir que la imagen mantenga su proporción */
-          object-fit: contain; /* Cambiado de 'cover' a 'contain' para evitar distorsión */
         }
         .overlay {
           position: absolute;
@@ -500,7 +565,7 @@ export class ImageGeneratorService {
           height: 100%;
           background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
           z-index: 1;
-          display: block; /* Mostrar siempre para mejorar la legibilidad del texto */
+          display: none; /* Ocultar el overlay por defecto */
         }
         .content {
           position: absolute;
@@ -855,9 +920,9 @@ export class ImageGeneratorService {
           // Dibujar la imagen de fondo manteniendo su proporción
           hdCtx.drawImage(backgroundImg, offsetX, offsetY, drawWidth, drawHeight);
           
-          // Añadir un overlay para mejorar la legibilidad del texto
-          hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-          hdCtx.fillRect(0, 0, genWidth, genHeight);
+          // Ya no añadimos el overlay para mejorar la legibilidad del texto
+          // hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+          // hdCtx.fillRect(0, 0, genWidth, genHeight);
           
           backgroundLoaded = true;
           console.log('Imagen de fondo cargada correctamente en el método de respaldo');
@@ -898,9 +963,9 @@ export class ImageGeneratorService {
               // Dibujar la imagen con alta calidad manteniendo su proporción
               hdCtx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
               
-              // Añadir un overlay para mejorar la legibilidad del texto
-              hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
-              hdCtx.fillRect(0, 0, genWidth, genHeight);
+              // Ya no añadimos el overlay para mejorar la legibilidad del texto
+              // hdCtx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+              // hdCtx.fillRect(0, 0, genWidth, genHeight);
               
               backgroundLoaded = true;
               console.log('Imagen cargada correctamente con método alternativo');
