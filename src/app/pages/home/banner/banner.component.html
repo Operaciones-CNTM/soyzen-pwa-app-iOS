@@ -9,7 +9,7 @@
     </div>
   </div> -->
 
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
       <h2 class="motivation-quote">"{{quote}}"</h2>
@@ -27,7 +27,7 @@
 }
 @else if(role == roles.REGISTER){
   <!-- <div class="landing-freemium">... </div> -->
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
       <h2 class="motivation-quote">"{{quote}}"</h2>
@@ -44,7 +44,7 @@
   </div>
 }
 @else {
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': 'linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url(' + backgroundImage + ')'}">
+  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
     <div class="banner-content">
       <div class="motivation-tag">Motivación Diaria</div>
       <h2 class="motivation-quote">"{{quote}}"</h2>
