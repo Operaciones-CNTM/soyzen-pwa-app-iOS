@@ -1,11 +1,16 @@
 import { ApplicationConfig, importProvidersFrom, isDevMode } from '@angular/core';
-import { InMemoryScrollingFeature, InMemoryScrollingOptions, provideRouter, withHashLocation, withInMemoryScrolling, withViewTransitions } from '@angular/router';
+import { InMemoryScrollingFeature, InMemoryScrollingOptions, provideRouter, withHashLocation, withInMemoryScrolling, withViewTransitions, withRouterConfig } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
 import { jwtInterceptor } from './shared/jwt.interceptor';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
+import { registerLocaleData } from '@angular/common';
+import localeEs from '@angular/common/locales/es';
+
+registerLocaleData(localeEs);
+
 const scrollConfig: InMemoryScrollingOptions = {
   scrollPositionRestoration: 'top',
   anchorScrolling: 'enabled',
@@ -14,9 +19,15 @@ const inMemoryScrollingFeature: InMemoryScrollingFeature =
   withInMemoryScrolling(scrollConfig);
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes, withViewTransitions(), 
-    // withHashLocation(),
-    inMemoryScrollingFeature),
+    provideRouter(routes,
+      withViewTransitions(),
+      withRouterConfig({
+        paramsInheritanceStrategy: 'always',
+        urlUpdateStrategy: 'eager',
+      }),
+      // withHashLocation(),
+      inMemoryScrollingFeature
+    ),
     provideAnimations(),
     importProvidersFrom(HttpClientModule),
     provideHttpClient(withInterceptors([jwtInterceptor])),
@@ -27,6 +38,6 @@ export const appConfig: ApplicationConfig = {
     provideServiceWorker('ngsw-worker.js', {
         enabled: !isDevMode(),
         registrationStrategy: 'registerWhenStable:30000'
-    })
-],
+    }),
+  ],
 };

@@ -1,0 +1,27 @@
+<div class="preview-modal">
+  <div class="preview-content">
+    <div class="preview-header">
+      <span>Compartir Motivación Diaria</span>
+      <button class="close-preview" (click)="onClose()">
+        <mat-icon svgIcon="my-cancelClosito"></mat-icon>
+      </button>
+    </div>
+    <div class="preview-image" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
+      <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
+      <p class="quote">"{{quote}}"</p>
+    </div>
+    <div class="preview-footer">
+   
+      <div class="action-buttons">
+        <button class="copy-link-btn" (click)="onCopyLink()">
+          Copiar enlace
+          <mat-icon svgIcon="my-icoLinkWhite"></mat-icon>
+        </button>
+        <button class="share-btn white" (click)="createAndDownloadForInstagram()">
+          Compartir
+          <mat-icon svgIcon="my-share-androidBlack"></mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+</div> 

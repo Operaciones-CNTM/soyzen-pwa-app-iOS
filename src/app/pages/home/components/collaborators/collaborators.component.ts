@@ -7,6 +7,8 @@ import { Roles } from '@services/auth.service';
 import { CardComponent } from '@shared/components/card/card.component';
 import { environment } from '../../../../../environments/environment';
 import { Post } from '@interfaces/post';
+import { WelcomeBannerComponent } from '../welcome-banner/welcome-banner.component';
+
 @Component({
   selector: 'app-collaborators',
   standalone: true,
@@ -14,7 +16,8 @@ import { Post } from '@interfaces/post';
     CommonModule,
     MatIconModule,
     CardComponent,
-    RouterModule
+    RouterModule,
+    WelcomeBannerComponent
   ],
   templateUrl: './collaborators.component.html',
   styleUrls: ['./collaborators.component.scss', './collaborators-mobile.component.scss'],

@@ -57,16 +57,21 @@
           class="input"
           placeholder="DD/MM/AAAA"
           [maxlength]="10"
-          (input)="formatDate($event)"
+          readonly
+          (click)="picker.open()"
+          [max]="maxDate"
+          [matDatepicker]="picker"
+
         >
         <button 
           type="button" 
           class="clear-button" 
           *ngIf="profileForm.get('birthdate')?.value"
-          (click)="clearField('birthdate')"
+          (click)="clearField('birthdate'); $event.stopPropagation();"
         >
           <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
+        <mat-datepicker #picker (closed)="onDateSelected()"></mat-datepicker>
       </div>
     </div>
 
@@ -101,7 +106,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="form-group mb-0">
       <label>Número de Teléfono</label>
       <div class="phone-container">
         <mat-form-field floatLabel="always">

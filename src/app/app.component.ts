@@ -39,6 +39,14 @@ export class AppComponent {
     const checkCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/check-circled-outline.svg');
     const cancelCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel-circle.svg');
     const deleteCircle = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/delete-circled-outline.svg');
+    const shareAndroid = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-android.svg');
+    const expand = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/expand.svg');
+    const cancel = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel.svg');
+    const cancelClose = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelClose.svg');
+    const link = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/link.svg');
+    const cancelClosito = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelClosito.svg');
+    const icoLinkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/icoLinkWhite.svg');
+    const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -52,11 +60,19 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-email', email);
     this.matIconRegistry.addSvgIcon('my-eye', eye);
     this.matIconRegistry.addSvgIcon('my-eyeoff', eyeoff);
-    this.matIconRegistry.addSvgIcon('my-user', user);
+    this.matIconRegistry.addSvgIcon('my-user', user); 
     this.matIconRegistry.addSvgIcon('my-smartphone', smartphone);
     this.matIconRegistry.addSvgIcon('my-check-circle', checkCircle);
     this.matIconRegistry.addSvgIcon('my-cancel-circle', cancelCircle);
     this.matIconRegistry.addSvgIcon('my-delete-circle', deleteCircle);
+    this.matIconRegistry.addSvgIcon('my-share-android', shareAndroid);
+    this.matIconRegistry.addSvgIcon('my-expand', expand);
+    this.matIconRegistry.addSvgIcon('my-cancel2', cancel);
+    this.matIconRegistry.addSvgIcon('my-cancelClose', cancelClose);
+    this.matIconRegistry.addSvgIcon('my-link', link);
+    this.matIconRegistry.addSvgIcon('my-cancelClosito', cancelClosito);
+    this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
+    this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');

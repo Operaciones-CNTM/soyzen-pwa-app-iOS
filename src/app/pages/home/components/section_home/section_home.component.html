@@ -69,6 +69,12 @@
       </div>
       <span class="text-end text-[12px] adsDisplay">Publicidad</span>
     </div>
+    @if(!isMobile && epomScriptLoaded && isAcustico(section()?.url_ads)){
+      <ins class="d48e3ad3" data-key="56f95cc913a3de6661f07e7701e9a529"></ins>
+    }
+    @if(isMobile && epomScriptLoaded && isAcustico(section()?.url_ads)){
+      <ins class="d48e3ad3" data-key="465e384326be9a2a1f787fbf15b94756"></ins>
+    }
   </div>
 
 </div>

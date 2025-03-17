@@ -1,0 +1,205 @@
+.share-dialog {
+  display: flex;
+  width: 600px;
+  height: 300px;
+  padding: 50px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: #FFF;
+  border-radius: 24px !important;
+  overflow: hidden;
+  position: relative;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+
+  h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  button {
+    padding: 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+  }
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.share-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  img {
+    width: 55px;
+    height: 88px;
+    object-fit: contain;
+  }
+
+  span {
+    color: var(--DarkGrey, #373A40);
+    text-align: center;
+    font-size: 12px;
+    font-weight: 500;
+  }
+}
+
+.subtitle {
+  color: var(--Grey2, #686D76);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 22px; /* 157.143% */
+  margin-bottom: 24px;
+}
+
+.link-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  width: 100%;
+  justify-content: center;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  mat-icon {
+    position: absolute;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .share-link {
+    display: flex;
+    width: 343px;
+    align-items: center;
+    align-content: center;
+    gap: 16px 8px;
+    flex-wrap: wrap;
+    padding: 8px 40px 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: var(--Grey2, #686D76);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+  }
+}
+
+.copy-button {
+  display: flex;
+  width: 160px;
+  height: 40px;
+  padding: 10px 0;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  background: var(--BrunswickGreen-SZ, #2A5449);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--White, #FFF);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 19.6px;
+  letter-spacing: 0.28px;
+  transition: background 0.3s ease;
+
+  &:hover {
+    background: darken(#2A5449, 5%);
+  }
+
+  &.copied {
+    background: var(--BrunswickGreen-SZ, #2A5449);
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--DarkGrey, #373A40);
+  }
+}
+
+.copy-message {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  color: var(--BrunswickGreen-SZ, #2A5449);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+
+  &.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+::ng-deep {
+  .mat-dialog-container {
+    border-radius: 24px !important;
+  }
+
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    border-radius: 24px !important;
+  }
+
+  .share-dialog-container {
+    .mdc-dialog__surface {
+      border-radius: 24px !important;
+    }
+  }
+} 
+
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  padding: 15px 1px;
+  border-radius: 0px !important;
+  -webkit-border-radius: 24px !important;
+  -moz-border-radius: 0px !important;
+  -ms-border-radius: 0px !important;
+  -o-border-radius: 0px !important;
+}
