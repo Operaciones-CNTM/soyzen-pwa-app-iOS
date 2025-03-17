@@ -49,7 +49,7 @@ export class SectionHomeComponent {
   public section = signal<SectionPost | null>(null);
   private urlMedia = environment.urlMedia;
   public screenWidth: any;
-  public epomScriptLoaded = false;
+  public epomScriptLoaded = true;
   isMobile: boolean = false;
   constructor(){
     this.screenWidth = window.innerWidth;
