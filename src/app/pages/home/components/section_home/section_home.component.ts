@@ -10,9 +10,8 @@ import { environment } from '../../../../../environments/environment';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import { ReelService } from '@services/reel.service';
-import { Swiper } from "swiper";
-import { SwiperEvents } from "swiper/types";
-import { Post, PostMediaType } from '@interfaces/post';
+
+import { Post } from '@interfaces/post';
 
 @Component({
   selector: 'app-section-home',
@@ -50,11 +49,21 @@ export class SectionHomeComponent {
   public section = signal<SectionPost | null>(null);
   private urlMedia = environment.urlMedia;
   public screenWidth: any;
-
+  public epomScriptLoaded = false;
+  isMobile: boolean = false;
   constructor(){
     this.screenWidth = window.innerWidth;
+    this.detectDevice();
+    if(this.epomScriptLoaded){
+      this.loadEpomDesktop();
+      this.loadEpomMobile();
+    }
   }
 
+  detectDevice() {
+    const userAgent = navigator.userAgent;
+    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+  }
   isUnLock(item:Post){
     return this.authService.isUnLock(item);
   }
@@ -87,6 +96,23 @@ export class SectionHomeComponent {
   }
   onSwiper() {
     this.activeSlideIndex = this.swiperRef?.nativeElement.swiper.activeIndex;
+  }
+
+  loadEpomDesktop(){
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+  loadEpomMobile(){
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+
+  isAcustico(url:any){
+    return url && url.includes('aqustico.com');
   }
 
 }
