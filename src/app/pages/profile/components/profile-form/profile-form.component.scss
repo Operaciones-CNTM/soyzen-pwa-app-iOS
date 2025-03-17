@@ -16,7 +16,7 @@
   align-items: center;
   justify-content: center;
   width: fit-content;
-  margin: -20px auto 32px;
+  margin: 0 auto 32px;
 
   h2 {
     color: #FFF;
@@ -40,7 +40,7 @@
 }
 
 .form-group {
-  margin-bottom: 32px;
+  margin-bottom: 12px;
 
   label {
     display: block;
@@ -49,6 +49,10 @@
     font-weight: 400;
     margin-bottom: 8px;
   }
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
 }
 
 .input-container {
@@ -324,6 +328,49 @@ input[type=radio]:checked {
 
 .input-container {
   .input.ng-invalid.ng-touched {
-    border-color: #f44336;
+    border-color: #005245;
   }
+}
+.mb-0 {
+  margin-bottom: 0 !important;
+}
+
+// Estilos para el datepicker
+::ng-deep {
+  .mat-calendar-body-selected {
+    background-color: #2A5449 !important;
+    color: white !important;
+  }
+
+  .mat-calendar-body-today:not(.mat-calendar-body-selected) {
+    border-color: #2A5449 !important;
+  }
+
+  .mat-datepicker-toggle {
+    color: #2A5449 !important;
+  }
+
+  .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
+    background-color: rgba(42, 84, 73, 0.3) !important;
+  }
+
+  .mat-calendar-arrow {
+    border-top-color: #2A5449 !important;
+  }
+
+  .mat-calendar-table-header,
+  .mat-calendar-body-label {
+    color: #2A5449 !important;
+  }
+
+  .mat-calendar-previous-button,
+  .mat-calendar-next-button,
+  .mat-calendar-period-button {
+    color: #2A5449 !important;
+  }
+}
+
+// Agregar este estilo para indicar que el input es clickeable
+.input[readonly] {
+  cursor: pointer;
 }

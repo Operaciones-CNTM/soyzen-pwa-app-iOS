@@ -1,0 +1,45 @@
+@if(role == roles.GUEST){
+  <div class="landing-guest">
+    <div id="center" class="flex flex-row items-center justify-center">
+      <div class="text-content">
+        <h3 class="text-banner">
+          <span class="text-highlight">Realiza nuestro test</span> y obtén un <span class="text-highlight">programa especial</span> de 5 días.
+        </h3>
+      </div>
+      <button class="btn-white !text-[16px] !font-semibold" [routerLink]="['/test-constructor']">Comenzar mi camino</button>
+    </div>
+  </div>
+}
+@else if(role == roles.REGISTER ){
+  <div class="landing-freemium">
+    <div id="center" class="flex flex-row items-center justify-center">
+      <div class="text-content">
+        <h3 class="text-banner">
+          <span class="text-highlight">Programa de 5 días</span>
+        </h3>
+        <p class="text-description">Ya puedes disfrutar de tu programa personalizado.</p>
+      </div>
+      <button class="btn-white !text-[16px] !font-semibold" id="see-program" [routerLink]="programSlug && programSlug !='null' ? ['/programa',programSlug] : ['../test-constructor']">Ver Programa</button>
+    </div>
+  </div>
+}
+@else if(role == roles.SUBSCRIBE){
+  <div class="landing-subscribe-event">
+    <div id="center" class="flex flex-row items-center justify-center">
+      <div class="text-content">
+        <h3 class="text-banner">
+          <span class="text-highlight">Programa de 5 días</span>
+        </h3>
+        <p class="text-description">Ya puedes disfrutar de tu programa personalizado.</p>
+      </div>
+      <button class="btn-white !text-[16px] !font-semibold" id="see-program" [routerLink]="programSlug && programSlug !='null' ? ['/programa',programSlug] : ['../test-constructor']">Ver Programa</button>
+    </div>
+  </div>
+}
+@else {
+  <!--LO DEJAMOS COMENTADO HASTA QUE TERMINE EL EVENTO-->
+  <!-- <div class="flex items-center ml-[14px] mt-[35px] min-h-[300px] py-4">
+    <span class="!font-semibold text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px] paddinsjl">Hola</span>
+    <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]" *ngIf="name && name!='null'">, {{name}}</span>
+  </div> -->
+} 

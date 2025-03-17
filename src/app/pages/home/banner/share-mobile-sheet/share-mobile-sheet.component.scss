@@ -1,0 +1,74 @@
+.share-sheet {
+  padding: 16px;
+}
+
+.share-options {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 16px;
+  justify-items: center;
+}
+
+.share-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  cursor: pointer;
+
+  img {
+    width: 55px;
+    height: 88px;
+    object-fit: contain;
+  }
+
+  span {
+    color: var(--DarkGrey, #373A40);
+    text-align: center;
+    font-size: 10px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+  
+  transition: transform 0.1s ease;
+}
+
+.preview-image {
+  width: 100%;
+  max-width: 500px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+  border-radius: 8px;
+  
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .quote-text {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    color: white;
+    text-align: center;
+  }
+}
+
+.mat-snack-bar-container {
+  &.error-snackbar {
+    background-color: #f44336;
+    color: white;
+  }
+} 

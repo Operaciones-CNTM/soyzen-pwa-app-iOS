@@ -1,8 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { Roles } from '@services/auth.service';
+import { MatIconModule } from '@angular/material/icon';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { FullscreenDialogComponent } from './fullscreen-dialog/fullscreen-dialog.component';
+import { ShareDialogComponent } from './share-dialog/share-dialog.component';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-sheet.component';
+import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
+import { DailyMotivationService } from '@services/daily-motivation.service';
 
 @Component({
   selector: 'app-banner',
@@ -10,20 +18,98 @@ import { Roles } from '@services/auth.service';
   imports: [
     CommonModule,
     MatDivider,
-    RouterModule
+    RouterModule,
+    MatIconModule,
+    MatDialogModule,
+    PreviewMobileComponent
   ],
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.scss','./banner-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class BannerComponent {
-
+export class BannerComponent implements OnInit {
   public roles = Roles;
   public role = localStorage.getItem('role');
   public name = localStorage.getItem('name');
   public programSlug= localStorage.getItem('programSlug');
+  showPreview = false;
+  quote: string = '';
+  backgroundImage: string = '';
+
+  constructor(
+    private dialog: MatDialog,
+    private bottomSheet: MatBottomSheet,
+    private route: ActivatedRoute,
+    private router: Router,
+    private dailyMotivationService: DailyMotivationService,
+    private cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit() {
+    this.loadDailyMotivation();
+    if (this.router.url === '/motivacion-diaria') {
+      this.openFullscreen();
+    }
+  }
+
+  loadDailyMotivation() {
+    this.dailyMotivationService.getDailyMotivation().subscribe({
+      next: (response) => {
+        this.quote = response.phrase.content;
+        this.backgroundImage = response.image.imageUrl;
+        this.cdr.detectChanges();
+      },
+      error: (error) => {
+        console.error('Error loading daily motivation:', error);
+        this.cdr.detectChanges();
+      }
+    });
+  }
+
+  openFullscreen(quote?: string) {
+    this.dialog.open(FullscreenDialogComponent, {
+      maxWidth: '100vw',
+      maxHeight: '100vh',
+      height: '100%',
+      width: '100%',
+      panelClass: 'fullscreen-dialog-container',
+      data: { 
+        quote: this.quote,
+        backgroundImage: this.backgroundImage
+      }
+    });
+  }
 
   openLink(){
     window.open("https://5i2obl45shl.typeform.com/to/n61HEIqH?typeform-source=www.google.com", "_blank");
   }
- }
+
+  onShare() {
+    if (this.isMobile()) {
+      this.showPreview = true;
+    } else {
+      this.dialog.open(ShareDialogComponent, {
+        width: '600px',
+        panelClass: 'share-dialog-container',
+        hasBackdrop: true,
+        backdropClass: 'share-dialog-backdrop',
+        autoFocus: false,
+        disableClose: false,
+        data: { quote: '"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."' }
+      });
+    }
+  }
+
+  openShareSheet() {
+    this.bottomSheet.open(ShareMobileSheetComponent, {
+      data: {
+        quote: this.quote,
+        backgroundImage: this.backgroundImage
+      }
+    });
+  }
+
+  private isMobile(): boolean {
+    return window.innerWidth < 768;
+  }
+}
