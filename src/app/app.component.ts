@@ -5,10 +5,13 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { UserServiceService } from '@shared/services/userService.service';
 import { environment } from '../environments/environment';
 import { BehaviorSubject, filter } from 'rxjs';
+import { PwaInstallDialogComponent } from '@shared/components/pwa-install-dialog/pwa-install-dialog.component';
+import { CommonModule } from '@angular/common';
+
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, PwaInstallDialogComponent, CommonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
@@ -47,6 +50,7 @@ export class AppComponent {
     const cancelClosito = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelClosito.svg');
     const icoLinkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/icoLinkWhite.svg');
     const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
+    const cancelBaja = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelBaja.svg');
     this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -73,6 +77,7 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-cancelClosito', cancelClosito);
     this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
+    this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
     this.width = window.screen.width;
 
     const role = localStorage.getItem('role');

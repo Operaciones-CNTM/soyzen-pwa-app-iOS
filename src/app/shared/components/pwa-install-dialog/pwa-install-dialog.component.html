@@ -1,0 +1,60 @@
+<div class="pwa-install-dialog" *ngIf="showInstallPrompt">
+  <div class="dialog-container">
+    <div class="dialog-header">
+      <div class="app-icon">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
+      </div>
+      <div class="app-info">
+        <h2>Instalar aplicación</h2>
+        <p>soyzen.com</p>
+      </div>
+      <button class="close-button" (click)="hidePrompt()">
+        <mat-icon svgIcon="my-cancelClose"></mat-icon>
+      </button>
+    </div>
+    
+    <div class="dialog-content">
+      <!-- Instrucciones para iOS -->
+      <div *ngIf="isIOS" class="installation-instructions ios-instructions">
+        <div class="instruction-title">Para agregar SoyZen en iOS, haga clic en:</div>
+        <div class="instruction-steps">
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon svgIcon="my-share-android"></mat-icon>
+            </div>
+            <div class="step-text">
+              <p>1. Tocar el ícono de "Compartir" y luego</p>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-icon">
+              <mat-icon>add_box</mat-icon>
+            </div>
+            <div class="step-text">
+              <p>2. "Agregar a la pantalla de inicio"</p>
+            </div>
+          </div>
+        </div>
+        <button class="button-action" (click)="hidePrompt()">Aceptar</button>
+      </div>
+      
+      <!-- Instrucciones para Android -->
+      <div *ngIf="isAndroid" class="installation-instructions android-instructions">
+        <div class="instruction-title">¿Desea instalar SoyZen en su dispositivo?</div>
+        <div class="button-group">
+          <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
+          <button class="button-action" (click)="installPwa()">Instalar</button>
+        </div>
+      </div>
+      
+      <!-- Instrucciones para otros dispositivos -->
+      <div *ngIf="!isIOS && !isAndroid" class="installation-instructions other-instructions">
+        <div class="instruction-title">¿Desea instalar SoyZen en su dispositivo?</div>
+        <div class="button-group">
+          <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
+          <button class="button-action" (click)="installPwa()">Instalar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

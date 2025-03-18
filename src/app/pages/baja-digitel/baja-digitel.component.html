@@ -1,0 +1,27 @@
+<div class="baja-digitel-container">
+  <!-- Header estilo operator.component -->
+  <header class="header">
+    <img class="logo-digitel" src="/assets/images/digitel.png" alt="Digitel">
+    <button class="btn-close" [routerLink]="['/home']">
+      <mat-icon svgIcon="my-cancelBaja"></mat-icon>
+    </button>
+  </header>
+
+  <!-- Banner principal recuperado -->
+  <div class="banner">
+    <div class="banner-content">
+      <!-- Logo central reemplazando título y subtítulo -->
+      <div class="central-logo">
+        <img src="assets/images/logoSZWhite.svg" alt="SoyZen Logo" class="central-logo-img">
+      </div>
+    </div>
+  </div>
+
+  <!-- Sección de confirmación de cancelación -->
+  <div class="confirmation-modal">
+    <h2 class="modal-title">Cancelación de Soy Zen</h2>
+    <p class="modal-text">¿Estás seguro que deseas darte de baja del servicio?</p>
+    <button class="modal-button accept">Aceptar</button>
+    <button class="modal-button cancel">Volver</button>
+  </div>
+</div> 
