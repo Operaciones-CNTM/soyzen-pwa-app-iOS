@@ -708,66 +708,10 @@ export class ImageGeneratorService {
    * @returns URL modificada a través de un proxy
    */
   private async getImageUrlThroughProxy(url: string): Promise<string> {
-    // Intentar diferentes proxies en orden de preferencia
-    
-    // 1. Técnica: Usar un proxy CORS confiable
-    const corsProxies = [
-      'https://corsproxy.io/?url=',
-      'https://api.codetabs.com/v1/proxy?quest=',
-      'https://cors-anywhere.herokuapp.com/'
-    ];
-    
-    // Intentar con el proxy interno de la aplicación si existe
-    try {
-      const response = await this.http.get('/api/proxy-image?url=' + encodeURIComponent(url), {
-        responseType: 'blob'
-      }).toPromise();
-      
-      if (response) {
-        return URL.createObjectURL(response);
-      }
-    } catch (error) {
-      console.warn('No se pudo usar el proxy interno:', error);
-    }
-    
-    // Intentar con proxies públicos
-    for (const proxy of corsProxies) {
-      try {
-        // Verificar si el proxy funciona
-        const response = await fetch(proxy + url, {
-          method: 'HEAD',
-          mode: 'cors'
-        });
-        
-        if (response.ok) {
-          console.log('Usando proxy CORS:', proxy);
-          return proxy + url;
-        }
-      } catch (error) {
-        console.warn(`Proxy ${proxy} no disponible:`, error);
-      }
-    }
-    
-    // Si ningún proxy funciona, intentar con una técnica de URL de datos
-    try {
-      // Cargar la imagen directamente con no-cors
-      const response = await fetch(url, {
-        mode: 'no-cors',
-        cache: 'no-cache'
-      });
-      
-      // Esto no funciona para extraer datos debido a CORS, pero vale la pena intentarlo
-      if (response) {
-        console.log('Usando no-cors para la imagen');
-        return url;
-      }
-    } catch (error) {
-      console.warn('No se pudo usar no-cors:', error);
-    }
-    
-    // 3. Como último recurso, devolver la URL original y manejar el error arriba
-    console.warn('No se pudo obtener la imagen a través de un proxy, devolviendo URL original');
-    return url;
+    // Siempre usar el proxy corsproxy.io
+    const corsProxy = 'https://corsproxy.io/?url=';
+    console.log('Usando proxy CORS fijo:', corsProxy);
+    return corsProxy + url;
   }
 
   /**
@@ -880,19 +824,12 @@ export class ImageGeneratorService {
         try {
           console.log('Intentando cargar imagen de fondo en el método de respaldo');
           
-          // Si la URL contiene soyzen.com, usamos un proxy especial
+          // Siempre usar el proxy para imágenes externas
           let backgroundUrl = data.backgroundImage;
-          if (backgroundUrl.includes('soyzen.com')) {
-            console.log('Detectada imagen de soyzen.com, usando proxy específico');
-            
-            // Para imágenes de soyzen.com, usamos un proxy específico con credenciales
-            try {
-              // Usar corsproxy.io que es muy confiable para esto
-              backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
-              console.log('URL con proxy:', backgroundUrl);
-            } catch (error) {
-              console.warn('Error al usar proxy para soyzen.com:', error);
-            }
+          if (backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname)) {
+            // Usar corsproxy.io para todas las imágenes externas
+            backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
+            console.log('URL con proxy:', backgroundUrl);
           }
           
           // Cargar la imagen con CORS
