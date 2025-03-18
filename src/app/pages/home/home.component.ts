@@ -108,6 +108,8 @@ export default class HomeComponent implements AfterViewInit {
   clickco=0
   postsForTwoColumns:any=[]
   taboolaScriptLoaded = false;
+  public epomScriptLoaded = true;
+  scriptLoaded = false;
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
 //console.log('entramos')
@@ -129,6 +131,12 @@ export default class HomeComponent implements AfterViewInit {
       this.loadTaboolaScriptHead();
       this.loadTaboolaScript();
       this.loadTaboolaScriptFlush();
+    }
+    if(this.epomScriptLoaded && this.isMobile){
+      this.loadEpomMobile();
+    }
+    if(this.epomScriptLoaded && !this.isMobile){
+      this.loadEpomDesktop();
     }
     /** Taboola End */ 
     localStorage.setItem('goback','home')
@@ -516,4 +524,24 @@ export default class HomeComponent implements AfterViewInit {
     // Mostrar botón mientras no hayamos cargado todos los posts
     return posts.length > 0 && posts.length < total;
   }
+
+  loadEpomDesktop(){
+    if(this.scriptLoaded) return;
+    this.scriptLoaded = true;
+    console.log('loadEpomDesktop',this.scriptLoaded);
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+  loadEpomMobile(){
+    if(this.scriptLoaded) return;
+    this.scriptLoaded = true;
+    console.log('loadEpomMobile',this.scriptLoaded);
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+  
 }

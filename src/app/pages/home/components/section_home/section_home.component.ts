@@ -49,17 +49,15 @@ export class SectionHomeComponent {
   public section = signal<SectionPost | null>(null);
   private urlMedia = environment.urlMedia;
   public screenWidth: any;
-  public epomScriptLoaded = true;
   isMobile: boolean = false;
+  @Input() epomScriptLoaded: boolean = false;
   constructor(){
     this.screenWidth = window.innerWidth;
-    this.detectDevice();
-    if(this.epomScriptLoaded){
-      this.loadEpomDesktop();
-      this.loadEpomMobile();
-    }
   }
-
+  ngOnInit(){
+    this.detectDevice();
+    console.log('epomScriptLoaded section',this.epomScriptLoaded);
+  }
   detectDevice() {
     const userAgent = navigator.userAgent;
     this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
@@ -98,18 +96,7 @@ export class SectionHomeComponent {
     this.activeSlideIndex = this.swiperRef?.nativeElement.swiper.activeIndex;
   }
 
-  loadEpomDesktop(){
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
-    script.async = true;
-    document.body.appendChild(script);
-  }
-  loadEpomMobile(){
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
-    script.async = true;
-    document.body.appendChild(script);
-  }
+ 
 
   isAcustico(url:any){
     return url && url.includes('aqustico.com');
