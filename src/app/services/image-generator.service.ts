@@ -136,7 +136,9 @@ export class ImageGeneratorService {
       // Si tenemos una imagen de fondo externa, usamos el método de respaldo directamente
       if (data.backgroundImage && 
           data.backgroundImage.startsWith('http') && 
-          !data.backgroundImage.includes(window.location.hostname)) {
+          (!data.backgroundImage.includes(window.location.hostname) || 
+           // Para el dominio principal (producción), necesitamos verificar si contiene soyzen.com pero no dev-media
+           (window.location.hostname === 'soyzen.com' && data.backgroundImage.includes('dev-media.soyzen.com')))) {
         console.log('Detectada imagen externa, usando método de respaldo directo');
         return this.generateFallbackImage(data);
       }
@@ -882,10 +884,20 @@ export class ImageGeneratorService {
           
           // Si la URL contiene soyzen.com, usamos un proxy especial
           let backgroundUrl = data.backgroundImage;
-          if (backgroundUrl.includes('soyzen.com')) {
+          
+          // Condición especial para cuando estamos en producción (soyzen.com) y las imágenes vienen de dev-media
+          const isMainDomain = window.location.hostname === 'soyzen.com';
+          const isDevMediaImage = backgroundUrl.includes('dev-media.soyzen.com');
+          
+          if (isMainDomain && isDevMediaImage) {
+            // Siempre usamos proxy para imágenes de dev-media.soyzen.com cuando estamos en producción
+            console.log('Detectada imagen de dev-media mientras estamos en producción, usando proxy obligatoriamente');
+            backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
+            console.log('URL con proxy:', backgroundUrl);
+          } else if (backgroundUrl.includes('soyzen.com')) {
             console.log('Detectada imagen de soyzen.com, usando proxy específico');
             
-            // Para imágenes de soyzen.com, usamos un proxy específico con credenciales
+            // Para otras imágenes de soyzen.com, usamos un proxy específico con credenciales
             try {
               // Usar corsproxy.io que es muy confiable para esto
               backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
@@ -1237,15 +1249,41 @@ export class ImageGeneratorService {
       const img = new Image();
       img.crossOrigin = 'anonymous'; // Importante para CORS
       
-      img.onload = () => resolve(img);
-      img.onerror = (error) => reject(error);
+      // Agregar timeouts y reintentos para mejorar la carga en producción
+      let attempts = 0;
+      const maxAttempts = 3;
       
-      // Añadir un parámetro de tiempo para evitar caché
-      const cacheBuster = `?t=${new Date().getTime()}`;
-      img.src = url.includes('?') ? url : url + cacheBuster;
+      const loadImage = () => {
+        attempts++;
+        console.log(`Intento ${attempts} de cargar imagen: ${url}`);
+        
+        img.onload = () => {
+          console.log(`Imagen cargada exitosamente después de ${attempts} intentos:`, url);
+          resolve(img);
+        };
+        
+        img.onerror = (error) => {
+          console.error(`Error en intento ${attempts} al cargar la imagen:`, error);
+          
+          if (attempts < maxAttempts) {
+            console.log(`Reintentando carga de imagen (${attempts+1}/${maxAttempts})...`);
+            setTimeout(loadImage, 500); // Esperar 500ms entre intentos
+          } else {
+            console.error('Alcanzado número máximo de intentos de carga');
+            reject(error);
+          }
+        };
+        
+        // Añadir un parámetro de tiempo para evitar caché
+        const cacheBuster = `?t=${new Date().getTime()}&attempt=${attempts}`;
+        img.src = url.includes('?') ? `${url}&attempt=${attempts}` : url + cacheBuster;
+      };
+      
+      // Iniciar proceso de carga
+      loadImage();
       
       // Establecer un tiempo máximo de espera
-      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 5000);
+      setTimeout(() => reject(new Error('Tiempo de espera agotado al cargar la imagen')), 8000); // Aumentado a 8 segundos
     });
   }
 
@@ -1308,68 +1346,101 @@ export class ImageGeneratorService {
   }
 
   /**
-   * Comparte una imagen usando la Web Share API o descarga como fallback
+   * Comparte una imagen usando la Web Share API
    * @param dataUrl URL de datos de la imagen
-   * @param fileName Nombre del archivo (para la descarga de respaldo)
+   * @param fileName Nombre del archivo
    * @param shareText Texto opcional para compartir junto con la imagen
    */
   async shareImage(dataUrl: string, fileName: string = 'soyzen-image.jpg', shareText: string = 'Imagen creada con SoyZen'): Promise<void> {
     try {
+      console.log('Intentando compartir imagen...');
+      
+      // Verificar si estamos en el dominio principal (producción)
+      const isProductionDomain = window.location.hostname === 'soyzen.com';
+      if (isProductionDomain) {
+        console.log('Detectado dominio de producción, aplicando manejo especial');
+      }
+      
       // Verificar si la Web Share API está disponible
       if (typeof navigator.share === 'function' && typeof (navigator as any).canShare === 'function') {
-        // Convertir dataURL a Blob
-        const blob = await this.dataURLtoBlob(dataUrl);
-        
-        // Crear un objeto File a partir del Blob
-        const file = new File([blob], fileName, { type: 'image/jpeg' });
-        
-        // Crear objeto para compartir
-        const shareData = {
-          files: [file],
-          title: 'SoyZen',
-          text: shareText
-        };
-        
-        // Verificar si podemos compartir este contenido
-        if ((navigator as any).canShare(shareData)) {
-          console.log('Compartiendo imagen usando Web Share API');
+        try {
+          // Convertir dataURL a Blob
+          const blob = await this.dataURLtoBlob(dataUrl);
           
-          // Mostrar mensaje
-          // this.snackBar.open('Preparando para compartir...', '', {
-          //   duration: 1000
-          // });
+          // Crear un objeto File a partir del Blob
+          const file = new File([blob], fileName, { type: 'image/jpeg' });
           
-          // Compartir usando la API
-          await (navigator as any).share(shareData);
+          // Crear objeto para compartir
+          const shareData = {
+            files: [file],
+            title: 'SoyZen',
+            text: shareText
+          };
           
-          // Mostrar mensaje de éxito
-          // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-          //   duration: 2000
-          // });
-          
-          return;
-        } else {
-          console.log('Web Share API no soporta compartir archivos en este dispositivo');
-          throw new Error('Tu dispositivo no permite compartir archivos');
+          // Verificar si podemos compartir este contenido
+          if ((navigator as any).canShare(shareData)) {
+            console.log('Compartiendo imagen usando Web Share API');
+            
+            // Mostrar mensaje
+            // this.snackBar.open('Preparando para compartir...', '', {
+            //   duration: 1000
+            // });
+            
+            // Compartir usando la API
+            await (navigator as any).share(shareData);
+            
+            // Mostrar mensaje de éxito
+            // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+            //   duration: 2000
+            // });
+            
+            return;
+          } else {
+            console.log('Web Share API no soporta compartir archivos en este dispositivo');
+            // this.snackBar.open('Tu dispositivo no permite compartir archivos', 'OK', {
+            //   duration: 3000
+            // });
+          }
+        } catch (webShareError) {
+          // En producción, intentar un método alternativo solo para el share API
+          if (isProductionDomain) {
+            console.log('Intentando método alternativo para compartir en producción');
+            try {
+              // Intento solo con texto y URL (sin archivo)
+              await navigator.share({
+                title: 'SoyZen',
+                text: shareText,
+                url: window.location.href
+              });
+              
+              // this.snackBar.open('Imagen compartida con éxito', 'OK', {
+              //   duration: 3000
+              // });
+              
+              return;
+            } catch (alternativeShareError) {
+              console.error('Error en método alternativo de compartir:', alternativeShareError);
+              // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+              //   duration: 3000
+              // });
+            }
+          } else {
+            // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+            //   duration: 3000
+            // });
+          }
         }
       } else {
-        // Si Web Share API no está disponible, lanzar error
         console.log('Web Share API no disponible en este dispositivo');
-        throw new Error('Tu dispositivo no soporta compartir imágenes');
+        // this.snackBar.open('Tu dispositivo no soporta compartir imágenes', 'OK', {
+        //   duration: 3000
+        // });
       }
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
-      
-      // En caso de error, mostrar mensaje pero NO descargar
       // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-      //   duration: 3000,
-      //   verticalPosition: 'bottom',
-      //   horizontalPosition: 'center',
-      //   panelClass: ['mobile-snackbar', 'bottom-snackbar']
+      //   duration: 3000
       // });
-      
-      // Propagar el error para que el componente pueda manejarlo
-      throw error;
     }
   }
   
