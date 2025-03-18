@@ -1382,24 +1382,24 @@ export class ImageGeneratorService {
             console.log('Compartiendo imagen usando Web Share API');
             
             // Mostrar mensaje
-            this.snackBar.open('Preparando para compartir...', '', {
-              duration: 1000
-            });
+            // this.snackBar.open('Preparando para compartir...', '', {
+            //   duration: 1000
+            // });
             
             // Compartir usando la API
             await (navigator as any).share(shareData);
             
             // Mostrar mensaje de éxito
-            this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-              duration: 2000
-            });
+            // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
+            //   duration: 2000
+            // });
             
             return;
           } else {
             console.log('Web Share API no soporta compartir archivos en este dispositivo');
-            this.snackBar.open('Tu dispositivo no permite compartir archivos', 'OK', {
-              duration: 3000
-            });
+            // this.snackBar.open('Tu dispositivo no permite compartir archivos', 'OK', {
+            //   duration: 3000
+            // });
           }
         } catch (webShareError) {
           // En producción, intentar un método alternativo solo para el share API
@@ -1413,34 +1413,34 @@ export class ImageGeneratorService {
                 url: window.location.href
               });
               
-              this.snackBar.open('Imagen compartida con éxito', 'OK', {
-                duration: 3000
-              });
+              // this.snackBar.open('Imagen compartida con éxito', 'OK', {
+              //   duration: 3000
+              // });
               
               return;
             } catch (alternativeShareError) {
               console.error('Error en método alternativo de compartir:', alternativeShareError);
-              this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-                duration: 3000
-              });
+              // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+              //   duration: 3000
+              // });
             }
           } else {
-            this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-              duration: 3000
-            });
+            // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+            //   duration: 3000
+            // });
           }
         }
       } else {
         console.log('Web Share API no disponible en este dispositivo');
-        this.snackBar.open('Tu dispositivo no soporta compartir imágenes', 'OK', {
-          duration: 3000
-        });
+        // this.snackBar.open('Tu dispositivo no soporta compartir imágenes', 'OK', {
+        //   duration: 3000
+        // });
       }
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
-      this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-        duration: 3000
-      });
+      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
+      //   duration: 3000
+      // });
     }
   }
   
