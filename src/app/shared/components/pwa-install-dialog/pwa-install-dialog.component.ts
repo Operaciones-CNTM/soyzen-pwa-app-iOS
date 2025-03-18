@@ -19,6 +19,7 @@ export class PwaInstallDialogComponent implements OnInit {
   isIOS = false;
   isAndroid = false;
   isMobile = false;
+  private deferredPrompt: any = null;
   private subscription = new Subscription();
   
   constructor(
@@ -43,15 +44,27 @@ export class PwaInstallDialogComponent implements OnInit {
         })
       );
       
+      // Suscribirse al prompt diferido
+      this.subscription.add(
+        this.pwaInstallService.deferredPrompt$.subscribe(prompt => {
+          this.deferredPrompt = prompt;
+        })
+      );
+      
       // Verificar si la PWA ya está instalada
       if (this.pwaInstallService.isPwaInstalled()) {
         return;
       }
 
-      // Mostrar el diálogo después de 35 segundos
+      // Mostrar el diálogo después de 35 segundos o inmediatamente para desarrollo
       setTimeout(() => {
         this.pwaInstallService.showDialog();
       }, 35000);
+
+      // Solo para pruebas - remover en producción
+      // setTimeout(() => {
+      //   this.pwaInstallService.showDialog();
+      // }, 3000);
     }
   }
   
@@ -63,6 +76,7 @@ export class PwaInstallDialogComponent implements OnInit {
   onBeforeInstallPrompt(e: any) {
     // Prevenir que el navegador muestre automáticamente el diálogo de instalación
     e.preventDefault();
+    console.log('Evento beforeinstallprompt capturado', e);
     // Guardar el evento en el servicio
     this.pwaInstallService.setDeferredPrompt(e);
   }
@@ -86,29 +100,43 @@ export class PwaInstallDialogComponent implements OnInit {
   }
 
   async installPwa() {
-    let deferredPrompt: any = null;
+    console.log('Intentando instalar PWA, deferredPrompt:', this.deferredPrompt);
     
-    // Obtener el valor actual del prompt diferido
-    this.pwaInstallService.deferredPrompt$.pipe(take(1)).subscribe(prompt => {
-      deferredPrompt = prompt;
-    });
-    
-    if (!this.isIOS && deferredPrompt) {
-      // Mostrar el diálogo de instalación
-      deferredPrompt.prompt();
-      
-      // Esperar la respuesta del usuario
-      const { outcome } = await deferredPrompt.userChoice;
-      
-      // Si el usuario acepta la instalación
-      if (outcome === 'accepted') {
-        this.pwaInstallService.markAsInstalled();
+    if (!this.isIOS && this.deferredPrompt) {
+      try {
+        // Mostrar el diálogo de instalación
+        this.deferredPrompt.prompt();
+        
+        // Esperar la respuesta del usuario
+        const choiceResult = await this.deferredPrompt.userChoice;
+        console.log('Resultado de userChoice:', choiceResult);
+        
+        // Si el usuario acepta la instalación
+        if (choiceResult.outcome === 'accepted') {
+          console.log('El usuario aceptó la instalación');
+          this.pwaInstallService.markAsInstalled();
+        } else {
+          console.log('El usuario rechazó la instalación');
+        }
+        
+        // Limpiar el prompt guardado
+        this.pwaInstallService.clearDeferredPrompt();
+        this.deferredPrompt = null;
+        
+      } catch (error) {
+        console.error('Error al intentar instalar la PWA:', error);
       }
       
-      // Limpiar el prompt guardado
-      this.pwaInstallService.clearDeferredPrompt();
-      
       // Ocultar nuestro diálogo
+      this.hidePrompt();
+    } else {
+      console.log('No se puede instalar: isIOS =', this.isIOS, 'deferredPrompt =', !!this.deferredPrompt);
+      
+      // Si no hay prompt disponible pero estamos en Android, podemos intentar mostrar alternativas
+      if (this.isAndroid && !this.deferredPrompt) {
+        alert('Por favor, use la opción "Añadir a pantalla de inicio" en el menú de su navegador.');
+      }
+      
       this.hidePrompt();
     }
   }

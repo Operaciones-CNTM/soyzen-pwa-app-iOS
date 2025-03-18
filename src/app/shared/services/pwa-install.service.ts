@@ -1,5 +1,6 @@
-import { Injectable } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { isPlatformBrowser } from '@angular/common';
 
 @Injectable({
   providedIn: 'root'
@@ -16,19 +17,36 @@ export class PwaInstallService {
   
   private isMobileDevice = false;
   
-  constructor() {
-    // Detectar si es un dispositivo móvil
-    this.detectMobileDevice();
-    
-    // Comprobar si el usuario ya ha descartado el diálogo
-    const hasUserDismissed = localStorage.getItem('pwa-install-dismissed');
-    if (hasUserDismissed === 'true') {
-      this.hasUserDismissedSubject.next(true);
-    }
+  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+    if (isPlatformBrowser(this.platformId)) {
+      // Detectar si es un dispositivo móvil
+      this.detectMobileDevice();
+      
+      // Comprobar si el usuario ya ha descartado el diálogo
+      const hasUserDismissed = localStorage.getItem('pwa-install-dismissed');
+      if (hasUserDismissed === 'true') {
+        this.hasUserDismissedSubject.next(true);
+      }
 
-    // Comprobar si la PWA ya está instalada
-    if (this.isPwaInstalled()) {
-      localStorage.setItem('pwa-installed', 'true');
+      // Comprobar si la PWA ya está instalada
+      if (this.isPwaInstalled()) {
+        localStorage.setItem('pwa-installed', 'true');
+      }
+
+      // Escuchar el evento beforeinstallprompt a nivel global
+      window.addEventListener('beforeinstallprompt', (e: any) => {
+        // Prevenir el comportamiento por defecto
+        e.preventDefault();
+        console.log('Evento beforeinstallprompt capturado en el servicio');
+        // Guardar el evento
+        this.setDeferredPrompt(e);
+      });
+
+      // También comprobar si está en modo standalone o si fue instalada anteriormente
+      window.addEventListener('appinstalled', () => {
+        console.log('App instalada');
+        this.markAsInstalled();
+      });
     }
   }
   
@@ -55,6 +73,7 @@ export class PwaInstallService {
   }
   
   setDeferredPrompt(event: any): void {
+    console.log('Guardando evento beforeinstallprompt', event);
     this.deferredPromptSubject.next(event);
   }
   
@@ -83,5 +102,6 @@ export class PwaInstallService {
   
   markAsInstalled(): void {
     localStorage.setItem('pwa-installed', 'true');
+    this.hideDialog();
   }
 } 
