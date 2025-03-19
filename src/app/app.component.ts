@@ -18,12 +18,15 @@ declare global {
       isAvailable: () => boolean;
       isMobile: () => boolean;
       isInstalled: () => boolean;
+      isAndroidDevice: () => boolean;
       createButton?: () => void;
       forceCheck: () => {
         isMobile: boolean;
         isInstalled: boolean;
         promptExists: boolean;
         elementsExist: boolean;
+        isAndroid?: boolean;
+        isChrome?: boolean;
       };
       getStatus: () => {
         promptAvailable: boolean;
@@ -31,6 +34,8 @@ declare global {
         isMobile: boolean;
         isInstalled: boolean;
         installable: boolean;
+        isAndroid?: boolean;
+        isChrome?: boolean;
       };
       debug?: {
         setDebug: (value: boolean) => void;
@@ -114,6 +119,25 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           error: (err) => console.error('Error en try-and-buy:', err),
         });
       });
+    
+    // Evento para el prompt de instalación disponible
+    window.addEventListener('pwa-prompt-available', () => {
+      console.log('[PWA] Evento pwa-prompt-available recibido');
+      this.zone.run(() => {
+        this.showInstallButton = true;
+      });
+    });
+    
+    // Nuevo evento específico para dispositivos Android
+    window.addEventListener('pwa-android-force-button', () => {
+      console.log('[PWA] Evento específico de Android recibido, forzando botón de instalación');
+      this.zone.run(() => {
+        if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
+          this.showInstallButton = true;
+          console.log('[PWA] Botón de instalación forzado para Android');
+        }
+      });
+    });
   }
   
   ngAfterViewInit() {
@@ -124,14 +148,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       // Verificar estado del instalador
       this.forceCheckPwaInstaller();
     }, 2000);
-    
-    // Escuchar eventos de la ventana para la instalación
-    window.addEventListener('pwa-prompt-available', () => {
-      console.log('[PWA] Evento pwa-prompt-available recibido');
-      this.zone.run(() => {
-        this.showInstallButton = true;
-      });
-    });
     
     // Escuchar cuando la app ha sido instalada
     window.addEventListener('pwa-installed-success', () => {
@@ -261,6 +277,15 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     
+    // Especial para Android: mostrar instrucciones de instalación manual
+    if (this.pwaService.isAndroid) {
+      console.log('[PWA] En Android: mostrando instrucciones específicas');
+      // Aquí podrías mostrar un diálogo con instrucciones paso a paso para Android
+      // Como fallback cuando el prompt nativo no está disponible
+      alert('Para instalar la app en Android:\n1. Toca los tres puntos en la esquina superior derecha\n2. Selecciona "Instalar aplicación" o "Añadir a pantalla de inicio"');
+      return;
+    }
+    
     console.log('[PWA] No hay prompt nativo disponible');
   }
   
@@ -369,23 +394,21 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         const status = window.pwaInstaller.forceCheck();
         console.log('[PWA] Estado del instalador nativo:', status);
         
-        // Mostrar botón si el prompt existe o si estamos en móvil
-        // y no está instalada la app
+        // Si hay un prompt disponible, mostrar el botón
         if (status.promptExists) {
           console.log('[PWA] Hay un prompt disponible, mostrando botón');
           this.zone.run(() => {
             this.showInstallButton = true;
           });
-        } else if (status.isMobile && !status.isInstalled) {
-          console.log('[PWA] Dispositivo móvil sin PWA instalada, mostrar botón de todas formas');
-          // En Android, mostrar el botón aunque no haya prompt actualmente
+        } else if ((status as any).isAndroid && !status.isInstalled) {
+          console.log('[PWA] Dispositivo Android sin PWA instalada, mostrar botón de todas formas');
+          // En Android siempre mostramos el botón si la app no está instalada
           this.zone.run(() => {
             this.showInstallButton = true;
-            
-            // Como estamos en un dispositivo Android sin prompt,
-            // mostrar mensaje de disponibilidad para forzar la detección
-            window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
           });
+          
+          // Disparar evento de disponibilidad de prompt para asegurar la visualización
+          window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
         } else {
           console.log('[PWA] No se cumplen condiciones para mostrar botón de instalación');
         }
@@ -395,8 +418,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     } else {
       console.log('[PWA] Instalador nativo no disponible');
       
-      // Si estamos en Android, mostrar el botón de todas formas
-      if (this.platform.ANDROID) {
+      // Caso especial para dispositivos Android: mostrar el botón de todas formas
+      if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
         console.log('[PWA] Dispositivo Android detectado, mostrando botón aunque no haya instalador');
         this.zone.run(() => {
           this.showInstallButton = true;

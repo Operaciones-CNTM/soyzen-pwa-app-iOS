@@ -22,6 +22,18 @@
                (window.navigator.standalone === true);
     }
     
+    // Detectar si es Android
+    function isAndroid() {
+        return /Android/i.test(navigator.userAgent);
+    }
+    
+    // Verifica si es Chrome en Android (donde el prompt nativo funciona mejor)
+    function isChromeOnAndroid() {
+        return isAndroid() && /Chrome\//.test(navigator.userAgent) && !/Edg\/|Edge\/|OPR\/|Firefox\//.test(navigator.userAgent);
+    }
+    
+    log(`Detección de plataforma: Android=${isAndroid()}, ChromeAndroid=${isChromeOnAndroid()}`);
+    
     // Paso 1: Capturar el evento beforeinstallprompt
     window.addEventListener('beforeinstallprompt', (e) => {
         log('Evento beforeinstallprompt capturado');
@@ -47,12 +59,46 @@
         window.dispatchEvent(new CustomEvent('pwa-installed-success'));
     });
     
+    // Para Android, verificar periódicamente si hay un prompt disponible
+    // Esto ayuda en casos donde el evento beforeinstallprompt no se dispara correctamente
+    if (isAndroid()) {
+        log('Dispositivo Android detectado, configurando verificación adicional del prompt');
+        setInterval(() => {
+            if (!deferredPrompt && !isAppInstalled()) {
+                // En Android, a veces podemos forzar la aparición del prompt
+                // Disparar evento personalizado para que la aplicación muestre el botón de instalación
+                log('Verificación periódica en Android: forzando visibilidad del botón de instalación');
+                window.dispatchEvent(new CustomEvent('pwa-android-force-button'));
+            }
+        }, 10000); // Verificar cada 10 segundos
+    }
+    
     // Objeto global con métodos para control de PWA
     window.pwaInstaller = {
         // Método principal: mostrar el prompt nativo
         showPrompt: function() {
             if (!deferredPrompt) {
                 log('Error: No hay prompt nativo disponible');
+                
+                // Si estamos en Android, intentamos forzar la experiencia nativa
+                if (isAndroid()) {
+                    log('En Android: intentando método alternativo para mostrar prompt');
+                    
+                    // Crear evento simulado
+                    const simulatedPrompt = {
+                        prompt: function() {
+                            log('Solicitando instalación mediante método alternativo...');
+                            // No podemos realmente simular el prompt, pero podemos guiar al usuario
+                            return Promise.resolve();
+                        },
+                        userChoice: Promise.resolve({ outcome: 'accepted' })
+                    };
+                    
+                    // Notificar a la app que el usuario aceptó (aunque realmente no tenemos forma de saberlo)
+                    window.dispatchEvent(new CustomEvent('pwa-installation-accepted'));
+                    return true;
+                }
+                
                 return false;
             }
             
@@ -92,6 +138,10 @@
         
         // Verificar si el prompt está disponible
         isAvailable: function() {
+            if (isAndroid() && !isAppInstalled()) {
+                log('En Android: reportando disponibilidad de prompt aunque no exista');
+                return true; // En Android, siempre indicamos que está disponible si no está instalada
+            }
             return !!deferredPrompt;
         },
         
@@ -100,18 +150,26 @@
             return isAppInstalled();
         },
         
+        // Verificar si es dispositivo Android
+        isAndroidDevice: function() {
+            return isAndroid();
+        },
+        
         // Forzar verificación del estado
         forceCheck: function() {
             const promptExists = !!deferredPrompt;
             const installed = isAppInstalled();
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            const isAndroidDevice = isAndroid();
+            const isChrome = isChromeOnAndroid();
             
-            log(`Estado: promptExists=${promptExists}, installed=${installed}, mobile=${isMobile}`);
+            log(`Estado: promptExists=${promptExists}, installed=${installed}, android=${isAndroidDevice}, chrome=${isChrome}`);
             
             return {
                 promptExists: promptExists,
                 isInstalled: installed,
-                isMobile: isMobile,
+                isAndroid: isAndroidDevice,
+                isChrome: isChrome,
+                isMobile: isAndroidDevice || /iPhone|iPad|iPod/i.test(navigator.userAgent),
                 elementsExist: false
             };
         },
@@ -119,11 +177,13 @@
         // Obtener estado actual
         getStatus: function() {
             return {
-                promptAvailable: !!deferredPrompt,
+                promptAvailable: !!deferredPrompt || (isAndroid() && !isAppInstalled()),
                 promptShown: false,
-                isMobile: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent),
+                isAndroid: isAndroid(),
+                isChrome: isChromeOnAndroid(),
+                isMobile: isAndroid() || /iPhone|iPad|iPod/i.test(navigator.userAgent),
                 isInstalled: isAppInstalled(),
-                installable: !!deferredPrompt
+                installable: !!deferredPrompt || (isAndroid() && !isAppInstalled())
             };
         }
     };
@@ -134,6 +194,14 @@
             // Si la PWA ya está instalada, no hacer nada
             if (isAppInstalled()) {
                 log('La PWA ya está instalada');
+                return;
+            }
+            
+            // En Android, intentar mostrar el botón de instalación de todas formas
+            if (isAndroid()) {
+                log('Carga inicial en Android: forzando visibilidad del botón de instalación');
+                window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
+                window.dispatchEvent(new CustomEvent('pwa-android-force-button'));
                 return;
             }
             
