@@ -44,7 +44,7 @@ export class PwaInstallService {
 
       // También comprobar si está en modo standalone o si fue instalada anteriormente
       window.addEventListener('appinstalled', () => {
-        console.log('App instalada');
+        console.log('App agregada a la pantalla de inicio');
         this.markAsInstalled();
       });
     }
@@ -73,7 +73,7 @@ export class PwaInstallService {
   }
   
   setDeferredPrompt(event: any): void {
-    console.log('Guardando evento beforeinstallprompt', event);
+    console.log('Guardando evento para agregar app a pantalla de inicio', event);
     this.deferredPromptSubject.next(event);
   }
   

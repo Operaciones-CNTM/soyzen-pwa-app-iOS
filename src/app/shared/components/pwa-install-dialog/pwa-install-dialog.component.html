@@ -5,7 +5,7 @@
         <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
       </div>
       <div class="app-info">
-        <h2>Instalar aplicación</h2>
+        <h2>Agregar a pantalla de inicio</h2>
         <p>soyzen.com</p>
       </div>
       <button class="close-button" (click)="hidePrompt()">
@@ -16,7 +16,7 @@
     <div class="dialog-content">
       <!-- Instrucciones para iOS -->
       <div *ngIf="isIOS" class="installation-instructions ios-instructions">
-        <div class="instruction-title">Para agregar SoyZen en iOS, haga clic en:</div>
+        <div class="instruction-title">Para agregar SoyZen a su pantalla de inicio, haga clic en:</div>
         <div class="instruction-steps">
           <div class="step">
             <div class="step-icon">
@@ -40,19 +40,19 @@
       
       <!-- Instrucciones para Android -->
       <div *ngIf="isAndroid" class="installation-instructions android-instructions">
-        <div class="instruction-title">¿Desea instalar SoyZen en su dispositivo?</div>
+        <div class="instruction-title">¿Desea agregar SoyZen a su pantalla de inicio?</div>
         <div class="button-group">
           <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
-          <button class="button-action" (click)="installPwa()">Instalar</button>
+          <button class="button-action" (click)="installPwa()">Agregar</button>
         </div>
       </div>
       
       <!-- Instrucciones para otros dispositivos -->
       <div *ngIf="!isIOS && !isAndroid" class="installation-instructions other-instructions">
-        <div class="instruction-title">¿Desea instalar SoyZen en su dispositivo?</div>
+        <div class="instruction-title">¿Desea agregar SoyZen a su pantalla de inicio?</div>
         <div class="button-group">
           <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
-          <button class="button-action" (click)="installPwa()">Instalar</button>
+          <button class="button-action" (click)="installPwa()">Agregar</button>
         </div>
       </div>
     </div>
