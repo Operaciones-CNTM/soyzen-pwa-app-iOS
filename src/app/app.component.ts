@@ -1,11 +1,18 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, NgZone } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from '@angular/platform-browser';
 import { UserServiceService } from '@shared/services/userService.service';
 import { environment } from '../environments/environment';
-import { BehaviorSubject, filter } from 'rxjs';
+import { BehaviorSubject, filter, interval } from 'rxjs';
 import { CommonModule } from '@angular/common';
+
+// Definiendo el tipo para la ventana con las propiedades PWA
+declare global {
+  interface Window {
+    deferredPrompt: any;
+  }
+}
 
 @Component({
   selector: 'app-root',
@@ -26,7 +33,12 @@ export class AppComponent {
   deferredPrompt: any;
   showInstallButton = false;
   
-  constructor(private matIconRegistry: MatIconRegistry,private sanitizer: DomSanitizer,private router: Router) {
+  constructor(
+    private matIconRegistry: MatIconRegistry,
+    private sanitizer: DomSanitizer,
+    private router: Router,
+    private zone: NgZone
+  ) {
     // Registrar todos los íconos SVG
     this.registerIcons();
     
@@ -36,48 +48,157 @@ export class AppComponent {
       localStorage.setItem('role', 'guest');
     }
     
-    // Capturar el evento de instalación de PWA
-    window.addEventListener('beforeinstallprompt', (event) => {
-      console.log('[PWA] Evento beforeinstallprompt capturado');
+    // Iniciar la captura del evento de instalación de PWA
+    this.setupPwaInstall();
+    
+    // Crear utilidades de depuración
+    this.setupDebugTools();
+    
+    // Verificar periódicamente el estado
+    this.startPeriodicCheck();
+  }
+  
+  // Configuración de la instalación PWA
+  private setupPwaInstall() {
+    console.log('[PWA] Configurando captura de eventos de instalación PWA');
+    
+    // Capturar el evento de instalación de PWA directamente
+    window.addEventListener('beforeinstallprompt', (event: any) => {
+      console.log('[PWA] Evento beforeinstallprompt capturado directamente en componente', event);
+      
       // Prevenir que Chrome muestre su propio prompt
       event.preventDefault();
+      
       // Guardar el evento para usarlo después
       this.deferredPrompt = event;
-      // Mostrar nuestro botón de instalación
-      this.showInstallButton = true;
+      window.deferredPrompt = event; // Guardamos también en window para acceso global
+      
+      // Asegurarse de que la UI se actualice dentro de la zona de Angular
+      this.zone.run(() => {
+        this.showInstallButton = true;
+        console.log('[PWA] Botón de instalación activado');
+      });
     });
+    
+    // También escuchar el evento personalizado que se dispara desde index.html
+    window.addEventListener('pwa-can-install', ((e: Event) => {
+      const customEvent = e as CustomEvent;
+      console.log('[PWA] Evento pwa-can-install recibido desde index.html', customEvent.detail);
+      
+      // Guardar el prompt si no lo tenemos ya
+      if (!this.deferredPrompt) {
+        this.deferredPrompt = customEvent.detail;
+      }
+      
+      // Actualizar UI
+      this.zone.run(() => {
+        this.showInstallButton = true;
+        console.log('[PWA] Botón de instalación activado por evento personalizado');
+      });
+    }) as EventListener);
     
     // Comprobar si la app ya está instalada
     window.addEventListener('appinstalled', () => {
-      console.log('[PWA] Aplicación instalada');
+      console.log('[PWA] Aplicación instalada correctamente');
       // Ocultar el botón y limpiar el prompt
-      this.showInstallButton = false;
-      this.deferredPrompt = null;
+      this.zone.run(() => {
+        this.showInstallButton = false;
+        this.deferredPrompt = null;
+        window.deferredPrompt = null;
+      });
+    });
+  }
+  
+  // Crea herramientas de depuración en la consola
+  private setupDebugTools() {
+    // Exponer funciones para depuración desde la consola
+    (window as any).pwaDebug = {
+      checkStatus: () => {
+        const status = {
+          promptDisponible: !!this.deferredPrompt || !!window.deferredPrompt,
+          botonVisible: this.showInstallButton,
+          detallesPrompt: this.deferredPrompt
+        };
+        console.log('[PWA] Estado actual:', status);
+        return status;
+      },
+      forceShow: () => {
+        this.zone.run(() => {
+          this.showInstallButton = true;
+          console.log('[PWA] Forzando mostrar botón de instalación');
+        });
+      },
+      installManually: () => {
+        this.installPwa();
+      }
+    };
+    
+    console.log('[PWA] Herramientas de depuración configuradas. Usa window.pwaDebug en la consola');
+  }
+  
+  // Verificación periódica para depuración
+  private startPeriodicCheck() {
+    // Verificar cada 10 segundos si tenemos el prompt disponible
+    interval(10000).subscribe(() => {
+      const componenteEncontrado = !!document.querySelector('.pwa-install-container');
+      const dialogoEncontrado = !!this.deferredPrompt || !!window.deferredPrompt;
+      const dialogoVisible = this.showInstallButton;
+      
+      console.log('[PWA] Verificación periódica:', {
+        componenteEncontrado,
+        dialogoEncontrado,
+        dialogoVisible
+      });
+      
+      // Si tenemos el prompt pero no estamos mostrando el botón, mostrarlo
+      if (dialogoEncontrado && !dialogoVisible) {
+        this.zone.run(() => {
+          this.showInstallButton = true;
+          console.log('[PWA] Corrigiendo estado del botón a visible');
+        });
+      }
     });
   }
   
   // Método para instalar la PWA directamente con el prompt nativo
   installPwa() {
-    if (!this.deferredPrompt) {
-      console.log('[PWA] No hay prompt disponible');
+    // Intentar usar el prompt guardado en la clase o en window
+    const prompt = this.deferredPrompt || window.deferredPrompt;
+    
+    if (!prompt) {
+      console.log('[PWA] No hay prompt disponible para instalar');
+      // Mostrar mensaje al usuario
+      alert('No se puede instalar la aplicación en este momento. Por favor, intenta más tarde o usa la opción "Instalar" del navegador.');
       return;
     }
     
-    console.log('[PWA] Mostrando prompt nativo');
-    // Mostrar el prompt nativo
-    this.deferredPrompt.prompt();
+    console.log('[PWA] Mostrando prompt nativo', prompt);
     
-    // Esperar la respuesta del usuario
-    this.deferredPrompt.userChoice.then((choiceResult: any) => {
-      if (choiceResult.outcome === 'accepted') {
-        console.log('[PWA] Usuario aceptó la instalación');
-      } else {
-        console.log('[PWA] Usuario rechazó la instalación');
-      }
-      // Limpiar el prompt - solo se puede usar una vez
-      this.deferredPrompt = null;
-      this.showInstallButton = false;
-    });
+    // Mostrar el prompt nativo
+    try {
+      prompt.prompt();
+      
+      // Esperar la respuesta del usuario
+      prompt.userChoice.then((choiceResult: any) => {
+        if (choiceResult.outcome === 'accepted') {
+          console.log('[PWA] Usuario aceptó la instalación');
+        } else {
+          console.log('[PWA] Usuario rechazó la instalación');
+        }
+        
+        // Limpiar el prompt - solo se puede usar una vez
+        this.deferredPrompt = null;
+        window.deferredPrompt = null;
+        
+        // Actualizar la UI
+        this.zone.run(() => {
+          this.showInstallButton = false;
+        });
+      });
+    } catch (error) {
+      console.error('[PWA] Error al mostrar el prompt:', error);
+      alert('Hubo un error al instalar la aplicación. Por favor, intenta usando la opción del navegador.');
+    }
   }
   
   private registerIcons() {
@@ -141,6 +262,7 @@ export class AppComponent {
   onChanges(){
 
   }
+  
   ngOnInit() {
     // Escuchar cada vez que se navega a una nueva ruta
    this.router.events
@@ -159,7 +281,17 @@ export class AppComponent {
 
   ngAfterViewInit(){
     this.registerServiceWorker();
-    // this.requestNotificationPermission();
+    
+    // Verificar si tenemos un prompt guardado en la ventana
+    setTimeout(() => {
+      if (window.deferredPrompt && !this.showInstallButton) {
+        console.log('[PWA] Se encontró un prompt guardado en window');
+        this.deferredPrompt = window.deferredPrompt;
+        this.zone.run(() => {
+          this.showInstallButton = true;
+        });
+      }
+    }, 3000);
   }
 
   registerServiceWorker() {

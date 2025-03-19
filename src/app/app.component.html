@@ -9,10 +9,18 @@
   </div>
 } -->
 
-<!-- Botón de instalación PWA que aparece solo cuando es instalable -->
+<!-- Botón de instalación PWA fijo en la parte inferior -->
 <div *ngIf="showInstallButton" class="pwa-install-container">
-  <button (click)="installPwa()" class="pwa-install-button">
-    <img src="assets/icons/icon-192x192.png" alt="Instalar Soy Zen" class="pwa-icon">
-    <span>Instalar App</span>
-  </button>
+  <div class="pwa-install-banner">
+    <div class="banner-content">
+      <img src="assets/icons/icon-192x192.png" alt="Instalar Soy Zen" class="pwa-icon">
+      <div class="banner-text">
+        <strong>Instala Soy Zen</strong>
+        <span>Añade la app a tu pantalla de inicio</span>
+      </div>
+    </div>
+    <button (click)="installPwa()" class="pwa-install-button">
+      <span>Instalar</span>
+    </button>
+  </div>
 </div>

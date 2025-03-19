@@ -77,98 +77,52 @@
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <!-- Script directo para PWA Install (antes que cualquier otro script) -->
+  <!-- Script para capturar el evento de instalación PWA -->
   <script>
     // Variable global para guardar el evento beforeinstallprompt
     window.deferredPrompt = null;
     
-    // Registro del evento de instalación de PWA
+    // Escuchamos el evento a nivel global
     window.addEventListener('beforeinstallprompt', function(e) {
-      console.log('[PWA-DIRECT] Evento beforeinstallprompt capturado:', e);
+      console.log('[PWA-GLOBAL] Evento beforeinstallprompt capturado');
       
-      // Prevenir el comportamiento por defecto
+      // Prevenir comportamiento predeterminado si es necesario
       e.preventDefault();
       
       // Guardar el evento para usarlo más tarde
       window.deferredPrompt = e;
       
-      // Verificar que el evento tenga los métodos necesarios
-      if (e && typeof e.prompt === 'function' && e.userChoice && typeof e.userChoice.then === 'function') {
-        console.log('[PWA-DIRECT] El evento es válido y se ha guardado para uso posterior');
-        
-        // Notificar al servicio de PWA que hay un prompt disponible
-        window.dispatchEvent(new CustomEvent('pwa-prompt-available', { detail: e }));
-      } else {
-        console.warn('[PWA-DIRECT] El evento no tiene los métodos esperados');
-      }
+      // Disparar un evento personalizado para que el componente Angular pueda detectarlo
+      window.dispatchEvent(new CustomEvent('pwa-can-install', { detail: e }));
+      
+      console.log('[PWA-GLOBAL] Evento guardado globalmente, ahora disponible como window.deferredPrompt');
     });
     
-    // Función para instalar PWA directamente - ESTA ES LA FUNCIÓN IMPORTANTE
-    window.installPwa = function() {
-      if (!window.deferredPrompt) {
-        console.error('[PWA-DIRECT] No hay prompt disponible para instalar');
-        // Si estamos en iOS, mostrar instrucciones
-        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
-          alert('Para instalar esta aplicación en iOS: toca el ícono de compartir y selecciona "Añadir a pantalla de inicio".');
-        } else {
-          alert('No se puede instalar automáticamente. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
-        }
-        return;
-      }
-      
-      console.log('[PWA-DIRECT] Mostrando prompt nativo del sistema');
-      
-      try {
-        // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
-        window.deferredPrompt.prompt();
-        
-        // Esperar por la elección del usuario
-        window.deferredPrompt.userChoice
-          .then(function(choiceResult) {
-            console.log('[PWA-DIRECT] Resultado de userChoice:', choiceResult.outcome);
-            
-            if (choiceResult.outcome === 'accepted') {
-              console.log('[PWA-DIRECT] App instalada correctamente');
-              localStorage.setItem('pwa-installed', 'true');
-            } else {
-              console.log('[PWA-DIRECT] Instalación rechazada');
-            }
-            
-            // Limpiar el prompt para que no se pueda usar múltiples veces
-            window.deferredPrompt = null;
-          })
-          .catch(function(error) {
-            console.error('[PWA-DIRECT] Error al manejar la elección del usuario:', error);
-          });
-      } catch (error) {
-        console.error('[PWA-DIRECT] Error general al mostrar el prompt:', error);
-      }
-    };
-    
-    // Utilidades para depuración
-    window.pwaDebug = {
-      forceShow: function() {
-        var pwaComponent = document.querySelector('app-pwa-install-dialog');
-        if (pwaComponent) {
-          pwaComponent.dispatchEvent(new CustomEvent('show-dialog'));
-        } else {
-          console.error('[PWA-DIRECT] Componente no encontrado');
-        }
-      },
-      checkStatus: function() {
+    // Crear herramientas de depuración básicas
+    window.pwaTools = {
+      checkPrompt: function() {
         return {
           hasPrompt: !!window.deferredPrompt,
-          componentExists: !!document.querySelector('app-pwa-install-dialog'),
-          dialogVisible: !!document.querySelector('.pwa-install-dialog')
+          promptDetails: window.deferredPrompt
         };
       },
-      installManually: function() {
-        window.installPwa();
+      installPwa: function() {
+        if (!window.deferredPrompt) {
+          console.log('[PWA-GLOBAL] No hay prompt disponible');
+          return false;
+        }
+        
+        try {
+          window.deferredPrompt.prompt();
+          return true;
+        } catch (err) {
+          console.error('[PWA-GLOBAL] Error al mostrar prompt:', err);
+          return false;
+        }
       }
     };
     
-    // Confirmar que el script se ha cargado correctamente
-    console.log('[PWA-DIRECT] Script de instalación PWA inicializado correctamente');
+    console.log('[PWA-GLOBAL] Script de PWA inicializado. Utiliza window.pwaTools para depurar.');
   </script>
   
   <!-- Script de ayuda para pruebas de PWA -->
