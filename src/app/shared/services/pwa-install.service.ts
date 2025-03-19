@@ -1,4 +1,4 @@
-import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
+import { Injectable, Inject, PLATFORM_ID, NgZone } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 
@@ -16,8 +16,12 @@ export class PwaInstallService {
   public hasUserDismissed$ = this.hasUserDismissedSubject.asObservable();
   
   private isMobileDevice = false;
+  private installedPWA = false;
   
-  constructor(@Inject(PLATFORM_ID) private platformId: Object) {
+  constructor(
+    @Inject(PLATFORM_ID) private platformId: Object,
+    private ngZone: NgZone
+  ) {
     if (isPlatformBrowser(this.platformId)) {
       // Detectar si es un dispositivo móvil
       this.detectMobileDevice();
@@ -29,25 +33,35 @@ export class PwaInstallService {
       }
 
       // Comprobar si la PWA ya está instalada
-      if (this.isPwaInstalled()) {
+      this.installedPWA = this.isPwaInstalled();
+      if (this.installedPWA) {
         localStorage.setItem('pwa-installed', 'true');
       }
 
       // Escuchar el evento beforeinstallprompt a nivel global
-      window.addEventListener('beforeinstallprompt', (e: any) => {
-        // Prevenir el comportamiento por defecto
-        e.preventDefault();
-        console.log('Evento beforeinstallprompt capturado en el servicio');
-        // Guardar el evento
-        this.setDeferredPrompt(e);
-      });
+      this.setupBeforeInstallPromptListener();
 
       // También comprobar si está en modo standalone o si fue instalada anteriormente
-      window.addEventListener('appinstalled', () => {
-        console.log('App agregada a la pantalla de inicio');
-        this.markAsInstalled();
+      window.addEventListener('appinstalled', (e) => {
+        console.log('App agregada a la pantalla de inicio', e);
+        this.ngZone.run(() => {
+          this.markAsInstalled();
+        });
       });
     }
+  }
+  
+  setupBeforeInstallPromptListener() {
+    window.addEventListener('beforeinstallprompt', (e: any) => {
+      // Prevenir el comportamiento por defecto
+      e.preventDefault();
+      console.log('[Service] Evento beforeinstallprompt capturado', e);
+      
+      // Guardar el evento
+      this.ngZone.run(() => {
+        this.setDeferredPrompt(e);
+      });
+    });
   }
   
   detectMobileDevice(): void {
@@ -73,8 +87,12 @@ export class PwaInstallService {
   }
   
   setDeferredPrompt(event: any): void {
-    console.log('Guardando evento para agregar app a pantalla de inicio', event);
+    console.log('[Service] Guardando evento para agregar app a pantalla de inicio', event);
     this.deferredPromptSubject.next(event);
+  }
+  
+  getDeferredPrompt(): any {
+    return this.deferredPromptSubject.getValue();
   }
   
   clearDeferredPrompt(): void {
@@ -83,7 +101,10 @@ export class PwaInstallService {
   
   showDialog(): void {
     if (!this.isPwaInstalled() && !this.hasUserDismissedSubject.value) {
+      console.log('[Service] Mostrando diálogo de instalación');
       this.dialogShownSubject.next(true);
+    } else {
+      console.log('[Service] No se muestra el diálogo porque ya está instalada o fue descartado');
     }
   }
   
@@ -101,7 +122,9 @@ export class PwaInstallService {
   }
   
   markAsInstalled(): void {
+    console.log('[Service] Marcando PWA como instalada');
     localStorage.setItem('pwa-installed', 'true');
+    this.installedPWA = true;
     this.hideDialog();
   }
 } 
