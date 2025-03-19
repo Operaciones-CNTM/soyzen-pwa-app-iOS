@@ -1,27 +1,28 @@
 .pwa-install-dialog {
   position: fixed;
-  bottom: 16px;
-  left: 16px;
-  right: 16px;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
   background-color: #fff;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-  border-radius: 8px;
-  z-index: 9999;
-  max-width: 500px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  z-index: 99999;
+  width: 90%;
+  max-width: 480px;
   margin: 0 auto;
   overflow: hidden;
   font-family: 'Roboto', sans-serif;
   
   /* Estilos adicionales para asegurar visibilidad */
-  display: block;
+  display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
-  animation: fadeIn 0.3s ease-out;
+  animation: scaleIn 0.3s ease-out;
+  border: 2px solid #7b1fa2; /* Borde morado para mayor visibilidad */
   
-  /* Posición para dispositivos móviles - centrado vertical */
+  /* Posición para dispositivos móviles */
   @media (max-width: 768px) {
-    top: 50%;
-    transform: translateY(-50%);
+    width: 92%;
     max-height: 90vh;
     overflow-y: auto;
   }
@@ -31,7 +32,7 @@
   }
   
   &.android {
-    border-radius: 8px;
+    border-radius: 12px;
   }
 }
 
@@ -42,12 +43,13 @@
   align-items: center;
   padding: 16px;
   border-bottom: 1px solid #eee;
+  background-color: #7b1fa2; /* Fondo morado para el encabezado */
   
   h2 {
     margin: 0;
     font-size: 18px;
     font-weight: 500;
-    color: #333;
+    color: white; /* Texto blanco para mejorar contraste */
     text-align: center;
     flex: 1;
   }
@@ -63,38 +65,40 @@
     
     mat-icon {
       font-size: 22px;
-      color: #666;
+      color: white; /* Blanco para mejorar visibilidad */
     }
   }
 }
 
 /* Contenido para Android */
 .android-content {
-  padding: 16px;
+  padding: 20px;
   
   .content-row {
     display: flex;
     align-items: center;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
   
   .app-icon {
-    width: 48px;
-    height: 48px;
-    margin-right: 12px;
+    width: 56px;
+    height: 56px;
+    margin-right: 16px;
     
     img {
       width: 100%;
       height: 100%;
-      border-radius: 8px;
+      border-radius: 12px;
+      border: 1px solid #e0e0e0;
     }
   }
   
   .app-info {
     h3 {
       margin: 0 0 4px;
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 500;
+      color: #333;
     }
     
     p {
@@ -109,7 +113,7 @@
     
     p {
       margin: 0;
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.5;
       color: #333;
     }
@@ -118,19 +122,19 @@
   .button-container {
     display: flex;
     justify-content: flex-end;
-    gap: 12px;
+    gap: 16px;
     
     button {
-      padding: 8px 16px;
-      font-size: 14px;
+      padding: 10px 20px;
+      font-size: 15px;
       font-weight: 500;
       border: none;
-      border-radius: 4px;
+      border-radius: 6px;
       cursor: pointer;
     }
     
     .cancel-button {
-      background-color: transparent;
+      background-color: #f5f5f5;
       color: #666;
     }
     
@@ -143,27 +147,28 @@
 
 /* Contenido para iOS */
 .ios-content {
-  padding: 16px;
+  padding: 20px;
   
   .ios-message {
     text-align: center;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
     
     .app-icon {
-      width: 60px;
-      height: 60px;
-      margin: 0 auto 16px;
+      width: 70px;
+      height: 70px;
+      margin: 0 auto 20px;
       
       img {
         width: 100%;
         height: 100%;
-        border-radius: 12px;
+        border-radius: 15px;
+        border: 1px solid #e0e0e0;
       }
     }
     
     h3 {
-      margin: 0 0 16px;
-      font-size: 18px;
+      margin: 0 0 20px;
+      font-size: 20px;
       font-weight: 500;
       color: #333;
     }
@@ -172,19 +177,20 @@
   .instruction-steps {
     text-align: left;
     margin: 0 auto;
-    max-width: 280px;
+    max-width: 300px;
     
     p {
-      margin: 0 0 12px;
-      font-size: 14px;
+      margin: 0 0 16px;
+      font-size: 15px;
       line-height: 1.5;
       color: #333;
       display: flex;
       align-items: center;
       
       .ios-share-icon {
-        font-size: 18px;
-        margin: 0 4px;
+        font-size: 20px;
+        margin: 0 6px;
+        color: #007aff; /* Color iOS */
       }
     }
   }
@@ -192,15 +198,16 @@
   .button-container {
     display: flex;
     justify-content: center;
+    margin-top: 10px;
     
     .ios-got-it {
-      padding: 10px 24px;
+      padding: 12px 30px;
       font-size: 16px;
       font-weight: 500;
       background-color: #7b1fa2; /* Morado de Soy Zen */
       color: white;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       cursor: pointer;
     }
   }
@@ -215,22 +222,13 @@
   }
 }
 
-@keyframes slideUp {
-  from {
-    transform: translateY(100px);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
 @keyframes scaleIn {
   from {
-    transform: scale(0.9);
+    transform: translate(-50%, -50%) scale(0.8);
     opacity: 0;
   }
   to {
-    transform: scale(1);
+    transform: translate(-50%, -50%) scale(1);
     opacity: 1;
   }
 }
@@ -242,54 +240,30 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.5);
-  z-index: 9990;
+  background-color: rgba(0, 0, 0, 0.7);
+  z-index: 99990;
 }
 
-// Estilos específicos para dispositivos móviles
+// Mensaje de depuración
+div[style*="position: fixed; bottom: 80px;"] {
+  z-index: 999999 !important;
+  background-color: rgba(0, 0, 0, 0.8) !important;
+  color: #fff !important;
+  padding: 12px !important;
+  border-radius: 8px !important;
+  font-size: 14px !important;
+  font-weight: bold !important;
+}
+
+// Fix para potenciales problemas de visibilidad en móviles
 @media (max-width: 768px) {
   .pwa-install-dialog {
-    // Quitar el backdrop en móviles
-    background-color: transparent;
-    // Centrar el diálogo en la pantalla
-    align-items: center;
-    justify-content: center;
-    // Ocupar toda la pantalla
-    top: 0;
-    bottom: 0;
-    height: 100%;
-    padding: 0;
-    
-    .dialog-container:not(.android-native-dialog) {
-      max-width: 92%;
-      // Cambiar la animación de entrada
-      animation: scaleIn 0.3s ease-out;
-      // Asegurar buen contraste con el fondo
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-    }
-    
-    // Mantener estilo nativo para el diálogo de Android
-    .android-native-dialog {
-      max-width: 320px;
-    }
-  }
-}
-
-// Responsive para pantallas muy pequeñas
-@media (max-width: 480px) {
-  .pwa-install-dialog {
-    .dialog-container:not(.android-native-dialog) {
-      max-width: 92%;
-      
-      .button-action, .button-secondary {
-        padding: 12px 16px;
-        font-size: 14px;
-      }
-    }
-    
-    // Ajustes para el diálogo nativo de Android en pantallas pequeñas
-    .android-native-dialog {
-      max-width: 300px;
-    }
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    bottom: auto;
+    right: auto;
+    width: 92%;
+    max-width: none;
   }
 } 

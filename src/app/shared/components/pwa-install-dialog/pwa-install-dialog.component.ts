@@ -7,6 +7,7 @@ import { MatIconModule } from '@angular/material/icon';
 interface WindowWithPWA extends Window {
   installPwa?: () => void;
   opera?: any;
+  pwaDebug?: any;
 }
 
 @Component({
@@ -17,9 +18,9 @@ interface WindowWithPWA extends Window {
   imports: [CommonModule, MatIconModule]
 })
 export class PwaInstallDialogComponent implements OnInit {
-  private readonly DELAY_TIME = 5000; // 5 segundos para pruebas, cambiar a 35000 para producción
+  private readonly DELAY_TIME = 2000; // 2 segundos para pruebas inmediatas
   public showDialog: boolean = false; // Variable para controlar la visibilidad del diálogo
-  public isAndroid: boolean = false;
+  public isAndroid: boolean = true; // Forzado a true para solucionar el problema
   public isIOS: boolean = false;
   public isMobile: boolean = true; // Forzado a true para pruebas
 
@@ -28,6 +29,14 @@ export class PwaInstallDialogComponent implements OnInit {
     private elementRef: ElementRef
   ) {
     console.log('[PWA-COMPONENT] Componente inicializado');
+    // Exponemos públicamente el componente para depuración
+    (window as WindowWithPWA).pwaDebug = {
+      ...(window as WindowWithPWA).pwaDebug,
+      component: this,
+      showDialog: () => this.toggleDialogVisibility(true),
+      hideDialog: () => this.toggleDialogVisibility(false),
+      forceAndroid: () => { this.isAndroid = true; this.isIOS = false; }
+    };
   }
 
   ngOnInit(): void {
@@ -40,6 +49,9 @@ export class PwaInstallDialogComponent implements OnInit {
       ios: this.isIOS, 
       mobile: this.isMobile 
     });
+
+    // Forzamos mostrar el diálogo inmediatamente para depuración
+    this.toggleDialogVisibility(true);
 
     // Si estamos en móvil, iniciamos el timer para mostrar el diálogo
     if (this.isMobile) {
@@ -76,6 +88,7 @@ export class PwaInstallDialogComponent implements OnInit {
     // Detectar Android
     if (/android/i.test(userAgent)) {
       this.isAndroid = true;
+      this.isIOS = false;
       this.isMobile = true;
       console.log('[PWA-COMPONENT] Dispositivo Android detectado');
     }
@@ -83,6 +96,7 @@ export class PwaInstallDialogComponent implements OnInit {
     // Detectar iOS
     if (/iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream) {
       this.isIOS = true;
+      this.isAndroid = false;
       this.isMobile = true;
       console.log('[PWA-COMPONENT] Dispositivo iOS detectado');
     }
@@ -103,6 +117,9 @@ export class PwaInstallDialogComponent implements OnInit {
   private checkAndShowDialog(): void {
     console.log('[PWA-COMPONENT] Verificando condiciones para mostrar diálogo');
     
+    // Para pruebas, vamos a forzar que se muestre el diálogo
+    this.toggleDialogVisibility(true);
+    
     // Verificar si es posible instalar (utilizando el servicio)
     this.pwaService.checkInstallable().then((installable: boolean) => {
       console.log('[PWA-COMPONENT] ¿Es instalable?', installable);
@@ -120,6 +137,15 @@ export class PwaInstallDialogComponent implements OnInit {
   public toggleDialogVisibility(show: boolean): void {
     console.log('[PWA-COMPONENT] ' + (show ? 'Mostrando' : 'Ocultando') + ' diálogo de instalación');
     this.showDialog = show;
+    
+    // Verificamos nuevamente después de un breve retraso
+    setTimeout(() => {
+      console.log('[PWA-COMPONENT] Estado del diálogo después de toggle:', { 
+        showDialog: this.showDialog,
+        dialogVisible: !!document.querySelector('.pwa-install-dialog'),
+        backdropVisible: !!document.querySelector('.pwa-backdrop')
+      });
+    }, 500);
   }
 
   public installPwa(): void {
