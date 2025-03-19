@@ -48,6 +48,13 @@ export class PwaInstallDialogComponent implements OnInit {
       this.subscription.add(
         this.pwaInstallService.deferredPrompt$.subscribe(prompt => {
           this.deferredPrompt = prompt;
+          
+          // Para pruebas: mostrar el diálogo inmediatamente si tenemos el prompt
+          // if (prompt && this.isAndroid) {
+          //   setTimeout(() => {
+          //     this.pwaInstallService.showDialog();
+          //   }, 1000);
+          // }
         })
       );
       
@@ -56,15 +63,10 @@ export class PwaInstallDialogComponent implements OnInit {
         return;
       }
 
-      // Mostrar el diálogo después de 35 segundos o inmediatamente para desarrollo
+      // Mostrar el diálogo después de 35 segundos
       setTimeout(() => {
         this.pwaInstallService.showDialog();
       }, 35000);
-
-      // Solo para pruebas - remover en producción
-      // setTimeout(() => {
-      //   this.pwaInstallService.showDialog();
-      // }, 3000);
     }
   }
   
@@ -100,11 +102,11 @@ export class PwaInstallDialogComponent implements OnInit {
   }
 
   async installPwa() {
-    console.log('Intentando agregar SoyZen a la pantalla de inicio, deferredPrompt:', this.deferredPrompt);
+    console.log('Intentando instalar PWA en Android, deferredPrompt:', this.deferredPrompt);
     
-    if (!this.isIOS && this.deferredPrompt) {
+    if (this.isAndroid && this.deferredPrompt) {
       try {
-        // Mostrar el diálogo de instalación
+        // Mostrar el diálogo de instalación nativo
         this.deferredPrompt.prompt();
         
         // Esperar la respuesta del usuario
@@ -113,10 +115,10 @@ export class PwaInstallDialogComponent implements OnInit {
         
         // Si el usuario acepta la instalación
         if (choiceResult.outcome === 'accepted') {
-          console.log('El usuario aceptó agregar la app a la pantalla de inicio');
+          console.log('El usuario aceptó instalar la PWA');
           this.pwaInstallService.markAsInstalled();
         } else {
-          console.log('El usuario rechazó agregar la app a la pantalla de inicio');
+          console.log('El usuario rechazó instalar la PWA');
         }
         
         // Limpiar el prompt guardado
@@ -124,19 +126,21 @@ export class PwaInstallDialogComponent implements OnInit {
         this.deferredPrompt = null;
         
       } catch (error) {
-        console.error('Error al intentar agregar la app a la pantalla de inicio:', error);
+        console.error('Error al intentar instalar la PWA:', error);
       }
       
-      // Ocultar nuestro diálogo
+      // Ocultar nuestro diálogo personalizado
+      this.hidePrompt();
+    } else if (this.isAndroid && !this.deferredPrompt) {
+      console.log('No se puede instalar: deferredPrompt no disponible');
+      
+      // Mostrar instrucciones manuales para Android si no hay prompt disponible
+      alert('Para instalar esta aplicación, por favor:\n\n1. Abra los tres puntos del menú de su navegador\n2. Seleccione "Instalar aplicación" o "Añadir a pantalla de inicio"');
+      
       this.hidePrompt();
     } else {
-      console.log('No se puede agregar a la pantalla de inicio: isIOS =', this.isIOS, 'deferredPrompt =', !!this.deferredPrompt);
-      
-      // Si no hay prompt disponible pero estamos en Android, podemos intentar mostrar alternativas
-      if (this.isAndroid && !this.deferredPrompt) {
-        alert('Por favor, use la opción "Añadir a pantalla de inicio" en el menú de su navegador.');
-      }
-      
+      // Para otros dispositivos
+      console.log('Dispositivo no Android o sin soporte de instalación');
       this.hidePrompt();
     }
   }

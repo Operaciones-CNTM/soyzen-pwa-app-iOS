@@ -1,5 +1,30 @@
 <div class="pwa-install-dialog" *ngIf="showInstallPrompt">
-  <div class="dialog-container">
+  <!-- Diálogo estilo nativo para Android -->
+  <div *ngIf="isAndroid" class="dialog-container android-native-dialog">
+    <div class="dialog-header android-header">
+      <h2>Instalar aplicación</h2>
+    </div>
+    
+    <div class="dialog-content android-content">
+      <div class="app-info android-app-info">
+        <div class="app-icon">
+          <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
+        </div>
+        <div class="app-details">
+          <div class="app-name">Soy Zen</div>
+          <div class="app-url">soyzen.com</div>
+        </div>
+      </div>
+      
+      <div class="android-button-group">
+        <button class="android-button-secondary" (click)="hidePrompt()">Cancelar</button>
+        <button class="android-button-primary" (click)="installPwa()">Instalar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diálogo personalizado para iOS -->
+  <div *ngIf="isIOS" class="dialog-container">
     <div class="dialog-header">
       <div class="app-icon">
         <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
@@ -14,8 +39,7 @@
     </div>
     
     <div class="dialog-content">
-      <!-- Instrucciones para iOS -->
-      <div *ngIf="isIOS" class="installation-instructions ios-instructions">
+      <div class="installation-instructions ios-instructions">
         <div class="instruction-title">Para agregar SoyZen a su pantalla de inicio, haga clic en:</div>
         <div class="instruction-steps">
           <div class="step">
@@ -37,18 +61,26 @@
         </div>
         <button class="button-action" (click)="hidePrompt()">Aceptar</button>
       </div>
-      
-      <!-- Instrucciones para Android -->
-      <div *ngIf="isAndroid" class="installation-instructions android-instructions">
-        <div class="instruction-title">¿Desea agregar SoyZen a su pantalla de inicio?</div>
-        <div class="button-group">
-          <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
-          <button class="button-action" (click)="installPwa()">Agregar</button>
-        </div>
+    </div>
+  </div>
+  
+  <!-- Instrucciones para otros dispositivos -->
+  <div *ngIf="!isIOS && !isAndroid" class="dialog-container">
+    <div class="dialog-header">
+      <div class="app-icon">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
       </div>
-      
-      <!-- Instrucciones para otros dispositivos -->
-      <div *ngIf="!isIOS && !isAndroid" class="installation-instructions other-instructions">
+      <div class="app-info">
+        <h2>Agregar a pantalla de inicio</h2>
+        <p>soyzen.com</p>
+      </div>
+      <button class="close-button" (click)="hidePrompt()">
+        <mat-icon svgIcon="my-cancelClose"></mat-icon>
+      </button>
+    </div>
+    
+    <div class="dialog-content">
+      <div class="installation-instructions other-instructions">
         <div class="instruction-title">¿Desea agregar SoyZen a su pantalla de inicio?</div>
         <div class="button-group">
           <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
