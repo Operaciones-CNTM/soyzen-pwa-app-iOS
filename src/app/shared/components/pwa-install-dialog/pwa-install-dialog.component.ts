@@ -183,6 +183,27 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
           });
         },
         
+        // Método para forzar la visualización del diálogo ignorando todas las condiciones
+        forceShowDialog: () => {
+          this.ngZone.run(() => {
+            console.log('[DEBUG] Forzando mostrar diálogo sin validaciones');
+            
+            // Detectar plataforma para mostrar el diálogo correcto
+            this.detectPlatform();
+            
+            // Forzar la visualización del diálogo
+            this.showDialog = true;
+            this.changeDetectorRef.detectChanges();
+            
+            console.log('[DEBUG] Diálogo forzado visible:', this.showDialog);
+            console.log('[DEBUG] Plataforma:', {
+              isAndroid: this.isAndroid,
+              isIos: this.isIos,
+              isMobile: this.isMobile
+            });
+          });
+        },
+        
         // Verificar estado
         checkStatus: () => {
           console.log('[DEBUG] Estado del diálogo:', {
@@ -214,6 +235,29 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
             this.pwaInstallService.hideDialog();
             window.location.reload();
           });
+        },
+        
+        // Crear un prompt simulado y mostrarlo
+        createMockPromptAndShow: () => {
+          this.ngZone.run(() => {
+            console.log('[DEBUG] Creando un prompt simulado y mostrando diálogo');
+            
+            // Crear un prompt simulado
+            this.deferredPrompt = {
+              prompt: function() {
+                console.log('[DEBUG] Método prompt() simulado ejecutado');
+                return Promise.resolve();
+              },
+              userChoice: Promise.resolve({ outcome: 'accepted' }),
+              platforms: ['web'],
+              isTrusted: true
+            };
+            
+            console.log('[DEBUG] Prompt simulado creado:', this.deferredPrompt);
+            
+            // Mostrar el diálogo
+            this.pwaInstallService.showDialog();
+          });
         }
       };
       
@@ -230,6 +274,12 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
     
     // Detectar Android
     this.isAndroid = /Android/i.test(userAgent);
+    
+    // Si no se detecta ninguna plataforma específica, usar Android como fallback para pruebas
+    if (!this.isIos && !this.isAndroid) {
+      console.log('[Componente] No se detectó plataforma específica, usando Android como fallback para pruebas');
+      this.isAndroid = true;
+    }
   }
   
   checkAndShowDialog(): void {

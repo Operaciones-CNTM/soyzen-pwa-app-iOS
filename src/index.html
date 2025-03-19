@@ -79,6 +79,65 @@
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <!-- Script de ayuda para pruebas de PWA (solo para desarrollo) -->
   <script src="assets/js/pwa-test-helper.js"></script>
+  
+  <style>
+    /* Estilo para botón flotante de instalación */
+    .pwa-install-button {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background-color: #7b1fa2;
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 56px;
+      height: 56px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      cursor: pointer;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+  </style>
+  
+  <script>
+    // Script para añadir botón de instalación PWA para pruebas
+    document.addEventListener('DOMContentLoaded', function() {
+      // Creamos el botón flotante
+      var installButton = document.createElement('button');
+      installButton.className = 'pwa-install-button';
+      installButton.innerHTML = '⬇️';
+      installButton.title = 'Instalar PWA (Modo desarrollo)';
+      
+      // Agregamos evento para mostrar el diálogo
+      installButton.addEventListener('click', function() {
+        console.log('Botón de instalación pulsado');
+        
+        // Intentar usar forceShowDialog si existe
+        if (window.pwaDebug && window.pwaDebug.forceShowDialog) {
+          window.pwaDebug.forceShowDialog();
+        } 
+        // O intentar con createMockPromptAndShow
+        else if (window.pwaDebug && window.pwaDebug.createMockPromptAndShow) {
+          window.pwaDebug.createMockPromptAndShow();
+        }
+        // O intentar el método del servicio
+        else if (window.pwaServiceDebug && window.pwaServiceDebug.forceShowDialog) {
+          window.pwaServiceDebug.forceShowDialog();
+        }
+        // O mostrar un mensaje de error
+        else {
+          console.error('No se encontraron métodos de depuración para mostrar el diálogo');
+          alert('No se pudo mostrar el diálogo de instalación. Verifica la consola para más información.');
+        }
+      });
+      
+      // Agregamos el botón al documento
+      document.body.appendChild(installButton);
+    });
+  </script>
 </head>
 <body class="mat-typography">
   <!--Esto comentado para qa solamente-->

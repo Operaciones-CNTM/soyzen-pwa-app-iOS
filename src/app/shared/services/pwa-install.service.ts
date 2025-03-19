@@ -18,6 +18,9 @@ export class PwaInstallService {
   private isMobileDevice = false;
   private installedPWA = false;
   
+  // Modo desarrollo para permitir mostrar diálogo sin validaciones estrictas
+  private devMode = true;
+  
   constructor(
     @Inject(PLATFORM_ID) private platformId: Object,
     private ngZone: NgZone
@@ -48,7 +51,32 @@ export class PwaInstallService {
           this.markAsInstalled();
         });
       });
+      
+      // Exponer métodos de servicio para depuración
+      this.exposeServiceMethods();
     }
+  }
+  
+  // Exponer métodos del servicio para depuración
+  private exposeServiceMethods(): void {
+    (window as any).pwaServiceDebug = {
+      // Mostrar diálogo sin validaciones
+      forceShowDialog: () => {
+        this.ngZone.run(() => {
+          console.log('[Service DEBUG] Forzando mostrar diálogo sin validaciones');
+          this.dialogShownSubject.next(true);
+        });
+      },
+      
+      // Activar/desactivar modo desarrollo
+      toggleDevMode: () => {
+        this.devMode = !this.devMode;
+        console.log('[Service DEBUG] Modo desarrollo:', this.devMode);
+        return this.devMode;
+      }
+    };
+    
+    console.log('[Service] Métodos de servicio disponibles en window.pwaServiceDebug');
   }
   
   setupBeforeInstallPromptListener() {
@@ -95,13 +123,27 @@ export class PwaInstallService {
     const userAgent = navigator.userAgent || navigator.vendor;
     this.isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(userAgent) || 
                          (window.innerWidth <= 768);
+    
+    // En modo desarrollo, siempre considerar como móvil para pruebas
+    if (this.devMode) {
+      this.isMobileDevice = true;
+    }
   }
   
   isMobile(): boolean {
+    // En modo desarrollo, siempre devolver true para permitir mostrar el diálogo
+    if (this.devMode) {
+      return true;
+    }
     return this.isMobileDevice;
   }
   
   isPwaInstalled(): boolean {
+    // En modo desarrollo, ignorar esta verificación para pruebas
+    if (this.devMode) {
+      return false;
+    }
+    
     if (window.matchMedia('(display-mode: standalone)').matches || 
         window.matchMedia('(display-mode: fullscreen)').matches || 
         window.matchMedia('(display-mode: minimal-ui)').matches) {
@@ -133,6 +175,23 @@ export class PwaInstallService {
         this.deferredPromptSubject.next(eventCopy);
       } else {
         console.warn('[Service] Intento de guardar un evento no válido', event);
+        
+        // En modo desarrollo, crear un prompt simulado
+        if (this.devMode) {
+          console.log('[Service] Creando prompt simulado en modo desarrollo');
+          const mockPrompt = {
+            prompt: function() {
+              console.log('[Service] Método prompt() simulado ejecutado');
+              return Promise.resolve();
+            },
+            userChoice: Promise.resolve({ outcome: 'accepted' }),
+            platforms: ['web'],
+            isTrusted: true,
+            type: 'beforeinstallprompt'
+          };
+          
+          this.deferredPromptSubject.next(mockPrompt);
+        }
       }
     } catch (error) {
       console.error('[Service] Error al guardar el evento:', error);
@@ -152,6 +211,20 @@ export class PwaInstallService {
         console.log('[Service] Obteniendo prompt válido');
         return prompt;
       }
+      
+      // En modo desarrollo, crear un prompt simulado si no hay uno válido
+      if (this.devMode && (!prompt || typeof prompt.prompt !== 'function')) {
+        console.log('[Service] Creando prompt simulado en modo desarrollo para getDeferredPrompt');
+        return {
+          prompt: function() {
+            console.log('[Service] Método prompt() simulado ejecutado desde getDeferredPrompt');
+            return Promise.resolve();
+          },
+          userChoice: Promise.resolve({ outcome: 'accepted' }),
+          platforms: ['web'],
+          isTrusted: true
+        };
+      }
     } catch (error) {
       console.error('[Service] Error al obtener el prompt:', error);
     }
@@ -165,7 +238,7 @@ export class PwaInstallService {
   }
   
   showDialog(): void {
-    if (!this.isPwaInstalled() && !this.hasUserDismissedSubject.value) {
+    if (this.devMode || (!this.isPwaInstalled() && !this.hasUserDismissedSubject.value)) {
       console.log('[Service] Mostrando diálogo de instalación');
       this.dialogShownSubject.next(true);
     } else {
