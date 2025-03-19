@@ -1,11 +1,13 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, NgZone } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, NgZone, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from '@angular/platform-browser';
 import { UserServiceService } from '@shared/services/userService.service';
 import { environment } from '../environments/environment';
-import { BehaviorSubject, filter, interval } from 'rxjs';
+import { BehaviorSubject, filter, interval, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
+import { PwaService } from '@shared/services/pwa.service';
+import { Platform } from '@angular/cdk/platform';
 
 // Definiendo el tipo para la ventana con las propiedades PWA
 declare global {
@@ -22,22 +24,25 @@ declare global {
   styleUrl: './app.component.scss',
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
-export class AppComponent {
+export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   title = 'soyZen';
   private tryAndBuySubject = new BehaviorSubject<any>(null); // Guarda la respuesta
   public tryAndBuy$ = this.tryAndBuySubject.asObservable();  // Observable al que se pueden suscribir
   private isLoading = false;
   public servicioAuth = inject(UserServiceService);
+  public width: number = 0;
   
   // Variables para el manejo de la instalación de PWA
-  deferredPrompt: any;
   showInstallButton = false;
+  private subscriptions: Subscription[] = [];
   
   constructor(
     private matIconRegistry: MatIconRegistry,
     private sanitizer: DomSanitizer,
     private router: Router,
-    private zone: NgZone
+    private zone: NgZone,
+    private pwaService: PwaService,
+    private platform: Platform
   ) {
     // Registrar todos los íconos SVG
     this.registerIcons();
@@ -48,63 +53,74 @@ export class AppComponent {
       localStorage.setItem('role', 'guest');
     }
     
-    // Iniciar la captura del evento de instalación de PWA
-    this.setupPwaInstall();
-    
     // Crear utilidades de depuración
     this.setupDebugTools();
+  }
+  
+  ngOnInit() {
+    // Suscribirse al observable del servicio PWA para saber cuándo mostrar el botón de instalación
+    this.subscriptions.push(
+      this.pwaService.showInstallPrompt$.subscribe(show => {
+        this.zone.run(() => {
+          this.showInstallButton = show;
+          console.log('[PWA] Estado del botón de instalación actualizado:', show);
+        });
+      })
+    );
     
     // Verificar periódicamente el estado
     this.startPeriodicCheck();
-  }
-  
-  // Configuración de la instalación PWA
-  private setupPwaInstall() {
-    console.log('[PWA] Configurando captura de eventos de instalación PWA');
     
-    // Capturar el evento de instalación de PWA directamente
-    window.addEventListener('beforeinstallprompt', (event: any) => {
-      console.log('[PWA] Evento beforeinstallprompt capturado directamente en componente', event);
-      
-      // Prevenir que Chrome muestre su propio prompt
-      event.preventDefault();
-      
-      // Guardar el evento para usarlo después
-      this.deferredPrompt = event;
-      window.deferredPrompt = event; // Guardamos también en window para acceso global
-      
-      // Asegurarse de que la UI se actualice dentro de la zona de Angular
-      this.zone.run(() => {
-        this.showInstallButton = true;
-        console.log('[PWA] Botón de instalación activado');
-      });
+    // Detectar tamaño de pantalla para responsive design
+    this.width = window.innerWidth;
+    window.addEventListener('resize', () => {
+      this.width = window.innerWidth;
     });
     
-    // También escuchar el evento personalizado que se dispara desde index.html
-    window.addEventListener('pwa-can-install', ((e: Event) => {
-      const customEvent = e as CustomEvent;
-      console.log('[PWA] Evento pwa-can-install recibido desde index.html', customEvent.detail);
-      
-      // Guardar el prompt si no lo tenemos ya
-      if (!this.deferredPrompt) {
-        this.deferredPrompt = customEvent.detail;
-      }
-      
-      // Actualizar UI
-      this.zone.run(() => {
-        this.showInstallButton = true;
-        console.log('[PWA] Botón de instalación activado por evento personalizado');
+    // Escuchar cada vez que se navega a una nueva ruta
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => {
+        // Hacer la consulta cada vez que se navegue
+        this.servicioAuth.getTryandBuy().subscribe({
+          next: (response) => {
+            localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
+            this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
+          },
+          error: (err) => console.error('Error en try-and-buy:', err),
+        });
       });
-    }) as EventListener);
+  }
+  
+  ngAfterViewInit() {
+    this.registerServiceWorker();
     
-    // Comprobar si la app ya está instalada
-    window.addEventListener('appinstalled', () => {
-      console.log('[PWA] Aplicación instalada correctamente');
-      // Ocultar el botón y limpiar el prompt
-      this.zone.run(() => {
-        this.showInstallButton = false;
-        this.deferredPrompt = null;
-        window.deferredPrompt = null;
+    // Verificar si tenemos un prompt guardado en la ventana
+    setTimeout(() => {
+      if (window.deferredPrompt && !this.showInstallButton) {
+        console.log('[PWA] Se encontró un prompt guardado en window');
+        this.showInstallButton = true;
+      }
+    }, 3000);
+  }
+  
+  ngOnDestroy() {
+    // Limpiar todas las suscripciones
+    this.subscriptions.forEach(sub => sub.unsubscribe());
+  }
+  
+  // Verificación periódica para depuración
+  private startPeriodicCheck() {
+    // Verificar cada 10 segundos si tenemos el prompt disponible
+    interval(10000).subscribe(() => {
+      const componenteEncontrado = !!document.querySelector('.pwa-install-container');
+      const promptAvailable = this.pwaService.canPromptForInstallation();
+      const dialogoVisible = this.showInstallButton;
+      
+      console.log('[PWA] Verificación periódica:', {
+        componenteEncontrado,
+        promptAvailable,
+        dialogoVisible
       });
     });
   }
@@ -113,19 +129,22 @@ export class AppComponent {
   private setupDebugTools() {
     // Exponer funciones para depuración desde la consola
     (window as any).pwaDebug = {
+      ...(window as any).pwaDebug,
       checkStatus: () => {
         const status = {
-          promptDisponible: !!this.deferredPrompt || !!window.deferredPrompt,
+          promptDisponible: !!(window as any).deferredPrompt,
           botonVisible: this.showInstallButton,
-          detallesPrompt: this.deferredPrompt
+          isIos: this.pwaService.isIos,
+          isAndroid: this.pwaService.isAndroid,
+          isStandalone: this.pwaService.standaloneMode
         };
         console.log('[PWA] Estado actual:', status);
         return status;
       },
       forceShow: () => {
         this.zone.run(() => {
-          this.showInstallButton = true;
-          console.log('[PWA] Forzando mostrar botón de instalación');
+          this.pwaService.showInstallPrompt();
+          console.log('[PWA] Forzando mostrar diálogo de instalación');
         });
       },
       installManually: () => {
@@ -136,68 +155,32 @@ export class AppComponent {
     console.log('[PWA] Herramientas de depuración configuradas. Usa window.pwaDebug en la consola');
   }
   
-  // Verificación periódica para depuración
-  private startPeriodicCheck() {
-    // Verificar cada 10 segundos si tenemos el prompt disponible
-    interval(10000).subscribe(() => {
-      const componenteEncontrado = !!document.querySelector('.pwa-install-container');
-      const dialogoEncontrado = !!this.deferredPrompt || !!window.deferredPrompt;
-      const dialogoVisible = this.showInstallButton;
-      
-      console.log('[PWA] Verificación periódica:', {
-        componenteEncontrado,
-        dialogoEncontrado,
-        dialogoVisible
+  // Método para instalar la PWA 
+  installPwa() {
+    console.log('[PWA] Iniciando instalación via AppComponent');
+    this.pwaService.installPwa()
+      .then(installed => {
+        console.log('[PWA] Instalación completada:', installed);
+        if (installed) {
+          this.showInstallButton = false;
+        }
+      })
+      .catch(error => {
+        console.error('[PWA] Error durante la instalación:', error);
       });
-      
-      // Si tenemos el prompt pero no estamos mostrando el botón, mostrarlo
-      if (dialogoEncontrado && !dialogoVisible) {
-        this.zone.run(() => {
-          this.showInstallButton = true;
-          console.log('[PWA] Corrigiendo estado del botón a visible');
-        });
-      }
-    });
   }
   
-  // Método para instalar la PWA directamente con el prompt nativo
-  installPwa() {
-    // Intentar usar el prompt guardado en la clase o en window
-    const prompt = this.deferredPrompt || window.deferredPrompt;
-    
-    if (!prompt) {
-      console.log('[PWA] No hay prompt disponible para instalar');
-      // Mostrar mensaje al usuario
-      alert('No se puede instalar la aplicación en este momento. Por favor, intenta más tarde o usa la opción "Instalar" del navegador.');
-      return;
-    }
-    
-    console.log('[PWA] Mostrando prompt nativo', prompt);
-    
-    // Mostrar el prompt nativo
-    try {
-      prompt.prompt();
-      
-      // Esperar la respuesta del usuario
-      prompt.userChoice.then((choiceResult: any) => {
-        if (choiceResult.outcome === 'accepted') {
-          console.log('[PWA] Usuario aceptó la instalación');
-        } else {
-          console.log('[PWA] Usuario rechazó la instalación');
-        }
-        
-        // Limpiar el prompt - solo se puede usar una vez
-        this.deferredPrompt = null;
-        window.deferredPrompt = null;
-        
-        // Actualizar la UI
-        this.zone.run(() => {
-          this.showInstallButton = false;
-        });
+  registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/clevertap_sw.js')
+          .then(registration => {
+            console.log('Service Worker registration successful with scope: ', registration.scope);
+          })
+          .catch(err => {
+            console.log('Service Worker registration failed: ', err);
+          });
       });
-    } catch (error) {
-      console.error('[PWA] Error al mostrar el prompt:', error);
-      alert('Hubo un error al instalar la aplicación. Por favor, intenta usando la opción del navegador.');
     }
   }
   
@@ -249,87 +232,25 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-delete-circle', deleteCircle);
     this.matIconRegistry.addSvgIcon('my-share-android', shareAndroid);
     this.matIconRegistry.addSvgIcon('my-expand', expand);
-    this.matIconRegistry.addSvgIcon('my-cancel2', cancel);
+    this.matIconRegistry.addSvgIcon('my-cancel', cancel);
     this.matIconRegistry.addSvgIcon('my-cancelClose', cancelClose);
     this.matIconRegistry.addSvgIcon('my-link', link);
     this.matIconRegistry.addSvgIcon('my-cancelClosito', cancelClosito);
     this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
-    this.width = window.screen.width;
-  }
-
-  onChanges(){
-
   }
   
-  ngOnInit() {
-    // Escuchar cada vez que se navega a una nueva ruta
-   this.router.events
-    .pipe(filter(event => event instanceof NavigationEnd))
-    .subscribe(() => {
-      // Hacer la consulta cada vez que se navegue
-      this.servicioAuth.getTryandBuy().subscribe({
-        next: (response) => {
-          localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
-          this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
-        },
-        error: (err) => console.error('Error en try-and-buy:', err),
-      });
-    });
-  }
-
-  ngAfterViewInit(){
-    this.registerServiceWorker();
-    
-    // Verificar si tenemos un prompt guardado en la ventana
-    setTimeout(() => {
-      if (window.deferredPrompt && !this.showInstallButton) {
-        console.log('[PWA] Se encontró un prompt guardado en window');
-        this.deferredPrompt = window.deferredPrompt;
-        this.zone.run(() => {
-          this.showInstallButton = true;
-        });
-      }
-    }, 3000);
-  }
-
-  registerServiceWorker() {
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/clevertap_sw.js')
-          .then(registration => {
-            console.log('Service Worker registration successful with scope: ', registration.scope);
-          })
-          .catch(err => {
-            console.log('Service Worker registration failed: ', err);
-          });
-      });
-    }
-  }
-
   requestNotificationPermission() {
     if ('Notification' in window) {
       Notification.requestPermission().then(permission => {
-        if (permission !== 'granted') {
-          this.showNotificationPrompt();
-        }
+        console.log('Notification permission:', permission);
       });
     }
   }
-
+  
   showNotificationPrompt() {
-    const result = confirm(
-      "Would you like to receive notifications?\n\n" +
-      "We promise not to spam you.\n\n" +
-      "Click OK to enable, Cancel to decline."
-    );
-
-    if (result) {
-      console.log('User accepted notifications');
-    } else {
-      console.log('User rejected notifications');
-    }
+    // Esta función se puede llamar desde la UI para pedir permisos
+    this.requestNotificationPermission();
   }
-  public width:number = 0;
 }

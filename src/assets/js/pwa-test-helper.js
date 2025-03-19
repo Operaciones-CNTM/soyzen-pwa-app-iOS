@@ -1,6 +1,6 @@
 /**
  * Script de ayuda para la instalación de PWA
- * Solo se usa para capturar el evento beforeinstallprompt y proporcionar detección de instalación
+ * Facilita la detección y presentación de prompts de instalación
  */
 
 (function() {
@@ -14,73 +14,98 @@
         return;
     }
     
-    // Verificar inmediatamente la existencia del componente (para diagnóstico)
+    // Función para detectar la plataforma
+    function detectPlatform() {
+        const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+        const isAndroid = /android/i.test(userAgent);
+        const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
+        const isMobile = isAndroid || isIOS || window.innerWidth <= 768;
+        
+        return { isAndroid, isIOS, isMobile };
+    }
+    
+    // Verificar inmediatamente la existencia del componente
     setTimeout(() => {
+        const { isAndroid, isIOS, isMobile } = detectPlatform();
         const pwaDialog = document.querySelector('app-pwa-install-dialog');
-        console.log('[PWA] ¿Componente PWA encontrado en el DOM?', !!pwaDialog);
+        
+        console.log('[PWA] Entorno detectado:', { 
+            pwaSupported: isPwaSupported,
+            isAndroid, 
+            isIOS, 
+            isMobile,
+            dialogComponenteFound: !!pwaDialog
+        });
+        
         if (pwaDialog) {
-            console.log('[PWA] Componente encontrado:', pwaDialog);
+            console.log('[PWA] Componente PWA encontrado en el DOM');
             
-            // Intentar mostrar el diálogo directamente
-            console.log('[PWA] Forzando mostrar el diálogo directamente');
-            window.dispatchEvent(new Event('show-pwa-dialog'));
-            
-            // También intentar con un evento personalizado
-            pwaDialog.dispatchEvent(new CustomEvent('show-dialog', { detail: { force: true } }));
+            // Solo mostrar el diálogo si estamos en un dispositivo móvil o hay un prompt disponible
+            if (isMobile || window.deferredPrompt) {
+                console.log('[PWA] Enviando evento para mostrar diálogo');
+                window.dispatchEvent(new Event('show-pwa-dialog'));
+                pwaDialog.dispatchEvent(new CustomEvent('show-dialog'));
+            }
         }
     }, 2000);
     
+    // Función para comprobar si la PWA está instalada
+    function isPwaInstalled() {
+        return window.matchMedia('(display-mode: standalone)').matches || 
+               window.matchMedia('(display-mode: fullscreen)').matches || 
+               window.matchMedia('(display-mode: minimal-ui)').matches ||
+               window.navigator.standalone === true;
+    }
+    
     // Verificar periódicamente el estado del componente
     setInterval(() => {
+        // No hacer nada si ya está instalada la app
+        if (isPwaInstalled()) {
+            return;
+        }
+        
+        const { isMobile } = detectPlatform();
         const pwaDialog = document.querySelector('app-pwa-install-dialog');
         const dialogElement = document.querySelector('.pwa-install-dialog');
+        const promptAvailable = !!window.deferredPrompt;
         
-        console.log('[PWA] Verificación periódica:', {
+        const status = {
             componenteEncontrado: !!pwaDialog,
             dialogoEncontrado: !!dialogElement,
-            dialogoVisible: dialogElement && window.getComputedStyle(dialogElement).display !== 'none'
-        });
+            dialogoVisible: dialogElement && window.getComputedStyle(dialogElement).display !== 'none',
+            promptDisponible: promptAvailable,
+            esMobil: isMobile
+        };
         
-        // Si el componente existe pero el diálogo no es visible, intentar mostrarlo
-        if (pwaDialog && !dialogElement) {
+        // Log menos frecuente para no saturar la consola
+        if (Math.random() < 0.2) {
+            console.log('[PWA] Verificación periódica:', status);
+        }
+        
+        // Si el componente existe, hay prompt disponible o estamos en móvil pero el diálogo no es visible, intentar mostrarlo
+        if (pwaDialog && (promptAvailable || isMobile) && !status.dialogoVisible) {
             console.log('[PWA] Componente encontrado pero diálogo no visible, intentando mostrarlo');
             window.dispatchEvent(new Event('show-pwa-dialog'));
             pwaDialog.dispatchEvent(new CustomEvent('show-dialog'));
         }
     }, 10000); // Verificar cada 10 segundos
     
-    // Exponer funciones de ayuda al ámbito global - solo para diagnóstico si es necesario
+    // Exponer funciones de ayuda al ámbito global
     window.pwaHelper = {
-        // Verificar si la PWA está instalada
-        isPwaInstalled: function() {
-            return window.matchMedia('(display-mode: standalone)').matches || 
-                   window.matchMedia('(display-mode: fullscreen)').matches || 
-                   window.matchMedia('(display-mode: minimal-ui)').matches;
-        },
-        
-        // Verificar estado PWA
-        checkPwaStatus: function() {
-            const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
-            const isInstalled = localStorage.getItem('pwa-installed') === 'true';
-            const isDismissed = localStorage.getItem('pwa-install-dismissed') === 'true';
-            
-            console.log('[PWA] Estado de la PWA:');
-            console.log('- Instalada (standalone): ' + isStandalone);
-            console.log('- Marcada como instalada: ' + isInstalled);
-            console.log('- Diálogo descartado: ' + isDismissed);
+        // Ver si podemos mostrar el diálogo
+        checkCanShowDialog: function() {
+            const { isAndroid, isIOS, isMobile } = detectPlatform();
+            const promptAvailable = !!window.deferredPrompt;
+            const isInstalled = isPwaInstalled();
             
             return {
-                isStandalone,
+                canShow: (promptAvailable || isMobile) && !isInstalled,
                 isInstalled,
-                isDismissed
+                promptAvailable,
+                isAndroid,
+                isIOS,
+                isMobile
             };
-        },
-        
-        // Resetear estado (solo para diagnóstico)
-        resetPwaState: function() {
-            localStorage.removeItem('pwa-installed');
-            localStorage.removeItem('pwa-install-dismissed');
-            console.log('[PWA] Estado de PWA reseteado');
         },
         
         // Forzar mostrar diálogo
@@ -100,6 +125,29 @@
             return {
                 componenteEncontrado: !!pwaDialog
             };
+        },
+        
+        // Simular prompt disponible (solo para depuración)
+        simulatePrompt: function() {
+            if (!window.deferredPrompt) {
+                // Crear un objeto que simule el evento deferredPrompt 
+                window.deferredPrompt = {
+                    prompt: function() { 
+                        console.log('[PWA] Simulando prompt nativo'); 
+                        return Promise.resolve();
+                    },
+                    userChoice: Promise.resolve({ outcome: 'accepted' })
+                };
+                
+                // Disparar eventos como si hubiera un prompt disponible
+                window.dispatchEvent(new CustomEvent('pwa-can-install', { detail: window.deferredPrompt }));
+                window.dispatchEvent(new CustomEvent('pwa-prompt-available', { detail: window.deferredPrompt }));
+                
+                console.log('[PWA] Prompt simulado creado correctamente');
+                return true;
+            }
+            
+            return false;
         }
     };
 })(); 

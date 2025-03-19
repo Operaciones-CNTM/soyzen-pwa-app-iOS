@@ -1,8 +1,9 @@
 import { Injectable } from '@angular/core';
-import { Subject } from 'rxjs';
+import { Subject, Observable, BehaviorSubject } from 'rxjs';
+import { Platform } from '@angular/cdk/platform';
 
 // Interfaces para definir tipos
-interface WindowWithPWA extends Window {
+interface WindowWithPWA extends Omit<Window, 'deferredPrompt'> {
   deferredPrompt?: any;
   installPwa?: () => void;
   opera?: any;
@@ -15,10 +16,72 @@ export class PwaService {
   private deferredPromptSubject = new Subject<any>();
   public deferredPrompt$ = this.deferredPromptSubject.asObservable();
   
-  constructor() {
+  // BehaviorSubject para controlar la visibilidad del diálogo de instalación
+  private showInstallPromptSubject = new BehaviorSubject<boolean>(false);
+  public showInstallPrompt$ = this.showInstallPromptSubject.asObservable();
+  
+  // Propiedades para detectar plataformas
+  public isIos: boolean = false;
+  public isAndroid: boolean = false;
+  public isDesktop: boolean = false;
+  public standaloneMode: boolean = false;
+  
+  constructor(private platform: Platform) {
     console.log('[PWA-SERVICE] Servicio inicializado');
     
-    // Intentar capturar el evento beforeinstallprompt a nivel de servicio
+    // Detectar plataformas
+    this.detectPlatform();
+    
+    // Comprobar si ya está en modo standalone
+    this.standaloneMode = this.isInStandaloneMode();
+    console.log('[PWA-SERVICE] ¿Modo standalone?', this.standaloneMode);
+    
+    // Si no está en modo standalone, configurar escucha del evento beforeinstallprompt
+    if (!this.standaloneMode) {
+      this.listenForInstallPrompt();
+    }
+  }
+  
+  /**
+   * Detectar la plataforma del usuario
+   */
+  private detectPlatform(): void {
+    this.isIos = this.platform.IOS;
+    this.isAndroid = this.platform.ANDROID;
+    this.isDesktop = this.platform.BLINK || 
+                     this.platform.EDGE || 
+                     this.platform.FIREFOX || 
+                     this.platform.SAFARI ||
+                     this.platform.TRIDENT;
+                     
+    console.log('[PWA-SERVICE] Plataforma detectada:', {
+      ios: this.isIos,
+      android: this.isAndroid,
+      desktop: this.isDesktop
+    });
+  }
+  
+  /**
+   * Comprobar si la app está en modo standalone (instalada)
+   */
+  private isInStandaloneMode(): boolean {
+    // iOS
+    const standaloneiOS = (window.navigator as any).standalone === true;
+    
+    // Android/otros
+    const standaloneAndroid = window.matchMedia('(display-mode: standalone)').matches ||
+                             window.matchMedia('(display-mode: fullscreen)').matches ||
+                             window.matchMedia('(display-mode: minimal-ui)').matches;
+                             
+    const markedAsInstalled = localStorage.getItem('pwa-installed') === 'true';
+    
+    return standaloneiOS || standaloneAndroid || markedAsInstalled;
+  }
+  
+  /**
+   * Configurar escucha para el evento beforeinstallprompt
+   */
+  private listenForInstallPrompt(): void {
     window.addEventListener('beforeinstallprompt', (e: Event) => {
       console.log('[PWA-SERVICE] Evento beforeinstallprompt capturado:', e);
       
@@ -26,56 +89,116 @@ export class PwaService {
       e.preventDefault();
       
       // Guardar el evento para usarlo más tarde
-      this.deferredPromptSubject.next(e);
+      const prompt = e as any;
+      this.deferredPromptSubject.next(prompt);
+      
+      // Guardar en window para acceso global
+      (window as WindowWithPWA).deferredPrompt = prompt;
+      
+      // Emitir señal para mostrar diálogo de instalación
+      this.showInstallPromptSubject.next(true);
       
       // Notificar a cualquier componente que esté escuchando que hay un prompt disponible
       window.dispatchEvent(new CustomEvent('pwa-prompt-available', { detail: e }));
     });
+    
+    // También escuchar el evento personalizado que puede dispararse desde otros lugares
+    window.addEventListener('pwa-can-install', ((e: Event) => {
+      const customEvent = e as CustomEvent;
+      console.log('[PWA-SERVICE] Evento pwa-can-install recibido', customEvent.detail);
+      
+      this.showInstallPromptSubject.next(true);
+    }) as EventListener);
+    
+    // Escuchar el evento de instalación completada
+    window.addEventListener('appinstalled', (e) => {
+      console.log('[PWA-SERVICE] La aplicación fue instalada');
+      localStorage.setItem('pwa-installed', 'true');
+      this.showInstallPromptSubject.next(false);
+    });
   }
   
   /**
-   * Verifica si la PWA es instalable
+   * Obtener el evento de instalación más reciente
+   */
+  public getPromptEvent(): Promise<any> {
+    return new Promise((resolve) => {
+      const windowWithPWA = window as WindowWithPWA;
+      
+      // Si ya hay un prompt disponible, devolverlo inmediatamente
+      if (windowWithPWA.deferredPrompt) {
+        resolve(windowWithPWA.deferredPrompt);
+        return;
+      }
+      
+      // Si no hay prompt aún, suscribirse al observable
+      const subscription = this.deferredPrompt$.subscribe(promptEvent => {
+        if (promptEvent) {
+          resolve(promptEvent);
+          subscription.unsubscribe();
+        }
+      });
+      
+      // Establecer un timeout por si no llega el evento
+      setTimeout(() => {
+        subscription.unsubscribe();
+        resolve(null);
+      }, 3000);
+    });
+  }
+  
+  /**
+   * Verificar si la PWA es instalable
    * @returns Promesa que resuelve a true si es instalable, false si no
    */
-  public checkInstallable(): Promise<boolean> {
-    return new Promise((resolve) => {
-      // Verificar si ya está instalada
-      if (this.isPwaInstalled()) {
-        console.log('[PWA-SERVICE] La PWA ya está instalada');
-        resolve(false);
-        return;
+  public canPromptForInstallation(): Observable<boolean> {
+    // Crear un BehaviorSubject para emitir el resultado
+    const resultSubject = new BehaviorSubject<boolean>(false);
+    
+    // Si ya está en modo standalone, no es instalable
+    if (this.standaloneMode) {
+      console.log('[PWA-SERVICE] Ya está en modo standalone, no es instalable');
+      resultSubject.next(false);
+      return resultSubject.asObservable();
+    }
+    
+    // Verificar si existe un prompt disponible (función global o capturado por el servicio)
+    const windowWithPWA = window as WindowWithPWA;
+    if (windowWithPWA.deferredPrompt && typeof windowWithPWA.deferredPrompt.prompt === 'function') {
+      console.log('[PWA-SERVICE] Usando prompt global - PWA es instalable');
+      resultSubject.next(true);
+      return resultSubject.asObservable();
+    }
+    
+    // En iOS o Android, la PWA siempre es instalable aunque no haya prompt programático
+    if (this.isIos || this.isAndroid) {
+      console.log('[PWA-SERVICE] Dispositivo móvil detectado, permitiendo instalación manual');
+      resultSubject.next(true);
+      return resultSubject.asObservable();
+    }
+    
+    // Mantener la suscripción abierta brevemente por si llega el evento
+    const subscription = this.deferredPrompt$.subscribe(promptEvent => {
+      if (promptEvent) {
+        resultSubject.next(true);
       }
-      
-      // Verificar si existe un prompt disponible (función global o capturado por el servicio)
-      const windowWithPWA = window as WindowWithPWA;
-      if (windowWithPWA.deferredPrompt && typeof windowWithPWA.deferredPrompt.prompt === 'function') {
-        console.log('[PWA-SERVICE] Usando prompt global - PWA es instalable');
-        resolve(true);
-        return;
-      }
-      
-      // Si no hay prompt, verificar si estamos en un dispositivo compatible
-      const userAgent = navigator.userAgent || navigator.vendor || (window as WindowWithPWA).opera;
-      const isAndroid = /android/i.test(userAgent);
-      const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-      
-      if (isIOS) {
-        // iOS siempre permite instalar PWAs a través de Safari (aunque no tengamos prompt)
-        console.log('[PWA-SERVICE] Dispositivo iOS detectado, permitiendo instalación manual');
-        resolve(true);
-        return;
-      }
-      
-      if (isAndroid) {
-        // En Android, podríamos tener un prompt más tarde
-        console.log('[PWA-SERVICE] Dispositivo Android detectado, pero sin prompt disponible');
-        resolve(true);
-        return;
-      }
-      
-      console.log('[PWA-SERVICE] No se detectó un entorno compatible para instalación');
-      resolve(false);
     });
+    
+    // Establecer un timeout por si no llega el evento
+    setTimeout(() => {
+      subscription.unsubscribe();
+    }, 3000);
+    
+    return resultSubject.asObservable();
+  }
+  
+  /**
+   * Mostrar el diálogo de instalación de PWA
+   */
+  public showInstallPrompt(): void {
+    console.log('[PWA-SERVICE] Mostrando diálogo de instalación');
+    this.showInstallPromptSubject.next(true);
+    window.dispatchEvent(new Event('show-pwa-dialog'));
   }
   
   /**
@@ -83,72 +206,66 @@ export class PwaService {
    * @returns Promesa que resuelve a true si se instaló, false si no
    */
   public installPwa(): Promise<boolean> {
-    return new Promise((resolve, reject) => {
-      console.log('[PWA-SERVICE] Iniciando instalación usando el prompt nativo...');
+    return new Promise(async (resolve, reject) => {
+      console.log('[PWA-SERVICE] Iniciando instalación de PWA');
       
-      // Si hay un prompt global, usarlo directamente
-      const windowWithPWA = window as WindowWithPWA;
-      if (windowWithPWA.deferredPrompt && typeof windowWithPWA.deferredPrompt.prompt === 'function') {
-        console.log('[PWA-SERVICE] Usando prompt nativo del sistema para instalar');
-        
-        const promptEvent = windowWithPWA.deferredPrompt;
-        
-        // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
-        promptEvent.prompt();
-        
-        // Esperar por la elección del usuario
-        promptEvent.userChoice
-          .then((choiceResult: {outcome: string}) => {
-            if (choiceResult.outcome === 'accepted') {
-              console.log('[PWA-SERVICE] Usuario aceptó instalar la PWA');
-              localStorage.setItem('pwa-installed', 'true');
-              windowWithPWA.deferredPrompt = null; // Limpiar el prompt
-              resolve(true);
-            } else {
-              console.log('[PWA-SERVICE] Usuario rechazó instalar la PWA');
-              resolve(false);
-            }
-          })
-          .catch((error: Error) => {
-            console.error('[PWA-SERVICE] Error en la instalación:', error);
-            reject(error);
-          });
-          
+      // Si no está en modo standalone y es iOS, mostrar instrucciones
+      if (!this.standaloneMode && this.isIos) {
+        console.log('[PWA-SERVICE] Dispositivo iOS detectado, mostrando instrucciones manuales');
+        // El diálogo con instrucciones se mostrará desde el componente
+        resolve(false);
         return;
       }
       
-      // Si no hay prompt disponible, mostrar instrucciones para instalación manual
-      console.log('[PWA-SERVICE] No hay prompt nativo disponible, mostrando instrucciones manuales');
+      // Si hay un prompt global, usarlo directamente
+      const windowWithPWA = window as WindowWithPWA;
+      let promptEvent = windowWithPWA.deferredPrompt;
       
-      const userAgent = navigator.userAgent || navigator.vendor || (window as WindowWithPWA).opera;
-      const isAndroid = /android/i.test(userAgent);
-      const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
-      
-      if (isAndroid) {
-        alert('Para instalar esta aplicación, toca los tres puntos (⋮) en la parte superior del navegador y selecciona "Instalar aplicación".');
-      } else if (isIOS) {
-        alert('Para instalar esta aplicación en iOS, toca el ícono de compartir y selecciona "Añadir a pantalla de inicio".');
-      } else {
-        alert('Para instalar esta aplicación, usa la opción "Instalar" o "Añadir a pantalla de inicio" en el menú de tu navegador.');
+      // Si no hay prompt en la ventana, intentar obtenerlo del servicio
+      if (!promptEvent) {
+        promptEvent = await this.getPromptEvent();
       }
       
+      if (promptEvent && typeof promptEvent.prompt === 'function') {
+        console.log('[PWA-SERVICE] Usando prompt nativo del sistema para instalar');
+        
+        try {
+          // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
+          promptEvent.prompt();
+          
+          // Esperar por la elección del usuario
+          const choiceResult = await promptEvent.userChoice;
+          
+          if (choiceResult.outcome === 'accepted') {
+            console.log('[PWA-SERVICE] Usuario aceptó instalar la PWA');
+            localStorage.setItem('pwa-installed', 'true');
+            // Limpiar el prompt después de usarlo
+            windowWithPWA.deferredPrompt = null;
+            this.deferredPromptSubject.next(null);
+            resolve(true);
+          } else {
+            console.log('[PWA-SERVICE] Usuario rechazó instalar la PWA');
+            resolve(false);
+          }
+        } catch (error) {
+          console.error('[PWA-SERVICE] Error en la instalación:', error);
+          reject(error);
+        }
+        
+        return;
+      }
+      
+      // Si no hay prompt disponible, pero es Android, mostrar instrucciones manuales
+      if (this.isAndroid) {
+        console.log('[PWA-SERVICE] No hay prompt disponible en Android, mostrando instrucciones');
+        // El diálogo con instrucciones se mostrará desde el componente
+        resolve(false);
+        return;
+      }
+      
+      // Si llegamos aquí, no pudimos instalar
+      console.log('[PWA-SERVICE] No se pudo instalar la PWA, plataforma no soportada');
       resolve(false);
     });
-  }
-  
-  /**
-   * Verifica si la PWA ya está instalada
-   * @returns true si está instalada, false si no
-   */
-  private isPwaInstalled(): boolean {
-    // Verificar si se está ejecutando en modo standalone
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
-                        window.matchMedia('(display-mode: fullscreen)').matches || 
-                        (window.navigator as any).standalone === true;
-                        
-    // Verificar si fue marcada como instalada previamente
-    const isMarkedAsInstalled = localStorage.getItem('pwa-installed') === 'true';
-    
-    return isStandalone || isMarkedAsInstalled;
   }
 } 

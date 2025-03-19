@@ -86,7 +86,7 @@
     window.addEventListener('beforeinstallprompt', function(e) {
       console.log('[PWA-GLOBAL] Evento beforeinstallprompt capturado');
       
-      // Prevenir comportamiento predeterminado si es necesario
+      // Prevenir comportamiento predeterminado
       e.preventDefault();
       
       // Guardar el evento para usarlo más tarde
@@ -97,15 +97,39 @@
       
       console.log('[PWA-GLOBAL] Evento guardado globalmente, ahora disponible como window.deferredPrompt');
     });
+
+    // Escuchar el evento de instalación completada
+    window.addEventListener('appinstalled', function(e) {
+      console.log('[PWA-GLOBAL] Aplicación instalada correctamente');
+      window.deferredPrompt = null;
+    });
+    
+    // Comprobar si la app ya está instalada en modo standalone
+    function isAppInstalled() {
+      // Safari en iOS
+      const isStandaloneiOS = window.navigator.standalone === true;
+      
+      // Chrome, Edge, Firefox (PWA)
+      const isStandaloneOther = window.matchMedia('(display-mode: standalone)').matches || 
+                               window.matchMedia('(display-mode: fullscreen)').matches ||
+                               window.matchMedia('(display-mode: minimal-ui)').matches;
+                               
+      const isInstalled = isStandaloneiOS || isStandaloneOther;
+      
+      console.log('[PWA-GLOBAL] ¿App instalada?', isInstalled);
+      return isInstalled;
+    }
     
     // Crear herramientas de depuración básicas
     window.pwaTools = {
       checkPrompt: function() {
         return {
           hasPrompt: !!window.deferredPrompt,
-          promptDetails: window.deferredPrompt
+          promptDetails: window.deferredPrompt,
+          isInstalled: isAppInstalled()
         };
       },
+      
       installPwa: function() {
         if (!window.deferredPrompt) {
           console.log('[PWA-GLOBAL] No hay prompt disponible');
@@ -114,13 +138,44 @@
         
         try {
           window.deferredPrompt.prompt();
+          window.deferredPrompt.userChoice.then(function(choiceResult) {
+            console.log('[PWA-GLOBAL] Usuario eligió:', choiceResult.outcome);
+            if (choiceResult.outcome === 'accepted') {
+              console.log('[PWA-GLOBAL] Usuario instaló la app');
+              window.deferredPrompt = null;
+            }
+          });
           return true;
         } catch (err) {
           console.error('[PWA-GLOBAL] Error al mostrar prompt:', err);
           return false;
         }
+      },
+      
+      showPwaDialog: function() {
+        // Mostrar el diálogo Angular
+        window.dispatchEvent(new Event('show-pwa-dialog'));
+        console.log('[PWA-GLOBAL] Evento show-pwa-dialog enviado');
+        return true;
       }
     };
+    
+    // Función que se llama desde el helper al cargar la página
+    function setupPwaHelper() {
+      // Si la app no está instalada, verificar después de unos segundos si podemos mostrar el prompt
+      if (!isAppInstalled()) {
+        setTimeout(function() {
+          if (window.deferredPrompt) {
+            console.log('[PWA-GLOBAL] Prompt disponible, enviando evento para mostrar diálogo');
+            window.dispatchEvent(new Event('show-pwa-dialog'));
+            window.dispatchEvent(new CustomEvent('pwa-can-install', { detail: window.deferredPrompt }));
+          }
+        }, 3000);
+      }
+    }
+    
+    // Inicializar cuando la página esté cargada
+    window.addEventListener('load', setupPwaHelper);
     
     console.log('[PWA-GLOBAL] Script de PWA inicializado. Utiliza window.pwaTools para depurar.');
   </script>

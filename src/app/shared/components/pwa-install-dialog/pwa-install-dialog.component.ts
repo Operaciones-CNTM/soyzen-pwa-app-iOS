@@ -1,7 +1,10 @@
-import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { PwaService } from '../../services/pwa.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { Subscription } from 'rxjs';
+import { Platform } from '@angular/cdk/platform';
+
 // Definición de la interfaz para la ventana con funciones PWA
 interface WindowWithPWA {
   installPwa?: () => void;
@@ -19,17 +22,20 @@ interface WindowWithPWA {
   standalone: true,
   imports: [CommonModule, MatIconModule]
 })
-export class PwaInstallDialogComponent implements OnInit {
+export class PwaInstallDialogComponent implements OnInit, OnDestroy {
   private readonly DELAY_TIME = 2000; // 2 segundos para pruebas inmediatas
   public showDialog: boolean = false; // Variable para controlar la visibilidad del diálogo
-  public isAndroid: boolean = true; // Forzado a true para solucionar el problema
+  public isAndroid: boolean = false;
   public isIOS: boolean = false;
-  public isMobile: boolean = true; // Forzado a true para pruebas
+  public isMobile: boolean = false;
   public promptAvailable: boolean = false; // Indica si tenemos un prompt nativo disponible
+  
+  private subscriptions: Subscription[] = [];
 
   constructor(
     private pwaService: PwaService,
-    private elementRef: ElementRef
+    private elementRef: ElementRef,
+    private platform: Platform
   ) {
     console.log('[PWA-COMPONENT] Componente inicializado');
     
@@ -49,15 +55,32 @@ export class PwaInstallDialogComponent implements OnInit {
   ngOnInit(): void {
     console.log('[PWA-COMPONENT] Iniciando componente PWA Install Dialog');
     
-    // Detectar plataforma y guardar resultado
-    this.detectPlatform();
-    console.log('[PWA-COMPONENT] Plataforma detectada:', { 
+    // Detectar plataforma usando la clase Platform de Angular CDK
+    this.detectPlatformWithCDK();
+    
+    // Mostrar información de detección en consola
+    console.log('[PWA-COMPONENT] Plataforma detectada con CDK:', { 
       android: this.isAndroid, 
       ios: this.isIOS, 
       mobile: this.isMobile 
     });
 
-    // Escuchar el evento personalizado que indica que hay un prompt disponible
+    // Suscribirse al observable de mostrar prompt del servicio
+    this.subscriptions.push(
+      this.pwaService.showInstallPrompt$.subscribe(showPrompt => {
+        console.log('[PWA-COMPONENT] showInstallPrompt$ emitió:', showPrompt);
+        if (showPrompt) {
+          // Mostrar el diálogo automáticamente después de un breve retraso
+          setTimeout(() => {
+            this.toggleDialogVisibility(true);
+          }, this.DELAY_TIME);
+        } else {
+          this.toggleDialogVisibility(false);
+        }
+      })
+    );
+
+    // Escuchar el evento personalizado para mostrar el prompt
     window.addEventListener('pwa-prompt-available', ((e: Event) => {
       console.log('[PWA-COMPONENT] Evento pwa-prompt-available recibido', e);
       const customEvent = e as CustomEvent;
@@ -70,6 +93,11 @@ export class PwaInstallDialogComponent implements OnInit {
 
     // Escuchar eventos globales
     this.listenToGlobalEvents();
+  }
+  
+  ngOnDestroy(): void {
+    // Limpiar todas las suscripciones al destruir el componente
+    this.subscriptions.forEach(sub => sub.unsubscribe());
   }
 
   // Listener para el evento personalizado show-dialog
@@ -87,7 +115,32 @@ export class PwaInstallDialogComponent implements OnInit {
     });
   }
 
-  private detectPlatform(): void {
+  private detectPlatformWithCDK(): void {
+    // Usar el servicio Platform de Angular CDK para detectar la plataforma
+    this.isAndroid = this.platform.ANDROID;
+    this.isIOS = this.platform.IOS;
+    this.isMobile = this.isAndroid || this.isIOS || this.platform.WEBKIT;
+    
+    console.log('[PWA-COMPONENT] Detección con Angular CDK:', {
+      ANDROID: this.platform.ANDROID,
+      IOS: this.platform.IOS,
+      SAFARI: this.platform.SAFARI,
+      WEBKIT: this.platform.WEBKIT
+    });
+    
+    // Si no se detectó ninguna plataforma móvil específica, usar user agent como respaldo
+    if (!this.isMobile) {
+      this.detectPlatformWithUserAgent();
+    }
+    
+    // Detectar móvil por tamaño de pantalla como último recurso
+    if (!this.isMobile && window.innerWidth <= 768) {
+      this.isMobile = true;
+      console.log('[PWA-COMPONENT] Pantalla de tamaño móvil detectada');
+    }
+  }
+
+  private detectPlatformWithUserAgent(): void {
     const userAgent = navigator.userAgent || navigator.vendor || (window as WindowWithPWA).opera;
     
     console.log('[PWA-COMPONENT] User Agent:', userAgent);
@@ -97,7 +150,7 @@ export class PwaInstallDialogComponent implements OnInit {
       this.isAndroid = true;
       this.isIOS = false;
       this.isMobile = true;
-      console.log('[PWA-COMPONENT] Dispositivo Android detectado');
+      console.log('[PWA-COMPONENT] Dispositivo Android detectado por User Agent');
     }
     
     // Detectar iOS
@@ -105,25 +158,21 @@ export class PwaInstallDialogComponent implements OnInit {
       this.isIOS = true;
       this.isAndroid = false;
       this.isMobile = true;
-      console.log('[PWA-COMPONENT] Dispositivo iOS detectado');
+      console.log('[PWA-COMPONENT] Dispositivo iOS detectado por User Agent');
     }
-    
-    // Detectar móvil por tamaño de pantalla como backup
-    if (window.innerWidth <= 768) {
-      this.isMobile = true;
-      console.log('[PWA-COMPONENT] Pantalla de tamaño móvil detectada');
-    }
-
-    console.log('[PWA-COMPONENT] Detección de plataforma completada:', { 
-      android: this.isAndroid, 
-      ios: this.isIOS, 
-      mobile: this.isMobile 
-    });
   }
 
   // Método para mostrar u ocultar el diálogo
   public toggleDialogVisibility(show: boolean): void {
     console.log('[PWA-COMPONENT] ' + (show ? 'Mostrando' : 'Ocultando') + ' diálogo de instalación');
+    
+    // Si estamos pidiendo mostrar el diálogo, verificar que hay un prompt disponible
+    // o estamos en una plataforma móvil que puede instalar manualmente
+    if (show && !this.promptAvailable && !this.isMobile) {
+      console.log('[PWA-COMPONENT] No hay prompt disponible ni estamos en móvil, no mostrando diálogo');
+      return;
+    }
+    
     this.showDialog = show;
     
     // Verificamos nuevamente después de un breve retraso
@@ -132,7 +181,9 @@ export class PwaInstallDialogComponent implements OnInit {
         showDialog: this.showDialog,
         dialogVisible: !!document.querySelector('.pwa-install-dialog'),
         backdropVisible: !!document.querySelector('.pwa-backdrop'),
-        promptAvailable: this.promptAvailable
+        promptAvailable: this.promptAvailable,
+        isAndroid: this.isAndroid,
+        isIOS: this.isIOS
       });
     }, 500);
   }
@@ -140,26 +191,17 @@ export class PwaInstallDialogComponent implements OnInit {
   public installPwa(): void {
     console.log('[PWA-COMPONENT] Iniciando instalación de PWA');
     
-    // Utilizar la función global definida en index.html para instalar directamente
-    const windowWithPWA = window as WindowWithPWA;
-    if (windowWithPWA.installPwa && typeof windowWithPWA.installPwa === 'function') {
-      console.log('[PWA-COMPONENT] Usando función global installPwa() para instalar directamente');
-      windowWithPWA.installPwa();
-      // Cerrar nuestro diálogo para que se vea el diálogo nativo
-      this.toggleDialogVisibility(false);
-    } else {
-      console.log('[PWA-COMPONENT] Función global no disponible, usando servicio');
-      // Usar el servicio como respaldo
-      this.pwaService.installPwa()
-        .then((installed: boolean) => {
-          console.log('[PWA-COMPONENT] Instalación completada:', installed);
-          if (installed) {
-            this.toggleDialogVisibility(false);
-          }
-        })
-        .catch((error: Error) => {
-          console.error('[PWA-COMPONENT] Error en la instalación:', error);
-        });
-    }
+    // Usar el servicio PWA para la instalación
+    this.pwaService.installPwa()
+      .then((installed: boolean) => {
+        console.log('[PWA-COMPONENT] Instalación completada:', installed);
+        if (installed) {
+          // Si la instalación fue exitosa, cerrar el diálogo
+          this.toggleDialogVisibility(false);
+        }
+      })
+      .catch((error: Error) => {
+        console.error('[PWA-COMPONENT] Error en la instalación:', error);
+      });
   }
 } 
