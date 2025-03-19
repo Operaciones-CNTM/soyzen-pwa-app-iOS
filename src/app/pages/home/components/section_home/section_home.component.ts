@@ -51,11 +51,18 @@ export class SectionHomeComponent {
   public screenWidth: any;
   isMobile: boolean = false;
   @Input() epomScriptLoaded: boolean = false;
+  scriptLoaded = false;
   constructor(){
     this.screenWidth = window.innerWidth;
   }
   ngOnInit(){
     this.detectDevice();
+    if(this.epomScriptLoaded && this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
+      this.loadEpomMobile();
+    }
+    if(this.epomScriptLoaded && !this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
+      this.loadEpomDesktop();
+    }
     console.log('epomScriptLoaded section',this.epomScriptLoaded);
   }
   detectDevice() {
@@ -96,7 +103,24 @@ export class SectionHomeComponent {
     this.activeSlideIndex = this.swiperRef?.nativeElement.swiper.activeIndex;
   }
 
- 
+  loadEpomDesktop(){
+    if(this.scriptLoaded) return;
+    this.scriptLoaded = true;
+    console.log('loadEpomDesktop',this.scriptLoaded);
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
+  loadEpomMobile(){
+    if(this.scriptLoaded) return;
+    this.scriptLoaded = true;
+    console.log('loadEpomMobile',this.scriptLoaded);
+    const script = document.createElement('script');
+    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
 
   isAcustico(url:any){
     return url && url.includes('aqustico.com');

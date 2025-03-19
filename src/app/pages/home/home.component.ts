@@ -132,12 +132,6 @@ export default class HomeComponent implements AfterViewInit {
       this.loadTaboolaScript();
       this.loadTaboolaScriptFlush();
     }
-    if(this.epomScriptLoaded && this.isMobile){
-      this.loadEpomMobile();
-    }
-    if(this.epomScriptLoaded && !this.isMobile){
-      this.loadEpomDesktop();
-    }
     /** Taboola End */ 
     localStorage.setItem('goback','home')
   }
@@ -525,23 +519,6 @@ export default class HomeComponent implements AfterViewInit {
     return posts.length > 0 && posts.length < total;
   }
 
-  loadEpomDesktop(){
-    if(this.scriptLoaded) return;
-    this.scriptLoaded = true;
-    console.log('loadEpomDesktop',this.scriptLoaded);
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
-    script.async = true;
-    document.body.appendChild(script);
-  }
-  loadEpomMobile(){
-    if(this.scriptLoaded) return;
-    this.scriptLoaded = true;
-    console.log('loadEpomMobile',this.scriptLoaded);
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
-    script.async = true;
-    document.body.appendChild(script);
-  }
+  
   
 }
