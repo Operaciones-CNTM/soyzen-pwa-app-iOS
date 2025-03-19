@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectorRef, NgZone, ElementRef, HostListener } from '@angular/core';
 import { PwaInstallService } from '../../services/pwa-install.service';
 import { Subscription } from 'rxjs';
 import { Platform } from '@angular/cdk/platform';
@@ -22,17 +22,38 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription[] = [];
   private readonly DELAY_TIME = 5000; // 5 segundos para pruebas
   
+  // Escuchar evento personalizado en el host del componente
+  @HostListener('show-dialog', ['$event'])
+  onShowDialogEvent(event: CustomEvent) {
+    console.log('[Componente] Recibido evento show-dialog:', event);
+    this.ngZone.run(() => {
+      this.showDialog = true;
+      this.changeDetectorRef.detectChanges();
+      console.log('[Componente] Diálogo mostrado por evento personalizado');
+    });
+  }
+  
   constructor(
     private pwaInstallService: PwaInstallService,
     private platform: Platform,
     private changeDetectorRef: ChangeDetectorRef,
-    private ngZone: NgZone
+    private ngZone: NgZone,
+    private elementRef: ElementRef
   ) {
     this.isIos = this.platform.IOS;
     this.isAndroid = this.platform.ANDROID;
     
+    // Forzar Android para pruebas
+    this.isAndroid = true;
+    this.isIos = false;
+    
     // Exponer el componente para pruebas desde la consola
     this.exposeForDebugging();
+    
+    console.log('[PWA Debug] Componente inicializado con:', {
+      isAndroid: this.isAndroid,
+      isIos: this.isIos
+    });
     
     // Capturar el evento beforeinstallprompt a nivel de componente para redundancia
     window.addEventListener('beforeinstallprompt', (e: any) => {
@@ -81,22 +102,35 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
         });
       }
     });
+    
+    // Escuchar eventos adicionales para forzar el diálogo
+    this.listenToGlobalEvents();
+  }
+
+  // Escuchar eventos a nivel global
+  private listenToGlobalEvents() {
+    window.addEventListener('show-pwa-dialog', () => {
+      console.log('[Componente] Evento global show-pwa-dialog recibido');
+      this.ngZone.run(() => {
+        this.showDialog = true;
+        this.changeDetectorRef.detectChanges();
+        console.log('[Componente] Diálogo mostrado por evento global');
+      });
+    });
   }
 
   ngOnInit(): void {
     if (isPlatformBrowser(this.platform)) {
+      console.log('[PWA Debug] ngOnInit ejecutado');
       this.detectPlatform();
-      this.isMobile = this.pwaInstallService.isMobile();
+      this.isMobile = true; // Forzamos mobile para pruebas
       
-      // Si no es un dispositivo móvil, no mostrar el diálogo
-      if (!this.isMobile) {
-        return;
-      }
-      
-      // Verificar si la PWA ya está instalada
-      if (this.pwaInstallService.isPwaInstalled()) {
-        return;
-      }
+      // FORZAMOS EL DIÁLOGO PARA PRUEBAS - Mostrarlo después de 3 segundos
+      setTimeout(() => {
+        console.log('[PWA Debug] Forzando mostrar diálogo después de timeout');
+        this.showDialog = true;
+        this.changeDetectorRef.detectChanges();
+      }, 3000);
       
       // Suscribirse al evento deferredPrompt del servicio
       this.subscriptions.push(
@@ -110,24 +144,6 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
             
             console.log('[Componente] El prompt recibido del servicio es válido');
             this.deferredPrompt = prompt;
-            
-            if (this.isAndroid) {
-              console.log('[Componente] Es Android, preparando para mostrar después del retraso...');
-              setTimeout(() => {
-                this.ngZone.run(() => {
-                  console.log('[Componente] Mostrando diálogo después del tiempo de espera');
-                  this.checkAndShowDialog();
-                });
-              }, this.DELAY_TIME);
-            }
-          } else if (prompt) {
-            console.warn('[Componente] El prompt recibido NO tiene la estructura esperada');
-            console.warn('[Componente] Detalles del prompt no válido:', {
-              hasPrompt: prompt && typeof prompt.prompt === 'function',
-              hasUserChoice: prompt && typeof prompt.userChoice === 'object',
-              hasUserChoiceThen: prompt && prompt.userChoice && typeof prompt.userChoice.then === 'function',
-              isTrusted: prompt && prompt.isTrusted
-            });
           }
         }),
         
@@ -157,7 +173,8 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
         showDialog: () => {
           this.ngZone.run(() => {
             console.log('[DEBUG] Mostrando diálogo manualmente');
-            this.pwaInstallService.showDialog();
+            this.showDialog = true;
+            this.changeDetectorRef.detectChanges();
           });
         },
         
@@ -165,8 +182,46 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
         hideDialog: () => {
           this.ngZone.run(() => {
             console.log('[DEBUG] Ocultando diálogo manualmente');
-            this.pwaInstallService.hideDialog();
+            this.showDialog = false;
+            this.changeDetectorRef.detectChanges();
           });
+        },
+        
+        // Forzar mostrar directamente sin usar el servicio
+        forceShowDirectly: () => {
+          this.ngZone.run(() => {
+            console.log('[DEBUG] Forzando mostrar diálogo directamente');
+            this.showDialog = true;
+            this.isAndroid = true;
+            this.changeDetectorRef.detectChanges();
+            console.log('[DEBUG] Estado showDialog:', this.showDialog);
+          });
+        },
+        
+        // Verificar diálogo en DOM
+        checkDialogVisibility: () => {
+          const dialogElement = document.querySelector('.pwa-install-dialog');
+          const computedStyle = dialogElement ? window.getComputedStyle(dialogElement) : null;
+          console.log('[DEBUG] Elemento de diálogo encontrado:', !!dialogElement);
+          
+          if (dialogElement && computedStyle) {
+            console.log('[DEBUG] Estilo del diálogo:', {
+              display: computedStyle.display,
+              visibility: computedStyle.visibility,
+              opacity: computedStyle.opacity,
+              zIndex: computedStyle.zIndex,
+              position: computedStyle.position
+            });
+          }
+          
+          return {
+            element: !!dialogElement,
+            showDialogState: this.showDialog,
+            visibleInDOM: dialogElement && 
+                          computedStyle && 
+                          computedStyle.display !== 'none' && 
+                          computedStyle.visibility !== 'hidden'
+          };
         },
         
         // Simular evento beforeinstallprompt
@@ -256,7 +311,8 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
             console.log('[DEBUG] Prompt simulado creado:', this.deferredPrompt);
             
             // Mostrar el diálogo
-            this.pwaInstallService.showDialog();
+            this.showDialog = true;
+            this.changeDetectorRef.detectChanges();
           });
         }
       };
@@ -275,40 +331,31 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
     // Detectar Android
     this.isAndroid = /Android/i.test(userAgent);
     
-    // Si no se detecta ninguna plataforma específica, usar Android como fallback para pruebas
-    if (!this.isIos && !this.isAndroid) {
-      console.log('[Componente] No se detectó plataforma específica, usando Android como fallback para pruebas');
-      this.isAndroid = true;
-    }
+    // Forzar Android para pruebas
+    this.isAndroid = true;
+    
+    console.log('[PWA Debug] Plataforma detectada:', {
+      isAndroid: this.isAndroid,
+      isIos: this.isIos,
+      userAgent: userAgent
+    });
   }
   
   checkAndShowDialog(): void {
     console.log('[Componente] Verificando condiciones para mostrar diálogo');
     
+    // Forzar mostrar diálogo para pruebas
+    console.log('[Componente] Forzando mostrar diálogo directamente');
+    this.showDialog = true;
+    this.changeDetectorRef.detectChanges();
+    
     const isValidPrompt = this.isValidPrompt(this.deferredPrompt);
     console.log('[Componente] ¿Es un prompt válido?', isValidPrompt);
     
     if (isValidPrompt) {
-      console.log('[Componente] Prompt válido, mostrando diálogo');
-      this.pwaInstallService.showDialog();
+      console.log('[Componente] Prompt válido');
     } else {
-      console.log('[Componente] Intentando obtener el prompt directamente del servicio');
-      const servicePrompt = this.pwaInstallService.getDeferredPrompt();
-      
-      if (this.isValidPrompt(servicePrompt)) {
-        console.log('[Componente] Prompt obtenido del servicio es válido, usando éste');
-        this.deferredPrompt = servicePrompt;
-        this.pwaInstallService.showDialog();
-      } else {
-        console.warn('[Componente] No se encontró un prompt válido ni en el componente ni en el servicio');
-        
-        // En caso de Android, mostrar el diálogo aunque no tengamos un prompt válido
-        // Para que el usuario al menos pueda ver instrucciones de instalación manual
-        if (this.isAndroid) {
-          console.log('[Componente] Mostrando diálogo en Android para permitir instalación manual');
-          this.pwaInstallService.showDialog();
-        }
-      }
+      console.log('[Componente] Prompt no válido pero igual mostramos diálogo');
     }
   }
   
@@ -399,10 +446,14 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
   }
 
   closeDialog(): void {
+    this.showDialog = false;
+    this.changeDetectorRef.detectChanges();
     this.pwaInstallService.hideDialog();
   }
 
   dismissDialog(): void {
+    this.showDialog = false;
+    this.changeDetectorRef.detectChanges();
     this.pwaInstallService.dismissDialog(true);
   }
 

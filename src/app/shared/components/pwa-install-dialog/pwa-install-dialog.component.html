@@ -1,3 +1,6 @@
+<!-- Capa de fondo para mejorar visibilidad -->
+<div *ngIf="showDialog" class="pwa-backdrop"></div>
+
 <!-- Diálogo de instalación de PWA -->
 <div *ngIf="showDialog" class="pwa-install-dialog" [ngClass]="{'ios': isIos, 'android': isAndroid}">
   
@@ -13,7 +16,7 @@
   <div *ngIf="isAndroid" class="dialog-content android-content">
     <div class="content-row">
       <div class="app-icon">
-        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App" onError="this.src='https://via.placeholder.com/192'">
       </div>
       <div class="app-info">
         <h3>Soy Zen</h3>
@@ -38,7 +41,7 @@
   <div *ngIf="isIos" class="dialog-content ios-content">
     <div class="ios-message">
       <div class="app-icon">
-        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App" onError="this.src='https://via.placeholder.com/192'">
       </div>
       <h3>Instala Soy Zen en tu iPhone</h3>
       <div class="instruction-steps">
@@ -52,4 +55,10 @@
     </div>
   </div>
   
+</div>
+
+<!-- Mensaje de depuración (solo visible en desarrollo) -->
+<div style="position: fixed; bottom: 80px; right: 20px; padding: 10px; background: rgba(0,0,0,0.7); color: white; border-radius: 8px; z-index: 9999; font-size: 12px;" *ngIf="showDialog">
+  Estado: {{showDialog ? 'Visible' : 'Oculto'}} | 
+  Plataforma: {{isAndroid ? 'Android' : (isIos ? 'iOS' : 'Otra')}}
 </div> 
