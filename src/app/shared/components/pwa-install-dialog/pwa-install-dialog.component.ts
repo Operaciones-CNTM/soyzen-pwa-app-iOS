@@ -2,13 +2,14 @@ import { Component, ElementRef, HostListener, OnInit } from '@angular/core';
 import { PwaService } from '../../services/pwa.service';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
-
 // Definición de la interfaz para la ventana con funciones PWA
-interface WindowWithPWA extends Window {
+interface WindowWithPWA {
   installPwa?: () => void;
   opera?: any;
   pwaDebug?: any;
   deferredPrompt?: any;
+  // Incluimos todas las propiedades de Window
+  [key: string]: any;
 }
 
 @Component({
