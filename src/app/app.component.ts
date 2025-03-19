@@ -8,19 +8,29 @@ import { BehaviorSubject, filter, interval, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { PwaService } from '@shared/services/pwa.service';
 import { Platform } from '@angular/cdk/platform';
-import { PwaInstallDialogComponent } from '@shared/components/pwa-install-dialog/pwa-install-dialog.component';
 
 // Definiendo el tipo para la ventana con las propiedades PWA
 declare global {
   interface Window {
     deferredPrompt: any;
+    pwaInstaller?: {
+      showPrompt: () => void;
+      isAvailable: () => boolean;
+      isMobile: () => boolean;
+      isInstalled: () => boolean;
+      getStatus: () => {
+        promptAvailable: boolean;
+        isMobile: boolean;
+        isInstalled: boolean;
+      };
+    };
   }
 }
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule, PwaInstallDialogComponent],
+  imports: [RouterOutlet, CommonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
@@ -102,6 +112,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         console.log('[PWA] Se encontró un prompt guardado en window');
         this.showInstallButton = true;
       }
+      
+      // Verificar si tenemos el instalador nativo disponible
+      if (window.pwaInstaller) {
+        console.log('[PWA] Instalador nativo detectado');
+        const status = window.pwaInstaller.getStatus();
+        console.log('[PWA] Estado del instalador nativo:', status);
+      }
     }, 3000);
   }
   
@@ -159,6 +176,15 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Método para instalar la PWA 
   installPwa() {
     console.log('[PWA] Iniciando instalación via AppComponent');
+    
+    // Verificar si el instalador nativo está disponible
+    if (window.pwaInstaller && window.pwaInstaller.isAvailable()) {
+      console.log('[PWA] Usando instalador nativo');
+      window.pwaInstaller.showPrompt();
+      return;
+    }
+    
+    // Si no está disponible el instalador nativo, usar el método del servicio
     this.pwaService.installPwa()
       .then(installed => {
         console.log('[PWA] Instalación completada:', installed);
