@@ -171,6 +171,23 @@
         window.installPwa();
       }
     };
+    
+    // Confirmar que el script se ha cargado correctamente
+    console.log('[PWA-DIRECT] Script de instalación PWA inicializado correctamente');
+    
+    // Monitorear cuándo el DOM está completamente cargado
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('[PWA-DIRECT] DOM cargado, verificando componente PWA...');
+      setTimeout(function() {
+        var status = window.pwaDebug.checkStatus();
+        console.log('[PWA-DIRECT] Estado del componente PWA:', status);
+        
+        // Si estamos en móvil y el componente existe, planificamos un intento automático
+        if (status.componentExists && (window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
+          console.log('[PWA-DIRECT] Dispositivo móvil detectado, planificando mostrar diálogo después de 35 segundos');
+        }
+      }, 3000);
+    });
   </script>
   
   <!-- Script de ayuda para pruebas de PWA -->
