@@ -1,92 +1,55 @@
-<div class="pwa-install-dialog" *ngIf="showInstallPrompt">
-  <!-- Diálogo estilo nativo para Android -->
-  <div *ngIf="isAndroid" class="dialog-container android-native-dialog">
-    <div class="dialog-header android-header">
-      <h2>Instalar aplicación</h2>
-    </div>
-    
-    <div class="dialog-content android-content">
-      <div class="app-info android-app-info">
-        <div class="app-icon">
-          <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
-        </div>
-        <div class="app-details">
-          <div class="app-name">Soy Zen</div>
-          <div class="app-url">soyzen.com</div>
-        </div>
-      </div>
-      
-      <div class="android-button-group">
-        <button class="android-button-secondary" (click)="hidePrompt()">Cancelar</button>
-        <button class="android-button-primary" (pointerdown)="installPwa()">Instalar</button>
-      </div>
-    </div>
+<!-- Diálogo de instalación de PWA -->
+<div *ngIf="showDialog" class="pwa-install-dialog" [ngClass]="{'ios': isIos, 'android': isAndroid}">
+  
+  <!-- Cabecera con ícono de cierre -->
+  <div class="dialog-header">
+    <h2>Agregar a pantalla de inicio</h2>
+    <button (pointerdown)="closeDialog()" class="close-button" aria-label="Cerrar">
+      <mat-icon>close</mat-icon>
+    </button>
   </div>
-
-  <!-- Diálogo personalizado para iOS -->
-  <div *ngIf="isIOS" class="dialog-container">
-    <div class="dialog-header">
+  
+  <!-- Contenido para Android -->
+  <div *ngIf="isAndroid" class="dialog-content android-content">
+    <div class="content-row">
       <div class="app-icon">
-        <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App">
       </div>
       <div class="app-info">
-        <h2>Agregar a pantalla de inicio</h2>
-        <p>soyzen.com</p>
+        <h3>Soy Zen</h3>
+        <p>Mejora tu bienestar</p>
       </div>
-      <button class="close-button" (click)="hidePrompt()">
-        <mat-icon svgIcon="my-cancelClose"></mat-icon>
-      </button>
     </div>
     
-    <div class="dialog-content">
-      <div class="installation-instructions ios-instructions">
-        <div class="instruction-title">Para agregar SoyZen a su pantalla de inicio, haga clic en:</div>
-        <div class="instruction-steps">
-          <div class="step">
-            <div class="step-icon">
-              <mat-icon svgIcon="my-share-android"></mat-icon>
-            </div>
-            <div class="step-text">
-              <p>1. Tocar el ícono de "Compartir" y luego</p>
-            </div>
-          </div>
-          <div class="step">
-            <div class="step-icon">
-              <mat-icon>add_box</mat-icon>
-            </div>
-            <div class="step-text">
-              <p>2. "Agregar a la pantalla de inicio"</p>
-            </div>
-          </div>
-        </div>
-        <button class="button-action" (click)="hidePrompt()">Aceptar</button>
-      </div>
+    <div class="instruction-text">
+      <p>Instala esta aplicación en tu dispositivo para acceder más fácilmente a tus prácticas de meditación y contenidos exclusivos.</p>
+    </div>
+    
+    <div class="button-container">
+      <!-- Botón de cancelar para Android -->
+      <button (pointerdown)="closeDialog()" class="cancel-button">Cancelar</button>
+      
+      <!-- Botón de instalar para Android -->
+      <button (pointerdown)="installPwa()" class="install-button">Instalar</button>
     </div>
   </div>
   
-  <!-- Instrucciones para otros dispositivos -->
-  <div *ngIf="!isIOS && !isAndroid" class="dialog-container">
-    <div class="dialog-header">
+  <!-- Contenido para iOS -->
+  <div *ngIf="isIos" class="dialog-content ios-content">
+    <div class="ios-message">
       <div class="app-icon">
-        <img src="assets/icons/icon-192x192.png" alt="Soy Zen Logo">
+        <img src="assets/icons/icon-192x192.png" alt="Soy Zen App">
       </div>
-      <div class="app-info">
-        <h2>Agregar a pantalla de inicio</h2>
-        <p>soyzen.com</p>
+      <h3>Instala Soy Zen en tu iPhone</h3>
+      <div class="instruction-steps">
+        <p>1. Toca <mat-icon class="ios-share-icon">ios_share</mat-icon> en la barra del navegador</p>
+        <p>2. Desplázate y selecciona "Agregar a pantalla de inicio"</p>
       </div>
-      <button class="close-button" (click)="hidePrompt()">
-        <mat-icon svgIcon="my-cancelClose"></mat-icon>
-      </button>
     </div>
     
-    <div class="dialog-content">
-      <div class="installation-instructions other-instructions">
-        <div class="instruction-title">¿Desea agregar SoyZen a su pantalla de inicio?</div>
-        <div class="button-group">
-          <button class="button-secondary" (click)="hidePrompt()">Cancelar</button>
-          <button class="button-action" (click)="installPwa()">Agregar</button>
-        </div>
-      </div>
+    <div class="button-container">
+      <button (pointerdown)="dismissDialog()" class="ios-got-it">Entendido</button>
     </div>
   </div>
+  
 </div> 

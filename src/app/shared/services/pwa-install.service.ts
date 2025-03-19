@@ -55,12 +55,18 @@ export class PwaInstallService {
     window.addEventListener('beforeinstallprompt', (e: any) => {
       // Prevenir el comportamiento por defecto
       e.preventDefault();
-      console.log('[Service] Evento beforeinstallprompt capturado', e);
       
-      // Guardar el evento
-      this.ngZone.run(() => {
-        this.setDeferredPrompt(e);
-      });
+      // Verificar que el evento tenga el método prompt
+      if (e && typeof e.prompt === 'function' && typeof e.userChoice === 'object') {
+        console.log('[Service] Evento beforeinstallprompt válido capturado', e);
+        
+        // Guardar el evento
+        this.ngZone.run(() => {
+          this.setDeferredPrompt(e);
+        });
+      } else {
+        console.warn('[Service] Evento beforeinstallprompt capturado pero no es válido o no tiene método prompt', e);
+      }
     });
   }
   
@@ -87,12 +93,25 @@ export class PwaInstallService {
   }
   
   setDeferredPrompt(event: any): void {
-    console.log('[Service] Guardando evento para agregar app a pantalla de inicio', event);
-    this.deferredPromptSubject.next(event);
+    // Verificar que el evento sea válido antes de guardarlo
+    if (event && typeof event.prompt === 'function') {
+      console.log('[Service] Guardando evento válido para agregar app a pantalla de inicio', event);
+      this.deferredPromptSubject.next(event);
+    } else {
+      console.warn('[Service] Intento de guardar un evento no válido', event);
+    }
   }
   
   getDeferredPrompt(): any {
-    return this.deferredPromptSubject.getValue();
+    const prompt = this.deferredPromptSubject.getValue();
+    
+    // Validar que el prompt sea válido antes de devolverlo
+    if (prompt && typeof prompt.prompt === 'function') {
+      return prompt;
+    }
+    
+    console.warn('[Service] No hay un prompt válido disponible');
+    return null;
   }
   
   clearDeferredPrompt(): void {
