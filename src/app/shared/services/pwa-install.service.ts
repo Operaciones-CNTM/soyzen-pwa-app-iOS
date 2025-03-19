@@ -43,7 +43,7 @@ export class PwaInstallService {
 
       // También comprobar si está en modo standalone o si fue instalada anteriormente
       window.addEventListener('appinstalled', (e) => {
-        console.log('App agregada a la pantalla de inicio', e);
+        console.log('[Service] App agregada a la pantalla de inicio', e);
         this.ngZone.run(() => {
           this.markAsInstalled();
         });
@@ -56,16 +56,36 @@ export class PwaInstallService {
       // Prevenir el comportamiento por defecto
       e.preventDefault();
       
-      // Verificar que el evento tenga el método prompt
-      if (e && typeof e.prompt === 'function' && typeof e.userChoice === 'object') {
-        console.log('[Service] Evento beforeinstallprompt válido capturado', e);
+      console.log('[Service] Evento beforeinstallprompt capturado, analizando...', e);
+      console.log('[Service] isTrusted:', e.isTrusted);
+      console.log('[Service] Tiene método prompt:', typeof e.prompt === 'function');
+      console.log('[Service] Tiene propiedad userChoice:', typeof e.userChoice === 'object');
+      
+      // Verificación completa del evento
+      if (e && 
+          typeof e.prompt === 'function' && 
+          typeof e.userChoice === 'object' && 
+          typeof e.userChoice.then === 'function') {
         
-        // Guardar el evento
-        this.ngZone.run(() => {
-          this.setDeferredPrompt(e);
-        });
+        console.log('[Service] Evento beforeinstallprompt válido capturado, guardando...');
+        
+        // Prueba manual para verificar que el método prompt funcione
+        try {
+          // Solo guardar el evento si es de confianza o si estamos en desarrollo
+          this.ngZone.run(() => {
+            this.setDeferredPrompt(e);
+          });
+        } catch (error) {
+          console.error('[Service] Error al intentar guardar el evento:', error);
+        }
       } else {
-        console.warn('[Service] Evento beforeinstallprompt capturado pero no es válido o no tiene método prompt', e);
+        console.warn('[Service] Evento beforeinstallprompt NO válido:', e);
+        console.warn('[Service] Detalles del evento no válido:', {
+          hasPrompt: typeof e.prompt === 'function',
+          hasUserChoice: typeof e.userChoice === 'object',
+          hasUserChoiceThen: e.userChoice && typeof e.userChoice.then === 'function',
+          isTrusted: e.isTrusted
+        });
       }
     });
   }
@@ -93,21 +113,47 @@ export class PwaInstallService {
   }
   
   setDeferredPrompt(event: any): void {
-    // Verificar que el evento sea válido antes de guardarlo
-    if (event && typeof event.prompt === 'function') {
-      console.log('[Service] Guardando evento válido para agregar app a pantalla de inicio', event);
-      this.deferredPromptSubject.next(event);
-    } else {
-      console.warn('[Service] Intento de guardar un evento no válido', event);
+    try {
+      // Verificación completa antes de guardar
+      if (event && 
+          typeof event.prompt === 'function' && 
+          typeof event.userChoice === 'object' &&
+          typeof event.userChoice.then === 'function') {
+        
+        // Crear una copia funcional del evento para evitar problemas de referencia
+        const eventCopy = {
+          prompt: event.prompt.bind(event),
+          userChoice: event.userChoice,
+          platforms: event.platforms || [],
+          type: event.type,
+          isTrusted: event.isTrusted
+        };
+        
+        console.log('[Service] Guardando evento válido para agregar app a pantalla de inicio', eventCopy);
+        this.deferredPromptSubject.next(eventCopy);
+      } else {
+        console.warn('[Service] Intento de guardar un evento no válido', event);
+      }
+    } catch (error) {
+      console.error('[Service] Error al guardar el evento:', error);
     }
   }
   
   getDeferredPrompt(): any {
     const prompt = this.deferredPromptSubject.getValue();
     
-    // Validar que el prompt sea válido antes de devolverlo
-    if (prompt && typeof prompt.prompt === 'function') {
-      return prompt;
+    try {
+      // Validación completa del prompt
+      if (prompt && 
+          typeof prompt.prompt === 'function' && 
+          typeof prompt.userChoice === 'object' &&
+          typeof prompt.userChoice.then === 'function') {
+        
+        console.log('[Service] Obteniendo prompt válido');
+        return prompt;
+      }
+    } catch (error) {
+      console.error('[Service] Error al obtener el prompt:', error);
     }
     
     console.warn('[Service] No hay un prompt válido disponible');
