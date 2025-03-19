@@ -5,14 +5,12 @@ import { DomSanitizer } from '@angular/platform-browser';
 import { UserServiceService } from '@shared/services/userService.service';
 import { environment } from '../environments/environment';
 import { BehaviorSubject, filter } from 'rxjs';
-import { PwaInstallDialogComponent } from '@shared/components/pwa-install-dialog/pwa-install-dialog.component';
 import { CommonModule } from '@angular/common';
-import { PwaService } from '@shared/services/pwa.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, PwaInstallDialogComponent, CommonModule],
+  imports: [RouterOutlet, CommonModule],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
@@ -23,10 +21,66 @@ export class AppComponent {
   public tryAndBuy$ = this.tryAndBuySubject.asObservable();  // Observable al que se pueden suscribir
   private isLoading = false;
   public servicioAuth = inject(UserServiceService);
-  public pwaService = inject(PwaService); // Inyectar el servicio para asegurar su inicialización
+  
+  // Variables para el manejo de la instalación de PWA
+  deferredPrompt: any;
+  showInstallButton = false;
   
   constructor(private matIconRegistry: MatIconRegistry,private sanitizer: DomSanitizer,private router: Router) {
+    // Registrar todos los íconos SVG
+    this.registerIcons();
     
+    // Configurar el servicio de Auth
+    const role = localStorage.getItem('role');
+    if(!role){
+      localStorage.setItem('role', 'guest');
+    }
+    
+    // Capturar el evento de instalación de PWA
+    window.addEventListener('beforeinstallprompt', (event) => {
+      console.log('[PWA] Evento beforeinstallprompt capturado');
+      // Prevenir que Chrome muestre su propio prompt
+      event.preventDefault();
+      // Guardar el evento para usarlo después
+      this.deferredPrompt = event;
+      // Mostrar nuestro botón de instalación
+      this.showInstallButton = true;
+    });
+    
+    // Comprobar si la app ya está instalada
+    window.addEventListener('appinstalled', () => {
+      console.log('[PWA] Aplicación instalada');
+      // Ocultar el botón y limpiar el prompt
+      this.showInstallButton = false;
+      this.deferredPrompt = null;
+    });
+  }
+  
+  // Método para instalar la PWA directamente con el prompt nativo
+  installPwa() {
+    if (!this.deferredPrompt) {
+      console.log('[PWA] No hay prompt disponible');
+      return;
+    }
+    
+    console.log('[PWA] Mostrando prompt nativo');
+    // Mostrar el prompt nativo
+    this.deferredPrompt.prompt();
+    
+    // Esperar la respuesta del usuario
+    this.deferredPrompt.userChoice.then((choiceResult: any) => {
+      if (choiceResult.outcome === 'accepted') {
+        console.log('[PWA] Usuario aceptó la instalación');
+      } else {
+        console.log('[PWA] Usuario rechazó la instalación');
+      }
+      // Limpiar el prompt - solo se puede usar una vez
+      this.deferredPrompt = null;
+      this.showInstallButton = false;
+    });
+  }
+  
+  private registerIcons() {
     const safeIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/cancel.svg');
     const lockIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/lock.svg');
     const facebookIconUrl = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/facebook_white.svg');
@@ -82,79 +136,68 @@ export class AppComponent {
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
     this.width = window.screen.width;
+  }
 
-    const role = localStorage.getItem('role');
-    if(!role){
-      localStorage.setItem('role', 'guest');
+  onChanges(){
+
+  }
+  ngOnInit() {
+    // Escuchar cada vez que se navega a una nueva ruta
+   this.router.events
+    .pipe(filter(event => event instanceof NavigationEnd))
+    .subscribe(() => {
+      // Hacer la consulta cada vez que se navegue
+      this.servicioAuth.getTryandBuy().subscribe({
+        next: (response) => {
+          localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
+          this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
+        },
+        error: (err) => console.error('Error en try-and-buy:', err),
+      });
+    });
+  }
+
+  ngAfterViewInit(){
+    this.registerServiceWorker();
+    // this.requestNotificationPermission();
+  }
+
+  registerServiceWorker() {
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/clevertap_sw.js')
+          .then(registration => {
+            console.log('Service Worker registration successful with scope: ', registration.scope);
+          })
+          .catch(err => {
+            console.log('Service Worker registration failed: ', err);
+          });
+      });
     }
-    // document.addEventListener('contextmenu', event => event.preventDefault());
-
-    this.servicioAuth.getTryandBuy().subscribe((response:any)=>{
-
-    })
-
   }
-onChanges(){
 
-}
-ngOnInit() {
-  // Escuchar cada vez que se navega a una nueva ruta
- this.router.events
-  .pipe(filter(event => event instanceof NavigationEnd))
-  .subscribe(() => {
-    // Hacer la consulta cada vez que se navegue
-    this.servicioAuth.getTryandBuy().subscribe({
-      next: (response) => {
-        localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
-        this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
-      },
-      error: (err) => console.error('Error en try-and-buy:', err),
-    });
-  });
-
-}
-
-ngAfterViewInit(){
-  this.registerServiceWorker();
-  // this.requestNotificationPermission();
-}
-
-registerServiceWorker() {
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('/clevertap_sw.js')
-        .then(registration => {
-          console.log('Service Worker registration successful with scope: ', registration.scope);
-        })
-        .catch(err => {
-          console.log('Service Worker registration failed: ', err);
-        });
-    });
+  requestNotificationPermission() {
+    if ('Notification' in window) {
+      Notification.requestPermission().then(permission => {
+        if (permission !== 'granted') {
+          this.showNotificationPrompt();
+        }
+      });
+    }
   }
-}
 
-requestNotificationPermission() {
-  if ('Notification' in window) {
-    Notification.requestPermission().then(permission => {
-      if (permission !== 'granted') {
-        this.showNotificationPrompt();
-      }
-    });
+  showNotificationPrompt() {
+    const result = confirm(
+      "Would you like to receive notifications?\n\n" +
+      "We promise not to spam you.\n\n" +
+      "Click OK to enable, Cancel to decline."
+    );
+
+    if (result) {
+      console.log('User accepted notifications');
+    } else {
+      console.log('User rejected notifications');
+    }
   }
-}
-
-showNotificationPrompt() {
-  const result = confirm(
-    "Would you like to receive notifications?\n\n" +
-    "We promise not to spam you.\n\n" +
-    "Click OK to enable, Cancel to decline."
-  );
-
-  if (result) {
-    console.log('User accepted notifications');
-  } else {
-    console.log('User rejected notifications');
-  }
-}
   public width:number = 0;
 }

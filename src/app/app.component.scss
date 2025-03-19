@@ -19,3 +19,86 @@
     }
   }
 }
+
+// Estilos para el contenedor del botón de instalación PWA
+.pwa-install-container {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 999;
+  animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+// Estilos para el botón de instalación
+.pwa-install-button {
+  display: flex;
+  align-items: center;
+  background-color: #7b1fa2; // Color morado de Soy Zen
+  color: white;
+  border: none;
+  border-radius: 50px;
+  padding: 10px 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+  font-family: 'Roboto', sans-serif;
+  
+  &:hover {
+    background-color: #9c27b0;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  }
+  
+  &:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+  }
+  
+  .pwa-icon {
+    width: 24px;
+    height: 24px;
+    margin-right: 8px;
+    border-radius: 6px;
+  }
+  
+  span {
+    font-size: 14px;
+  }
+}
+
+// Animación para la entrada del botón
+@keyframes bounce-in {
+  0% {
+    transform: scale(0);
+    opacity: 0;
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+// Media query para dispositivos móviles
+@media (max-width: 768px) {
+  .pwa-install-container {
+    bottom: 16px;
+    right: 16px;
+  }
+  
+  .pwa-install-button {
+    padding: 8px 16px;
+    
+    .pwa-icon {
+      width: 20px;
+      height: 20px;
+    }
+    
+    span {
+      font-size: 13px;
+    }
+  }
+}
