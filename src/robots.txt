@@ -8,4 +8,4 @@ Allow: /home/section/astrologia
 Allow: /test-constructor
 Allow: /auth/login
 Allow: /auth/free-trial
-Disallow: /
+
