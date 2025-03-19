@@ -18,10 +18,23 @@ declare global {
       isAvailable: () => boolean;
       isMobile: () => boolean;
       isInstalled: () => boolean;
-      getStatus: () => {
-        promptAvailable: boolean;
+      createButton?: () => void;
+      forceCheck: () => {
         isMobile: boolean;
         isInstalled: boolean;
+        promptExists: boolean;
+        elementsExist: boolean;
+      };
+      getStatus: () => {
+        promptAvailable: boolean;
+        promptShown: boolean;
+        isMobile: boolean;
+        isInstalled: boolean;
+        installable: boolean;
+      };
+      debug?: {
+        setDebug: (value: boolean) => void;
+        promptData: () => any;
       };
     };
   }
@@ -108,18 +121,33 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     
     // Verificar si tenemos un prompt guardado en la ventana
     setTimeout(() => {
-      if (window.deferredPrompt && !this.showInstallButton) {
-        console.log('[PWA] Se encontró un prompt guardado en window');
+      // Verificar estado del instalador
+      this.forceCheckPwaInstaller();
+    }, 2000);
+    
+    // Escuchar eventos de la ventana para la instalación
+    window.addEventListener('pwa-prompt-available', () => {
+      console.log('[PWA] Evento pwa-prompt-available recibido');
+      this.zone.run(() => {
         this.showInstallButton = true;
-      }
-      
-      // Verificar si tenemos el instalador nativo disponible
-      if (window.pwaInstaller) {
-        console.log('[PWA] Instalador nativo detectado');
-        const status = window.pwaInstaller.getStatus();
-        console.log('[PWA] Estado del instalador nativo:', status);
-      }
-    }, 3000);
+      });
+    });
+    
+    // Escuchar cuando la app ha sido instalada
+    window.addEventListener('pwa-installed-success', () => {
+      console.log('[PWA] Evento pwa-installed-success recibido');
+      this.zone.run(() => {
+        this.showInstallButton = false;
+      });
+    });
+    
+    // Escuchar cuando el usuario completa el proceso de instalación manual
+    window.addEventListener('pwa-manual-install-completed', () => {
+      console.log('[PWA] Usuario ha completado el proceso de instalación manual');
+      this.zone.run(() => {
+        this.showInstallButton = false;
+      });
+    });
   }
   
   ngOnDestroy() {
@@ -130,17 +158,39 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Verificación periódica para depuración
   private startPeriodicCheck() {
     // Verificar cada 10 segundos si tenemos el prompt disponible
-    interval(10000).subscribe(() => {
+    const subscription = interval(10000).subscribe(() => {
+      // Verificar si el componente está en el DOM
       const componenteEncontrado = !!document.querySelector('.pwa-install-container');
-      const promptAvailable = this.pwaService.canPromptForInstallation();
+      
+      // Verificar si hay un prompt disponible (chequeamos múltiples formas)
+      const promptNativo = window.pwaInstaller?.isAvailable?.() || false;
+      const promptGlobal = !!window.deferredPrompt;
+      const promptAvailable = promptNativo || promptGlobal;
+      
+      // Verificar si el diálogo debe mostrarse
       const dialogoVisible = this.showInstallButton;
       
+      // Logs para depuración
       console.log('[PWA] Verificación periódica:', {
         componenteEncontrado,
         promptAvailable,
+        promptNativo,
+        promptGlobal,
         dialogoVisible
       });
+      
+      // Si hay un prompt disponible pero no estamos mostrando el botón,
+      // actualizamos el estado
+      if (promptAvailable && !dialogoVisible) {
+        console.log('[PWA] Actualizando estado del botón de instalación');
+        this.zone.run(() => {
+          this.showInstallButton = true;
+        });
+      }
     });
+    
+    // Agregar a las suscripciones para limpiarlas en ngOnDestroy
+    this.subscriptions.push(subscription);
   }
   
   // Crea herramientas de depuración en la consola
@@ -175,26 +225,43 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   
   // Método para instalar la PWA 
   installPwa() {
-    console.log('[PWA] Iniciando instalación via AppComponent');
+    console.log('[PWA] Iniciando instalación nativa de la PWA');
     
-    // Verificar si el instalador nativo está disponible
-    if (window.pwaInstaller && window.pwaInstaller.isAvailable()) {
+    // Verificar si hay deferredPrompt disponible directamente
+    if (window.deferredPrompt) {
+      try {
+        console.log('[PWA] Usando prompt nativo directamente');
+        window.deferredPrompt.prompt();
+        
+        window.deferredPrompt.userChoice.then((choiceResult: any) => {
+          if (choiceResult.outcome === 'accepted') {
+            console.log('[PWA] Usuario aceptó la instalación');
+            this.showInstallButton = false;
+          } else {
+            console.log('[PWA] Usuario rechazó la instalación');
+          }
+          window.deferredPrompt = null;
+        }).catch((error: any) => {
+          console.error('[PWA] Error en userChoice:', error);
+        });
+        return;
+      } catch(error) {
+        console.error('[PWA] Error al mostrar prompt nativo directo:', error);
+      }
+    }
+    
+    // Alternativa: usar el instalador nativo
+    if (window.pwaInstaller && typeof window.pwaInstaller.showPrompt === 'function') {
       console.log('[PWA] Usando instalador nativo');
-      window.pwaInstaller.showPrompt();
+      try {
+        window.pwaInstaller.showPrompt();
+      } catch (error) {
+        console.log('[PWA] No se pudo mostrar el prompt nativo:', error);
+      }
       return;
     }
     
-    // Si no está disponible el instalador nativo, usar el método del servicio
-    this.pwaService.installPwa()
-      .then(installed => {
-        console.log('[PWA] Instalación completada:', installed);
-        if (installed) {
-          this.showInstallButton = false;
-        }
-      })
-      .catch(error => {
-        console.error('[PWA] Error durante la instalación:', error);
-      });
+    console.log('[PWA] No hay prompt nativo disponible');
   }
   
   registerServiceWorker() {
@@ -279,5 +346,62 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   showNotificationPrompt() {
     // Esta función se puede llamar desde la UI para pedir permisos
     this.requestNotificationPermission();
+  }
+  
+  // Forzar la verificación del instalador PWA
+  private forceCheckPwaInstaller() {
+    console.log('[PWA] Verificando estado del instalador manualmente');
+    
+    // Comprobar si hay un prompt disponible en window
+    if (window.deferredPrompt) {
+      console.log('[PWA] Se encontró un prompt guardado en window');
+      this.zone.run(() => {
+        this.showInstallButton = true;
+      });
+      return;
+    }
+    
+    // Comprobar si el instalador nativo está disponible
+    if (window.pwaInstaller) {
+      console.log('[PWA] Instalador nativo detectado');
+      try {
+        // Forzar verificación completa
+        const status = window.pwaInstaller.forceCheck();
+        console.log('[PWA] Estado del instalador nativo:', status);
+        
+        // Mostrar botón si el prompt existe o si estamos en móvil
+        // y no está instalada la app
+        if (status.promptExists) {
+          console.log('[PWA] Hay un prompt disponible, mostrando botón');
+          this.zone.run(() => {
+            this.showInstallButton = true;
+          });
+        } else if (status.isMobile && !status.isInstalled) {
+          console.log('[PWA] Dispositivo móvil sin PWA instalada, mostrar botón de todas formas');
+          // En Android, mostrar el botón aunque no haya prompt actualmente
+          this.zone.run(() => {
+            this.showInstallButton = true;
+            
+            // Como estamos en un dispositivo Android sin prompt,
+            // mostrar mensaje de disponibilidad para forzar la detección
+            window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
+          });
+        } else {
+          console.log('[PWA] No se cumplen condiciones para mostrar botón de instalación');
+        }
+      } catch (error) {
+        console.error('[PWA] Error al verificar el instalador nativo:', error);
+      }
+    } else {
+      console.log('[PWA] Instalador nativo no disponible');
+      
+      // Si estamos en Android, mostrar el botón de todas formas
+      if (this.platform.ANDROID) {
+        console.log('[PWA] Dispositivo Android detectado, mostrando botón aunque no haya instalador');
+        this.zone.run(() => {
+          this.showInstallButton = true;
+        });
+      }
+    }
   }
 }

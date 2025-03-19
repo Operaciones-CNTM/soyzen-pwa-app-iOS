@@ -1,115 +1,149 @@
 /**
- * Script para mostrar el prompt nativo de instalación PWA
- * 
- * Este script se encarga de:
- * 1. Detectar si es un dispositivo móvil
- * 2. Capturar el evento beforeinstallprompt
- * 3. Mostrar el prompt nativo después de 35 segundos
+ * Script simplificado para instalación nativa de PWA
+ * SOLO usa el prompt nativo del navegador, sin instrucciones manuales
  */
 (function() {
     // Variable para almacenar el evento beforeinstallprompt
     let deferredPrompt = null;
     
-    // Función para detectar si es un dispositivo móvil
-    function isMobileDevice() {
-        const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-        const isAndroid = /android/i.test(userAgent);
-        const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !window.MSStream;
-        const isMobile = isAndroid || isIOS || window.innerWidth <= 768;
-        
-        return isMobile;
+    // Configuración de logs
+    const DEBUG = true;
+    function log(message) {
+        if (DEBUG) console.log(`[PWA] ${message}`);
     }
     
-    // Función para verificar si la PWA ya está instalada
-    function isPwaInstalled() {
+    log('Inicializando instalador PWA nativo');
+    
+    // Detectar si la app ya está instalada
+    function isAppInstalled() {
         return window.matchMedia('(display-mode: standalone)').matches || 
                window.matchMedia('(display-mode: fullscreen)').matches || 
-               window.matchMedia('(display-mode: minimal-ui)').matches ||
-               window.navigator.standalone === true;
+               window.matchMedia('(display-mode: minimal-ui)').matches || 
+               (window.navigator.standalone === true);
     }
     
-    // Escuchar el evento beforeinstallprompt
+    // Paso 1: Capturar el evento beforeinstallprompt
     window.addEventListener('beforeinstallprompt', (e) => {
-        console.log('[PWA-INSTALLER] Evento beforeinstallprompt interceptado');
+        log('Evento beforeinstallprompt capturado');
         
-        // Prevenir que Chrome muestre el prompt automáticamente
+        // Prevenir que el navegador muestre automáticamente el prompt
         e.preventDefault();
         
-        // Guardar el evento para usarlo más tarde
+        // Guardar el evento para usarlo cuando el usuario haga clic en instalar
         deferredPrompt = e;
-        
-        // Guardar el evento en window para que esté disponible en todas partes
         window.deferredPrompt = e;
         
-        // Notificar a otros componentes que el prompt está disponible
+        // Notificar a la aplicación que el prompt está disponible
         window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
         
-        console.log('[PWA-INSTALLER] Prompt guardado, se mostrará después de 35 segundos');
+        log('Prompt guardado, esperando acción del usuario');
     });
     
-    // Escuchar cuando la app se instala para limpiar el prompt
-    window.addEventListener('appinstalled', () => {
-        console.log('[PWA-INSTALLER] PWA instalada correctamente');
+    // Escuchar evento de instalación exitosa
+    window.addEventListener('appinstalled', (event) => {
+        log('PWA instalada exitosamente');
         deferredPrompt = null;
         window.deferredPrompt = null;
+        window.dispatchEvent(new CustomEvent('pwa-installed-success'));
     });
     
-    // Función para mostrar el prompt nativo
-    function showNativePrompt() {
-        if (!deferredPrompt) {
-            console.log('[PWA-INSTALLER] No hay prompt disponible para mostrar');
-            return;
-        }
-        
-        console.log('[PWA-INSTALLER] Mostrando prompt nativo');
-        
-        // Mostrar prompt nativo
-        deferredPrompt.prompt();
-        
-        // Esperar a que el usuario responda al prompt
-        deferredPrompt.userChoice.then((choiceResult) => {
-            if (choiceResult.outcome === 'accepted') {
-                console.log('[PWA-INSTALLER] Usuario aceptó la instalación');
-            } else {
-                console.log('[PWA-INSTALLER] Usuario rechazó la instalación');
+    // Objeto global con métodos para control de PWA
+    window.pwaInstaller = {
+        // Método principal: mostrar el prompt nativo
+        showPrompt: function() {
+            if (!deferredPrompt) {
+                log('Error: No hay prompt nativo disponible');
+                return false;
             }
             
-            // Limpiar el prompt después de usarlo
-            deferredPrompt = null;
-            window.deferredPrompt = null;
-        });
-    }
-    
-    // Esperar a que el documento esté cargado
-    window.addEventListener('load', () => {
-        // Verificar si es un dispositivo móvil y si la PWA no está instalada
-        if (isMobileDevice() && !isPwaInstalled()) {
-            console.log('[PWA-INSTALLER] Dispositivo móvil detectado, programando prompt en 35 segundos');
+            log('Mostrando diálogo nativo de instalación');
             
-            // Esperar 35 segundos antes de mostrar el prompt
-            setTimeout(() => {
-                if (deferredPrompt) {
-                    console.log('[PWA-INSTALLER] Mostrando prompt después de 35 segundos');
-                    showNativePrompt();
-                } else {
-                    console.log('[PWA-INSTALLER] No hay prompt disponible después de esperar 35 segundos');
-                }
-            }, 35000); // 35 segundos
-        } else {
-            console.log('[PWA-INSTALLER] No es dispositivo móvil o la PWA ya está instalada');
+            try {
+                // Mostrar el diálogo nativo de instalación
+                deferredPrompt.prompt();
+                
+                // Esperar a que el usuario decida
+                deferredPrompt.userChoice.then((choice) => {
+                    if (choice.outcome === 'accepted') {
+                        log('Usuario aceptó la instalación');
+                        
+                        // El navegador se encargará de la instalación automáticamente
+                        // No necesitamos hacer nada más
+                        
+                        window.dispatchEvent(new CustomEvent('pwa-installation-accepted'));
+                    } else {
+                        log('Usuario rechazó la instalación');
+                        window.dispatchEvent(new CustomEvent('pwa-installation-rejected'));
+                    }
+                    
+                    // Limpiar el prompt después de usarlo
+                    deferredPrompt = null;
+                    window.deferredPrompt = null;
+                }).catch(err => {
+                    log('Error en userChoice: ' + err);
+                });
+                
+                return true;
+            } catch (err) {
+                log('Error al mostrar el prompt nativo: ' + err);
+                return false;
+            }
+        },
+        
+        // Verificar si el prompt está disponible
+        isAvailable: function() {
+            return !!deferredPrompt;
+        },
+        
+        // Verificar si la app ya está instalada
+        isInstalled: function() {
+            return isAppInstalled();
+        },
+        
+        // Forzar verificación del estado
+        forceCheck: function() {
+            const promptExists = !!deferredPrompt;
+            const installed = isAppInstalled();
+            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+            
+            log(`Estado: promptExists=${promptExists}, installed=${installed}, mobile=${isMobile}`);
+            
+            return {
+                promptExists: promptExists,
+                isInstalled: installed,
+                isMobile: isMobile,
+                elementsExist: false
+            };
+        },
+        
+        // Obtener estado actual
+        getStatus: function() {
+            return {
+                promptAvailable: !!deferredPrompt,
+                promptShown: false,
+                isMobile: /Android|iPhone|iPad|iPod/i.test(navigator.userAgent),
+                isInstalled: isAppInstalled(),
+                installable: !!deferredPrompt
+            };
         }
-    });
-    
-    // Exponer funciones útiles al ámbito global
-    window.pwaInstaller = {
-        showPrompt: showNativePrompt,
-        isAvailable: () => !!deferredPrompt,
-        isMobile: isMobileDevice,
-        isInstalled: isPwaInstalled,
-        getStatus: () => ({
-            promptAvailable: !!deferredPrompt,
-            isMobile: isMobileDevice(),
-            isInstalled: isPwaInstalled()
-        })
     };
+    
+    // Verificación inicial después de cargar la página
+    window.addEventListener('load', function() {
+        setTimeout(function() {
+            // Si la PWA ya está instalada, no hacer nada
+            if (isAppInstalled()) {
+                log('La PWA ya está instalada');
+                return;
+            }
+            
+            // Verificar si hay un prompt disponible para notificar a la aplicación
+            if (deferredPrompt) {
+                log('Prompt disponible en carga inicial, notificando a la app');
+                window.dispatchEvent(new CustomEvent('pwa-prompt-available'));
+            } else {
+                log('No hay prompt disponible en carga inicial');
+            }
+        }, 2000);
+    });
 })(); 

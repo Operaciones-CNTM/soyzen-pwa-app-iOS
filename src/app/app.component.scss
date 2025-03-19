@@ -20,83 +20,75 @@
   }
 }
 
-// Estilos para el contenedor del botón de instalación PWA
+/* Estilos para el contenedor del botón de instalación PWA */
 .pwa-install-container {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 999;
-  animation: slide-up 0.5s ease-out;
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 9999 !important; /* Valor muy alto para asegurar que esté por encima de todo */
+  background-color: white !important;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15) !important;
+  padding: 12px !important;
+  transition: all 0.3s ease !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
-// Banner de instalación
+/* Banner de instalación */
 .pwa-install-banner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: #fff;
-  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
-  padding: 12px 16px;
-  border-top: 2px solid #7b1fa2;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  max-width: 100% !important;
+}
+
+/* Contenido del banner */
+.banner-content {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+/* Icono de la PWA */
+.pwa-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 8px !important;
+}
+
+/* Texto del banner */
+.banner-text {
+  display: flex !important;
+  flex-direction: column !important;
   
-  .banner-content {
-    display: flex;
-    align-items: center;
-    
-    .pwa-icon {
-      width: 42px;
-      height: 42px;
-      border-radius: 8px;
-      margin-right: 12px;
-      border: 1px solid rgba(0, 0, 0, 0.1);
-    }
-    
-    .banner-text {
-      display: flex;
-      flex-direction: column;
-      
-      strong {
-        font-size: 16px;
-        font-weight: 500;
-        color: #333;
-        margin-bottom: 2px;
-      }
-      
-      span {
-        font-size: 13px;
-        color: #666;
-      }
-    }
+  strong {
+    font-size: 16px !important;
+    color: #333 !important;
+  }
+  
+  span {
+    font-size: 14px !important;
+    color: #666 !important;
   }
 }
 
-// Estilos para el botón de instalación
+/* Botón de instalación */
 .pwa-install-button {
-  background-color: #7b1fa2; // Color morado de Soy Zen
-  color: white;
-  border: none;
-  border-radius: 50px;
-  padding: 10px 24px;
-  font-weight: 500;
-  font-size: 14px;
-  font-family: 'Roboto', sans-serif;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-  transition: all 0.2s ease;
+  background-color: #6200ee !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 24px !important;
+  padding: 8px 24px !important;
+  font-weight: bold !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  transition: background-color 0.2s !important;
   
-  &:hover, &:active {
-    background-color: #9c27b0;
-    transform: translateY(-2px);
-  }
-}
-
-// Animación para la entrada del banner
-@keyframes slide-up {
-  0% {
-    transform: translateY(100%);
-  }
-  100% {
-    transform: translateY(0);
+  &:hover {
+    background-color: #3700b3 !important;
   }
 }
 
