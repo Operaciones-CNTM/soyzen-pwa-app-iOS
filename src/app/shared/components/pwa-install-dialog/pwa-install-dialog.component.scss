@@ -23,7 +23,7 @@
 
   .android-native-dialog {
     background-color: white;
-    border-radius: 28px;
+    border-radius: 12px;
     max-width: 320px;
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
     overflow: hidden;
@@ -32,12 +32,13 @@
     .android-header {
       padding: 20px 24px 0;
       border-bottom: none;
+      text-align: center;
       
       h2 {
         font-size: 20px;
         font-weight: 500;
         color: rgba(0, 0, 0, 0.87);
-        margin: 0;
+        margin: 0 auto;
         padding-bottom: 16px;
       }
     }
@@ -96,7 +97,7 @@
         
         .android-button-secondary {
           background-color: transparent;
-          color: #2a5449;
+          color: #9FA4AE;
         }
         
         .android-button-primary {

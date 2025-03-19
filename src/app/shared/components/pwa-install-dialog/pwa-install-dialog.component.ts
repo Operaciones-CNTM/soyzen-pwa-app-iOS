@@ -106,7 +106,7 @@ export class PwaInstallDialogComponent implements OnInit {
     
     if (this.isAndroid && this.deferredPrompt) {
       try {
-        // Mostrar el diálogo de instalación nativo
+        // Mostrar el diálogo de instalación nativo directamente
         this.deferredPrompt.prompt();
         
         // Esperar la respuesta del usuario
@@ -132,12 +132,22 @@ export class PwaInstallDialogComponent implements OnInit {
       // Ocultar nuestro diálogo personalizado
       this.hidePrompt();
     } else if (this.isAndroid && !this.deferredPrompt) {
-      console.log('No se puede instalar: deferredPrompt no disponible');
+      // En Android sin prompt disponible, intentamos usar alternativas sin mostrar pasos al usuario
+      console.log('Intentando instalar sin prompt disponible');
       
-      // Mostrar instrucciones manuales para Android si no hay prompt disponible
-      alert('Para instalar esta aplicación, por favor:\n\n1. Abra los tres puntos del menú de su navegador\n2. Seleccione "Instalar aplicación" o "Añadir a pantalla de inicio"');
-      
+      // Ocultar diálogo inmediatamente
       this.hidePrompt();
+      
+      // Si estamos en Chrome, podemos intentar forzar la instalación desde la barra de navegación
+      try {
+        // @ts-ignore - Esta es una API no estándar pero disponible en Chrome
+        if (window.chrome && window.chrome.webstore) {
+          // Intento de forzar la instalación nativa
+          window.location.href = 'intent://appinstall/pwaprompt#Intent;scheme=https;package=com.android.chrome;end';
+        }
+      } catch (e) {
+        console.log('No se pudo forzar la instalación:', e);
+      }
     } else {
       // Para otros dispositivos
       console.log('Dispositivo no Android o sin soporte de instalación');
