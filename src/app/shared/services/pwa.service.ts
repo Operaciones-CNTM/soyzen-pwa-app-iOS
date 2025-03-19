@@ -27,6 +27,9 @@ export class PwaService {
       
       // Guardar el evento para usarlo más tarde
       this.deferredPromptSubject.next(e);
+      
+      // Notificar a cualquier componente que esté escuchando que hay un prompt disponible
+      window.dispatchEvent(new CustomEvent('pwa-prompt-available', { detail: e }));
     });
   }
   
@@ -46,7 +49,7 @@ export class PwaService {
       // Verificar si existe un prompt disponible (función global o capturado por el servicio)
       const windowWithPWA = window as WindowWithPWA;
       if (windowWithPWA.deferredPrompt && typeof windowWithPWA.deferredPrompt.prompt === 'function') {
-        console.log('[PWA-SERVICE] Usando prompt global');
+        console.log('[PWA-SERVICE] Usando prompt global - PWA es instalable');
         resolve(true);
         return;
       }
@@ -76,27 +79,30 @@ export class PwaService {
   }
   
   /**
-   * Intenta instalar la PWA usando el prompt nativo
+   * Instala la PWA usando el PROMPT NATIVO DEL SISTEMA OPERATIVO
    * @returns Promesa que resuelve a true si se instaló, false si no
    */
   public installPwa(): Promise<boolean> {
     return new Promise((resolve, reject) => {
-      console.log('[PWA-SERVICE] Iniciando instalación...');
+      console.log('[PWA-SERVICE] Iniciando instalación usando el prompt nativo...');
       
-      // Si hay un prompt global, usarlo
+      // Si hay un prompt global, usarlo directamente
       const windowWithPWA = window as WindowWithPWA;
       if (windowWithPWA.deferredPrompt && typeof windowWithPWA.deferredPrompt.prompt === 'function') {
-        console.log('[PWA-SERVICE] Usando prompt global para instalar');
+        console.log('[PWA-SERVICE] Usando prompt nativo del sistema para instalar');
         
         const promptEvent = windowWithPWA.deferredPrompt;
         
-        promptEvent.prompt()
-          .then(() => promptEvent.userChoice)
+        // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
+        promptEvent.prompt();
+        
+        // Esperar por la elección del usuario
+        promptEvent.userChoice
           .then((choiceResult: {outcome: string}) => {
             if (choiceResult.outcome === 'accepted') {
               console.log('[PWA-SERVICE] Usuario aceptó instalar la PWA');
               localStorage.setItem('pwa-installed', 'true');
-              windowWithPWA.deferredPrompt = null;
+              windowWithPWA.deferredPrompt = null; // Limpiar el prompt
               resolve(true);
             } else {
               console.log('[PWA-SERVICE] Usuario rechazó instalar la PWA');
@@ -112,14 +118,14 @@ export class PwaService {
       }
       
       // Si no hay prompt disponible, mostrar instrucciones para instalación manual
-      console.log('[PWA-SERVICE] No hay prompt disponible, mostrando instrucciones manuales');
+      console.log('[PWA-SERVICE] No hay prompt nativo disponible, mostrando instrucciones manuales');
       
       const userAgent = navigator.userAgent || navigator.vendor || (window as WindowWithPWA).opera;
       const isAndroid = /android/i.test(userAgent);
       const isIOS = /iPad|iPhone|iPod/.test(userAgent) && !(window as any).MSStream;
       
       if (isAndroid) {
-        alert('Para instalar esta aplicación, toca los tres puntos (⋮) en la parte superior del navegador y selecciona "Instalar aplicación" o "Añadir a pantalla de inicio".');
+        alert('Para instalar esta aplicación, toca los tres puntos (⋮) en la parte superior del navegador y selecciona "Instalar aplicación".');
       } else if (isIOS) {
         alert('Para instalar esta aplicación en iOS, toca el ícono de compartir y selecciona "Añadir a pantalla de inicio".');
       } else {

@@ -6,7 +6,7 @@
   
   <!-- Cabecera con ícono de cierre -->
   <div class="dialog-header">
-    <h2>Agregar a pantalla de inicio</h2>
+    <h2>Instalar aplicación</h2>
     <button (click)="toggleDialogVisibility(false)" class="close-button" aria-label="Cerrar">
       <mat-icon>close</mat-icon>
     </button>
@@ -25,14 +25,15 @@
     </div>
     
     <div class="instruction-text">
-      <p>Instala esta aplicación en tu dispositivo para acceder más fácilmente a tus prácticas de meditación y contenidos exclusivos.</p>
+      <p>¿Quieres instalar Soy Zen en tu dispositivo?</p>
+      <p>Tocando "Instalar" aparecerá un mensaje del sistema para completar la instalación.</p>
     </div>
     
     <div class="button-container">
       <!-- Botón de cancelar para Android -->
       <button (click)="toggleDialogVisibility(false)" class="cancel-button">Cancelar</button>
       
-      <!-- Botón de instalar para Android -->
+      <!-- Botón de instalar para Android - ABRE EL PROMPT NATIVO -->
       <button (click)="installPwa()" class="install-button">Instalar</button>
     </div>
   </div>

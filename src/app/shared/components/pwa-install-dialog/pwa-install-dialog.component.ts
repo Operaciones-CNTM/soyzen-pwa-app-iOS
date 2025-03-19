@@ -8,6 +8,7 @@ interface WindowWithPWA extends Window {
   installPwa?: () => void;
   opera?: any;
   pwaDebug?: any;
+  deferredPrompt?: any;
 }
 
 @Component({
@@ -23,12 +24,17 @@ export class PwaInstallDialogComponent implements OnInit {
   public isAndroid: boolean = true; // Forzado a true para solucionar el problema
   public isIOS: boolean = false;
   public isMobile: boolean = true; // Forzado a true para pruebas
+  public promptAvailable: boolean = false; // Indica si tenemos un prompt nativo disponible
 
   constructor(
     private pwaService: PwaService,
     private elementRef: ElementRef
   ) {
     console.log('[PWA-COMPONENT] Componente inicializado');
+    
+    // Verificar si ya tenemos un prompt guardado
+    this.promptAvailable = !!(window as WindowWithPWA).deferredPrompt;
+    
     // Exponemos públicamente el componente para depuración
     (window as WindowWithPWA).pwaDebug = {
       ...(window as WindowWithPWA).pwaDebug,
@@ -50,16 +56,16 @@ export class PwaInstallDialogComponent implements OnInit {
       mobile: this.isMobile 
     });
 
-    // Forzamos mostrar el diálogo inmediatamente para depuración
-    this.toggleDialogVisibility(true);
-
-    // Si estamos en móvil, iniciamos el timer para mostrar el diálogo
-    if (this.isMobile) {
-      console.log(`[PWA-COMPONENT] Iniciando timer de ${this.DELAY_TIME/1000} segundos para mostrar diálogo`);
+    // Escuchar el evento personalizado que indica que hay un prompt disponible
+    window.addEventListener('pwa-prompt-available', ((e: Event) => {
+      console.log('[PWA-COMPONENT] Evento pwa-prompt-available recibido', e);
+      const customEvent = e as CustomEvent;
+      this.promptAvailable = true;
+      // Mostrar diálogo automáticamente después de un breve retraso
       setTimeout(() => {
-        this.checkAndShowDialog();
+        this.toggleDialogVisibility(true);
       }, this.DELAY_TIME);
-    }
+    }) as EventListener);
 
     // Escuchar eventos globales
     this.listenToGlobalEvents();
@@ -114,25 +120,6 @@ export class PwaInstallDialogComponent implements OnInit {
     });
   }
 
-  private checkAndShowDialog(): void {
-    console.log('[PWA-COMPONENT] Verificando condiciones para mostrar diálogo');
-    
-    // Para pruebas, vamos a forzar que se muestre el diálogo
-    this.toggleDialogVisibility(true);
-    
-    // Verificar si es posible instalar (utilizando el servicio)
-    this.pwaService.checkInstallable().then((installable: boolean) => {
-      console.log('[PWA-COMPONENT] ¿Es instalable?', installable);
-      
-      if (installable) {
-        console.log('[PWA-COMPONENT] La aplicación es instalable, mostrando diálogo');
-        this.toggleDialogVisibility(true);
-      } else {
-        console.log('[PWA-COMPONENT] La aplicación no es instalable o ya está instalada');
-      }
-    });
-  }
-
   // Método para mostrar u ocultar el diálogo
   public toggleDialogVisibility(show: boolean): void {
     console.log('[PWA-COMPONENT] ' + (show ? 'Mostrando' : 'Ocultando') + ' diálogo de instalación');
@@ -143,7 +130,8 @@ export class PwaInstallDialogComponent implements OnInit {
       console.log('[PWA-COMPONENT] Estado del diálogo después de toggle:', { 
         showDialog: this.showDialog,
         dialogVisible: !!document.querySelector('.pwa-install-dialog'),
-        backdropVisible: !!document.querySelector('.pwa-backdrop')
+        backdropVisible: !!document.querySelector('.pwa-backdrop'),
+        promptAvailable: this.promptAvailable
       });
     }, 500);
   }
@@ -151,11 +139,12 @@ export class PwaInstallDialogComponent implements OnInit {
   public installPwa(): void {
     console.log('[PWA-COMPONENT] Iniciando instalación de PWA');
     
-    // Utilizar la función global definida en index.html
+    // Utilizar la función global definida en index.html para instalar directamente
     const windowWithPWA = window as WindowWithPWA;
     if (windowWithPWA.installPwa && typeof windowWithPWA.installPwa === 'function') {
-      console.log('[PWA-COMPONENT] Usando función global installPwa()');
+      console.log('[PWA-COMPONENT] Usando función global installPwa() para instalar directamente');
       windowWithPWA.installPwa();
+      // Cerrar nuestro diálogo para que se vea el diálogo nativo
       this.toggleDialogVisibility(false);
     } else {
       console.log('[PWA-COMPONENT] Función global no disponible, usando servicio');

@@ -96,38 +96,34 @@
       if (e && typeof e.prompt === 'function' && e.userChoice && typeof e.userChoice.then === 'function') {
         console.log('[PWA-DIRECT] El evento es válido y se ha guardado para uso posterior');
         
-        // Mostrar el diálogo de instalación después de 5 segundos para pruebas
-        setTimeout(function() {
-          console.log('[PWA-DIRECT] Intentando mostrar diálogo automáticamente');
-          var pwaComponent = document.querySelector('app-pwa-install-dialog');
-          if (pwaComponent) {
-            pwaComponent.dispatchEvent(new CustomEvent('show-dialog'));
-            console.log('[PWA-DIRECT] Evento enviado al componente');
-          } else {
-            console.log('[PWA-DIRECT] Componente no encontrado, enviando evento global');
-            window.dispatchEvent(new Event('show-pwa-dialog'));
-          }
-        }, 5000);
+        // Notificar al servicio de PWA que hay un prompt disponible
+        window.dispatchEvent(new CustomEvent('pwa-prompt-available', { detail: e }));
       } else {
         console.warn('[PWA-DIRECT] El evento no tiene los métodos esperados');
       }
     });
     
-    // Función para instalar PWA directamente
+    // Función para instalar PWA directamente - ESTA ES LA FUNCIÓN IMPORTANTE
     window.installPwa = function() {
       if (!window.deferredPrompt) {
         console.error('[PWA-DIRECT] No hay prompt disponible para instalar');
-        alert('No se puede instalar automáticamente. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
+        // Si estamos en iOS, mostrar instrucciones
+        if (/iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream) {
+          alert('Para instalar esta aplicación en iOS: toca el ícono de compartir y selecciona "Añadir a pantalla de inicio".');
+        } else {
+          alert('No se puede instalar automáticamente. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
+        }
         return;
       }
       
-      console.log('[PWA-DIRECT] Intentando mostrar prompt nativo');
+      console.log('[PWA-DIRECT] Mostrando prompt nativo del sistema');
       
       try {
-        window.deferredPrompt.prompt()
-          .then(function() {
-            return window.deferredPrompt.userChoice;
-          })
+        // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
+        window.deferredPrompt.prompt();
+        
+        // Esperar por la elección del usuario
+        window.deferredPrompt.userChoice
           .then(function(choiceResult) {
             console.log('[PWA-DIRECT] Resultado de userChoice:', choiceResult.outcome);
             
@@ -142,11 +138,10 @@
             window.deferredPrompt = null;
           })
           .catch(function(error) {
-            console.error('[PWA-DIRECT] Error al mostrar prompt:', error);
+            console.error('[PWA-DIRECT] Error al manejar la elección del usuario:', error);
           });
       } catch (error) {
-        console.error('[PWA-DIRECT] Error general:', error);
-        alert('Error al intentar instalar. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
+        console.error('[PWA-DIRECT] Error general al mostrar el prompt:', error);
       }
     };
     
@@ -174,20 +169,6 @@
     
     // Confirmar que el script se ha cargado correctamente
     console.log('[PWA-DIRECT] Script de instalación PWA inicializado correctamente');
-    
-    // Monitorear cuándo el DOM está completamente cargado
-    document.addEventListener('DOMContentLoaded', function() {
-      console.log('[PWA-DIRECT] DOM cargado, verificando componente PWA...');
-      setTimeout(function() {
-        var status = window.pwaDebug.checkStatus();
-        console.log('[PWA-DIRECT] Estado del componente PWA:', status);
-        
-        // Si estamos en móvil y el componente existe, planificamos un intento automático
-        if (status.componentExists && (window.innerWidth <= 768 || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent))) {
-          console.log('[PWA-DIRECT] Dispositivo móvil detectado, planificando mostrar diálogo después de 35 segundos');
-        }
-      }, 3000);
-    });
   </script>
   
   <!-- Script de ayuda para pruebas de PWA -->
