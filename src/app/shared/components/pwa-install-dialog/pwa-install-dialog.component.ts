@@ -23,7 +23,7 @@ interface WindowWithPWA {
   imports: [CommonModule, MatIconModule]
 })
 export class PwaInstallDialogComponent implements OnInit, OnDestroy {
-  private readonly DELAY_TIME = 2000; // 2 segundos para pruebas inmediatas
+  private readonly DELAY_TIME = 500; // Reducido a 500ms para una respuesta más rápida
   public showDialog: boolean = false; // Variable para controlar la visibilidad del diálogo
   public isAndroid: boolean = false;
   public isIOS: boolean = false;
@@ -48,21 +48,27 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
       component: this,
       showDialog: () => this.toggleDialogVisibility(true),
       hideDialog: () => this.toggleDialogVisibility(false),
-      forceAndroid: () => { this.isAndroid = true; this.isIOS = false; }
+      forceAndroid: () => { this.isAndroid = true; this.isIOS = false; },
+      detection: {
+        platform: this.platform,
+        userAgent: navigator.userAgent
+      }
     };
+    
+    // Detectar inmediatamente para evitar parpadeos
+    this.detectPlatformWithCDK();
   }
 
   ngOnInit(): void {
     console.log('[PWA-COMPONENT] Iniciando componente PWA Install Dialog');
     
-    // Detectar plataforma usando la clase Platform de Angular CDK
-    this.detectPlatformWithCDK();
-    
-    // Mostrar información de detección en consola
+    // Mostrar información de detección en consola con más detalle
     console.log('[PWA-COMPONENT] Plataforma detectada con CDK:', { 
       android: this.isAndroid, 
       ios: this.isIOS, 
-      mobile: this.isMobile 
+      mobile: this.isMobile,
+      userAgent: navigator.userAgent,
+      platform: navigator.platform
     });
 
     // Suscribirse al observable de mostrar prompt del servicio
@@ -70,10 +76,8 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
       this.pwaService.showInstallPrompt$.subscribe(showPrompt => {
         console.log('[PWA-COMPONENT] showInstallPrompt$ emitió:', showPrompt);
         if (showPrompt) {
-          // Mostrar el diálogo automáticamente después de un breve retraso
-          setTimeout(() => {
-            this.toggleDialogVisibility(true);
-          }, this.DELAY_TIME);
+          // Mostrar el diálogo inmediatamente
+          this.toggleDialogVisibility(true);
         } else {
           this.toggleDialogVisibility(false);
         }
@@ -83,16 +87,21 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
     // Escuchar el evento personalizado para mostrar el prompt
     window.addEventListener('pwa-prompt-available', ((e: Event) => {
       console.log('[PWA-COMPONENT] Evento pwa-prompt-available recibido', e);
-      const customEvent = e as CustomEvent;
       this.promptAvailable = true;
-      // Mostrar diálogo automáticamente después de un breve retraso
-      setTimeout(() => {
-        this.toggleDialogVisibility(true);
-      }, this.DELAY_TIME);
+      // Mostrar diálogo inmediatamente
+      this.toggleDialogVisibility(true);
     }) as EventListener);
 
     // Escuchar eventos globales
     this.listenToGlobalEvents();
+    
+    // En dispositivos Android, forzar la visibilidad después de un breve retraso
+    if (this.isAndroid) {
+      setTimeout(() => {
+        this.toggleDialogVisibility(true);
+        console.log('[PWA-COMPONENT] Forzando mostrar diálogo en Android');
+      }, this.DELAY_TIME);
+    }
   }
   
   ngOnDestroy(): void {
@@ -113,6 +122,17 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
       console.log('[PWA-COMPONENT] Evento global show-pwa-dialog recibido');
       this.toggleDialogVisibility(true);
     });
+    
+    // Escuchar evento beforeinstallprompt directamente también
+    window.addEventListener('beforeinstallprompt', (e: Event) => {
+      console.log('[PWA-COMPONENT] Evento beforeinstallprompt capturado directamente');
+      this.promptAvailable = true;
+      // Impedir que se cierre
+      e.preventDefault();
+      
+      // Mostrar diálogo
+      this.toggleDialogVisibility(true);
+    });
   }
 
   private detectPlatformWithCDK(): void {
@@ -125,8 +145,23 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
       ANDROID: this.platform.ANDROID,
       IOS: this.platform.IOS,
       SAFARI: this.platform.SAFARI,
-      WEBKIT: this.platform.WEBKIT
+      WEBKIT: this.platform.WEBKIT,
+      userAgent: navigator.userAgent
     });
+    
+    // Detección adicional por User Agent en caso de que Angular CDK falle
+    if (!this.isAndroid && /android/i.test(navigator.userAgent)) {
+      console.log('[PWA-COMPONENT] Angular CDK falló en detectar Android, corrigiendo con User Agent');
+      this.isAndroid = true;
+      this.isMobile = true;
+    }
+    
+    // Detección adicional para iOS por si acaso
+    if (!this.isIOS && (/iPad|iPhone|iPod/.test(navigator.userAgent) && !(window as any).MSStream)) {
+      console.log('[PWA-COMPONENT] Angular CDK falló en detectar iOS, corrigiendo con User Agent');
+      this.isIOS = true;
+      this.isMobile = true;
+    }
     
     // Si no se detectó ninguna plataforma móvil específica, usar user agent como respaldo
     if (!this.isMobile) {
@@ -164,12 +199,16 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
 
   // Método para mostrar u ocultar el diálogo
   public toggleDialogVisibility(show: boolean): void {
-    console.log('[PWA-COMPONENT] ' + (show ? 'Mostrando' : 'Ocultando') + ' diálogo de instalación');
+    console.log('[PWA-COMPONENT] ' + (show ? 'Mostrando' : 'Ocultando') + ' diálogo de instalación', {
+      isAndroid: this.isAndroid,
+      isIOS: this.isIOS,
+      isMobile: this.isMobile,
+      promptAvailable: this.promptAvailable
+    });
     
-    // Si estamos pidiendo mostrar el diálogo, verificar que hay un prompt disponible
-    // o estamos en una plataforma móvil que puede instalar manualmente
-    if (show && !this.promptAvailable && !this.isMobile) {
-      console.log('[PWA-COMPONENT] No hay prompt disponible ni estamos en móvil, no mostrando diálogo');
+    // En Android siempre permitimos mostrar, aún sin prompt disponible
+    if (show && !this.promptAvailable && !this.isMobile && !this.isAndroid) {
+      console.log('[PWA-COMPONENT] No hay prompt disponible ni estamos en móvil/Android, no mostrando diálogo');
       return;
     }
     
@@ -177,15 +216,25 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
     
     // Verificamos nuevamente después de un breve retraso
     setTimeout(() => {
+      const dialogElement = document.querySelector('.pwa-install-dialog');
+      const backdropElement = document.querySelector('.pwa-backdrop');
+      
       console.log('[PWA-COMPONENT] Estado del diálogo después de toggle:', { 
         showDialog: this.showDialog,
-        dialogVisible: !!document.querySelector('.pwa-install-dialog'),
-        backdropVisible: !!document.querySelector('.pwa-backdrop'),
+        dialogVisible: !!dialogElement,
+        backdropVisible: !!backdropElement,
+        dialogStyle: dialogElement ? window.getComputedStyle(dialogElement).display : 'none',
         promptAvailable: this.promptAvailable,
         isAndroid: this.isAndroid,
         isIOS: this.isIOS
       });
-    }, 500);
+      
+      // Si debería estar visible pero no lo está, forzar visibilidad
+      if (show && dialogElement && window.getComputedStyle(dialogElement).display === 'none') {
+        (dialogElement as HTMLElement).style.display = 'block';
+        console.log('[PWA-COMPONENT] Forzando visibilidad del diálogo');
+      }
+    }, 100);
   }
 
   public installPwa(): void {

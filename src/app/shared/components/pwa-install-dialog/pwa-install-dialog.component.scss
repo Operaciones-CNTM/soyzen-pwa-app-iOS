@@ -1,71 +1,71 @@
 .pwa-install-dialog {
   position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #fff;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-  border-radius: 12px;
-  z-index: 99999;
-  width: 90%;
-  max-width: 480px;
-  margin: 0 auto;
-  overflow: hidden;
-  font-family: 'Roboto', sans-serif;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  background-color: #fff !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25) !important;
+  border-radius: 12px !important;
+  z-index: 999999 !important;
+  width: 90% !important;
+  max-width: 480px !important;
+  margin: 0 auto !important;
+  overflow: hidden !important;
+  font-family: 'Roboto', sans-serif !important;
   
   /* Estilos adicionales para asegurar visibilidad */
   display: block !important;
   visibility: visible !important;
   opacity: 1 !important;
-  animation: scaleIn 0.3s ease-out;
-  border: 2px solid #7b1fa2; /* Borde morado para mayor visibilidad */
+  animation: scaleIn 0.3s ease-out !important;
+  border: 2px solid #7b1fa2 !important; /* Borde morado para mayor visibilidad */
   
   /* Posición para dispositivos móviles */
   @media (max-width: 768px) {
-    width: 92%;
-    max-height: 90vh;
-    overflow-y: auto;
+    width: 92% !important;
+    max-height: 90vh !important;
+    overflow-y: auto !important;
   }
   
   &.ios {
-    border-radius: 14px;
+    border-radius: 14px !important;
   }
   
   &.android {
-    border-radius: 12px;
+    border-radius: 12px !important;
   }
 }
 
 /* Estilos del encabezado */
 .dialog-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 16px;
-  border-bottom: 1px solid #eee;
-  background-color: #7b1fa2; /* Fondo morado para el encabezado */
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  padding: 16px !important;
+  border-bottom: 1px solid #eee !important;
+  background-color: #7b1fa2 !important; /* Fondo morado para el encabezado */
   
   h2 {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 500;
-    color: white; /* Texto blanco para mejorar contraste */
-    text-align: center;
-    flex: 1;
+    margin: 0 !important;
+    font-size: 18px !important;
+    font-weight: 500 !important;
+    color: white !important; /* Texto blanco para mejorar contraste */
+    text-align: center !important;
+    flex: 1 !important;
   }
   
   .close-button {
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+    background: none !important;
+    border: none !important;
+    cursor: pointer !important;
+    padding: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     
     mat-icon {
-      font-size: 22px;
-      color: white; /* Blanco para mejorar visibilidad */
+      font-size: 22px !important;
+      color: white !important; /* Blanco para mejorar visibilidad */
     }
   }
 }
@@ -235,13 +235,16 @@
 
 /* Capa de fondo para mejorar la visibilidad del diálogo */
 .pwa-backdrop {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.7);
-  z-index: 99990;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  background-color: rgba(0, 0, 0, 0.7) !important;
+  z-index: 99990 !important;
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 // Mensaje de depuración

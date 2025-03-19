@@ -40,14 +40,49 @@
         if (pwaDialog) {
             console.log('[PWA] Componente PWA encontrado en el DOM');
             
-            // Solo mostrar el diálogo si estamos en un dispositivo móvil o hay un prompt disponible
-            if (isMobile || window.deferredPrompt) {
+            // En Android siempre forzamos mostrar el diálogo para asegurar compatibilidad
+            if (isAndroid) {
+                console.log('[PWA] Dispositivo Android detectado, forzando mostrar diálogo');
+                window.dispatchEvent(new Event('show-pwa-dialog'));
+                pwaDialog.dispatchEvent(new CustomEvent('show-dialog', { 
+                    detail: { force: true, platform: 'android' } 
+                }));
+                
+                // Si no hay un prompt disponible, simular uno para pruebas
+                if (!window.deferredPrompt && Math.random() < 0.5) {
+                    console.log('[PWA] Simulando prompt en Android para pruebas');
+                    simulatePromptForAndroid();
+                }
+            }
+            // En iOS o con prompt disponible, mostrar normalmente
+            else if (isIOS || window.deferredPrompt) {
                 console.log('[PWA] Enviando evento para mostrar diálogo');
                 window.dispatchEvent(new Event('show-pwa-dialog'));
                 pwaDialog.dispatchEvent(new CustomEvent('show-dialog'));
             }
         }
     }, 2000);
+    
+    // Función para simular un prompt en Android (solo para pruebas)
+    function simulatePromptForAndroid() {
+        if (!window.deferredPrompt) {
+            window.deferredPrompt = {
+                prompt: function() { 
+                    console.log('[PWA] Simulando prompt nativo en Android'); 
+                    return Promise.resolve();
+                },
+                userChoice: Promise.resolve({ outcome: 'accepted' })
+            };
+            
+            // Notificar a la aplicación
+            window.dispatchEvent(new CustomEvent('pwa-prompt-available', { 
+                detail: window.deferredPrompt 
+            }));
+            
+            return true;
+        }
+        return false;
+    }
     
     // Función para comprobar si la PWA está instalada
     function isPwaInstalled() {

@@ -8,6 +8,7 @@ import { BehaviorSubject, filter, interval, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { PwaService } from '@shared/services/pwa.service';
 import { Platform } from '@angular/cdk/platform';
+import { PwaInstallDialogComponent } from '@shared/components/pwa-install-dialog/pwa-install-dialog.component';
 
 // Definiendo el tipo para la ventana con las propiedades PWA
 declare global {
@@ -19,7 +20,7 @@ declare global {
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, CommonModule],
+  imports: [RouterOutlet, CommonModule, PwaInstallDialogComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss',
   schemas:[CUSTOM_ELEMENTS_SCHEMA]

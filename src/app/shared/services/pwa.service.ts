@@ -223,11 +223,12 @@ export class PwaService {
       
       // Si no hay prompt en la ventana, intentar obtenerlo del servicio
       if (!promptEvent) {
+        console.log('[PWA-SERVICE] No se encontró prompt en window, intentando obtenerlo del servicio');
         promptEvent = await this.getPromptEvent();
       }
       
       if (promptEvent && typeof promptEvent.prompt === 'function') {
-        console.log('[PWA-SERVICE] Usando prompt nativo del sistema para instalar');
+        console.log('[PWA-SERVICE] Usando prompt nativo del sistema para instalar:', promptEvent);
         
         try {
           // MOSTRAR EL PROMPT NATIVO DEL SISTEMA
@@ -249,6 +250,10 @@ export class PwaService {
           }
         } catch (error) {
           console.error('[PWA-SERVICE] Error en la instalación:', error);
+          // Si hay un error, intentar mostrar instrucciones manuales
+          if (this.isAndroid) {
+            console.log('[PWA-SERVICE] Error al usar prompt, mostrando instrucciones manuales para Android');
+          }
           reject(error);
         }
         
@@ -257,8 +262,10 @@ export class PwaService {
       
       // Si no hay prompt disponible, pero es Android, mostrar instrucciones manuales
       if (this.isAndroid) {
-        console.log('[PWA-SERVICE] No hay prompt disponible en Android, mostrando instrucciones');
-        // El diálogo con instrucciones se mostrará desde el componente
+        console.log('[PWA-SERVICE] No hay prompt disponible en Android, mostrando instrucciones manuales');
+        // Asegurarse que se muestre el diálogo con instrucciones manuales
+        this.showInstallPromptSubject.next(true);
+        window.dispatchEvent(new Event('show-pwa-dialog'));
         resolve(false);
         return;
       }
