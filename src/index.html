@@ -77,7 +77,103 @@
   <link rel="preconnect" href="https://fonts.gstatic.com">
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-  <!-- Script de ayuda para pruebas de PWA (solo para desarrollo) -->
+  <!-- Script directo para PWA Install (antes que cualquier otro script) -->
+  <script>
+    // Variable global para guardar el evento beforeinstallprompt
+    window.deferredPrompt = null;
+    
+    // Registro del evento de instalación de PWA
+    window.addEventListener('beforeinstallprompt', function(e) {
+      console.log('[PWA-DIRECT] Evento beforeinstallprompt capturado:', e);
+      
+      // Prevenir el comportamiento por defecto
+      e.preventDefault();
+      
+      // Guardar el evento para usarlo más tarde
+      window.deferredPrompt = e;
+      
+      // Verificar que el evento tenga los métodos necesarios
+      if (e && typeof e.prompt === 'function' && e.userChoice && typeof e.userChoice.then === 'function') {
+        console.log('[PWA-DIRECT] El evento es válido y se ha guardado para uso posterior');
+        
+        // Mostrar el diálogo de instalación después de 5 segundos para pruebas
+        setTimeout(function() {
+          console.log('[PWA-DIRECT] Intentando mostrar diálogo automáticamente');
+          var pwaComponent = document.querySelector('app-pwa-install-dialog');
+          if (pwaComponent) {
+            pwaComponent.dispatchEvent(new CustomEvent('show-dialog'));
+            console.log('[PWA-DIRECT] Evento enviado al componente');
+          } else {
+            console.log('[PWA-DIRECT] Componente no encontrado, enviando evento global');
+            window.dispatchEvent(new Event('show-pwa-dialog'));
+          }
+        }, 5000);
+      } else {
+        console.warn('[PWA-DIRECT] El evento no tiene los métodos esperados');
+      }
+    });
+    
+    // Función para instalar PWA directamente
+    window.installPwa = function() {
+      if (!window.deferredPrompt) {
+        console.error('[PWA-DIRECT] No hay prompt disponible para instalar');
+        alert('No se puede instalar automáticamente. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
+        return;
+      }
+      
+      console.log('[PWA-DIRECT] Intentando mostrar prompt nativo');
+      
+      try {
+        window.deferredPrompt.prompt()
+          .then(function() {
+            return window.deferredPrompt.userChoice;
+          })
+          .then(function(choiceResult) {
+            console.log('[PWA-DIRECT] Resultado de userChoice:', choiceResult.outcome);
+            
+            if (choiceResult.outcome === 'accepted') {
+              console.log('[PWA-DIRECT] App instalada correctamente');
+              localStorage.setItem('pwa-installed', 'true');
+            } else {
+              console.log('[PWA-DIRECT] Instalación rechazada');
+            }
+            
+            // Limpiar el prompt para que no se pueda usar múltiples veces
+            window.deferredPrompt = null;
+          })
+          .catch(function(error) {
+            console.error('[PWA-DIRECT] Error al mostrar prompt:', error);
+          });
+      } catch (error) {
+        console.error('[PWA-DIRECT] Error general:', error);
+        alert('Error al intentar instalar. Por favor, usa la opción "Instalar aplicación" del menú del navegador.');
+      }
+    };
+    
+    // Utilidades para depuración
+    window.pwaDebug = {
+      forceShow: function() {
+        var pwaComponent = document.querySelector('app-pwa-install-dialog');
+        if (pwaComponent) {
+          pwaComponent.dispatchEvent(new CustomEvent('show-dialog'));
+        } else {
+          console.error('[PWA-DIRECT] Componente no encontrado');
+        }
+      },
+      checkStatus: function() {
+        return {
+          hasPrompt: !!window.deferredPrompt,
+          componentExists: !!document.querySelector('app-pwa-install-dialog'),
+          dialogVisible: !!document.querySelector('.pwa-install-dialog')
+        };
+      },
+      installManually: function() {
+        window.installPwa();
+      }
+    };
+  </script>
+  
+  <!-- Script de ayuda para pruebas de PWA -->
   <script src="assets/js/pwa-test-helper.js"></script>
 </head>
 <body class="mat-typography">

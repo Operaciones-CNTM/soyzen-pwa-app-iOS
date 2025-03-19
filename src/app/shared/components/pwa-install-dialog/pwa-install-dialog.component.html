@@ -2,12 +2,12 @@
 <div *ngIf="showDialog" class="pwa-backdrop"></div>
 
 <!-- Diálogo de instalación de PWA -->
-<div *ngIf="showDialog" class="pwa-install-dialog" [ngClass]="{'ios': isIos, 'android': isAndroid}">
+<div *ngIf="showDialog" class="pwa-install-dialog" [ngClass]="{'ios': isIOS, 'android': isAndroid}">
   
   <!-- Cabecera con ícono de cierre -->
   <div class="dialog-header">
     <h2>Agregar a pantalla de inicio</h2>
-    <button (pointerdown)="closeDialog()" class="close-button" aria-label="Cerrar">
+    <button (pointerdown)="toggleDialogVisibility(false)" class="close-button" aria-label="Cerrar">
       <mat-icon>close</mat-icon>
     </button>
   </div>
@@ -30,7 +30,7 @@
     
     <div class="button-container">
       <!-- Botón de cancelar para Android -->
-      <button (pointerdown)="closeDialog()" class="cancel-button">Cancelar</button>
+      <button (pointerdown)="toggleDialogVisibility(false)" class="cancel-button">Cancelar</button>
       
       <!-- Botón de instalar para Android -->
       <button (pointerdown)="installPwa()" class="install-button">Instalar</button>
@@ -38,7 +38,7 @@
   </div>
   
   <!-- Contenido para iOS -->
-  <div *ngIf="isIos" class="dialog-content ios-content">
+  <div *ngIf="isIOS" class="dialog-content ios-content">
     <div class="ios-message">
       <div class="app-icon">
         <img src="assets/icons/icon-192x192.png" alt="Soy Zen App" onError="this.src='https://via.placeholder.com/192'">
@@ -51,7 +51,7 @@
     </div>
     
     <div class="button-container">
-      <button (pointerdown)="dismissDialog()" class="ios-got-it">Entendido</button>
+      <button (pointerdown)="toggleDialogVisibility(false)" class="ios-got-it">Entendido</button>
     </div>
   </div>
   
@@ -60,5 +60,5 @@
 <!-- Mensaje de depuración (solo visible en desarrollo) -->
 <div style="position: fixed; bottom: 80px; right: 20px; padding: 10px; background: rgba(0,0,0,0.7); color: white; border-radius: 8px; z-index: 9999; font-size: 12px;" *ngIf="showDialog">
   Estado: {{showDialog ? 'Visible' : 'Oculto'}} | 
-  Plataforma: {{isAndroid ? 'Android' : (isIos ? 'iOS' : 'Otra')}}
+  Plataforma: {{isAndroid ? 'Android' : (isIOS ? 'iOS' : 'Otra')}}
 </div> 

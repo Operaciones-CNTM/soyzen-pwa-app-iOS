@@ -7,7 +7,7 @@ import { environment } from '../environments/environment';
 import { BehaviorSubject, filter } from 'rxjs';
 import { PwaInstallDialogComponent } from '@shared/components/pwa-install-dialog/pwa-install-dialog.component';
 import { CommonModule } from '@angular/common';
-import { PwaInstallService } from '@shared/services/pwa-install.service';
+import { PwaService } from '@shared/services/pwa.service';
 
 @Component({
   selector: 'app-root',
@@ -23,7 +23,7 @@ export class AppComponent {
   public tryAndBuy$ = this.tryAndBuySubject.asObservable();  // Observable al que se pueden suscribir
   private isLoading = false;
   public servicioAuth = inject(UserServiceService);
-  public pwaInstallService = inject(PwaInstallService); // Inyectar el servicio para asegurar su inicialización
+  public pwaService = inject(PwaService); // Inyectar el servicio para asegurar su inicialización
   
   constructor(private matIconRegistry: MatIconRegistry,private sanitizer: DomSanitizer,private router: Router) {
     
