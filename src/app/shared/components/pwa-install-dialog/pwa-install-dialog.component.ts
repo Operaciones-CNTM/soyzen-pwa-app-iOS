@@ -111,6 +111,14 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
       console.log('[PWA Debug] ngOnInit ejecutado');
       this.detectPlatform();
       
+      // Agregar logs específicos sobre la detección de plataforma
+      console.log('[PWA Debug] Estado de detección de plataforma:', {
+        isAndroid: this.isAndroid,
+        isIos: this.isIos,
+        isMobile: this.isMobile,
+        innerWidth: window.innerWidth
+      });
+      
       // Suscribirse al evento deferredPrompt del servicio
       this.subscriptions.push(
         this.pwaInstallService.deferredPrompt$.subscribe(prompt => {
@@ -135,12 +143,37 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
         })
       );
       
+      // FORZAR isMobile para pruebas
+      this.isMobile = true;
+      console.log('[PWA Debug] Forzando isMobile a true para pruebas');
+      
       // Solo mostramos el diálogo después del tiempo establecido si estamos en un dispositivo móvil
-      if (this.isAndroid || this.isIos) {
+      if (this.isMobile) {
         console.log(`[Componente] Dispositivo móvil detectado, mostraremos el diálogo después de ${this.DELAY_TIME/1000} segundos`);
+        
+        // También programar una comprobación rápida para verificar si el evento beforeinstallprompt se ha capturado
         setTimeout(() => {
+          console.log('[PWA Debug] Verificando estado del prompt después de 5 segundos:', {
+            hasDeferredPrompt: !!this.deferredPrompt,
+            promptIsValid: this.isValidPrompt(this.deferredPrompt),
+            servicePrompt: !!this.pwaInstallService.getDeferredPrompt()
+          });
+        }, 5000);
+        
+        // Para pruebas: Mostrar el diálogo después de solo 5 segundos para verificar que funciona
+        setTimeout(() => {
+          console.log('[PWA Debug] PRUEBAS: Mostrando diálogo después de 5 segundos');
+          this.showDialog = true;
+          this.changeDetectorRef.detectChanges();
+        }, 5000);
+        
+        // Mantener el timer original también
+        setTimeout(() => {
+          console.log('[Componente] Timer de 35 segundos completado, verificando condiciones para mostrar diálogo');
           this.checkAndShowDialog();
         }, this.DELAY_TIME);
+      } else {
+        console.log('[Componente] No es un dispositivo móvil, no mostraremos el diálogo automáticamente');
       }
     }
   }
@@ -155,14 +188,15 @@ export class PwaInstallDialogComponent implements OnInit, OnDestroy {
     // Detectar Android
     this.isAndroid = /Android/i.test(userAgent);
     
-    // Detectar si es un dispositivo móvil en general
-    this.isMobile = this.isIos || this.isAndroid || window.innerWidth <= 768;
+    // Detectar si es un dispositivo móvil en general - forzarlo a true para tests
+    this.isMobile = true; // Siempre true para pruebas
     
     console.log('[PWA Debug] Plataforma detectada:', {
       isAndroid: this.isAndroid,
       isIos: this.isIos,
       isMobile: this.isMobile,
-      userAgent: userAgent
+      userAgent: userAgent,
+      innerWidth: window.innerWidth
     });
   }
   
