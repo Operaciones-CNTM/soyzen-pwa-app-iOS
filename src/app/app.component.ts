@@ -90,6 +90,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   }
   
   ngOnInit() {
+    // Limpiar cualquier registro de rechazo anterior
+    localStorage.removeItem('pwa-prompt-dismissed');
+    
     // Suscribirse al observable del servicio PWA para saber cuándo mostrar el botón de instalación
     this.subscriptions.push(
       this.pwaService.showInstallPrompt$.subscribe(show => {
@@ -196,16 +199,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     
-    // Comprobar si ya se mostró recientemente
-    const lastDismissed = localStorage.getItem('pwa-prompt-dismissed');
-    if (lastDismissed) {
-      const elapsedTime = Date.now() - parseInt(lastDismissed);
-      const oneDayInMs = 24 * 60 * 60 * 1000;
-      if (elapsedTime < oneDayInMs) {
-        console.log('[PWA] El usuario rechazó la instalación recientemente, no mostrar');
-        return;
-      }
-    }
+    // Eliminamos la verificación de lastDismissed para permitir que aparezca en cada recarga
+    // siempre que no esté instalada
     
     // Retraso de 35 segundos antes de verificar el estado del instalador
     // Solo configuramos el timer una vez
@@ -320,8 +315,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
             this.showInstallButton = false;
             // Guardar en localStorage que el usuario instaló la app
             localStorage.setItem('pwa-installed', 'true');
+            
+            // Disparar evento para que otros componentes sepan que se instaló
+            window.dispatchEvent(new CustomEvent('pwa-installed-success'));
           } else {
             console.log('[PWA] Usuario rechazó la instalación');
+            // No guardar nada en localStorage para permitir que vuelva a aparecer
           }
           window.deferredPrompt = null;
         }).catch((error: any) => {
@@ -338,7 +337,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       console.log('[PWA] Usando instalador nativo');
       try {
         window.pwaInstaller.showPrompt();
-        // Después de mostrar el prompt, guardar en localStorage
+        // El evento pwa-installed-success debería ser disparado por el instalador
+        // cuando se complete la instalación, pero por si acaso, marcamos como instalado
         localStorage.setItem('pwa-installed', 'true');
       } catch (error) {
         console.log('[PWA] No se pudo mostrar el prompt nativo:', error);
@@ -349,9 +349,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // Especial para Android: mostrar instrucciones de instalación manual
     if (this.pwaService.isAndroid) {
       console.log('[PWA] En Android: mostrando instrucciones específicas');
-      // Ahora usamos nuestro diálogo personalizado en lugar del alert
-      // El usuario verá opciones de instalación en nuestro diálogo estilizado
-      // No se necesita hacer nada más aquí ya que el diálogo ya está visible
+      // No marcamos automáticamente como instalado, ya que depende de que el usuario
+      // siga las instrucciones y complete el proceso
+      // El evento pwa-manual-install-completed debe ser disparado cuando el usuario 
+      // indique que completó la instalación manual
       return;
     }
     
@@ -363,8 +364,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     console.log('[PWA] Usuario cerró el diálogo de instalación');
     this.zone.run(() => {
       this.showInstallButton = false;
-      // Guardar en localStorage para no mostrar el prompt de nuevo durante un tiempo
-      localStorage.setItem('pwa-prompt-dismissed', Date.now().toString());
+      // Ya no guardamos nada en localStorage cuando el usuario cancela
+      // para que vuelva a aparecer al recargar
+      
+      // Simplemente ocultamos el modal para la sesión actual
+      this.modalShownThisSession = true;
     });
   }
   
@@ -473,17 +477,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if (this.modalShownThisSession) {
       console.log('[PWA] Ya se mostró el modal en esta sesión, no mostrar de nuevo');
       return;
-    }
-    
-    // Verificar si el usuario ha rechazado recientemente la instalación
-    const lastDismissed = localStorage.getItem('pwa-prompt-dismissed');
-    if (lastDismissed) {
-      const elapsedTime = Date.now() - parseInt(lastDismissed);
-      const oneDayInMs = 24 * 60 * 60 * 1000;
-      if (elapsedTime < oneDayInMs) {
-        console.log('[PWA] El usuario rechazó la instalación recientemente, no mostrar de nuevo');
-        return;
-      }
     }
     
     // Comprobar si hay un prompt disponible en window
