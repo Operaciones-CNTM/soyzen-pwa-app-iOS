@@ -138,16 +138,43 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         }
       });
     });
+    
+    // Escuchar cuando la app ha sido instalada
+    window.addEventListener('pwa-installed-success', () => {
+      console.log('[PWA] Evento pwa-installed-success recibido');
+      this.zone.run(() => {
+        this.showInstallButton = false;
+        // Guardar en localStorage que se instaló la app
+        localStorage.setItem('pwa-installed', 'true');
+      });
+    });
+    
+    // Escuchar cuando el usuario completa el proceso de instalación manual
+    window.addEventListener('pwa-manual-install-completed', () => {
+      console.log('[PWA] Usuario ha completado el proceso de instalación manual');
+      this.zone.run(() => {
+        this.showInstallButton = false;
+        // Guardar en localStorage que se instaló la app
+        localStorage.setItem('pwa-installed', 'true');
+      });
+    });
   }
   
   ngAfterViewInit() {
     this.registerServiceWorker();
     
-    // Verificar si tenemos un prompt guardado en la ventana
+    // Verificar si ya está instalada o en modo standalone
+    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
+      console.log('[PWA] App ya instalada o en modo standalone, no se mostrará el prompt');
+      this.showInstallButton = false;
+      return;
+    }
+    
+    // Retraso de 35 segundos antes de verificar el estado del instalador
     setTimeout(() => {
       // Verificar estado del instalador
       this.forceCheckPwaInstaller();
-    }, 2000);
+    }, 35000); // 35 segundos de retraso
     
     // Escuchar cuando la app ha sido instalada
     window.addEventListener('pwa-installed-success', () => {
@@ -253,6 +280,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           if (choiceResult.outcome === 'accepted') {
             console.log('[PWA] Usuario aceptó la instalación');
             this.showInstallButton = false;
+            // Guardar en localStorage que el usuario instaló la app
+            localStorage.setItem('pwa-installed', 'true');
           } else {
             console.log('[PWA] Usuario rechazó la instalación');
           }
@@ -271,6 +300,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       console.log('[PWA] Usando instalador nativo');
       try {
         window.pwaInstaller.showPrompt();
+        // Después de mostrar el prompt, guardar en localStorage
+        localStorage.setItem('pwa-installed', 'true');
       } catch (error) {
         console.log('[PWA] No se pudo mostrar el prompt nativo:', error);
       }
@@ -294,6 +325,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     console.log('[PWA] Usuario cerró el diálogo de instalación');
     this.zone.run(() => {
       this.showInstallButton = false;
+      // Guardar en localStorage para no mostrar el prompt de nuevo durante un tiempo
+      localStorage.setItem('pwa-prompt-dismissed', Date.now().toString());
     });
   }
   
@@ -384,6 +417,24 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Forzar la verificación del instalador PWA
   private forceCheckPwaInstaller() {
     console.log('[PWA] Verificando estado del instalador manualmente');
+    
+    // Verificar si ya está instalada o en modo standalone
+    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
+      console.log('[PWA] App ya instalada o marcada como instalada, no se mostrará el prompt');
+      this.showInstallButton = false;
+      return;
+    }
+    
+    // Verificar si el usuario ha rechazado recientemente la instalación
+    const lastDismissed = localStorage.getItem('pwa-prompt-dismissed');
+    if (lastDismissed) {
+      const elapsedTime = Date.now() - parseInt(lastDismissed);
+      const oneDayInMs = 24 * 60 * 60 * 1000;
+      if (elapsedTime < oneDayInMs) {
+        console.log('[PWA] El usuario rechazó la instalación recientemente, no mostrar de nuevo');
+        return;
+      }
+    }
     
     // Comprobar si hay un prompt disponible en window
     if (window.deferredPrompt) {
