@@ -73,7 +73,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private sanitizer: DomSanitizer,
     private router: Router,
     private zone: NgZone,
-    private pwaService: PwaService,
+    public pwaService: PwaService,
     private platform: Platform
   ) {
     // Registrar todos los íconos SVG
@@ -303,6 +303,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   installPwa() {
     console.log('[PWA] Iniciando instalación nativa de la PWA');
     
+    // Para iOS simplemente mostramos instrucciones (el botón ya está en el HTML)
+    if (this.pwaService.isIos) {
+      console.log('[PWA] Dispositivo iOS detectado, mostrando instrucciones específicas');
+      // No hacemos nada especial aquí, ya que el diseño específico para iOS
+      // se muestra directamente en el HTML
+      return;
+    }
+    
     // Verificar si hay deferredPrompt disponible directamente
     if (window.deferredPrompt) {
       try {
@@ -476,6 +484,16 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // Verificar si ya se mostró en esta sesión
     if (this.modalShownThisSession) {
       console.log('[PWA] Ya se mostró el modal en esta sesión, no mostrar de nuevo');
+      return;
+    }
+    
+    // Caso especial para iOS: siempre mostrar el prompt de iOS
+    if (this.pwaService.isIos && !this.pwaService.standaloneMode) {
+      console.log('[PWA] Dispositivo iOS detectado, mostrando prompt específico para iOS');
+      this.zone.run(() => {
+        this.showInstallButton = true;
+        this.modalShownThisSession = true; // Marcar como mostrado
+      });
       return;
     }
     
