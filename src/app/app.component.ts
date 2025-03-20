@@ -280,13 +280,21 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // Especial para Android: mostrar instrucciones de instalación manual
     if (this.pwaService.isAndroid) {
       console.log('[PWA] En Android: mostrando instrucciones específicas');
-      // Aquí podrías mostrar un diálogo con instrucciones paso a paso para Android
-      // Como fallback cuando el prompt nativo no está disponible
-      alert('Para instalar la app en Android:\n1. Toca los tres puntos en la esquina superior derecha\n2. Selecciona "Instalar aplicación" o "Añadir a pantalla de inicio"');
+      // Ahora usamos nuestro diálogo personalizado en lugar del alert
+      // El usuario verá opciones de instalación en nuestro diálogo estilizado
+      // No se necesita hacer nada más aquí ya que el diálogo ya está visible
       return;
     }
     
     console.log('[PWA] No hay prompt nativo disponible');
+  }
+  
+  // Nuevo método para ocultar el botón/diálogo de instalación
+  hideInstallButton() {
+    console.log('[PWA] Usuario cerró el diálogo de instalación');
+    this.zone.run(() => {
+      this.showInstallButton = false;
+    });
   }
   
   registerServiceWorker() {
