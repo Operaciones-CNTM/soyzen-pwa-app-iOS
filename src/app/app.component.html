@@ -14,10 +14,12 @@
   <!-- Diseño para iOS -->
   <div *ngIf="pwaService.isIos" class="pwa-ios-prompt">
     <div class="pwa-ios-content">
-      <div class="pwa-ios-icon">
-        <img src="assets/icons/icon-192x192.png" alt="SoyZen" class="pwa-app-icon">
+      <div class="pwa-ios-header">
+        <div class="pwa-ios-icon">
+          <img src="assets/icons/icon-192x192.png" alt="SoyZen" class="pwa-app-icon">
+        </div>
+        <h2 class="pwa-ios-title">Agregar a pantalla de inicio</h2>
       </div>
-      <h2 class="pwa-ios-title">Agregar a pantalla de inicio</h2>
       <p class="pwa-ios-instructions">Para agregar SoyZen en iOS, haga clic en el icono de "Compartir" y luego "Agregar a la pantalla de inicio"</p>
       <button class="pwa-ios-btn-accept" (click)="hideInstallButton()">Aceptar</button>
     </div>
