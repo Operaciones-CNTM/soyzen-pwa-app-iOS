@@ -284,5 +284,6 @@
   cursor: pointer;
   text-transform: uppercase;
   text-align: center;
-  align-self: flex-end; /* Alinear a la derecha */
+  align-self: center; /* Centrar el botón en lugar de alinearlo a la derecha */
+  width: 100%; /* Ancho completo para que el texto centrado funcione correctamente */
 }
