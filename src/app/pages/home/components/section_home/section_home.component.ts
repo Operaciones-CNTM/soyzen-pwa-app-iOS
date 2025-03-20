@@ -57,13 +57,21 @@ export class SectionHomeComponent {
   }
   ngOnInit(){
     this.detectDevice();
+    console.log('Iniciando sección con anuncios:', {
+      epomScriptLoaded: this.epomScriptLoaded,
+      isMobile: this.isMobile,
+      hasAds: this.section()?.hasAds,
+      isAcustico: this.section()?.url_ads ? this.isAcustico(this.section()?.url_ads) : false
+    });
+
     if(this.epomScriptLoaded && this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
+      console.log('Intentando cargar script Epom para móvil');
       this.loadEpomMobile();
     }
     if(this.epomScriptLoaded && !this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
+      console.log('Intentando cargar script Epom para escritorio');
       this.loadEpomDesktop();
     }
-    console.log('epomScriptLoaded section',this.epomScriptLoaded);
   }
   detectDevice() {
     const userAgent = navigator.userAgent;
@@ -104,21 +112,36 @@ export class SectionHomeComponent {
   }
 
   loadEpomDesktop(){
-    if(this.scriptLoaded) return;
+    if(this.scriptLoaded) {
+      console.log('Script ya cargado previamente, no se volverá a cargar');
+      return;
+    }
     this.scriptLoaded = true;
-    console.log('loadEpomDesktop',this.scriptLoaded);
+    console.log('Cargando script Epom para escritorio');
+    
+    // Método mejorado para cargar el script
     const script = document.createElement('script');
     script.src = 'https://cdn77.aj3021.bid/c76be367.js';
     script.async = true;
+    script.onload = () => console.log('Script Epom cargado correctamente');
+    script.onerror = (e) => console.error('Error al cargar script Epom:', e);
     document.body.appendChild(script);
   }
+  
   loadEpomMobile(){
-    if(this.scriptLoaded) return;
+    if(this.scriptLoaded) {
+      console.log('Script ya cargado previamente, no se volverá a cargar');
+      return;
+    }
     this.scriptLoaded = true;
-    console.log('loadEpomMobile',this.scriptLoaded);
+    console.log('Cargando script Epom para móvil');
+    
+    // Método mejorado para cargar el script
     const script = document.createElement('script');
     script.src = 'https://cdn77.aj3021.bid/c76be367.js';
     script.async = true;
+    script.onload = () => console.log('Script Epom cargado correctamente');
+    script.onerror = (e) => console.error('Error al cargar script Epom:', e);
     document.body.appendChild(script);
   }
 
