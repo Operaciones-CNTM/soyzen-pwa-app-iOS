@@ -422,7 +422,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const icoLinkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/icoLinkWhite.svg');
     const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
     const cancelBaja = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelBaja.svg');
-    this.matIconRegistry.addSvgIcon('my-cancel', safeIconUrl);
+    this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
     this.matIconRegistry.addSvgIcon('my-instagram-white', instagramIconUrl);
