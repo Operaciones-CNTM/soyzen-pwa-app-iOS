@@ -108,6 +108,8 @@ export default class HomeComponent implements AfterViewInit {
   clickco=0
   postsForTwoColumns:any=[]
   taboolaScriptLoaded = false;
+  public epomScriptLoaded = true;
+  scriptLoaded = false;
   constructor(private cdr: ChangeDetectorRef){
     // this.filter_options.set(filter_options_data);
 //console.log('entramos')
@@ -516,4 +518,7 @@ export default class HomeComponent implements AfterViewInit {
     // Mostrar botón mientras no hayamos cargado todos los posts
     return posts.length > 0 && posts.length < total;
   }
+
+  
+  
 }
