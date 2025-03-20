@@ -31,6 +31,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/test/sent_test_email/sent_test_email.component')
   },
   {
+    path:'baja-digitel',
+    loadComponent: () => import('./pages/baja-digitel/baja-digitel.component').then(m => m.BajaDigitelComponent)
+  },
+  {
     path:'auth',
     canActivate:[unauthGuard],
     children:[
