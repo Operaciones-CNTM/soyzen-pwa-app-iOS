@@ -151,28 +151,38 @@
   font-size: 20px;
   font-weight: 500;
   color: #000;
+  text-align: center;
 }
 
 .pwa-prompt-content {
   display: flex;
-  align-items: center;
   padding: 0 24px 24px;
+  justify-content: center;
+}
+
+.pwa-app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
 }
 
 .pwa-native-icon {
-  width: 42px;
-  height: 42px;
+  width: 64px;
+  height: 64px;
   border-radius: 8px;
-  margin-right: 12px;
+  margin-bottom: 12px;
 }
 
 .pwa-app-info {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  text-align: center;
 }
 
 .pwa-app-name {
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 500;
   color: #000;
 }
@@ -191,7 +201,7 @@
 
 .pwa-btn-cancel {
   background: transparent;
-  color: #5f6368;
+  color: #9FA4AE;
   border: none;
   padding: 10px 16px;
   margin-right: 12px;
@@ -203,8 +213,8 @@
 }
 
 .pwa-btn-install {
-  background: #006e43;
-  color: white;
+  background: transparent;
+  color: #2A5449;
   border: none;
   padding: 10px 16px;
   font-size: 14px;
