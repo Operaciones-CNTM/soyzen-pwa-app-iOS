@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal, AfterViewInit, computed, Renderer2, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, AfterViewInit, computed, Renderer2, ViewChild, ElementRef, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDividerModule} from '@angular/material/divider';
 import { AuthService, AuthServiceData, LinkServiceData, Roles } from '@services/auth.service';
@@ -45,7 +45,7 @@ import { AppComponent } from '../../../app.component';
 })
 
 export default class HeaderComponent implements AfterViewInit {
-tryandbuy:any
+tryandbuy: boolean = false;
   deviceInfo:any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -125,7 +125,10 @@ tryandbuy:any
   category:string = '';
 test:any
 responseTry:any
-  constructor(private appComponent: AppComponent){
+  constructor(
+    private appComponent: AppComponent,
+    private cdr: ChangeDetectorRef
+  ){
     this.notifications.set(this.listNotify);
     this.routeActual.set(this.router.url);
     this.nombre.set(localStorage.getItem('name'));
@@ -136,8 +139,9 @@ responseTry:any
       this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
     })
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
-      this.responseTry=tryAndBuy
-      this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
     });
   }
 

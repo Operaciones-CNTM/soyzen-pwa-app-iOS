@@ -118,18 +118,15 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       this.width = window.innerWidth;
     });
     
+    // Realizar la consulta de try-and-buy al iniciar la aplicación
+    this.loadTryAndBuyConfig();
+    
     // Escuchar cada vez que se navega a una nueva ruta
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => {
         // Hacer la consulta cada vez que se navegue
-        this.servicioAuth.getTryandBuy().subscribe({
-          next: (response) => {
-            localStorage.setItem('tryandbuy', JSON.parse(JSON.stringify(response)).active);
-            this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
-          },
-          error: (err) => console.error('Error en try-and-buy:', err),
-        });
+        this.loadTryAndBuyConfig();
       });
     
     // Evento para el prompt de instalación disponible
@@ -550,5 +547,30 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         });
       }
     }
+  }
+  
+  // Método para cargar la configuración del try-and-buy
+  private loadTryAndBuyConfig() {
+    if (this.isLoading) return; // Evitar múltiples llamadas simultáneas
+    
+    this.isLoading = true;
+    this.servicioAuth.getTryandBuy().subscribe({
+      next: (response) => {
+        // Si el try-and-buy está inactivo, eliminamos la entrada del localStorage
+        // en lugar de almacenar un valor falso
+        const jsonResponse = JSON.parse(JSON.stringify(response));
+        if (jsonResponse.active) {
+          localStorage.setItem('tryandbuy', 'true');
+        } else {
+          localStorage.removeItem('tryandbuy');
+        }
+        this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Error en try-and-buy:', err);
+        this.isLoading = false;
+      },
+    });
   }
 }
