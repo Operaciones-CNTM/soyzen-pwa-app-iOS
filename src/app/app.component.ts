@@ -64,6 +64,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Variables para el manejo de la instalación de PWA
   showInstallButton = false;
   private subscriptions: Subscription[] = [];
+  private modalTimerSet = false; // Flag para controlar que el timer se configure solo una vez
+  private modalShownThisSession = false; // Flag para controlar que el modal se muestre solo una vez por sesión
   
   constructor(
     private matIconRegistry: MatIconRegistry,
@@ -91,13 +93,17 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptions.push(
       this.pwaService.showInstallPrompt$.subscribe(show => {
         this.zone.run(() => {
-          this.showInstallButton = show;
-          console.log('[PWA] Estado del botón de instalación actualizado:', show);
+          // Solo mostrar si no se ha mostrado en esta sesión
+          if (show && !this.modalShownThisSession) {
+            this.showInstallButton = show;
+            this.modalShownThisSession = true; // Marcar como mostrado en esta sesión
+            console.log('[PWA] Estado del botón de instalación actualizado:', show);
+          }
         });
       })
     );
     
-    // Verificar periódicamente el estado
+    // Verificar periódicamente el estado (pero no para mostrar el botón)
     this.startPeriodicCheck();
     
     // Detectar tamaño de pantalla para responsive design
@@ -123,20 +129,30 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // Evento para el prompt de instalación disponible
     window.addEventListener('pwa-prompt-available', () => {
       console.log('[PWA] Evento pwa-prompt-available recibido');
-      this.zone.run(() => {
-        this.showInstallButton = true;
-      });
+      // Solo mostrar si está dentro del tiempo de espera de 35 segundos
+      // y no se ha mostrado en esta sesión
+      if (!this.modalShownThisSession && this.modalTimerSet) {
+        this.zone.run(() => {
+          this.showInstallButton = true;
+          this.modalShownThisSession = true; // Marcar como mostrado
+        });
+      }
     });
     
     // Nuevo evento específico para dispositivos Android
     window.addEventListener('pwa-android-force-button', () => {
-      console.log('[PWA] Evento específico de Android recibido, forzando botón de instalación');
-      this.zone.run(() => {
-        if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
-          this.showInstallButton = true;
-          console.log('[PWA] Botón de instalación forzado para Android');
-        }
-      });
+      console.log('[PWA] Evento específico de Android recibido');
+      // Solo mostrar si está dentro del tiempo de espera de 35 segundos
+      // y no se ha mostrado en esta sesión
+      if (!this.modalShownThisSession && this.modalTimerSet) {
+        this.zone.run(() => {
+          if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
+            this.showInstallButton = true;
+            this.modalShownThisSession = true; // Marcar como mostrado
+            console.log('[PWA] Botón de instalación forzado para Android');
+          }
+        });
+      }
     });
     
     // Escuchar cuando la app ha sido instalada
@@ -170,27 +186,35 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     
+    // Comprobar si ya se mostró recientemente
+    const lastDismissed = localStorage.getItem('pwa-prompt-dismissed');
+    if (lastDismissed) {
+      const elapsedTime = Date.now() - parseInt(lastDismissed);
+      const oneDayInMs = 24 * 60 * 60 * 1000;
+      if (elapsedTime < oneDayInMs) {
+        console.log('[PWA] El usuario rechazó la instalación recientemente, no mostrar');
+        return;
+      }
+    }
+    
     // Retraso de 35 segundos antes de verificar el estado del instalador
-    setTimeout(() => {
-      // Verificar estado del instalador
-      this.forceCheckPwaInstaller();
-    }, 35000); // 35 segundos de retraso
+    // Solo configuramos el timer una vez
+    if (!this.modalTimerSet) {
+      console.log('[PWA] Configurando timer de 35 segundos para mostrar prompt');
+      this.modalTimerSet = true;
+      
+      setTimeout(() => {
+        // Verificar de nuevo si no se ha mostrado y no está instalada
+        if (!this.modalShownThisSession && 
+            !this.pwaService.standaloneMode && 
+            localStorage.getItem('pwa-installed') !== 'true') {
+          console.log('[PWA] Timer de 35 segundos completado, verificando instalador');
+          this.forceCheckPwaInstaller();
+        }
+      }, 35000); // 35 segundos de retraso
+    }
     
-    // Escuchar cuando la app ha sido instalada
-    window.addEventListener('pwa-installed-success', () => {
-      console.log('[PWA] Evento pwa-installed-success recibido');
-      this.zone.run(() => {
-        this.showInstallButton = false;
-      });
-    });
-    
-    // Escuchar cuando el usuario completa el proceso de instalación manual
-    window.addEventListener('pwa-manual-install-completed', () => {
-      console.log('[PWA] Usuario ha completado el proceso de instalación manual');
-      this.zone.run(() => {
-        this.showInstallButton = false;
-      });
-    });
+    // Eliminar listeners duplicados que estaban en ngAfterViewInit
   }
   
   ngOnDestroy() {
@@ -200,35 +224,18 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   
   // Verificación periódica para depuración
   private startPeriodicCheck() {
-    // Verificar cada 10 segundos si tenemos el prompt disponible
+    // Esta verificación periódica SOLO se usa para ocultar el botón si ya está instalada
+    // NUNCA para mostrar el botón
     const subscription = interval(10000).subscribe(() => {
-      // Verificar si el componente está en el DOM
-      const componenteEncontrado = !!document.querySelector('.pwa-install-container');
-      
-      // Verificar si hay un prompt disponible (chequeamos múltiples formas)
-      const promptNativo = window.pwaInstaller?.isAvailable?.() || false;
-      const promptGlobal = !!window.deferredPrompt;
-      const promptAvailable = promptNativo || promptGlobal;
-      
-      // Verificar si el diálogo debe mostrarse
-      const dialogoVisible = this.showInstallButton;
-      
-      // Logs para depuración
-      console.log('[PWA] Verificación periódica:', {
-        componenteEncontrado,
-        promptAvailable,
-        promptNativo,
-        promptGlobal,
-        dialogoVisible
-      });
-      
-      // Si hay un prompt disponible pero no estamos mostrando el botón,
-      // actualizamos el estado
-      if (promptAvailable && !dialogoVisible) {
-        console.log('[PWA] Actualizando estado del botón de instalación');
-        this.zone.run(() => {
-          this.showInstallButton = true;
-        });
+      // Verificar solo si necesitamos ocultar el botón
+      if (this.showInstallButton) {
+        // Si la app está instalada, ocultar el botón
+        if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
+          console.log('[PWA] App instalada detectada en verificación periódica, ocultando botón');
+          this.zone.run(() => {
+            this.showInstallButton = false;
+          });
+        }
       }
     });
     
@@ -425,6 +432,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     
+    // Verificar si ya se mostró en esta sesión
+    if (this.modalShownThisSession) {
+      console.log('[PWA] Ya se mostró el modal en esta sesión, no mostrar de nuevo');
+      return;
+    }
+    
     // Verificar si el usuario ha rechazado recientemente la instalación
     const lastDismissed = localStorage.getItem('pwa-prompt-dismissed');
     if (lastDismissed) {
@@ -441,6 +454,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       console.log('[PWA] Se encontró un prompt guardado en window');
       this.zone.run(() => {
         this.showInstallButton = true;
+        this.modalShownThisSession = true; // Marcar como mostrado
       });
       return;
     }
@@ -458,12 +472,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           console.log('[PWA] Hay un prompt disponible, mostrando botón');
           this.zone.run(() => {
             this.showInstallButton = true;
+            this.modalShownThisSession = true; // Marcar como mostrado
           });
         } else if ((status as any).isAndroid && !status.isInstalled) {
           console.log('[PWA] Dispositivo Android sin PWA instalada, mostrar botón de todas formas');
           // En Android siempre mostramos el botón si la app no está instalada
           this.zone.run(() => {
             this.showInstallButton = true;
+            this.modalShownThisSession = true; // Marcar como mostrado
           });
           
           // Disparar evento de disponibilidad de prompt para asegurar la visualización
@@ -482,6 +498,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         console.log('[PWA] Dispositivo Android detectado, mostrando botón aunque no haya instalador');
         this.zone.run(() => {
           this.showInstallButton = true;
+          this.modalShownThisSession = true; // Marcar como mostrado
         });
       }
     }
