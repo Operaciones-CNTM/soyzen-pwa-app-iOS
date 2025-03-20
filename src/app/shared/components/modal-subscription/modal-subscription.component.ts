@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
@@ -22,7 +22,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 })
 
 export class ModalSubscriptionComponent {
-  tryandbuy:any
+  tryandbuy: boolean = false;
   responseTry:any
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
@@ -30,11 +30,14 @@ export class ModalSubscriptionComponent {
   private dialog = inject(MatDialog);
   private router = inject(Router);
   clevertapService = inject(ClevertapService);
-  constructor(private appComponent: AppComponent){
+  constructor(
+    private appComponent: AppComponent,
+    private cdr: ChangeDetectorRef
+  ){
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
-     
-      this.responseTry=tryAndBuy
-      this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
     });
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
