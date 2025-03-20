@@ -66,6 +66,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private subscriptions: Subscription[] = [];
   private modalTimerSet = false; // Flag para controlar que el timer se configure solo una vez
   private modalShownThisSession = false; // Flag para controlar que el modal se muestre solo una vez por sesión
+  private timerPending = true; // Flag para bloquear cualquier intento de mostrar el modal antes del timer
   
   constructor(
     private matIconRegistry: MatIconRegistry,
@@ -93,11 +94,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptions.push(
       this.pwaService.showInstallPrompt$.subscribe(show => {
         this.zone.run(() => {
-          // Solo mostrar si no se ha mostrado en esta sesión
-          if (show && !this.modalShownThisSession) {
+          // Solo mostrar si no se ha mostrado en esta sesión Y el timer de 35 segundos ya ha pasado
+          if (show && !this.modalShownThisSession && !this.timerPending) {
             this.showInstallButton = show;
             this.modalShownThisSession = true; // Marcar como mostrado en esta sesión
             console.log('[PWA] Estado del botón de instalación actualizado:', show);
+          } else {
+            console.log('[PWA] Ignorando solicitud de mostrar botón - Timer pendiente o ya mostrado');
           }
         });
       })
@@ -130,12 +133,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     window.addEventListener('pwa-prompt-available', () => {
       console.log('[PWA] Evento pwa-prompt-available recibido');
       // Solo mostrar si está dentro del tiempo de espera de 35 segundos
-      // y no se ha mostrado en esta sesión
-      if (!this.modalShownThisSession && this.modalTimerSet) {
+      // y no se ha mostrado en esta sesión Y el timer ya ha pasado
+      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending) {
         this.zone.run(() => {
           this.showInstallButton = true;
           this.modalShownThisSession = true; // Marcar como mostrado
         });
+      } else {
+        console.log('[PWA] Ignorando evento pwa-prompt-available - Timer pendiente o ya mostrado');
       }
     });
     
@@ -143,8 +148,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     window.addEventListener('pwa-android-force-button', () => {
       console.log('[PWA] Evento específico de Android recibido');
       // Solo mostrar si está dentro del tiempo de espera de 35 segundos
-      // y no se ha mostrado en esta sesión
-      if (!this.modalShownThisSession && this.modalTimerSet) {
+      // y no se ha mostrado en esta sesión Y el timer ya ha pasado
+      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending) {
         this.zone.run(() => {
           if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
             this.showInstallButton = true;
@@ -152,6 +157,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
             console.log('[PWA] Botón de instalación forzado para Android');
           }
         });
+      } else {
+        console.log('[PWA] Ignorando evento pwa-android-force-button - Timer pendiente o ya mostrado');
       }
     });
     
@@ -179,6 +186,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   ngAfterViewInit() {
     this.registerServiceWorker();
     
+    // Forzar ocultar modal al inicio para evitar flashes
+    this.showInstallButton = false;
+    
     // Verificar si ya está instalada o en modo standalone
     if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
       console.log('[PWA] App ya instalada o en modo standalone, no se mostrará el prompt');
@@ -202,13 +212,18 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if (!this.modalTimerSet) {
       console.log('[PWA] Configurando timer de 35 segundos para mostrar prompt');
       this.modalTimerSet = true;
+      this.timerPending = true; // Bloquear cualquier intento de mostrar el modal antes del timer
       
       setTimeout(() => {
+        // Desbloquear después de los 35 segundos
+        this.timerPending = false; 
+        console.log('[PWA] Timer de 35 segundos completado, permitiendo mostrar prompt');
+        
         // Verificar de nuevo si no se ha mostrado y no está instalada
         if (!this.modalShownThisSession && 
             !this.pwaService.standaloneMode && 
             localStorage.getItem('pwa-installed') !== 'true') {
-          console.log('[PWA] Timer de 35 segundos completado, verificando instalador');
+          console.log('[PWA] Verificando instalador');
           this.forceCheckPwaInstaller();
         }
       }, 35000); // 35 segundos de retraso
@@ -237,6 +252,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           });
         }
       }
+      
+      // Verificación adicional: si el modal está visible pero no debería estarlo aún
+      if (this.showInstallButton && this.timerPending) {
+        console.log('[PWA] Modal visible antes de tiempo, ocultando hasta que el timer termine');
+        this.zone.run(() => {
+          this.showInstallButton = false;
+        });
+      }
     });
     
     // Agregar a las suscripciones para limpiarlas en ngOnDestroy
@@ -254,12 +277,20 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           botonVisible: this.showInstallButton,
           isIos: this.pwaService.isIos,
           isAndroid: this.pwaService.isAndroid,
-          isStandalone: this.pwaService.standaloneMode
+          isStandalone: this.pwaService.standaloneMode,
+          timerPending: this.timerPending,
+          modalShownThisSession: this.modalShownThisSession
         };
         console.log('[PWA] Estado actual:', status);
         return status;
       },
       forceShow: () => {
+        // Solo permitir forzar la visualización si el timer ya pasó
+        if (this.timerPending) {
+          console.log('[PWA] No se puede forzar la visualización hasta que termine el timer de 35 segundos');
+          return;
+        }
+        
         this.zone.run(() => {
           this.pwaService.showInstallPrompt();
           console.log('[PWA] Forzando mostrar diálogo de instalación');
@@ -424,6 +455,12 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Forzar la verificación del instalador PWA
   private forceCheckPwaInstaller() {
     console.log('[PWA] Verificando estado del instalador manualmente');
+    
+    // Verificar si el timer está pendiente aún
+    if (this.timerPending) {
+      console.log('[PWA] El timer de 35 segundos aún no ha terminado, no mostrar prompt');
+      return;
+    }
     
     // Verificar si ya está instalada o en modo standalone
     if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
