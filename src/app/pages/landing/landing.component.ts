@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AppComponent } from '../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
@@ -15,15 +15,21 @@ import { ClevertapService } from '@shared/services/clevertap.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LandingComponent {
-  tryandbuy:any
+  tryandbuy: boolean = false;
   private router = inject(Router);
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   clevertapService = inject(ClevertapService);
-constructor(private appComponent: AppComponent){
+  
+constructor(
+  private appComponent: AppComponent,
+  private cdr: ChangeDetectorRef
+){
   this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
-    this.tryandbuy = tryAndBuy ? tryAndBuy.active : localStorage.getItem('tryandbuy');
+    this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+    // Forzar la detección de cambios después de actualizar el estado
+    this.cdr.markForCheck();
   });
   this.email.set(localStorage.getItem('email'));
   this.role.set( localStorage.getItem('role'));
