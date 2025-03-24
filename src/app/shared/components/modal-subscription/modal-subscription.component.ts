@@ -44,9 +44,9 @@ export class ModalSubscriptionComponent {
     this.phone.set(localStorage.getItem('phone'));
   }
 
-  close(){
+  goSubscription(){
     this.sendEventClevertapTryAndBuy();
-    this.dialog.closeAll()
+    this.dialog.closeAll();
   }
   sendEventClevertapTryAndBuy(){
     if (this.tryandbuy) {
@@ -59,6 +59,13 @@ export class ModalSubscriptionComponent {
       }
       console.log("Try and buy",dataClevertap);
       this.clevertapService.sendEvent("Try And Buy", dataClevertap);
+    }
+  }
+  close(){
+    if(this.dialog.openDialogs.length > 0){
+      this.dialog.closeAll();
+    }else{
+      this.router.navigate(['/home']);
     }
   }
 }
