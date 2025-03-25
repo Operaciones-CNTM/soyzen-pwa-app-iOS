@@ -60,7 +60,7 @@
 
   </swiper-container>
 
-  <div class="section-ad" *ngIf="section()?.hasAds">
+  <div class="section-ad" *ngIf="section()?.hasAds && !isAcustico(section()?.url_ads)">
     <div [ngClass]="screenWidth < '600' ?'grid' : 'm-auto  max-w-[900px]' ">
       <div class="content-ads">
         <a [href]="section()?.hasAds && section()?.url_ads ? section()?.url_ads :'#'" target="_blank">
@@ -69,12 +69,16 @@
       </div>
       <span class="text-end text-[12px] adsDisplay">Publicidad</span>
     </div>
-    @if(!isMobile && epomScriptLoaded && isAcustico(section()?.url_ads)){
-      <ins class="d48e3ad3" data-key="56f95cc913a3de6661f07e7701e9a529"></ins>
-    }
-    @if(isMobile && epomScriptLoaded && isAcustico(section()?.url_ads)){
-      <ins class="d48e3ad3" data-key="465e384326be9a2a1f787fbf15b94756"></ins>
-    }
+    
   </div>
-
+  @if(!isMobile && epomScriptLoaded && section()?.hasAds && isAcustico(section()?.url_ads)){
+    <div class="epom-ad-container">
+      <ins class="d48e3ad3" data-key="56f95cc913a3de6661f07e7701e9a529"></ins>
+    </div>
+  }
+  @if(isMobile && epomScriptLoaded && section()?.hasAds && isAcustico(section()?.url_ads)){
+    <div class="epom-ad-container">
+      <ins class="d48e3ad3" data-key="465e384326be9a2a1f787fbf15b94756"></ins>
+    </div>
+  }
 </div>

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, SimpleChanges, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
@@ -55,6 +55,12 @@ export class CardArticleComponent {
   public urlMedia = environment.urlMedia;
   public post = signal<null | Post>(null);
   public posts = signal<null | Post[]>(null);
+  ngOnChanges(changes: SimpleChanges): void {
+    // console.log('changes',changes)
+    if(changes['isLock'] && this.post()?.id == 220){
+      console.log('isLock',changes['isLock'].currentValue)
+    }
+  }
   isNew2(createdAt: any): boolean {
     const createdDate = new Date(createdAt);
     
