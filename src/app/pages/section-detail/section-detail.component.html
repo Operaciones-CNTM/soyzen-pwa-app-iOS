@@ -246,6 +246,7 @@
             [user]="item.user!"
             [setPost]="item"
             [type]="item.postType ? item.postType.name! : ''"
+            [isLock]="isUnLock(item)"
           />
         }
       </div>
