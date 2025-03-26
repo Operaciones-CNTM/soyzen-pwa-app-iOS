@@ -280,7 +280,8 @@ export default class VideoplayerComponent {
         title:this.post()?.title
       }
       console.log("Video clevertap",dataClevertap);
-      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+      const category = this.post()?.category.name + " Iniciada";
+      this.clevertapService.sendEvent(category, dataClevertap);
     }
   }
 }
