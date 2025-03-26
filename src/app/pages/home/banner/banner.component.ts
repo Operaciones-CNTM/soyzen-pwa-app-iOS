@@ -132,6 +132,6 @@ export class BannerComponent implements OnInit {
       phrase: this.quote
     }
     console.log("quotes",dataClevertap);
-    this.clevertapService.sendEvent(`quotes`, dataClevertap);
+    this.clevertapService.sendEvent("quotes", dataClevertap);
   }
 }
