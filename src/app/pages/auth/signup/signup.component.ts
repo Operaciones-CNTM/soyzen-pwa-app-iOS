@@ -76,11 +76,11 @@ export default class SignupComponent implements AfterViewInit{
     this.authService.signup(this.form.value).subscribe(
       {
         next:(value) => {
-          this._snackBar.open('Has sido registrado exitosamente.', '', {
-            duration:5000,
-            horizontalPosition: 'left',
-            verticalPosition: 'bottom',
-          });
+          // this._snackBar.open('Has sido registrado exitosamente.', '', {
+          //   duration:5000,
+          //   horizontalPosition: 'left',
+          //   verticalPosition: 'bottom',
+          // });
 
           localStorage.setItem('name', JSON.parse(JSON.stringify(value)).firstname);
           localStorage.setItem('token', JSON.parse(JSON.stringify(value)).token);
@@ -162,6 +162,6 @@ export default class SignupComponent implements AfterViewInit{
     
     console.log("Register clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
-    this.clevertapService.sendEvent(`Login`, dataClevertap);
+    this.clevertapService.sendEvent("Login", dataClevertap);
   }
 }

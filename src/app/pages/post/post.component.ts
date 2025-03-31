@@ -268,6 +268,7 @@ export default class PostComponent  implements OnInit{
         title:this.post()?.title
       }
       console.log("Post clevertap",dataClevertap);
-      this.clevertapService.sendEvent(`${this.post()?.category.name} Iniciada`, dataClevertap);
+      const category = this.post()?.category.name + " Iniciada";
+      this.clevertapService.sendEvent(category, dataClevertap);
   }
 }

@@ -1,8 +1,8 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { Roles } from '@services/auth.service';
+import { AuthService, Roles } from '@services/auth.service';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FullscreenDialogComponent } from './fullscreen-dialog/fullscreen-dialog.component';
@@ -11,6 +11,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-sheet.component';
 import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
 import { DailyMotivationService } from '@services/daily-motivation.service';
+import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
   selector: 'app-banner',
@@ -35,7 +36,11 @@ export class BannerComponent implements OnInit {
   showPreview = false;
   quote: string = '';
   backgroundImage: string = '';
-
+  clevertapService = inject(ClevertapService);
+  private authService = inject(AuthService);
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public roleUser = signal<string | null>('');
   constructor(
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
@@ -50,6 +55,9 @@ export class BannerComponent implements OnInit {
     if (this.router.url === '/motivacion-diaria') {
       this.openFullscreen();
     }
+    this.email.set(localStorage.getItem('email'));
+    this.roleUser.set( localStorage.getItem('role'));
+    this.phone.set(localStorage.getItem('phone'));
   }
 
   loadDailyMotivation() {
@@ -85,6 +93,7 @@ export class BannerComponent implements OnInit {
   }
 
   onShare() {
+    this.sendEventClevertap();
     if (this.isMobile()) {
       this.showPreview = true;
     } else {
@@ -111,5 +120,18 @@ export class BannerComponent implements OnInit {
 
   private isMobile(): boolean {
     return window.innerWidth < 768;
+  }
+
+  sendEventClevertap(){
+    const userId= this.phone() ?? this.email()
+    const dataClevertap = {
+      timestamp: new Date(),
+      user_id: userId ?? '',
+      device_type: this.clevertapService.detectDevice(),
+      user_subscription: this.roleUser() ?? 'guest',
+      phrase: this.quote
+    }
+    console.log("quotes",dataClevertap);
+    this.clevertapService.sendEvent("quotes", dataClevertap);
   }
 }

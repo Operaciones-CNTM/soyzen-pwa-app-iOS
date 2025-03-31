@@ -65,9 +65,27 @@
 <meta name="ahrefs-site-verification" content="e0de4024362b1fd3fafd6e51f5df148fa26e94ed35933663ecd5397c0585c669">
   <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#fffff">
-  <link rel="manifest" href="manifest.webmanifest">
   <meta name="theme-color" content="#fffff">
   <link href="https://fonts.cdnfonts.com/css/helvetica-neue-55" rel="stylesheet">
+  <!-- Tags para PWA en iOS -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Soy Zen">
+  <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
+  <!-- Precargar fuentes y otros recursos críticos -->
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <!-- Fuente Inter para PWA y otros componentes -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Fuente Visby CF para PWA y otros componentes -->
+  <link href="https://fonts.cdnfonts.com/css/visby-cf" rel="stylesheet">
+  
+  <!-- Script de instalación nativa PWA -->
+  <script src="assets/js/pwa-native-installer.js"></script>
+  
+  <!-- Script para verificar Service Worker -->
+  <script src="assets/js/service-worker-check.js"></script>
 </head>
 <body class="mat-typography">
   <!--Esto comentado para qa solamente-->
@@ -75,7 +93,5 @@
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <app-root></app-root>
   <noscript>Please enable JavaScript to continue using this application.</noscript>
-
 </body>
-
 </html>

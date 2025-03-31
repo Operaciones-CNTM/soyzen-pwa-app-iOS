@@ -63,7 +63,7 @@ export class SectionHomeComponent {
       hasAds: this.section()?.hasAds,
       isAcustico: this.section()?.url_ads ? this.isAcustico(this.section()?.url_ads) : false
     });
-
+  
     if(this.epomScriptLoaded && this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
       console.log('Intentando cargar script Epom para móvil');
       this.loadEpomMobile();

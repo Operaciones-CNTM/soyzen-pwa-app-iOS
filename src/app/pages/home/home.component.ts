@@ -518,7 +518,11 @@ export default class HomeComponent implements AfterViewInit {
     // Mostrar botón mientras no hayamos cargado todos los posts
     return posts.length > 0 && posts.length < total;
   }
-
-  
-  
+//SCRIPT VENTANA AL LADO TYPE FORM ACTIVAR EN EL ONINIT CUANDO SE SOLICITE
+  loadTypeformScript() {
+    const script = document.createElement('script');
+    script.src = 'https://embed.typeform.com/next/embed.js';
+    script.async = true;
+    document.body.appendChild(script);
+  }
 }
