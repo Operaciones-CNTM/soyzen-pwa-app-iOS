@@ -19,6 +19,7 @@ import { environment } from "../../../environments/environment";
     }
 
     sendEventLogin(data:any){
+      (window as any).clevertap.disableDeviceMerge = true;
         const login = {
           "Site": data
         }

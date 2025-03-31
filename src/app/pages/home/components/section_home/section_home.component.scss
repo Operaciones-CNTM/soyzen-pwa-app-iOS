@@ -35,23 +35,12 @@
 }
 
 .epom-ad-container {
-  // width: 100%;
-  // min-height: 250px;
-  // display: flex;
-  // justify-content: center;
-  // align-items: center;
-  // margin: 20px 0;
-  // background-color: rgba(0, 0, 0, 0.05);
-  // border-radius: 8px;
-  // overflow: hidden;
-  
   ins {
     display: block;
     width: 100%;
     min-height: 250px;
   }
 }
-
 ::ng-deep{
   swiper-slide{
     margin: 0px;

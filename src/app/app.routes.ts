@@ -10,6 +10,11 @@ export const routes: Routes = [
 
   {
     path:'',
+    redirectTo: '/home',
+    pathMatch: 'full'
+  },
+  {
+    path:'landing',
     canActivate:[unauthGuard],
     component: LandingComponent
   },
@@ -24,6 +29,10 @@ export const routes: Routes = [
   {
     path:'send_test_email',
     loadComponent: () => import('./pages/test/sent_test_email/sent_test_email.component')
+  },
+  {
+    path:'baja-digitel',
+    loadComponent: () => import('./pages/baja-digitel/baja-digitel.component').then(m => m.BajaDigitelComponent)
   },
   {
     path:'auth',

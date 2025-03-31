@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -33,17 +33,21 @@ export default class FreeTrialComponent {
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   private dialog = inject(MatDialog);
-  constructor(private appComponent:AppComponent){
+  constructor(
+    private appComponent: AppComponent,
+    private cdr: ChangeDetectorRef
+  ){
     this.detectDevice()
 
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
-      this.responseTry=tryAndBuy
-    
+      this.responseTry = tryAndBuy;
+      // Forzar la detección de cambios después de actualizar el estado
+      this.cdr.markForCheck();
     });
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
-    }
+  }
   openBottomSheet(): void {
     if(this.isMobile){
 

@@ -288,6 +288,6 @@ clevertapService = inject(ClevertapService);
     
     console.log("Post clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
-    this.clevertapService.sendEvent(`Registro de usuario Onboarding`, dataClevertap);
+    this.clevertapService.sendEvent("Registro de usuario Onboarding", dataClevertap);
   }
 }

@@ -83,8 +83,17 @@ export class AuthService {
   }
 
   logout() {
+    // Limpiar localStorage
     localStorage.clear();
-    this.router.navigate(['/auth/login'])
+    
+    // Establecer rol de invitado
+    localStorage.setItem('role', 'guest');
+    
+    // Actualizar estado de autenticación
+    this.updateAuthState();
+    
+    // Redirigir a la página de login
+    this.router.navigate(['/home'])
   }
 
   signup(data: any) {
@@ -215,5 +224,16 @@ export class AuthService {
     return this.http.put<any>(`${this.urlApi}/users/reset-password`, data).pipe(tap(() => {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))
+  }
+
+  // Método para actualizar el estado de autenticación
+  updateAuthState() {
+    // Actualizar el estado de autenticación con valores predeterminados
+    this.#authData.update(value => ({ 
+      ...value, 
+      userAuth: null,
+      role: 'guest',
+      notifications: []
+    }));
   }
 }
