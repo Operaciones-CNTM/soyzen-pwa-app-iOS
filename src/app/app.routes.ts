@@ -108,6 +108,10 @@ export const routes: Routes = [
       {
         path:"operator/:operator",
         loadComponent: () => import('./pages/premium/operator/operator.component')
+      },
+      {
+        path:"subscription-success",
+        loadComponent: () => import('./pages/premium/subscription-success/subscription-success.component')
       }
     ]
   },

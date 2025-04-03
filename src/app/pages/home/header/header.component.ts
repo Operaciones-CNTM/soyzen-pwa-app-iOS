@@ -13,6 +13,7 @@ import { SectionService, SectionServiceData } from '@services/section.service';
 import { environment } from '../../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import VideoplayerComponent from '../../videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../../audio-player/audio-player.component';
 import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
@@ -21,6 +22,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { AppComponent } from '../../../app.component';
+import { OperatorsComponent } from '@shared/components/operators/operators.component';
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -36,8 +38,10 @@ import { AppComponent } from '../../../app.component';
     VideoplayerComponent,
     AudioPlayerComponent,
     MatDialogModule,
+    MatBottomSheetModule,
     ModalSubscribeAlertComponent,
-    ModalSubscriptionComponent
+    ModalSubscriptionComponent,
+    OperatorsComponent
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss','./header-mobile.component.scss'],
@@ -64,6 +68,7 @@ tryandbuy: boolean = false;
   private sectionService = inject(SectionService);
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
+  private bottomSheet = inject(MatBottomSheet);
   private authService = inject(AuthService);
   clevertapService = inject(ClevertapService);
 
@@ -354,4 +359,21 @@ ngOnchanges(){
     }
   }
 
+  openOperatorsModal() {
+    if (this.isMobile) {
+      const config: MatBottomSheetConfig = {
+        panelClass: 'custom-bottom-sheet',
+        disableClose: false,
+        hasBackdrop: true,
+        backdropClass: 'bottom-sheet-backdrop',
+      };
+      this.bottomSheet.open(OperatorsComponent, config);
+    } else {
+      this.dialog.open(OperatorsComponent, {
+        width: '600px',
+        maxWidth: '600px',
+        panelClass: 'operators-modal'
+      });
+    }
+  }
 }

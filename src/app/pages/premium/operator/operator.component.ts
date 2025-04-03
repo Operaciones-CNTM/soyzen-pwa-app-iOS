@@ -120,8 +120,8 @@ export default class OperatorComponent {
                 verticalPosition: 'bottom',
               });
              
-             
-                this.router.navigate(['/home'])
+              // Redireccionar a la página de suscripción exitosa
+              this.router.navigate(['/premium/subscription-success'])
               
     
             },
@@ -148,17 +148,15 @@ export default class OperatorComponent {
               localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
             
               if(this.operador==='movistar'){
-                // window.location.href="https://wap.alamano.com/sbk/lwp.html?s=1166";
                 window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-                this.router.navigateByUrl('/home');
+                // Redireccionar a la página de suscripción exitosa
+                this.router.navigate(['/premium/subscription-success']);
               }else{
-                // window.location.href="https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg";
                 window.open("https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg&s=null", "_blank");
-                this.router.navigateByUrl('/home');
+                // Redireccionar a la página de suscripción exitosa
+                this.router.navigate(['/premium/subscription-success']);
               }
-                // this.router.navigate(['/home'])
-           
-    
+  
             },
             error: (err) => {
               const errorMessage = err?.error?.message || 'Ha ocurrido un error';
