@@ -7,18 +7,19 @@
       </button>
     </header>
   
-    <div class="px-6 py-4 boxHe">
-      <h4 class="titles">5 días gratis</h4>
-      <p class="content">Empezando hoy 01 Septiembre</p>
-      <p class="titles">PMVP Bs. {{operador=='digitel' ? '13,78' : '7,79'}} con impuesto</p>
-      <p class="content">Costo diario al terminar la prueba gratuita.</p>
-
+    <div class="boxHe">
+      <p class="marcaje">Fecha de marcaje 03/2025</p>
+      <p class="titles">Costo</p>
+      <p class="content">Bs. 27,02 + IVA 16% : Bs. 4,32 + IVACS 15% : Bs. 4,05</p>
+      <p class="titles">Total a pagar Bs. 35,39 con impuesto</p>
+      <p class="content">Costo diario de la suscripción.</p>
     </div>
   
-    <div class="px-6 py-4">
+    <div class="px-6 py-4 txtcenter">
         <p class="titles">Cancela cuando quieras...</p>
-        <p class="content">Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento desde tu Perfil/Manejar Suscripción.</p>
-      <ng-container [formGroup]="emailForm" class="">
+        <p class="content wdthdesktop2">Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento desde tu Perfil/Manejar Suscripción.</p>
+        <div class="wdthdesktop">
+      <ng-container [formGroup]="emailForm" >
         <div class="form-group w-full  sm:w-11/12 input-icon-right mt14">
           <input type="text" maxlength="40" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
           <mat-icon [class.colorIcon]="getInputError('name')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
@@ -34,6 +35,7 @@
                 <option value="412" *ngIf="operador=='digitel'">0412</option>
                 <option value="414" *ngIf="operador=='movistar'">0414</option>
                 <option value="424" *ngIf="operador=='movistar'">0424</option>
+                <option value="422" *ngIf="operador=='digitel'">0422</option>
                 <!-- Otros códigos de teléfono -->
               </select>
               <!-- <mat-icon [class.colorIcon]="getInputError('phoneCode')" class="input-icon material-symbols-rounded" svgIcon="my-phone"></mat-icon> -->
@@ -57,6 +59,11 @@
             <input [class.input-error]="getInputError('password')" (input)="limitPasswordInput($event)"  type="{{ passwordVisible ? 'text' : 'password' }}" class="input w-full" formControlName="password" placeholder="Contraseña">
               <mat-icon [class.colorIcon]="getInputError('password')" (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
           </div>
+          <div class="form-group w-full sm:w-11/12 mb0">
+            <div class="forgot-container">
+              <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
+            </div>
+          </div>
       
           <div class="wdth">
             @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('name', 'required')|| getTypeError('lastname', 'required')){
@@ -79,7 +86,7 @@
          
           
         </ng-container>
-
+      </div>
       
     </div>
       

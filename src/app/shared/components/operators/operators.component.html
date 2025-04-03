@@ -1,5 +1,6 @@
 <mat-dialog-actions class="grid modal-register">
     <div class="grid pb-8 w-full">
+      <div class="line-close-modal" *ngIf="isMobile"></div>
       <button *ngIf="!isMobile" class="btn justify-self-end pdl0rg10"><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
       <div [ngClass]="isMobile ? 'main' : 'main mainDesktop'">
         <div class="grid gap-3">
