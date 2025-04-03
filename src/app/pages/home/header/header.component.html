@@ -56,7 +56,7 @@
           <button class="btn !font-semibold" id="btn-login" [routerLink]="['/auth/login']" >
             Iniciar sesión
           </button>
-          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
+          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : openOperatorsModal()" [routerLink]="tryandbuy ? ['/auth/free-trial'] : null">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -67,7 +67,7 @@
 
           <mat-menu #menu="matMenu" class="mtp14">
             <!-- <div  routerLink="/premium/subscribe_operator" class="flex items-center gap-2 p-[15px]"> -->
-              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]"  [routerLink]="['/premium/subscribe_operator']">
+              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]" (click)="openOperatorsModal()">
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
                 <span class="text-[16px] leading-[21.79px] font-bold" >Suscríbete a Soy Zen </span>
               </button>
@@ -94,7 +94,7 @@
       }
       @case (roles.REGISTER) {
         <div class="flex gap-3">
-          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
+          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : openOperatorsModal()" [routerLink]="tryandbuy ? ['/auth/free-trial'] : null">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -117,9 +117,9 @@
               <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
             </button> -->
-            <button *ngIf="!tryandbuy" mat-menu-item>
+            <button *ngIf="!tryandbuy" mat-menu-item (click)="openOperatorsModal()">
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" [routerLink]="['/premium/subscribe_operator']" >Suscribirme </span>
+              <span class="text-[16px] leading-[21.79px] font-bold" >Suscribirme </span>
             </button>
 
             <mat-divider />
