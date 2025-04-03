@@ -8,10 +8,10 @@
     </header>
   
     <div class="boxHe">
-      <p class="marcaje">Fecha de marcaje 03/2025</p>
+      <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
       <p class="titles">Costo</p>
-      <p class="content">Bs. 27,02 + IVA 16% : Bs. 4,32 + IVACS 15% : Bs. 4,05</p>
-      <p class="titles">Total a pagar Bs. 35,39 con impuesto</p>
+      <p class="content">{{operadorData.precio}}</p>
+      <p class="titles">Total a pagar {{operadorData.total_precio}}</p>
       <p class="content">Costo diario de la suscripción.</p>
     </div>
   
@@ -32,13 +32,11 @@
             <!-- Campo del código telefónico -->
             <div class="w-1/3 form-group input-icon-right relative">
               <select formControlName="phoneCode" [class.input-error]="getInputError('phoneCode')" class="input w-full">
-                <option value="412" *ngIf="operador=='digitel'">0412</option>
-                <option value="414" *ngIf="operador=='movistar'">0414</option>
-                <option value="424" *ngIf="operador=='movistar'">0424</option>
+                <option value="412" *ngIf="operador=='digitel'" [selected]="operador=='digitel'">0412</option>
                 <option value="422" *ngIf="operador=='digitel'">0422</option>
-                <!-- Otros códigos de teléfono -->
+                <option value="414" *ngIf="operador=='movistar'" [selected]="operador=='movistar'">0414</option>
+                <option value="424" *ngIf="operador=='movistar'">0424</option>
               </select>
-              <!-- <mat-icon [class.colorIcon]="getInputError('phoneCode')" class="input-icon material-symbols-rounded" svgIcon="my-phone"></mat-icon> -->
             </div>
           
             <!-- Campo del número de teléfono -->
@@ -50,8 +48,8 @@
           
           
           
-          <div *ngIf="!token" class="form-group w-full  sm:w-11/12 input-icon-right">
-            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email"  />
+          <div *ngIf="!token" class="form-group w-full sm:w-11/12 input-icon-right">
+            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email" (blur)="validateUserEmail()" />
             <mat-icon [class.colorIcon]="getInputError('email')" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
           </div>
       
@@ -59,7 +57,7 @@
             <input [class.input-error]="getInputError('password')" (input)="limitPasswordInput($event)"  type="{{ passwordVisible ? 'text' : 'password' }}" class="input w-full" formControlName="password" placeholder="Contraseña">
               <mat-icon [class.colorIcon]="getInputError('password')" (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
           </div>
-          <div class="form-group w-full sm:w-11/12 mb0">
+          <div *ngIf="!token && emailExists" class="form-group w-full sm:w-11/12 mb0">
             <div class="forgot-container">
               <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
             </div>
@@ -93,7 +91,7 @@
       <!-- Términos y Condiciones -->
       <div class="mt67 classFoot">
         <p class="txtTerm tipoGraf mb27">
-            Al crear la cuenta aceptas nuestros 
+            Al crear la cuenta aceptas nuestros<br> 
             <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>.
         </p>
         <button class="btn-green" (click)="save()">Aceptar</button>
@@ -101,10 +99,10 @@
   </div>
 
   <ng-template #modalTerm>
-   
-    <div class="line-close-modal"></div>
-    <div class="temp-info" (click)="closeSheet()">
-      <app-term-condictions [operador]="operador"></app-term-condictions>
+    <div class="modal-container">
+      <div class="line-close-modal"></div>
+      <div class="temp-info" (click)="closeSheet()">
+        <app-term-condictions [operador]="operador" [operadorData]="operadorData"></app-term-condictions>
+      </div>
     </div>
-    
   </ng-template>
