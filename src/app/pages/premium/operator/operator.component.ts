@@ -46,6 +46,7 @@ export default class OperatorComponent {
   token:any
   operadorData:any
   emailExists: boolean = false;
+  isLoading = signal<boolean>(false);
   constructor(private fb: FormBuilder,private route: ActivatedRoute) {
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
@@ -144,6 +145,9 @@ export default class OperatorComponent {
       return;
     }
 
+    // Activar el estado de carga
+    this.isLoading.set(true);
+
     // Preparar los datos para la suscripción según si el usuario está logueado o no
     let subscriptionData: any;
     const phoneCode = this.emailForm.get('phoneCode')?.value;
@@ -171,10 +175,12 @@ export default class OperatorComponent {
     // Llamar al endpoint de suscripción
     this.authService.userSubscription(this.operador, subscriptionData).subscribe({
       next: (response) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
 
         console.log('prueba',response)
         // Respuesta exitosa (código 200)
-        this.showSnackBar('Has sido suscrito exitosamente.', 'snack-bottom');
+        // this.showSnackBar('Has sido suscrito exitosamente.', 'snack-bottom');
         
         // Si el usuario no está logueado, guardar los datos de sesión
     
@@ -195,6 +201,8 @@ export default class OperatorComponent {
         }
       },
       error: (err) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
         this.authService.finalLoading();
         
         // Verificar si es un error 401 y mostrar el mensaje específico
@@ -218,7 +226,7 @@ export default class OperatorComponent {
       duration: 5000,
       horizontalPosition: 'center' as 'center',
       verticalPosition: 'bottom' as 'bottom',
-      panelClass: panelClass
+      panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
     };
     
     // Abrir el snackbar con la configuración especificada

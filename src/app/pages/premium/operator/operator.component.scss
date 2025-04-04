@@ -579,3 +579,26 @@ background: url(/assets/images/bg-03g.jpeg) lightgray 50% / cover no-repeat;
     }
   }
 }
+
+.loading-indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.spinner {
+  animation: spin 1.5s linear infinite;
+  margin-right: 4px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* Estilo para el botón deshabilitado pero manteniendo el color original */
+.btn-green:disabled {
+  opacity: 0.8;
+  cursor: not-allowed;
+}
