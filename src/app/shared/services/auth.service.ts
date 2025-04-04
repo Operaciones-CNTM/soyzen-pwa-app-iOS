@@ -226,6 +226,32 @@ export class AuthService {
     }))
   }
 
+  validateEmail(email: string) {
+    return this.http.post<{isValid: boolean, isExist: boolean}>(`${this.urlApi}/users/validate-email`, { email });
+  }
+
+  getOperatorDetail(operator: string) {
+    return this.http.get<any>(`${this.urlApi}/operators/${operator}/detail`);
+  }
+
+  userSubscription(operator: string, data: any) {
+    // Verificar si hay un token en localStorage y agregarlo a la cabecera
+    const authToken = localStorage.getItem('token');
+    
+    if (authToken) {
+      // Si hay token, agregar la cabecera de autorización
+      const headers = new HttpHeaders({
+        'Authorization': `Bearer ${authToken}`,
+        'Content-Type': 'application/json'
+      });
+      
+      return this.http.post<any>(`${this.urlApi}/users/suscription/${operator}`, data, { headers });
+    } else {
+      // Si no hay token, hacer la petición normal
+      return this.http.post<any>(`${this.urlApi}/users/suscription/${operator}`, data);
+    }
+  }
+
   // Método para actualizar el estado de autenticación
   updateAuthState() {
     // Actualizar el estado de autenticación con valores predeterminados

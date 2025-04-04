@@ -44,6 +44,9 @@ export default class OperatorComponent {
   private  _bottomSheet = inject(MatBottomSheet);
   operador:any
   token:any
+  operadorData:any
+  emailExists: boolean = false;
+  isLoading = signal<boolean>(false);
   constructor(private fb: FormBuilder,private route: ActivatedRoute) {
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
@@ -51,125 +54,183 @@ export default class OperatorComponent {
       password: [null, [Validators.required, Validators.minLength(6)]],
       name: [null,[Validators.required, Validators.maxLength(40)]],
       phone: [null,[Validators.required]],
-      phoneCode: [[Validators.required]],
+      phoneCode: [this.operador == 'digitel' ? '412' : '414', [Validators.required]],
       lastname: ['',[Validators.required, Validators.maxLength(40)]],
     });
     this.route.paramMap.subscribe(params => {
       this.operador = params.get('operator');
-    })
+      if (this.operador) {
+        this.loadOperatorDetail();
+        // Actualizar el código de teléfono según el operador
+        this.emailForm.get('phoneCode')?.setValue(this.operador == 'digitel' ? '412' : '414');
+      }
+    });
 
     // Si el token está presente, removemos las validaciones de 'email' y 'password'
+    // y pre-llenamos los campos con datos del localStorage
     if (this.token) {
-      this.emailForm.get('email')?.clearValidators();  // Quitamos todas las validaciones
+      // Quitar validaciones de email y password
+      this.emailForm.get('email')?.clearValidators();
       this.emailForm.get('password')?.clearValidators();
 
-      // Debemos actualizar el estado del formulario después de remover validaciones
+      // Actualizar el estado del formulario después de remover validaciones
       this.emailForm.get('email')?.updateValueAndValidity();
       this.emailForm.get('password')?.updateValueAndValidity();
+      
+      // Pre-llenar campos si hay datos en localStorage
+      const name = localStorage.getItem('name');
+      const email = localStorage.getItem('email');
+      
+      if (name) {
+        // Intentar dividir el nombre en nombre y apellido
+        const nameParts = name.split(' ');
+        if (nameParts.length > 0) {
+          this.emailForm.get('name')?.setValue(nameParts[0]);
+          if (nameParts.length > 1) {
+            // Unir el resto de partes como apellido
+            this.emailForm.get('lastname')?.setValue(nameParts.slice(1).join(' '));
+          }
+        }
+      }
+      
+      // Llenar el campo email aunque esté oculto
+      if (email) {
+        this.emailForm.get('email')?.setValue(email);
+      }
     }
   }
+
+  loadOperatorDetail() {
+    this.authService.getOperatorDetail(this.operador).subscribe({
+      next: (response) => {
+        console.log('Detalles del operador:', response);
+        this.operadorData=response
+        // Aquí puedes manejar la respuesta como sea necesario
+      },
+      error: (err) => {
+        console.error('Error al obtener detalles del operador:', err);
+      }
+    });
+  }
+
   togglePasswordVisibility() {
     this.passwordVisible = !this.passwordVisible;
   }
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'custom-bottom-sheet',
+      hasBackdrop: true,
+      disableClose: false
+    });
   }
 
   closeSheet(): void {
     this._bottomSheet.dismiss();
   }
   get mapData() {
-
     const formValue = { ...this.emailForm.value };
-    //console.log(formValue);
     
     return {
-      
-      name: formValue.name +' '+formValue.lastname,
+      firstname: formValue.name +' '+formValue.lastname,
       lastname: formValue.lastname,
-      password:formValue.password,
-      email:formValue.email,
-      phone:'58'+formValue.phoneCode+formValue.phone
-   
+      password: formValue.password,
+      email: formValue.email,
+      phone: '58' + formValue.phoneCode + formValue.phone
     };
   }
 
   save() {
-
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
-      
       return;
     }
 
-    if (this.emailForm.valid) {
+    // Activar el estado de carga
+    this.isLoading.set(true);
 
-        if(this.token){
-          const user=localStorage.getItem('userId')
-          const formValues = {
-            name: this.emailForm.get('name')?.value,
-            lastname: this.emailForm.get('lastname')?.value,
-            phone: '58'+this.emailForm.get('phoneCode')?.value +this.emailForm.get('phone')?.value,
-          };
-
-          this.authService.update(user,formValues).subscribe({
-            next: (response) => {
-              this._snackBar.open('Has sido registrado exitosamente.', '', {
-                duration: 5000,
-                horizontalPosition: 'left',
-                verticalPosition: 'bottom',
-              });
-             
-              // Redireccionar a la página de suscripción exitosa
-              this.router.navigate(['/premium/subscription-success'])
-              
+    // Preparar los datos para la suscripción según si el usuario está logueado o no
+    let subscriptionData: any;
+    const phoneCode = this.emailForm.get('phoneCode')?.value;
+    const phone = this.emailForm.get('phone')?.value;
     
-            },
-            error: (err) => {
-              const errorMessage = err?.error?.message || 'Ha ocurrido un error';
-              this.errMessage.set(errorMessage);
-              this.authService.finalLoading();
-            }
-          });
-        }else{
-
-          this.authService.signup(this.mapData).subscribe({
-            next: (response) => {
-              this._snackBar.open('Has sido registrado exitosamente.', '', {
-                duration: 5000,
-                horizontalPosition: 'left',
-                verticalPosition: 'bottom',
-              });
-              // //console.log('respuesta',response)
-              localStorage.setItem('name', JSON.parse(JSON.stringify(response)).name);
-              localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
-              localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
-              localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
-              localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
-            
-              if(this.operador==='movistar'){
-                window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-                // Redireccionar a la página de suscripción exitosa
-                this.router.navigate(['/premium/subscription-success']);
-              }else{
-                window.open("https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg&s=null", "_blank");
-                // Redireccionar a la página de suscripción exitosa
-                this.router.navigate(['/premium/subscription-success']);
-              }
-  
-            },
-            error: (err) => {
-              const errorMessage = err?.error?.message || 'Ha ocurrido un error';
-              this.errMessage.set(errorMessage);
-              this.authService.finalLoading();
-            }
-          });
-
-        }
-     
+    if (this.token) {
+      // Si el usuario está logueado, incluir también el email del localStorage
+      const email = localStorage.getItem('email');
+      subscriptionData = {
+        firstname: this.emailForm.get('name')?.value,
+        lastname: this.emailForm.get('lastname')?.value,
+        phone: '58' + phoneCode + phone,
+        email: email || ''  // Incluir el email del localStorage o string vacío si no existe
+      };
     } else {
-      //console.log('Formulario no válido');
+      subscriptionData = {
+        firstname: this.emailForm.get('name')?.value,
+        lastname: this.emailForm.get('lastname')?.value,
+        password: this.emailForm.get('password')?.value,
+        email: this.emailForm.get('email')?.value,
+        phone: '58' + phoneCode + phone
+      };
     }
+
+    // Llamar al endpoint de suscripción
+    this.authService.userSubscription(this.operador, subscriptionData).subscribe({
+      next: (response) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
+
+        console.log('prueba',response)
+        // Respuesta exitosa (código 200)
+        // this.showSnackBar('Has sido suscrito exitosamente.', 'snack-bottom');
+        
+        // Si el usuario no está logueado, guardar los datos de sesión
+    
+          localStorage.setItem('name', JSON.parse(JSON.stringify(response)).firstname);
+     
+          localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
+          localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name);
+          localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString());
+          if (!this.token) {
+            localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
+          }
+        
+        // Abrir la página de pago según el operador
+        if (this.operador === 'movistar') {
+          window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
+        }else{
+          this.router.navigate(['/premium/subscription-success']);
+        }
+      },
+      error: (err) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
+        this.authService.finalLoading();
+        
+        // Verificar si es un error 401 y mostrar el mensaje específico
+        if (err.status === 401 && err.error && err.error.message) {
+          this.showSnackBar(err.error.message, 'snack-red snack-bottom');
+          this.errMessage.set(err.error.message);
+        } else {
+          // Otro tipo de error
+          const errorMessage = err?.error?.message || 'Ha ocurrido un error';
+          this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+          this.errMessage.set(errorMessage);
+        }
+      }
+    });
+  }
+
+  // Método personalizado para mostrar SnackBar
+  showSnackBar(message: string, panelClass: string) {
+    // Configurar el snackbar con posicionamiento forzado en la parte inferior
+    const config = {
+      duration: 5000,
+      horizontalPosition: 'center' as 'center',
+      verticalPosition: 'bottom' as 'bottom',
+      panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
+    };
+    
+    // Abrir el snackbar con la configuración especificada
+    this._snackBar.open(message, '', config);
   }
 
   limitPasswordInput(event: Event) {
@@ -205,6 +266,25 @@ export default class OperatorComponent {
     
     if (inputField.value.length > maxLength) {
       inputField.value = inputField.value.slice(0, maxLength);
+    }
+  }
+
+  validateUserEmail() {
+    const email = this.emailForm.get('email')?.value;
+    if (email && this.emailForm.get('email')?.valid) {
+      this.authService.validateEmail(email).subscribe({
+        next: (response) => {
+          console.log('Validación de email:', response);
+          // Si el email es válido y existe, mostramos el enlace de recuperación
+          this.emailExists = response.isExist;
+        },
+        error: (err) => {
+          console.error('Error al validar email:', err);
+          this.emailExists = false;
+        }
+      });
+    } else {
+      this.emailExists = false;
     }
   }
 

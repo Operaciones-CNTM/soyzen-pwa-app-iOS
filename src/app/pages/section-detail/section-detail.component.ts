@@ -115,7 +115,7 @@ categoryAct:any
     );
 
     this.renderer.listen('window', 'click',(e:Event)=>{
-      this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
+      this.showSearch() && e.target !== this.inputSearch!.nativeElement && (this.menu && e.target!==this.menu.nativeElement) && this.showSearch.set(false);
     })
   }
 
