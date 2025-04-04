@@ -44,9 +44,8 @@ detectDevice() {
       this.router.navigate(['/premium/operator',operador]);
     }else{
       if(operador=='digitel'){
-        window.open("https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg&s=null", "_blank");
-        this.router.navigateByUrl('auth/login');
-
+        this.router.navigate(['/premium/operator',operador]);
+        this.close();
       }else{
         window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
         this.router.navigateByUrl('auth/login');

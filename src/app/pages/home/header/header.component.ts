@@ -62,7 +62,7 @@ tryandbuy: boolean = false;
   @ViewChild('modalSubscribeAlert') modalSubscribeAlert!: TemplateRef<any>;
 
   @ViewChild('inputSearch') inputSearch: ElementRef | undefined;
-  @ViewChild('menu') menu: ElementRef | undefined;
+  @ViewChild('searchResults') searchResults: ElementRef | undefined;
   private urlMedia = environment.urlMedia;
   public router = inject(Router);
   private sectionService = inject(SectionService);
@@ -141,7 +141,8 @@ responseTry:any
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
     this.renderer.listen('window', 'click',(e:Event)=>{
-      this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
+      this.showSearch() && e.target !== this.inputSearch!.nativeElement && 
+      (this.searchResults && e.target!==this.searchResults.nativeElement) && this.showSearch.set(false);
     })
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
