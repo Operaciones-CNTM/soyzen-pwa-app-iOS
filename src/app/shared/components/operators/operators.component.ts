@@ -44,7 +44,7 @@ detectDevice() {
       this.router.navigate(['/premium/operator',operador]);
     }else{
       if(operador=='digitel'){
-        window.open("https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg&s=null", "_blank");
+        window.open("https://gprs.digitel.com.ve/contenido/subscription?idSc=100390&ac=reg ", "_blank");
         this.router.navigateByUrl('auth/login');
 
       }else{
