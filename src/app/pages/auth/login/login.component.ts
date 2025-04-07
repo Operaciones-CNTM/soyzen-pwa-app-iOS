@@ -201,7 +201,7 @@ export default class LoginComponent implements AfterViewInit {
       this.typeLogin.set(TypeLogin.movistar);
       this.formNumber.get('code')?.setValue('414');
     }else if(type == TypeLogin.digitel){
-      this.codePhoneList.set([{code:'0412',value:'412'}]);
+      this.codePhoneList.set([{code:'0412',value:'412'},{code:'0422',value:'422'}]);
       this.typeLogin.set(TypeLogin.digitel)
       this.formNumber.get('code')?.setValue('412');
     }else{

@@ -153,7 +153,7 @@ export default class OperatorComponent {
                 this.router.navigateByUrl('/home');
               }else{
                 // window.location.href="https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg";
-                window.open("https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg&s=null", "_blank");
+                window.open("https://gprs.digitel.com.ve/contenido/subscription?idSc=100390&ac=reg ", "_blank");
                 this.router.navigateByUrl('/home');
               }
                 // this.router.navigate(['/home'])
