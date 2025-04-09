@@ -1,5 +1,3 @@
-
-
 @media (max-width: 500px) , (max-device-width: 500px)  {
     .temp-create-account-success {
       gap: 30px;
@@ -165,6 +163,15 @@ ul li {
 .p-6{
   padding: 1rem;
 }
+
+.custom-bottom-sheet .mat-bottom-sheet-container {
+  left: 0 !important;
+  position: fixed !important;
+  width: 100% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-start !important;
+}
   
   }
     @media (max-width: 415px) {
@@ -175,3 +182,25 @@ ul li {
         // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
       }
     }
+
+  ::ng-deep {
+    .free-trial-bottom-sheet {
+      .mat-bottom-sheet-container {
+        left: 0 !important;
+        position: fixed !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: flex-start !important;
+      }
+      
+      .cdk-overlay-pane {
+        left: 0 !important;
+        right: 0 !important;
+        margin: 0 auto !important;
+        width: 100% !important;
+        display: flex !important;
+        justify-content: center !important;
+      }
+    }
+  }

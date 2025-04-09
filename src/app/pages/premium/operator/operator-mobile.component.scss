@@ -158,6 +158,7 @@ ul li {
 
 .boxHe {
   height: auto;
+  min-height: 180px;
   text-align: left;
   padding: 24px 16px;
   border-bottom: 1px solid var(--Grey5, #E0E2E7);
@@ -263,6 +264,18 @@ line-height: normal;
   width: 100%;
 }
   
+body{
+  min-height: auto;
+}
+
+.mobile{
+  height: 47px;
+padding: 12px 17px;
+border-radius: 8px;
+/* border: 1px solid var(--Grey3, #9FA4AE); */
+background: #FFF;
+}
+
   }
     @media (max-width: 415px) {
       .temp-create-account-success .content-info {

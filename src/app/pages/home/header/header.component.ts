@@ -371,8 +371,10 @@ ngOnchanges(){
       this.bottomSheet.open(OperatorsComponent, config);
     } else {
       this.dialog.open(OperatorsComponent, {
-        width: '600px',
-        maxWidth: '600px',
+        width: '770px',
+        maxWidth: '770px',
+        height: '384px',
+        maxHeight: '384px',
         panelClass: 'operators-modal'
       });
     }

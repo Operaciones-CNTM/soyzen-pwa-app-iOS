@@ -1,6 +1,6 @@
 <div class="temp-create-account-success">
     <header class="header">
-      <img class="btn-boton-logo"  [src]="operador =='digitel'? '/assets/images/digitel.png' : '/assets/images/movistar.png' " alt="{{operador}}">
+      <img class="btn-boton-logo"  [src]="operador =='digitel'? '/assets/images/logo-digitelNew.svg' : '/assets/images/logo-movistarNew.svg' " alt="{{operador}}">
   
       <button class="btn close" [routerLink]="['/home']"> 
         <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> 
@@ -8,11 +8,13 @@
     </header>
   
     <div class="boxHe">
+      <p class="titles" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
+      <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
       <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
-      <p class="titles">Costo</p>
-      <p class="content">{{operadorData.precio}}</p>
+      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
+      <p class="content"> {{operadorData.precio}}</p>
       <p class="titles">Total a pagar {{operadorData.total_precio}}</p>
-      <p class="content">Costo diario de la suscripción.</p>
+      <p class="content">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
     <div class="px-6 py-4 txtcenter">
@@ -31,7 +33,7 @@
         <div class="form-group w-full sm:w-11/12 input-icon-right flex gap-2 mb0">
             <!-- Campo del código telefónico -->
             <div class="w-1/3 form-group input-icon-right relative">
-              <select formControlName="phoneCode" [class.input-error]="getInputError('phoneCode')" class="input w-full">
+              <select formControlName="phoneCode" [class.input-error]="getInputError('phoneCode')" class="input w-full mobile">
                 <option value="412" *ngIf="operador=='digitel'" [selected]="operador=='digitel'">0412</option>
                 <option value="422" *ngIf="operador=='digitel'">0422</option>
                 <option value="414" *ngIf="operador=='movistar'" [selected]="operador=='movistar'">0414</option>
@@ -41,7 +43,7 @@
           
             <!-- Campo del número de teléfono -->
             <div class="w-2/3 form-group input-icon-right relative">
-              <input type="text" [maxlength]="7" onlyNumber [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
+              <input type="text" [maxlength]="7" (keypress)="allowOnlyNumbers($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
               <mat-icon [class.colorIcon]="getInputError('phone')" class="input-icon material-symbols-rounded" svgIcon="my-smartphone"></mat-icon>
             </div>
           </div>
@@ -49,7 +51,7 @@
           
           
           <div *ngIf="!token" class="form-group w-full sm:w-11/12 input-icon-right">
-            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email" (blur)="validateUserEmail()" />
+            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email" (blur)="validateUserEmail()" (input)="validateEmailFormat($event)" />
             <mat-icon [class.colorIcon]="getInputError('email')" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
           </div>
       
@@ -68,8 +70,8 @@
               <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
             }@else {
               <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-              @if(getTypeError('email', 'email')){
-                <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato inválido. Intenta nuevamente.</span> </span>
+              @if(getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')){
+                <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato de email inválido.</span> </span>
               }@else if(getTypeError('password', 'maxlength')){
                 <span class="text-error ft-text">
                   La contraseña debe ser maximo 10 caracteres.
@@ -92,7 +94,7 @@
       <div class="mt67 classFoot">
         <p class="txtTerm tipoGraf mb27">
             Al crear la cuenta aceptas nuestros<br> 
-            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>.
+            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>
         </p>
         <button class="btn-green" [disabled]="isLoading()" (click)="save()">
             <span *ngIf="!isLoading()">Aceptar</span>
