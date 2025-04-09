@@ -51,11 +51,13 @@ export default class OperatorComponent {
   responseTry:any
   tryandbuy:boolean = false;
   fechaMarcaje = new Date();
+  userData: any = null;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute, 
     private appComponent: AppComponent, 
     private cdr: ChangeDetectorRef) {
+      
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
@@ -74,9 +76,14 @@ export default class OperatorComponent {
       }
     });
 
-    // Si el token está presente, removemos las validaciones de 'email' y 'password'
-    // y pre-llenamos los campos con datos del localStorage
+    // Si el token está presente, consultamos la información del usuario
     if (this.token) {
+      const userId = localStorage.getItem('userId');
+      
+      if (userId) {
+        this.loadUserData(userId);
+      }
+      
       // Quitar validaciones de email y password
       this.emailForm.get('email')?.clearValidators();
       this.emailForm.get('password')?.clearValidators();
@@ -84,32 +91,34 @@ export default class OperatorComponent {
       // Actualizar el estado del formulario después de remover validaciones
       this.emailForm.get('email')?.updateValueAndValidity();
       this.emailForm.get('password')?.updateValueAndValidity();
-      
-      // Pre-llenar campos si hay datos en localStorage
-      const name = localStorage.getItem('name');
-      const email = localStorage.getItem('email');
-      
-      if (name) {
-        // Intentar dividir el nombre en nombre y apellido
-        const nameParts = name.split(' ');
-        if (nameParts.length > 0) {
-          this.emailForm.get('name')?.setValue(nameParts[0]);
-          if (nameParts.length > 1) {
-            // Unir el resto de partes como apellido
-            this.emailForm.get('lastname')?.setValue(nameParts.slice(1).join(' '));
-          }
-        }
-      }
-      
-      // Llenar el campo email aunque esté oculto
-      if (email) {
-        this.emailForm.get('email')?.setValue(email);
-      }
     }
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
+    });
+  }
+
+  loadUserData(userId: string) {
+    this.authService.getUser()?.subscribe({
+      next: (userData) => {
+        console.log('Datos del usuario:', userData);
+        this.userData = userData;
+        
+        // Cargar datos en el formulario
+        if (userData) {
+          // Cargar nombre y apellido
+          this.emailForm.get('name')?.setValue(userData.firstname || '');
+          this.emailForm.get('lastname')?.setValue(userData.lastname || '');
+          
+          // Cargar email aunque esté oculto
+          this.emailForm.get('email')?.setValue(userData.email || '');
+        }
+      },
+      error: (err) => {
+        console.error('Error al obtener datos del usuario:', err);
+        this.showSnackBar('No se pudieron cargar los datos del usuario.', 'snack-red snack-bottom');
+      }
     });
   }
 
