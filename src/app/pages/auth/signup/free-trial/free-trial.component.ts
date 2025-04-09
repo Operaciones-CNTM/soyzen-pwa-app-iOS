@@ -103,9 +103,12 @@ export default class FreeTrialComponent {
       this.bottomSheet.open(OperatorsComponent, config);
     } else {
       this.dialog.open(OperatorsComponent, {
-        width: '600px',
-        maxWidth: '600px',
-        panelClass: 'operators-modal'
+        width: '770px',
+        maxWidth: '770px',
+        panelClass: 'operators-modal',
+        height: '384px',
+        maxHeight: '384px',
+
       });
     }
     this.sendEventClevertapTryAndBuy();
