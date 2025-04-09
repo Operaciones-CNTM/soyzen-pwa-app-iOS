@@ -8,11 +8,13 @@
     </header>
   
     <div class="boxHe">
-      <p class="marcaje">Fecha de marcaje {{operadorData?.fechamarcaje}}</p>
-      <p class="titles">Costo</p>
-      <p class="content">{{operadorData?.precio}}</p>
-      <p class="titles">Total a pagar {{operadorData?.total_precio}}</p>
-      <p class="content">Costo diario de la suscripción.</p>
+      <p class="titles" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
+      <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
+      <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
+      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
+      <p class="content"> {{operadorData.precio}}</p>
+      <p class="titles">Total a pagar {{operadorData.total_precio}}</p>
+      <p class="content">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
     <div class="px-6 py-4 txtcenter">

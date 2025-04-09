@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal, ChangeDetectorRef } from '@angular/core';
-import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
@@ -15,7 +15,8 @@ import { ClevertapService } from '@shared/services/clevertap.service';
     CommonModule,
     MatIconModule,
     RouterModule,
-    OperatorsComponent
+    OperatorsComponent,
+    MatBottomSheetModule
   ],
   templateUrl: './free-trial.component.html',
   styleUrls: ['./free-trial.component.scss', 'free-trial-mobile.component.scss'],
@@ -23,7 +24,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 })
 export default class FreeTrialComponent {
   @ViewChild('modalOperator') modalInfo!: TemplateRef<any>;
-  private  _bottomSheet = inject(MatBottomSheet);
+  private  bottomSheet = inject(MatBottomSheet);
   clevertapService = inject(ClevertapService);
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -37,7 +38,6 @@ export default class FreeTrialComponent {
     private appComponent: AppComponent,
     private cdr: ChangeDetectorRef
   ){
-    this.detectDevice()
 
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
@@ -51,7 +51,7 @@ export default class FreeTrialComponent {
   openBottomSheet(): void {
     if(this.isMobile){
 
-      this._bottomSheet.open(this.modalInfo);
+      this.bottomSheet.open(this.modalInfo);
     }else{
       this.dialog.open(this.modalInfo, {
         width: '606px',
@@ -63,15 +63,19 @@ export default class FreeTrialComponent {
   }
 
   closeSheet(): void {
-    this._bottomSheet.dismiss();
+    this.bottomSheet.dismiss();
   }
 
   detectDevice() {
     const userAgent = navigator.userAgent;
-  
+
     this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
     this.isTablet = /iPad|Tablet/i.test(userAgent);
     this.isDesktop = !this.isMobile && !this.isTablet;
+  }
+
+  ngOnInit(){
+    this.detectDevice()
   }
 
   sendEventClevertapTryAndBuy(){
@@ -85,5 +89,25 @@ export default class FreeTrialComponent {
       console.log("Try and buy",dataClevertap)
     
     this.clevertapService.sendEvent("Try And Buy", dataClevertap);
+  }
+
+  openOperatorsModal() {
+    console.log("isMobile",this.isMobile)
+    if (this.isMobile) {
+      const config: MatBottomSheetConfig = {
+        panelClass: 'custom-bottom-sheet',
+        disableClose: false,
+        hasBackdrop: true,
+        backdropClass: 'bottom-sheet-backdrop',
+      };
+      this.bottomSheet.open(OperatorsComponent, config);
+    } else {
+      this.dialog.open(OperatorsComponent, {
+        width: '600px',
+        maxWidth: '600px',
+        panelClass: 'operators-modal'
+      });
+    }
+    this.sendEventClevertapTryAndBuy();
   }
 }
