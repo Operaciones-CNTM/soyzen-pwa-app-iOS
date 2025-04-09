@@ -95,10 +95,10 @@ export default class FreeTrialComponent {
     console.log("isMobile",this.isMobile)
     if (this.isMobile) {
       const config: MatBottomSheetConfig = {
-        panelClass: 'custom-bottom-sheet',
+        panelClass: ['custom-bottom-sheet', 'free-trial-bottom-sheet'],
         disableClose: false,
         hasBackdrop: true,
-        backdropClass: 'bottom-sheet-backdrop',
+        backdropClass: 'bottom-sheet-backdrop'
       };
       this.bottomSheet.open(OperatorsComponent, config);
     } else {

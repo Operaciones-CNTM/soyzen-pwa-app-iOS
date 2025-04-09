@@ -370,3 +370,34 @@ line-height: normal;
 .cardFlex{
   width: 590px;
 }
+
+// Ajuste específico para el free-trial
+::ng-deep {
+  .free-trial-bottom-sheet {
+    .modal-register {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 auto !important;
+      
+      .main {
+        width: 100% !important;
+        max-width: 560px !important;
+        margin: 0 auto !important;
+        align-items: center !important;
+        
+        .card {
+          width: 100% !important;
+          margin: 0 auto !important;
+          display: flex !important;
+          justify-content: center !important;
+          align-items: center !important;
+        }
+        
+        h1, h4 {
+          text-align: left !important;
+          width: 100% !important;
+        }
+      }
+    }
+  }
+}
