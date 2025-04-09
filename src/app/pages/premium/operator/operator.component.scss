@@ -265,7 +265,7 @@ background: url(/assets/images/bg-03g.jpeg) lightgray 50% / cover no-repeat;
 
 .marcaje {
   color: #373A40;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 500;
   margin-bottom: 8px;
 }
@@ -601,4 +601,15 @@ background: url(/assets/images/bg-03g.jpeg) lightgray 50% / cover no-repeat;
 .btn-green:disabled {
   opacity: 0.8;
   cursor: not-allowed;
+}
+
+.mb-tryandbuy{
+  margin-bottom: 5px;
+}
+
+.titles-tryandbuy{
+  font-weight: 500 !important;
+  font-size: 16px !important;
+  line-height: 22px !important;
+  letter-spacing: 0% !important;
 }

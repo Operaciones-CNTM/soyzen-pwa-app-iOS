@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -47,7 +48,14 @@ export default class OperatorComponent {
   operadorData:any
   emailExists: boolean = false;
   isLoading = signal<boolean>(false);
-  constructor(private fb: FormBuilder,private route: ActivatedRoute) {
+  responseTry:any
+  tryandbuy:boolean = false;
+  fechaMarcaje = new Date();
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute, 
+    private appComponent: AppComponent, 
+    private cdr: ChangeDetectorRef) {
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
@@ -98,6 +106,11 @@ export default class OperatorComponent {
         this.emailForm.get('email')?.setValue(email);
       }
     }
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
   }
 
   loadOperatorDetail() {
