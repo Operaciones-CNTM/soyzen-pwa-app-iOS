@@ -260,6 +260,39 @@ export default class OperatorComponent {
     }
     return true;
   }
+
+  allowOnlyNumbers(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+    
+    // Permitir teclas de navegación y control
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+    if (allowedKeys.includes(inputChar)) {
+      return true;
+    }
+
+    // Permitir números del 0 al 9
+    const isNumber = /^[0-9]$/.test(inputChar);
+    
+    if (!isNumber) {
+      event.preventDefault();
+      return false;
+    }
+
+    // Obtener el input actual
+    const input = event.target as HTMLInputElement;
+    const currentValue = input.value;
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+
+    // Verificar si excede el máximo de 7 caracteres
+    if (currentValue.length >= 7 && selectionStart === selectionEnd) {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;
+  }
+
   limitInputLength(event: any) {
     const maxLength = 40;
     const inputField = event.target;
@@ -288,4 +321,31 @@ export default class OperatorComponent {
     }
   }
 
+  validateEmailFormat(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const email = input.value;
+    
+    // Expresión regular completa para validar formato de email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    
+    // Validar el formato
+    const isValidFormat = emailRegex.test(email);
+    
+    // Obtener el control del formulario
+    const emailControl = this.emailForm.get('email');
+    
+    if (email && !isValidFormat) {
+      // Si hay texto pero el formato es inválido, establecer error personalizado
+      emailControl?.setErrors({ 'invalidFormat': true });
+    } else {
+      // Mantener otros errores si existen, pero quitar el error de formato
+      const currentErrors = emailControl?.errors || {};
+      if (currentErrors['invalidFormat']) {
+        delete currentErrors['invalidFormat'];
+        
+        // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
+        emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
+      }
+    }
+  }
 }

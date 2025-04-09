@@ -333,18 +333,40 @@
 }
 
 .titleDesktop{
+  font-size: 28px;
+font-style: normal;
+font-weight: 500;
+line-height: normal;
+
   color: #373A40;
   text-align: center;
-  font-size: 24px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 38px; /* 158.333% */
+
 }
 .contentOperadorDesktop{
   color:  #686D76;
   text-align: center;
   font-size: 14px;
   font-style: normal;
-  font-weight: 500;
+  font-weight: 400;
+  width: 436px;
   line-height: 22px; /* 157.143% */
+}
+
+.PaddinDesktop{
+  padding: 20px 80px;
+
+}
+
+.closeButton{
+  position: relative;
+  right: -48px;
+  top: 0;
+}
+
+.mainDesktop{
+  max-width: 610px;
+}
+
+.cardFlex{
+  width: 590px;
 }
