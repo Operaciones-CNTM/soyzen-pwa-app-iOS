@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -47,7 +48,16 @@ export default class OperatorComponent {
   operadorData:any
   emailExists: boolean = false;
   isLoading = signal<boolean>(false);
-  constructor(private fb: FormBuilder,private route: ActivatedRoute) {
+  responseTry:any
+  tryandbuy:boolean = false;
+  fechaMarcaje = new Date();
+  userData: any = null;
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute, 
+    private appComponent: AppComponent, 
+    private cdr: ChangeDetectorRef) {
+      
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
@@ -66,9 +76,14 @@ export default class OperatorComponent {
       }
     });
 
-    // Si el token está presente, removemos las validaciones de 'email' y 'password'
-    // y pre-llenamos los campos con datos del localStorage
+    // Si el token está presente, consultamos la información del usuario
     if (this.token) {
+      const userId = localStorage.getItem('userId');
+      
+      if (userId) {
+        this.loadUserData(userId);
+      }
+      
       // Quitar validaciones de email y password
       this.emailForm.get('email')?.clearValidators();
       this.emailForm.get('password')?.clearValidators();
@@ -76,28 +91,35 @@ export default class OperatorComponent {
       // Actualizar el estado del formulario después de remover validaciones
       this.emailForm.get('email')?.updateValueAndValidity();
       this.emailForm.get('password')?.updateValueAndValidity();
-      
-      // Pre-llenar campos si hay datos en localStorage
-      const name = localStorage.getItem('name');
-      const email = localStorage.getItem('email');
-      
-      if (name) {
-        // Intentar dividir el nombre en nombre y apellido
-        const nameParts = name.split(' ');
-        if (nameParts.length > 0) {
-          this.emailForm.get('name')?.setValue(nameParts[0]);
-          if (nameParts.length > 1) {
-            // Unir el resto de partes como apellido
-            this.emailForm.get('lastname')?.setValue(nameParts.slice(1).join(' '));
-          }
-        }
-      }
-      
-      // Llenar el campo email aunque esté oculto
-      if (email) {
-        this.emailForm.get('email')?.setValue(email);
-      }
     }
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
+  }
+
+  loadUserData(userId: string) {
+    this.authService.getUser()?.subscribe({
+      next: (userData) => {
+        console.log('Datos del usuario:', userData);
+        this.userData = userData;
+        
+        // Cargar datos en el formulario
+        if (userData) {
+          // Cargar nombre y apellido
+          this.emailForm.get('name')?.setValue(userData.firstname || '');
+          this.emailForm.get('lastname')?.setValue(userData.lastname || '');
+          
+          // Cargar email aunque esté oculto
+          this.emailForm.get('email')?.setValue(userData.email || '');
+        }
+      },
+      error: (err) => {
+        console.error('Error al obtener datos del usuario:', err);
+        this.showSnackBar('No se pudieron cargar los datos del usuario.', 'snack-red snack-bottom');
+      }
+    });
   }
 
   loadOperatorDetail() {
@@ -260,6 +282,39 @@ export default class OperatorComponent {
     }
     return true;
   }
+
+  allowOnlyNumbers(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+    
+    // Permitir teclas de navegación y control
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+    if (allowedKeys.includes(inputChar)) {
+      return true;
+    }
+
+    // Permitir números del 0 al 9
+    const isNumber = /^[0-9]$/.test(inputChar);
+    
+    if (!isNumber) {
+      event.preventDefault();
+      return false;
+    }
+
+    // Obtener el input actual
+    const input = event.target as HTMLInputElement;
+    const currentValue = input.value;
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+
+    // Verificar si excede el máximo de 7 caracteres
+    if (currentValue.length >= 7 && selectionStart === selectionEnd) {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;
+  }
+
   limitInputLength(event: any) {
     const maxLength = 40;
     const inputField = event.target;
@@ -288,4 +343,31 @@ export default class OperatorComponent {
     }
   }
 
+  validateEmailFormat(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const email = input.value;
+    
+    // Expresión regular completa para validar formato de email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    
+    // Validar el formato
+    const isValidFormat = emailRegex.test(email);
+    
+    // Obtener el control del formulario
+    const emailControl = this.emailForm.get('email');
+    
+    if (email && !isValidFormat) {
+      // Si hay texto pero el formato es inválido, establecer error personalizado
+      emailControl?.setErrors({ 'invalidFormat': true });
+    } else {
+      // Mantener otros errores si existen, pero quitar el error de formato
+      const currentErrors = emailControl?.errors || {};
+      if (currentErrors['invalidFormat']) {
+        delete currentErrors['invalidFormat'];
+        
+        // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
+        emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
+      }
+    }
+  }
 }

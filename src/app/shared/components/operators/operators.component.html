@@ -1,7 +1,7 @@
-<mat-dialog-actions class="grid modal-register">
+<mat-dialog-actions class="grid modal-register" [ngClass]="!isMobile ? 'PaddinDesktop' : ''">
     <div class="grid pb-8 w-full">
       <div class="line-close-modal" *ngIf="isMobile"></div>
-      <button *ngIf="!isMobile" class="btn justify-self-end pdl0rg10"><mat-icon class="!w-[30px] !h-[30px] text-[30px] font-extralight material-symbols-rounded" mat-dialog-close="true" > close </mat-icon></button>
+      <button *ngIf="!isMobile" class="btn justify-self-end pdl0rg10 closeButton"><mat-icon class="!w-[48px] !h-[48px] text-[48px]  material-symbols-rounded" style="    fill: #686D76;    font-weight: 100;" mat-dialog-close="true" > close </mat-icon></button>
       <div [ngClass]="isMobile ? 'main' : 'main mainDesktop'">
         <div class="grid gap-3">
           <h1 class="text-[24px] leading-[38px] font-medium sm:font-normal sm:text-[40px] sm:leading-[54.48px] " [ngClass]="isMobile ? 'titleOperator': 'titleDesktop' ">Selecciona una Operadora</h1>
@@ -10,11 +10,11 @@
     
         <div [ngClass]="isMobile ? 'grid gap-4' : 'cardFlex grid gap-4'">
           <div class="card" (click)="redirect('movistar')">
-            <img srcset="/assets/images/movistar.png" alt="movistar">
+            <img srcset="/assets/images/logo-movistarNew.svg" alt="movistar">
           </div>
     
           <div class="card" (click)="redirect('digitel')">
-            <img srcset="/assets/images/digitel.png" alt="digitel">
+            <img srcset="/assets/images/logo-digitelNew.svg" alt="digitel">
           </div>
         </div>
       </div>

@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { TermCondictionsComponent } from '../term-condictions/term-condictions.component';
@@ -22,6 +23,8 @@ import { TermCondictionsComponent } from '../term-condictions/term-condictions.c
 })
 export class OperatorsComponent {
   private dialog = inject(MatDialog);
+  private bottomSheet = inject(MatBottomSheet);
+  private bottomSheetRef = inject(MatBottomSheetRef, { optional: true });
   private router = inject(Router);
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -37,15 +40,19 @@ detectDevice() {
   this.isDesktop = !this.isMobile && !this.isTablet;
 }
   close(){
-    this.dialog.closeAll()
+    this.dialog.closeAll();
+    if (this.bottomSheetRef) {
+      this.bottomSheetRef.dismiss();
+    }
   }
   redirect(operador:any){
     if(this.isMobile){
+      this.close();
       this.router.navigate(['/premium/operator',operador]);
     }else{
       if(operador=='digitel'){
-        this.router.navigate(['/premium/operator',operador]);
         this.close();
+        this.router.navigate(['/premium/operator',operador]);
       }else{
         window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
         this.router.navigateByUrl('auth/login');
