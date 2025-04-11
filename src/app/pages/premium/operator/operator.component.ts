@@ -45,7 +45,12 @@ export default class OperatorComponent {
   private  _bottomSheet = inject(MatBottomSheet);
   operador:any
   token:any
-  operadorData:any
+  operadorData:any = {
+    fechamarcaje: 'Cargando...',
+    precio: 'Cargando...',
+    total_precio: 'Cargando...'
+  };
+  isLoadingOperator = signal<boolean>(true);
   emailExists: boolean = false;
   isLoading = signal<boolean>(false);
   responseTry:any
@@ -123,14 +128,22 @@ export default class OperatorComponent {
   }
 
   loadOperatorDetail() {
+    this.isLoadingOperator.set(true);
     this.authService.getOperatorDetail(this.operador).subscribe({
       next: (response) => {
         console.log('Detalles del operador:', response);
-        this.operadorData=response
-        // Aquí puedes manejar la respuesta como sea necesario
+        this.operadorData = response;
+        this.isLoadingOperator.set(false);
       },
       error: (err) => {
         console.error('Error al obtener detalles del operador:', err);
+        this.operadorData = {
+          fechamarcaje: 'No disponible',
+          precio: 'No disponible',
+          total_precio: 'No disponible'
+        };
+        this.isLoadingOperator.set(false);
+        // this.showSnackBar('Error al cargar los datos del operador. Por favor, intente nuevamente.', 'snack-red snack-bottom');
       }
     });
   }
