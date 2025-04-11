@@ -91,3 +91,18 @@
 
 }
 }
+::ng-deep {
+  .custom-terms-modal {
+    .mat-bottom-sheet-container {
+      border-radius: 24px 24px 0 0 !important;
+      max-height: 90vh !important;
+    }
+  }
+
+  .temp-info {
+    padding: 20px 15px !important;
+    max-width: 100% !important;
+    height: auto !important;
+    max-height: 75vh !important;
+  }
+}
