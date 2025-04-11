@@ -1,11 +1,11 @@
-<mat-dialog-actions class="grid modal-register" [ngClass]="!isMobile ? 'PaddinDesktop' : ''">
+<mat-dialog-actions class="grid modal-register overflow-hidden max-h-[80vh]" [ngClass]="!isMobile ? 'PaddinDesktop' : ''">
     <div class="grid pb-8 w-full">
       <div class="line-close-modal" *ngIf="isMobile"></div>
       <button *ngIf="!isMobile" class="btn justify-self-end pdl0rg10 closeButton"><mat-icon class="!w-[48px] !h-[48px] text-[48px]  material-symbols-rounded" style="    fill: #686D76;    font-weight: 100;" mat-dialog-close="true" > close </mat-icon></button>
       <div [ngClass]="isMobile ? 'main' : 'main mainDesktop'">
         <div class="grid gap-3">
           <h1 class="text-[24px] leading-[38px] font-medium sm:font-normal sm:text-[40px] sm:leading-[54.48px] " [ngClass]="isMobile ? 'titleOperator': 'titleDesktop' ">Selecciona una Operadora</h1>
-          <h4 class=" text-[14px] leadnig-[22px] sm:text-[16px] sm:leading-[28px] font-normal " [ngClass]="isMobile ? 'contentOperator' : 'contentOperadorDesktop' " >Selecciona tu operadora de telefonía móvil y empieza a disfrutar de todos los beneficios.</h4>
+          <h4 class="text-[14px] leadnig-[22px] sm:text-[16px] sm:leading-[28px] font-normal" [ngClass]="isMobile ? 'contentOperator' : 'contentOperadorDesktop' ">Selecciona tu operadora de telefonía móvil y empieza a disfrutar de todos los beneficios.</h4>
         </div>
     
         <div [ngClass]="isMobile ? 'grid gap-4' : 'cardFlex grid gap-4'">
@@ -18,8 +18,5 @@
           </div>
         </div>
       </div>
-    
-
     </div>
-
   </mat-dialog-actions>
