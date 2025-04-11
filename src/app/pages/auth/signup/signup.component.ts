@@ -58,7 +58,12 @@ export default class SignupComponent implements AfterViewInit{
 
   
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'custom-terms-modal',
+      hasBackdrop: true,
+      disableClose: false,
+      viewContainerRef: undefined
+    });
   }
 
   closeSheet(): void {
