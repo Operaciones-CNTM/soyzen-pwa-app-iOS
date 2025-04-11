@@ -88,12 +88,16 @@ export class ModalSubscriptionComponent {
   openOperatorsModal() {
     if (this.isMobile) {
       const config: MatBottomSheetConfig = {
-        panelClass: 'custom-bottom-sheet',
+        panelClass: ['custom-bottom-sheet', 'operators-sheet'],
         disableClose: false,
         hasBackdrop: true,
         backdropClass: 'bottom-sheet-backdrop',
       };
-      this.bottomSheet.open(OperatorsComponent, config);
+      document.body.classList.add('bottom-sheet-open');
+      const bottomSheetRef = this.bottomSheet.open(OperatorsComponent, config);
+      bottomSheetRef.afterDismissed().subscribe(() => {
+        document.body.classList.remove('bottom-sheet-open');
+      });
     } else {
       this.dialog.open(OperatorsComponent, {
         width: '770px',
