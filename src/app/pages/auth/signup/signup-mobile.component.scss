@@ -98,12 +98,15 @@
       max-height: 90vh !important;
     }
   }
-
+  .custom-bottom-sheet .mat-bottom-sheet-container{
+    padding: 0 !important;
+  }
   .temp-info {
-    padding: 20px 15px !important;
+    padding: 35px 15px 10px 15px !important;
     max-width: 100% !important;
     height: auto !important;
     max-height: 75vh !important;
+    gap: 5px !important;
   }
 }
 }
