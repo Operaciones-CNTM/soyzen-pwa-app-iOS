@@ -7,4 +7,23 @@
     background-position: center;
     background-color: #005245;
   }
+  ::ng-deep {
+    .custom-terms-modal {
+      .mat-bottom-sheet-container {
+        border-radius: 24px 24px 0 0 !important;
+        max-height: 90vh !important;
+        padding: 0 !important;
+      }
+    }
+    .custom-bottom-sheet .mat-bottom-sheet-container{
+      padding: 0 !important;
+    }
+    .temp-info {
+      padding: 35px 15px 10px 15px !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: 75vh !important;
+      gap: 5px !important;
+    }
+  }
 }
