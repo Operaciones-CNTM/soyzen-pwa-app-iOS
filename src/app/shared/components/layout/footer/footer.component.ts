@@ -51,13 +51,13 @@ export class FooterComponent {
   irweb(red: string) {
     switch (red) {
       case 'facebook':
-        window.open('https://www.facebook.com/soyzen.app', '_blank');
+        window.open(' https://www.facebook.com/p/Soy-Zen-100092244648405/ ', '_blank');
         break;
       case 'instagram':
-        window.open('https://www.instagram.com/soyzen.app/', '_blank');
+        window.open('https://www.instagram.com/_soyzen/ ', '_blank');
         break;
       case 'tiktok':
-        window.open('https://www.tiktok.com/@soyzen.app', '_blank');
+        window.open('https://www.tiktok.com/@_soyzen', '_blank');
         break;
     }
   }
