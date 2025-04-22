@@ -406,6 +406,11 @@ $transition: all 0.3s ease;
     &:hover {
       opacity: 0.9;
     }
+    
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
   }
   
   &.cancel {
@@ -416,5 +421,82 @@ $transition: all 0.3s ease;
     &:hover {
       opacity: 0.9;
     }
+    
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+  }
+}
+
+// Estilos para el spinner dentro del botón
+.spinner-button {
+  margin-right: 8px;
+}
+
+// Spinner blanco
+.spinner-white ::ng-deep .mdc-circular-progress__determinate-circle,
+.spinner-white ::ng-deep .mdc-circular-progress__indeterminate-circle-graphic {
+  stroke: white !important;
+}
+
+// Estilos completamente nuevos para los snackbars
+::ng-deep .baja-success-snackbar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  background-color: #2A5449 !important;
+  color: white !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2) !important;
+  
+  .mat-mdc-snack-bar-actions {
+    display: none !important;
+  }
+  
+  .mdc-snackbar__surface {
+    min-width: 280px !important;
+    max-width: 500px !important;
+    background-color: #2A5449 !important;
+    padding: 14px 16px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    padding: 0 !important;
+    text-align: left !important;
+    font-weight: 500 !important;
+  }
+}
+
+::ng-deep .baja-error-snackbar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  background-color: #F44336 !important;
+  color: white !important;
+  border-radius: 4px !important;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2) !important;
+  
+  .mat-mdc-snack-bar-actions {
+    display: none !important;
+  }
+  
+  .mdc-snackbar__surface {
+    min-width: 280px !important;
+    max-width: 500px !important;
+    background-color: #F44336 !important;
+    padding: 14px 16px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    padding: 0 !important;
+    text-align: left !important;
+    font-weight: 500 !important;
   }
 } 

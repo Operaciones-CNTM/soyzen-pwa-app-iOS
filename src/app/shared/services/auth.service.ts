@@ -122,8 +122,8 @@ export class AuthService {
       .subscribe((data) => {
         if (data.operator == 'Digitel') {
           localStorage.clear();
-          window.open(`${data.link}`, "_blank");
-          this.router.navigate(['/'])
+          // window.open(`${data.link}`, "_blank");
+          this.router.navigate(['/home'])
           localStorage.setItem('role', 'guest');
         } else {
           if (data.error === false) {

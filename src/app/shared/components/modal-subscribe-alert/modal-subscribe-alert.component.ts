@@ -56,7 +56,9 @@ export class ModalSubscribeAlertComponent {
   }
   // linkData().link?.link 
   exitSubscribe(){
-    this.authService.getCancelar()
+
+    this.router.navigate(['/baja-digitel'])
+  
 
   }
   exitSubscribe2(link:any){
