@@ -264,3 +264,52 @@ body.bottom-sheet-open {
   margin: 0 auto 16px auto;
 }
 
+// Estilos para los snackbars de baja
+.baja-success-snackbar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  background-color: #2A5449 !important;
+  color: white !important;
+  border-radius: 4px !important;
+  z-index: 9999 !important;
+  
+  .mdc-snackbar__surface {
+    min-width: 280px !important;
+    max-width: 500px !important;
+    background-color: #2A5449 !important;
+    padding: 14px 16px !important;
+  }
+  
+  .mat-mdc-snack-bar-actions {
+    display: none !important;
+  }
+}
+
+.baja-error-snackbar {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 24px !important;
+  top: auto !important;
+  right: auto !important;
+  transform: none !important;
+  background-color: #F44336 !important;
+  color: white !important;
+  border-radius: 4px !important;
+  z-index: 9999 !important;
+  
+  .mdc-snackbar__surface {
+    min-width: 280px !important;
+    max-width: 500px !important;
+    background-color: #F44336 !important;
+    padding: 14px 16px !important;
+  }
+  
+  .mat-mdc-snack-bar-actions {
+    display: none !important;
+  }
+}
+

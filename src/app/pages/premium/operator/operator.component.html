@@ -98,9 +98,10 @@
         </p>
         <button class="btn-green" [disabled]="isLoading()" (click)="save()">
             <span *ngIf="!isLoading()">Aceptar</span>
-            <span *ngIf="isLoading()" class="loading-indicator">
-                <mat-icon class="spinner">sync</mat-icon> Procesando...
-            </span>
+            <div *ngIf="isLoading()" class="loading-indicator">
+                <mat-icon class="spinner">sync</mat-icon>
+                <span>Procesando...</span>
+            </div>
         </button>
     </div>
   </div>
