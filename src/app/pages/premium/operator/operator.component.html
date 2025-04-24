@@ -8,17 +8,17 @@
     </header>
   
     <div class="boxHe">
-      <p class="titles" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
+      <p class="titles tryandbuy" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
       <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
       <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
       <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
       <p class="content" [class.loading]="isLoadingOperator()"> {{operadorData.precio}}</p>
-      <p class="titles">Total a pagar {{operadorData.total_precio}}</p>
+      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}">Total a pagar {{operadorData.total_precio}}</p>
       <p class="content">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
     <div class="px-6 py-4 txtcenter">
-        <p class="titles">Cancela cuando quieras...</p>
+        <p class="titles" [ngClass]="{'cancel-tryandbuy': tryandbuy}">Cancela cuando quieras...</p>
         <p class="content wdthdesktop2">Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento desde tu Perfil/Manejar Suscripción.</p>
         <div class="wdthdesktop">
       <ng-container [formGroup]="emailForm" >
