@@ -166,6 +166,11 @@ ul li {
   overflow: hidden;
 }
 
+.boxHe-tryandbuy{
+  padding: 16px;
+  min-height: 235px;
+}
+
 .titles{
   color: var(--DarkGrey, #373A40);
   font-size: 18px;
@@ -283,6 +288,11 @@ background: #FFF;
         background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 0px -1.509px / 100% 155.841% no-repeat;
   
         // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+      }
+    }
+    @media (max-width: 360px) , (max-device-width: 360px)  {
+      .wdthdesktop2{
+        width: 355px;
       }
     }
 

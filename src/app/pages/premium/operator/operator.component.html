@@ -7,7 +7,7 @@
       </button>
     </header>
   
-    <div class="boxHe">
+    <div class="boxHe" [ngClass]="{'boxHe-tryandbuy': tryandbuy}">
       <p class="titles tryandbuy" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
       <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
       <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
