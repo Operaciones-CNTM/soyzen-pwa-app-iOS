@@ -530,6 +530,8 @@ export default class HomeComponent implements AfterViewInit {
     script.src = 'https://embed.typeform.com/next/embed.js';
     script.async = true;
     document.body.appendChild(script);
+  }
+  
   private checkLocation(): void {
     this.locationService.getIpInfo().subscribe({
       next: (response) => {
