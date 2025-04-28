@@ -163,7 +163,7 @@
 
 
     @for (item of sectionData().sections; track $index) {
-      @if(item?.type==1 && shouldShowSection(item)){
+      @if(item?.type==1){
         @defer(on viewport){
           <app-section-home [setSection]="item"   [epomScriptLoaded]="epomScriptLoaded"/>
         }@placeholder (minimum 1s) {
