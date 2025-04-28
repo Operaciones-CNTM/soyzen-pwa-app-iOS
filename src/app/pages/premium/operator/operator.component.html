@@ -14,7 +14,7 @@
       <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
       <p class="content" [class.loading]="isLoadingOperator()"> {{operadorData.precio}}</p>
       <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}">Total a pagar {{operadorData.total_precio}}</p>
-      <p class="content">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
+      <p class="content" *ngIf="!tryandbuy">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
     <div class="px-6 py-4 txtcenter">
