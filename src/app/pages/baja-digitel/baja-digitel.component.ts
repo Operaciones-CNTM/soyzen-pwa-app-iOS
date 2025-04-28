@@ -6,6 +6,7 @@ import { HttpClientModule } from '@angular/common/http';
 import { AuthService } from '../../shared/services/auth.service';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { Observable } from 'rxjs';
 
 @Component({
   selector: 'app-baja-digitel',
@@ -47,14 +48,19 @@ export class BajaDigitelComponent {
     const cancelacion = this.authService.getCancelar();
     if (cancelacion) {
       // Nos suscribimos para saber cuando termina y mostrar mensajes adicionales
-      cancelacion.add(() => {
-        // Mostrar snackbar de cancelación exitosa
-        this.mostrarExito('Suscripción Cancelada');
-        
-        // Esperamos un momento antes de cambiar el estado de loading
-        setTimeout(() => {
+      cancelacion.subscribe({
+        next: () => {
+          // Mostrar snackbar de cancelación exitosa
+          this.mostrarExito('Tu suscripción ha sido cancelada');
+          
+          // Esperamos un momento antes de cambiar el estado de loading
+          setTimeout(() => {
+            this.isLoading = false;
+          }, 2000);
+        },
+        error: (error) => {
           this.isLoading = false;
-        }, 2000);
+        }
       });
     } else {
       // Si no hay suscripción, terminamos el loading
@@ -68,7 +74,7 @@ export class BajaDigitelComponent {
       duration: 5000,
       panelClass: ['baja-success-snackbar'],
       verticalPosition: 'bottom',
-      horizontalPosition: 'left'
+      horizontalPosition: 'center'
     };
     this.snackBar.open(mensaje, '', config);
   }
@@ -78,7 +84,7 @@ export class BajaDigitelComponent {
       duration: 5000,
       panelClass: ['baja-error-snackbar'],
       verticalPosition: 'bottom',
-      horizontalPosition: 'left'
+      horizontalPosition: 'center'
     };
     this.snackBar.open(mensaje, '', config);
   }

@@ -38,7 +38,7 @@ $transition: all 0.3s ease;
   border-bottom: 1px solid #E0E2E7;
   
   @media (max-width: 768px) {
-    padding: 32px 16px 0px 16px;
+    padding: 32px 16px 16px 16px;
     height: 80px;
   }
 }
@@ -402,6 +402,7 @@ $transition: all 0.3s ease;
     border-radius: 8px;
     background: linear-gradient(0deg, var(--PearlSZ, #EDE8DC) 0%, var(--PearlSZ, #EDE8DC) 100%), var(--BrunswickGreen-SZ, #2A5449);
     color: #24604A;
+    font-weight: 700;
     
     &:hover {
       opacity: 0.9;
@@ -500,3 +501,6 @@ $transition: all 0.3s ease;
     font-weight: 500 !important;
   }
 } 
+.butonwei{
+  font-weight: 700;
+}
