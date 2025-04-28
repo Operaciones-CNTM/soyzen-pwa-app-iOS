@@ -23,9 +23,9 @@
     <p class="modal-text">¿Estás seguro que deseas darte de baja del servicio?</p>
     <button class="modal-button accept" (click)="darBaja()" [disabled]="isLoading">
       <mat-spinner *ngIf="isLoading" diameter="20" color="primary" class="spinner-button spinner-white"></mat-spinner>
-      <span *ngIf="!isLoading">Aceptar</span>
-      <span *ngIf="isLoading">Procesando...</span>
+      <span *ngIf="!isLoading" class="butonwei">Aceptar</span>
+      <span *ngIf="isLoading" class="butonwei">Procesando...</span>
     </button>
-    <button class="modal-button cancel" [routerLink]="['/home']" [disabled]="isLoading">Volver</button>
+    <button class="modal-button cancel butonwei" [routerLink]="['/home']" [disabled]="isLoading">Volver</button>
   </div>
 </div> 
