@@ -112,13 +112,27 @@ export default class HomeComponent implements AfterViewInit {
   public epomScriptLoaded = false;
   scriptLoaded = false;
 
-  isVenezuela: boolean = false;
+  isVenezuela: boolean = true; // Valor predeterminado
   countryName: string = '';
-
+  
   constructor(private cdr: ChangeDetectorRef, private locationService: LocationService){
     // this.filter_options.set(filter_options_data);
-//console.log('entramos')
-    this.checkLocation();
+    
+    // Usar los valores del servicio centralizado
+    this.isVenezuela = this.locationService.isInVenezuela;
+    this.countryName = this.locationService.countryName;
+    
+    // Suscribirse a cambios en el estado de Venezuela
+    this.locationService.isVenezuela$.subscribe(isVE => {
+      this.isVenezuela = isVE;
+      this.cdr.detectChanges();
+    });
+    
+    // Suscribirse a cambios en el nombre del país
+    this.locationService.countryName$.subscribe(name => {
+      this.countryName = name;
+      this.cdr.detectChanges();
+    });
   }
 
   detectDevice() {
@@ -533,18 +547,7 @@ export default class HomeComponent implements AfterViewInit {
   }
   
   private checkLocation(): void {
-    this.locationService.getIpInfo().subscribe({
-      next: (response) => {
-        this.isVenezuela = response.country_code === 'VE';
-        this.countryName = response.country_name;
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isVenezuela = false;
-        this.countryName = 'No detectado';
-        this.cdr.detectChanges();
-      }
-    });
+    // Esta función ya no es necesaria, se gestiona desde el servicio
   }
 
   shouldShowSection(section: any): boolean {

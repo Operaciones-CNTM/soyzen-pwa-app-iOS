@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
 import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
@@ -23,7 +23,7 @@ import { ChangeDetectorRef } from '@angular/core';
   templateUrl: './operators.component.html',
   styleUrl: './operators.component.scss'
 })
-export class OperatorsComponent {
+export class OperatorsComponent implements OnInit {
   private dialog = inject(MatDialog);
   private bottomSheet = inject(MatBottomSheet);
   private bottomSheetRef = inject(MatBottomSheetRef, { optional: true });
@@ -34,12 +34,26 @@ export class OperatorsComponent {
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
-  isVenezuela: boolean = false;
+  isVenezuela: boolean = true;
   countryName: string = '';
 
   constructor() {
     this.detectDevice();
-    this.checkLocation();
+  }
+  
+  ngOnInit() {
+    this.isVenezuela = this.locationService.isInVenezuela;
+    this.countryName = this.locationService.countryName;
+    
+    this.locationService.isVenezuela$.subscribe(isVE => {
+      this.isVenezuela = isVE;
+      this.cdr.detectChanges();
+    });
+    
+    this.locationService.countryName$.subscribe(name => {
+      this.countryName = name;
+      this.cdr.detectChanges();
+    });
   }
 
   detectDevice() {
@@ -47,21 +61,6 @@ export class OperatorsComponent {
     this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
     this.isTablet = /iPad|Tablet/i.test(userAgent);
     this.isDesktop = !this.isMobile && !this.isTablet;
-  }
-
-  private checkLocation(): void {
-    this.locationService.getIpInfo().subscribe({
-      next: (response) => {
-        this.isVenezuela = response.country_code === 'VE';
-        this.countryName = response.country_name;
-        this.cdr.detectChanges();
-      },
-      error: () => {
-        this.isVenezuela = false;
-        this.countryName = 'No detectado';
-        this.cdr.detectChanges();
-      }
-    });
   }
 
   close() {
@@ -72,7 +71,7 @@ export class OperatorsComponent {
   }
 
   redirect(operador: any) {
-    if (!this.isVenezuela) {
+    if (!this.isVenezuela && this.locationService.isGeoLocationEnabled) {
       this.close();
       return;
     }
