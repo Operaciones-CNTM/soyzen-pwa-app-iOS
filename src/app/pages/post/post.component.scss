@@ -3,39 +3,43 @@
   flex-direction: column;
   gap: 10px;
   height: 100vh;
+  padding: 20px;
 }
 
 .skeleton {
-  background-color: #e0e0e0; /* Color del esqueleto */
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.06) 25%,
+    rgba(0, 0, 0, 0.15) 37%,
+    rgba(0, 0, 0, 0.06) 63%
+  );
+  background-size: 400% 100%;
+  animation: skeleton-loading 1.4s ease infinite;
   border-radius: 4px;
-  animation: shimmer 1.5s infinite linear;
+  margin-bottom: 16px;
 }
 
 .skeleton-title {
-  width: 100%;
-  height: 380px;
+  height: 30px;
+  width: 70%;
 }
+
 .skeleton-subtitle {
-  width: 35%;
-    height: 65px;
-    left: 15px;
-    position: relative;
-    margin-bottom: 25px;
+  height: 24px;
+  width: 50%;
 }
 
 .skeleton-text {
-  width: 90%;
   height: 16px;
-  left: 15px;
-  position: relative;
+  width: 100%;
 }
 
-@keyframes shimmer {
+@keyframes skeleton-loading {
   0% {
-      background-position: -200px 0;
+    background-position: 100% 50%;
   }
   100% {
-      background-position: 200px 0;
+    background-position: 0 50%;
   }
 }
 
@@ -156,4 +160,24 @@
 }
 .txtpeq2{
   font-size: 14px;
+}
+
+.subscription-modal-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.skeleton-card {
+  height: 200px;
+  width: 100%;
+  border-radius: 10px;
+  margin-bottom: 10px;
 }
