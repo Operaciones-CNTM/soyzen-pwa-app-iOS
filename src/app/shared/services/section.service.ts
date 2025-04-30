@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, catchError, retry, of } from 'rxjs';
 import {  SectionPost } from '@interfaces/section_post';
 import { Post } from '@interfaces/post';
 import { SectionDetail } from '@interfaces/section_detail';
@@ -180,7 +180,14 @@ export class SectionService {
   }
 
   getCategory(id:any){
+    console.log('🌐 Solicitando artículos de categoría:', id);
     const response = this.http.get<Post>(`${this.urlApi}/posts/category/${id}`).pipe(
+      retry(2),
+      tap(data => console.log('✅ Datos de categoría recibidos correctamente')),
+      catchError(error => {
+        console.error('❌ Error al cargar artículos de categoría:', error);
+        return of({ content: [] });
+      })
     );
     return response;
   }
@@ -359,6 +366,20 @@ export class SectionService {
     const response = this.http.get<Post>(`${this.urlApi}/posts/slug/${encodedId}`).pipe(
     );
 
+    return response;
+  }
+
+  // Método para obtener posts recientes como fallback
+  getRecentPosts(limit: number = 4) {
+    console.log('🌐 Solicitando posts recientes como fallback');
+    const response = this.http.get<any>(`${this.urlApi}/posts/recent?limit=${limit}`).pipe(
+      retry(2),
+      tap(data => console.log('✅ Datos de posts recientes recibidos correctamente')),
+      catchError(error => {
+        console.error('❌ Error al cargar posts recientes:', error);
+        return of([]);
+      })
+    );
     return response;
   }
 

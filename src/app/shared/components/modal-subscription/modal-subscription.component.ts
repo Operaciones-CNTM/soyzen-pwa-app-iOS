@@ -8,6 +8,7 @@ import { AppComponent } from '../../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
+
 @Component({
   selector: 'app-modal-subscription',
   standalone: true,
@@ -26,7 +27,7 @@ import { OperatorsComponent } from '@shared/components/operators/operators.compo
 
 export class ModalSubscriptionComponent {
   tryandbuy: boolean = false;
-  responseTry:any
+  responseTry: any = null;
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
@@ -37,6 +38,7 @@ export class ModalSubscriptionComponent {
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
+  
   constructor(
     private appComponent: AppComponent,
     private cdr: ChangeDetectorRef
@@ -46,8 +48,9 @@ export class ModalSubscriptionComponent {
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
     });
+    
     this.email.set(localStorage.getItem('email'));
-    this.role.set( localStorage.getItem('role'));
+    this.role.set(localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
   }
 
@@ -58,13 +61,16 @@ export class ModalSubscriptionComponent {
     this.isTablet = /iPad|Tablet/i.test(userAgent);
     this.isDesktop = !this.isMobile && !this.isTablet;
   }
+  
   ngOnInit(){
     this.detectDevice()
   }
+  
   goSubscription(){
     this.sendEventClevertapTryAndBuy();
-    this.dialog.closeAll();
+    window.location.href = '/auth/free-trial';
   }
+  
   sendEventClevertapTryAndBuy(){
     if (this.tryandbuy) {
       const userId= this.phone() ?? this.email()
@@ -78,15 +84,17 @@ export class ModalSubscriptionComponent {
       this.clevertapService.sendEvent("Try And Buy", dataClevertap);
     }
   }
+  
   close(){
     if(this.dialog.openDialogs.length > 0){
       this.dialog.closeAll();
-    }else{
-      this.router.navigate(['/home']);
     }
   }
+  
   openOperatorsModal() {
     if (this.isMobile) {
+      this.dialog.closeAll();
+      
       const config: MatBottomSheetConfig = {
         panelClass: ['custom-bottom-sheet', 'operators-sheet'],
         disableClose: false,
@@ -99,6 +107,8 @@ export class ModalSubscriptionComponent {
         document.body.classList.remove('bottom-sheet-open');
       });
     } else {
+      this.dialog.closeAll();
+      
       this.dialog.open(OperatorsComponent, {
         width: '770px',
         maxWidth: '770px',
