@@ -309,7 +309,8 @@ categoryAct:any
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -343,10 +344,10 @@ categoryAct:any
 
   openAlertSubscribe(){
     this.dialog.open(this.modalEvent, {
-      width: 'max-content',
-      height: 'max-content',
+      width: this.isMobile ? '343px' : '505px',
+      height: this.isMobile ? '251px' : '320px',
       maxWidth:'auto',
-
+      panelClass: 'full-screen-modal',
       // data:
     });
   }

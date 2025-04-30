@@ -378,7 +378,8 @@ export default class HomeComponent implements AfterViewInit {
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '505px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -458,7 +459,8 @@ export default class HomeComponent implements AfterViewInit {
       }
     } else {
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
