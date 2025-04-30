@@ -1,28 +1,14 @@
 <mat-dialog-actions class="grid modal-register">
-    <div class="grid pb-8 w-full">
-      <button class="btn justify-self-end pdl0rg10"><mat-icon class="!w-[24px] !h-[24px] text-[24px] font-extralight material-symbols-rounded filltest" (click)="close()" > close </mat-icon></button>
-    <!--Sin el try and buy-->
-      <div *ngIf="!tryandbuy" class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
-        <span class="text-[28px] font-medium leading-[38.14px] titu" >Hazte Premium</span>
+    <div class="grid w-full">
+      <button class="btn justify-self-end padding-icon-close"><mat-icon class="!w-[24px] md:!w-[48px] !h-[24px] md:!h-[48px] text-[24px] md:!text-[48px] font-extralight material-symbols-rounded filltest" (click)="close()" > close </mat-icon></button>
+      <div class="text-center modal-content">
+        <h1 class="title-modal" >{{ tryandbuy ? '¡Prueba Gratis ' + responseTry.days + ' días!' : 'Hazte Premium'}}</h1>
 
-        <span class="text-[14px] leading-[22px] font-normal colorGris">
-          Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
-        </span>
+        <p class="description-modal">
+          {{ tryandbuy ? 'Regístrate y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.' : 'Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.'}}
+        </p>
 
-        <button class="btn-gold" (click)="openOperatorsModal()">Suscripción Premium</button>
+        <button class="btn-gold" (click)=" tryandbuy ? goSubscription() : openOperatorsModal()">{{ tryandbuy ? 'Empezar Prueba Gratis' : 'Suscripción Premium'}}</button>
       </div>
-
-      <!--si el try and buy esta activo-->
-
-      <div *ngIf="tryandbuy" class="grid gap-5 text-center justify-items-center w-[300px] m-auto">
-        <span class="text-[28px] font-medium leading-[38.14px]" >¡Prueba Gratis {{responseTry.days}} días!</span>
-
-        <span class="text-[14px] leading-[22px] font-normal font-gris mb42">
-            Regístrate y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
-        </span>
-
-        <button class="btn-greens" [routerLink]="['/auth/free-trial']" (click)="goSubscription()">Empezar Prueba Gratis</button>
-      </div>
-
     </div>
   </mat-dialog-actions>

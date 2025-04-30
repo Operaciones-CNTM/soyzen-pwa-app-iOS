@@ -58,9 +58,10 @@ export class CardComponent {
 
   public postTypes = PostMediaType;
   public screenWidth: any;
-
+  public isMobile: boolean = false;
   constructor(){
     this.screenWidth = window.innerWidth;
+    this.detectDevice();
   }
 
 
@@ -136,7 +137,8 @@ export class CardComponent {
       }
     } else {
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -221,6 +223,12 @@ limitText(text: string, type: string): string {
   }
 
   return text;
+}
+
+detectDevice() {
+  const userAgent = navigator.userAgent;
+  this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+
 }
 
  }
