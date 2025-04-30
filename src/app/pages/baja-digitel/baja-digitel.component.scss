@@ -441,66 +441,8 @@ $transition: all 0.3s ease;
   stroke: white !important;
 }
 
-// Estilos completamente nuevos para los snackbars
-::ng-deep .baja-success-snackbar {
-  position: fixed !important;
-  bottom: 24px !important;
-  left: 24px !important;
-  top: auto !important;
-  right: auto !important;
-  transform: none !important;
-  background-color: #2A5449 !important;
-  color: white !important;
-  border-radius: 4px !important;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2) !important;
-  
-  .mat-mdc-snack-bar-actions {
-    display: none !important;
-  }
-  
-  .mdc-snackbar__surface {
-    min-width: 280px !important;
-    max-width: 500px !important;
-    background-color: #2A5449 !important;
-    padding: 14px 16px !important;
-  }
-  
-  .mat-mdc-snack-bar-label {
-    padding: 0 !important;
-    text-align: left !important;
-    font-weight: 500 !important;
-  }
-}
+// Los estilos de los snackbars se inyectan desde el componente TS
 
-::ng-deep .baja-error-snackbar {
-  position: fixed !important;
-  bottom: 24px !important;
-  left: 24px !important;
-  top: auto !important;
-  right: auto !important;
-  transform: none !important;
-  background-color: #F44336 !important;
-  color: white !important;
-  border-radius: 4px !important;
-  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.2) !important;
-  
-  .mat-mdc-snack-bar-actions {
-    display: none !important;
-  }
-  
-  .mdc-snackbar__surface {
-    min-width: 280px !important;
-    max-width: 500px !important;
-    background-color: #F44336 !important;
-    padding: 14px 16px !important;
-  }
-  
-  .mat-mdc-snack-bar-label {
-    padding: 0 !important;
-    text-align: left !important;
-    font-weight: 500 !important;
-  }
-} 
 .butonwei{
   font-weight: 700;
 }

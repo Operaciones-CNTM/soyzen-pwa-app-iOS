@@ -9,7 +9,7 @@
           Suscríbete y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
         </span>
 
-        <button class="btn-gold"   (click)="openOperatorsModal()"  mat-dialog-close="true" >Suscripción Premium</button>
+        <button class="btn-gold" (click)="openOperatorsModal()">Suscripción Premium</button>
       </div>
 
       <!--si el try and buy esta activo-->
@@ -21,9 +21,8 @@
             Regístrate y obtén full acceso a todos los contenidos y funcionalidades de Soy Zen.
         </span>
 
-        <button class="btn-greens"  [routerLink]="['/auth/free-trial']" (click)="goSubscription()"  mat-dialog-close="true" >Empezar Prueba Gratis</button>
+        <button class="btn-greens" [routerLink]="['/auth/free-trial']" (click)="goSubscription()">Empezar Prueba Gratis</button>
       </div>
 
     </div>
-
   </mat-dialog-actions>

@@ -1,141 +1,138 @@
-<div class="temp-post" >
-  <div *ngIf="loading" class="skeleton-container">
+<div class="temp-post">
+  <div class="header-post">
+    <img *ngIf="isMobile" [srcset]="getImgMobile(post()?.postDetail)" alt="SoyZen">
+    <img *ngIf="isDesktop" [srcset]="getImgDesktop(post()?.postDetail)" alt="SoyZen">
+    <img *ngIf="isTablet" [srcset]="getImgDesktop(post()?.postDetail)" alt="SoyZen">
+
+    <div class="flex justify-between py-4">
+      <button class="btn" id="btn-close" (click)="goBack()">
+        <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px] !text-white">arrow_back</mat-icon>
+      </button>
+
+      <button class="btn close" (click)="goBack()">
+        <mat-icon class=" !w-[40px] !h-[40px] text-[40px] !text-white font-thin material-symbols-rounded">close</mat-icon>
+      </button>
+    </div>
+
+    <div class="info">
+      <span class="text-white text-[24px] leading-[32px] font-medium">{{post()?.title}}</span>
+    </div>
+  </div>
+
+  <div *ngIf="loading || !isUnLock(post())" class="skeleton-container body-post">
     <div class="skeleton skeleton-title"></div>
     <div class="skeleton skeleton-subtitle"></div>
     <div class="skeleton skeleton-text"></div>
     <div class="skeleton skeleton-text"></div>
     <div class="skeleton skeleton-text"></div>
     <div class="skeleton skeleton-text"></div>
-</div>  
-<div class="header-post" >
-   
-    <img *ngIf="isMobile" [srcset]="getImgMobile(post()?.postDetail)" alt="SoyZen"  >
-    <img *ngIf="isDesktop" [srcset]="getImgDesktop(post()?.postDetail)" alt="SoyZen"  >
-    <img *ngIf="isTablet" [srcset]="getImgDesktop(post()?.postDetail)" alt="SoyZen"  >
-
-   
-    <div class="flex justify-between py-4">
-      <button class="btn" id="btn-close"(click)="goBack()" >
-        <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px] !text-white" > arrow_back </mat-icon>
-      </button>
-
-      <button class="btn close" (click)="goBack()"  >
-        <mat-icon class=" !w-[40px] !h-[40px] text-[40px] !text-white font-thin material-symbols-rounded" > close </mat-icon>
-      </button>
-    </div>
-
-    <div class="info">
-      <span class="text-white text-[24px] leading-[32px] font-medium ">{{post()?.title}}</span>
-      <!-- <button>
-        <mat-icon class="material-symbols-rounded text-white !w-[32px] !h-[32px] text-[32px] font-extralight" >share</mat-icon>
-      </button> -->
-    </div>
-
   </div>
 
-  <div class="body-post">
-
-    <div class="flex justify-between">
-
-      <div class="flex gap-2">
-        <div class="avatar mobileAvatar">
-          <img [src]="getImg2(post()?.user?.image)" alt="{{post()?.user?.name}}">
-        </div>
-        <div class="grid content-center clasConter">
-          <span class="text-[18px] sm:text-[16px] leading-[22px] font-semibold txtpeq1" >{{post()?.user?.name}}</span>
-          <span class="text-[14px] sm:text-[12px] leading-[19.07px] font-medium txtClear txtpeq2">{{post()?.created_at | date:'d MMM. y'}}</span>
+  <ng-container *ngIf="!loading && isUnLock(post())">
+    <div class="body-post">
+      <div class="flex justify-between">
+        <div class="flex gap-2">
+          <div class="avatar mobileAvatar">
+            <img [src]="getImg2(post()?.user?.image)" alt="{{post()?.user?.name}}">
+          </div>
+          <div class="grid content-center clasConter">
+            <span class="text-[18px] sm:text-[16px] leading-[22px] font-semibold txtpeq1">{{post()?.user?.name}}</span>
+            <span class="text-[14px] sm:text-[12px] leading-[19.07px] font-medium txtClear txtpeq2">{{post()?.created_at | date:'d MMM. y'}}</span>
+          </div>
         </div>
       </div>
-<!--aqui van los views-->
-      <!-- <div class="flex items-center">
-        <mat-icon class="material-symbols-rounded font-extralight ">remove_red_eye</mat-icon>
-        <span class="text-sm gray txtft" >{{post()?.countViews ? post()?.countViews : '0'}} </span>
-      </div> -->
-    </div>
 
-    <div style="display: none;">
-      <vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)">
-        <audio
-            [vgMedia]="$any(myMedia)"
-            #myMedia
-            id="myMedia"
-            preload="auto"
-
-          >
-          <source *ngIf="post()?.postDetail?.audioUrl" [src]="getImg2(post()?.postDetail?.audioUrl)" />
-        </audio>
-
-      </vg-player>
-    </div>
-
-    <div class="play_audio"  *ngIf="post()?.postDetail?.audioUrl">
-      <button (click)="playPause()">
-        <mat-icon class="material-symbols-rounded font-extralight !h-[48px] !w-[48px] !text-[48px] text-green"
-        > {{isPlaying() ?'pause_circle' : 'play_circle'}}</mat-icon>
-
-      </button>
-
-
-      <div class="grid content-center">
-        <span class="text-[12px] leading-[16.34px] font-normal text-[#686D76]" >
-          Lectura {{post()?.postDetail?.readingTime ? post()?.postDetail?.readingTime : extractAndRoundTime(post()?.duration) }}
-        </span>
-        <span class="text-[14px] leading-[24px] font-bold" >REPRODUCIR AUDIO</span>
+      <div style="display: none;">
+        <vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)">
+          <audio [vgMedia]="$any(myMedia)" #myMedia id="myMedia" preload="auto">
+            <source *ngIf="post()?.postDetail?.audioUrl" [src]="getImg2(post()?.postDetail?.audioUrl)" />
+          </audio>
+        </vg-player>
       </div>
-    </div>
 
+      <div class="play_audio" *ngIf="post()?.postDetail?.audioUrl">
+        <button (click)="playPause()">
+          <mat-icon class="material-symbols-rounded font-extralight !h-[48px] !w-[48px] !text-[48px] text-green">
+            {{isPlaying() ?'pause_circle' : 'play_circle'}}
+          </mat-icon>
+        </button>
+
+        <div class="grid content-center">
+          <span class="text-[12px] leading-[16.34px] font-normal text-[#686D76]">
+            Lectura {{post()?.postDetail?.readingTime ? post()?.postDetail?.readingTime : extractAndRoundTime(post()?.duration)}}
+          </span>
+          <span class="text-[14px] leading-[24px] font-bold">REPRODUCIR AUDIO</span>
+        </div>
+      </div>
 
       <p class="no-global-styles" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
-      
-   <div *ngIf="section" class="pt-4"> </div>
-    <div *ngIf="section"  class="flex justify-between mt-7">
-      <div class="grid gap-1" (click)="goToPreviousPost()">
-        <div class="content-arrow">
-          <mat-icon class="material-symbols-rounded font-light !w-[26px] !h-[26px] text-[26px] text-green"> arrow_back </mat-icon>
-        </div>
-        <span class="text-[12px] leading-[16.34px] text-[#686D76] text-center" >Anterior</span>
-      </div>
 
-      <div class="grid gap-1" (click)="goToNextPost()">
-        <div class="content-arrow">
-          <mat-icon class="material-symbols-rounded font-light !w-[26px] !h-[26px] text-[26px] text-green"> arrow_forward </mat-icon>
+      <div *ngIf="next || prev" class="pt-4"></div>
+      <div *ngIf="next || prev" class="flex justify-between mt-7">
+        <div class="grid gap-1" *ngIf="prev" (click)="goToPreviousPost()">
+          <div class="content-arrow">
+            <mat-icon class="material-symbols-rounded font-light !w-[26px] !h-[26px] text-[26px] text-green">arrow_back</mat-icon>
+          </div>
+          <span class="text-[12px] leading-[16.34px] text-[#686D76] text-center">Anterior</span>
         </div>
-        <span class="text-[12px] leading-[16.34px] text-[#686D76] text-center" >Siguiente</span>
+        <div *ngIf="!prev" class="invisible"></div>
+
+        <div class="grid gap-1" *ngIf="next" (click)="goToNextPost()">
+          <div class="content-arrow">
+            <mat-icon class="material-symbols-rounded font-light !w-[26px] !h-[26px] text-[26px] text-green">arrow_forward</mat-icon>
+          </div>
+          <span class="text-[12px] leading-[16.34px] text-[#686D76] text-center">Siguiente</span>
+        </div>
+        <div *ngIf="!next" class="invisible"></div>
       </div>
     </div>
 
-  </div>
+    <div *ngIf="section && section.length > 0" class="section-interest">
+      <mat-divider class="!mx-[20px]" />
 
-  <div *ngIf="section" class="section-interest">
-    <mat-divider class="!mx-[20px]" />
+      <span class="text-[20px] leading-[28px] font-bold text-start sm:text-center px-[20px]">Te puede interesar...</span>
 
-    <span class="text-[20px] leading-[28px] font-bold text-start sm:text-center px-[20px]" >Te puede interesar...</span>
+      <swiper-container slides-per-view="auto" speed="500" loop="false" freemode="true" class="overflow-auto">
+        <swiper-slide *ngFor="let item of section">
+          <app-card-article
+            [setPost]="item"
+            [isLock]="!subscribe"
+            [title]="item.title"
+            [url_img]="item.postDetail?.thumbnail"
+            [user]="item.user"
+            [isLock]="!isUnLock(item)"
+            [idSection]="idsection"
+            [idPost]="item.id"
+          />
+        </swiper-slide>
+      </swiper-container>
+    </div>
 
-    <swiper-container
-      slides-per-view="auto"
-      speed="500"
-      loop="false"
-      freemode="true"
-      class="overflow-auto"
-    >
-
-
-      <swiper-slide *ngFor="let item of section">
-        <app-card-article
-        [setPost]="item"
-          [isLock]="!subscribe"
-          [title]="item.title"
-          [url_img]="item.postDetail?.thumbnail"
-          [user]="item.user"
-          [isLock]="!isUnLock(item)"
-          [idSection]="idsection"
-          [idPost]="item.id"
-        />
-      </swiper-slide>
-
-
-
-    </swiper-container>
-
-  </div>
+    <!-- Indicador de carga para artículos relacionados -->
+    <div *ngIf="loadingRelated && (!section || section.length === 0)" class="section-interest">
+      <mat-divider class="!mx-[20px]" />
+      <span class="text-[20px] leading-[28px] font-bold text-start sm:text-center px-[20px]">Te puede interesar...</span>
+      <div class="flex justify-center items-center p-8">
+        <div class="skeleton-container" style="width: 100%;">
+          <div class="skeleton skeleton-card"></div>
+          <div class="skeleton skeleton-card"></div>
+        </div>
+      </div>
+    </div>
+    
+  
+    
+    <!-- Mensaje cuando no hay relacionados disponibles después de intentar cargar -->
+    <div *ngIf="!loadingRelated && (!section || section.length === 0) && post() && post().category" class="section-interest">
+      <mat-divider class="!mx-[20px]" />
+      <span class="text-[20px] leading-[28px] font-bold text-start sm:text-center px-[20px]">Te puede interesar...</span>
+      <div class="flex justify-center items-center p-8 text-center">
+        <span class="text-gray-500">No se encontraron artículos relacionados disponibles en este momento.</span>
+      </div>
+    </div>
+  </ng-container>
 </div>
+
+<ng-template #modalEvent>
+  <app-modal-subscription></app-modal-subscription>
+</ng-template>

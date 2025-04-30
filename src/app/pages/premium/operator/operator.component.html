@@ -96,7 +96,7 @@
             Al crear la cuenta aceptas nuestros<br> 
             <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>
         </p>
-        <button class="btn-green" [disabled]="isLoading()" (click)="save()">
+        <button class="btn-green" [id]="'suscripcion-' + operador" [disabled]="isLoading()" (click)="save()">
             <span *ngIf="!isLoading()">Aceptar</span>
             <div *ngIf="isLoading()" class="loading-indicator">
                 <mat-icon class="spinner">sync</mat-icon>

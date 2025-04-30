@@ -75,7 +75,11 @@ export default class LoginComponent implements AfterViewInit {
   }
 
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'custom-terms-modal',
+      hasBackdrop: true,
+      disableClose: false
+    });
   }
 
   closeSheet(): void {
