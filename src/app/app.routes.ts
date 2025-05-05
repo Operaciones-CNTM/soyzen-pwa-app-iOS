@@ -108,6 +108,10 @@ export const routes: Routes = [
       {
         path:"operator/:operator",
         loadComponent: () => import('./pages/premium/operator/operator.component')
+      },
+      {
+        path:"subscription-success",
+        loadComponent: () => import('./pages/premium/subscription-success/subscription-success.component')
       }
     ]
   },
@@ -187,6 +191,10 @@ export const routes: Routes = [
       },
       {
         path:'landings/2025/calendario-lunar',
+        loadComponent: () => import('./pages/typeform/typeform.component')
+      },
+      {
+        path:'landings/2025/manejo-efectivo-del-estres',
         loadComponent: () => import('./pages/typeform/typeform.component')
       },
       {

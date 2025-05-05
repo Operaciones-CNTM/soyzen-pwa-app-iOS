@@ -30,7 +30,7 @@ export class CardArticleComponent {
 
   private dialog = inject(MatDialog);
   private router = inject(Router);
-
+  public isMobile: boolean = false;
 
   @Input({transform: booleanAttribute}) isNew:boolean = false;
   @Input({transform: booleanAttribute}) isLock:boolean = false;
@@ -55,6 +55,9 @@ export class CardArticleComponent {
   public urlMedia = environment.urlMedia;
   public post = signal<null | Post>(null);
   public posts = signal<null | Post[]>(null);
+  constructor(){
+    this.detectDevice();
+  }
   ngOnChanges(changes: SimpleChanges): void {
     // console.log('changes',changes)
     if(changes['isLock'] && this.post()?.id == 220){
@@ -84,7 +87,8 @@ export class CardArticleComponent {
 
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -121,6 +125,11 @@ export class CardArticleComponent {
     return text;
   }
   
-  
+  detectDevice() {
+    const userAgent = navigator.userAgent;
+
+    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+
+  }
   
  }

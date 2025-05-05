@@ -113,7 +113,7 @@ totalRow:any
     );
 
     this.renderer.listen('window', 'click',(e:Event)=>{
-      this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
+      this.showSearch() && e.target !== this.inputSearch!.nativeElement && (this.menu && e.target!==this.menu.nativeElement) && this.showSearch.set(false);
     })
   }
 
@@ -303,7 +303,8 @@ totalRow:any
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -338,9 +339,9 @@ totalRow:any
 
   openAlertSubscribe(){
     this.dialog.open(this.modalEvent, {
-      width: 'max-content',
-      height: 'max-content',
-      maxWidth:'auto',
+      width: this.isMobile ? '343px' : '505px',
+      height: this.isMobile ? '251px' : '320px',
+      panelClass: 'full-screen-modal'
 
       // data:
     });

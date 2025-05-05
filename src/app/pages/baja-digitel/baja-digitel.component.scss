@@ -38,7 +38,7 @@ $transition: all 0.3s ease;
   border-bottom: 1px solid #E0E2E7;
   
   @media (max-width: 768px) {
-    padding: 32px 16px 0px 16px;
+    padding: 32px 16px 16px 16px;
     height: 80px;
   }
 }
@@ -402,9 +402,15 @@ $transition: all 0.3s ease;
     border-radius: 8px;
     background: linear-gradient(0deg, var(--PearlSZ, #EDE8DC) 0%, var(--PearlSZ, #EDE8DC) 100%), var(--BrunswickGreen-SZ, #2A5449);
     color: #24604A;
+    font-weight: 700;
     
     &:hover {
       opacity: 0.9;
+    }
+    
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
     }
   }
   
@@ -416,5 +422,27 @@ $transition: all 0.3s ease;
     &:hover {
       opacity: 0.9;
     }
+    
+    &:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
   }
-} 
+}
+
+// Estilos para el spinner dentro del botón
+.spinner-button {
+  margin-right: 8px;
+}
+
+// Spinner blanco
+.spinner-white ::ng-deep .mdc-circular-progress__determinate-circle,
+.spinner-white ::ng-deep .mdc-circular-progress__indeterminate-circle-graphic {
+  stroke: white !important;
+}
+
+// Los estilos de los snackbars se inyectan desde el componente TS
+
+.butonwei{
+  font-weight: 700;
+}
