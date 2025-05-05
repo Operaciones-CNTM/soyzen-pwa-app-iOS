@@ -8,7 +8,7 @@ import { Observable, BehaviorSubject } from 'rxjs';
 export class LocationService {
   // Variable fija para activar/desactivar la geolocalización en toda la aplicación
   // CAMBIAR ESTE VALOR A false PARA DESACTIVAR LA GEOLOCALIZACIÓN
-  private readonly GEOLOCATION_ENABLED = true;
+  private readonly GEOLOCATION_ENABLED = false;
   
   // No usamos BehaviorSubject porque queremos un valor fijo
   private _isVenezuela = new BehaviorSubject<boolean>(true); // Por defecto true si está desactivada
