@@ -119,33 +119,56 @@ export class AuthService {
     if (!userId) return;
 
     return this.http.get<any>(`${this.urlApi}/auth/cancelacion`)
-      .subscribe((data) => {
-        if (data.operator == 'Digitel') {
-          localStorage.clear();
-          window.open(`${data.link}`, "_blank");
-          this.router.navigate(['/'])
-          localStorage.setItem('role', 'guest');
-        } else {
-          if (data.error === false) {
-            this._snackBar.open(data.message, '', {
-              duration: 6000,
-              horizontalPosition: 'left',
-              verticalPosition: 'bottom',
-              panelClass: 'snack-green'
-            });
-            localStorage.clear();
-            this.router.navigate(['/'])
-            localStorage.setItem('role', 'guest');
-          } else {
-            this._snackBar.open(data.message, '', {
-              duration: 6000,
-              horizontalPosition: 'left',
-              verticalPosition: 'bottom',
-              panelClass: 'snack-red'
-            });
+      .pipe(
+        tap({
+          next: (data) => {
+            if (data.operator == 'Digitel') {
+              localStorage.clear();
+              // window.open(`${data.link}`, "_blank");
+              this.router.navigate(['/home'])
+              localStorage.setItem('role', 'guest');
+              this.updateAuthState(); // Actualizar el estado de autenticación
+            } else {
+              if (data.error === false) {
+                this._snackBar.open(data.message, '', {
+                  duration: 6000,
+                  horizontalPosition: 'left',
+                  verticalPosition: 'bottom',
+                  panelClass: 'snack-green'
+                });
+                localStorage.clear();
+                this.router.navigate(['/'])
+                localStorage.setItem('role', 'guest');
+                this.updateAuthState(); // Actualizar el estado de autenticación
+              } else {
+                this._snackBar.open(data.message, '', {
+                  duration: 6000,
+                  horizontalPosition: 'left',
+                  verticalPosition: 'bottom',
+                  panelClass: 'snack-red'
+                });
+              }
+            }
+          },
+          error: (error) => {
+            if (error.status === 500) {
+              this._snackBar.open('Error al procesar la solicitud. Por favor, intente nuevamente.', '', {
+                duration: 6000,
+                horizontalPosition: 'left',
+                verticalPosition: 'bottom',
+                panelClass: 'snack-red'
+              });
+            } else {
+              this._snackBar.open('Ha ocurrido un error inesperado', '', {
+                duration: 6000,
+                horizontalPosition: 'left',
+                verticalPosition: 'bottom',
+                panelClass: 'snack-red'
+              });
+            }
           }
-        }
-      })
+        })
+      );
   }
 
   finalLoading() {
@@ -224,6 +247,32 @@ export class AuthService {
     return this.http.put<any>(`${this.urlApi}/users/reset-password`, data).pipe(tap(() => {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))
+  }
+
+  validateEmail(email: string) {
+    return this.http.post<{isValid: boolean, isExist: boolean}>(`${this.urlApi}/users/validate-email`, { email });
+  }
+
+  getOperatorDetail(operator: string) {
+    return this.http.get<any>(`${this.urlApi}/operators/${operator}/detail`);
+  }
+
+  userSubscription(operator: string, data: any) {
+    // Verificar si hay un token en localStorage y agregarlo a la cabecera
+    const authToken = localStorage.getItem('token');
+    
+    if (authToken) {
+      // Si hay token, agregar la cabecera de autorización
+      const headers = new HttpHeaders({
+        'Authorization': `Bearer ${authToken}`,
+        'Content-Type': 'application/json'
+      });
+      
+      return this.http.post<any>(`${this.urlApi}/users/suscription/${operator}`, data, { headers });
+    } else {
+      // Si no hay token, hacer la petición normal
+      return this.http.post<any>(`${this.urlApi}/users/suscription/${operator}`, data);
+    }
   }
 
   // Método para actualizar el estado de autenticación

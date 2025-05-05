@@ -1,0 +1,53 @@
+@media (max-width: 768px) {
+  .temp-create-account-success {
+    background: white;
+    
+    .header {
+      padding: 0 16px;
+      top: 44px;
+      
+      .close {
+        width: 32px;
+        height: 32px;
+        
+        mat-icon {
+          width: 32px;
+          height: 32px;
+          font-size: 32px;
+        }
+      }
+    }
+    
+    .success-content {
+      padding: 0 16px;
+      
+      .logo-container {
+        width: 100px;
+        height: 100px;
+      }
+      
+      .logo {
+        width: 80px;
+        height: 80px;
+      }
+      
+      .success-title {
+        font-size: 22px;
+        line-height: 32px;
+      }
+      
+      .success-message {
+        font-size: 14px;
+        line-height: 20px;
+        padding: 0 16px;
+        margin-bottom: 24px;
+      }
+      
+      .btn-green {
+        width: 100%;
+        font-size: 15px;
+        padding: 12px 20px;
+      }
+    }
+  }
+} 

@@ -221,7 +221,8 @@ padding: 5px 88px;
   -o-border-radius: 15px;
 }
 .modalPremiun{
-  width: 400px;
+  width: 505px;
+  height: 320px;
     margin-left: auto;
     margin-right: auto;
     margin-top: auto;
@@ -233,4 +234,8 @@ padding: 5px 88px;
     left: 100vw;
     translate: calc(-50vw + -13vw);
     top: 35vh;
+    @media (max-width: 768px) {
+      width: 343px;
+      height: 251px;
+    }
 }

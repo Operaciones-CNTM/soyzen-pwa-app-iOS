@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit, inject, signal, ViewChild, TemplateRef } from '@angular/core';
+import { AfterViewInit, AfterViewChecked, ChangeDetectionStrategy, Component, inject, signal, ViewChild, TemplateRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -36,7 +36,7 @@ enum TypeLogin { email, movistar, digitel};
 })
 
 
-export default class LoginComponent implements AfterViewInit {
+export default class LoginComponent implements AfterViewInit, AfterViewChecked {
 
   @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
 
@@ -64,6 +64,16 @@ export default class LoginComponent implements AfterViewInit {
 
   private  _bottomSheet = inject(MatBottomSheet);
 
+  private selectedOperator: TypeLogin | null = null;
+  private formInitialized = false;
+
+  constructor() {
+    // Inicializar el formulario con valores predeterminados
+    this.formNumber = this.formBuilder.group({
+      code: ['', [Validators.required]],
+      phone: [null, [Validators.required, Validators.minLength(7)]],
+    });
+  }
 
   ngAfterViewInit(): void {
     // this.form.valueChanges.pipe(
@@ -74,8 +84,26 @@ export default class LoginComponent implements AfterViewInit {
     // )
   }
 
+  ngAfterViewChecked(): void {
+    // Solo establecemos el valor del código si hemos cambiado de operador
+    // y el código aún no ha sido establecido
+    if (this.selectedOperator && !this.formInitialized) {
+      if (this.selectedOperator === TypeLogin.movistar) {
+        this.formNumber.get('code')?.setValue('414');
+        this.formInitialized = true;
+      } else if (this.selectedOperator === TypeLogin.digitel) {
+        this.formNumber.get('code')?.setValue('412');
+        this.formInitialized = true;
+      }
+    }
+  }
+
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'custom-terms-modal',
+      hasBackdrop: true,
+      disableClose: false
+    });
   }
 
   closeSheet(): void {
@@ -193,19 +221,27 @@ export default class LoginComponent implements AfterViewInit {
   }
 
   setTypeLogin(type:TypeLogin){
-
-    this.formNumber.reset();
-
+    // Si ya estamos en el mismo tipo, no hacemos nada más
+    if (type === this.typeLogin()) {
+      return;
+    }
+    
+    // Reseteamos el flag para que se vuelva a inicializar
+    this.formInitialized = false;
+    // Guardamos el operador seleccionado para usarlo en ngAfterViewChecked
+    this.selectedOperator = type;
+    
+    // Establecemos el tipo de login
+    this.typeLogin.set(type);
+    
+    // Configuramos los prefijos según el operador
     if(type == TypeLogin.movistar){
       this.codePhoneList.set([{code:'0414',value:'414'},{code:'0424',value:'424'}]);
-      this.typeLogin.set(TypeLogin.movistar);
-      this.formNumber.get('code')?.setValue('414');
-    }else if(type == TypeLogin.digitel){
+    } else if(type == TypeLogin.digitel) {
       this.codePhoneList.set([{code:'0412',value:'412'},{code:'0422',value:'422'}]);
-      this.typeLogin.set(TypeLogin.digitel)
-      this.formNumber.get('code')?.setValue('412');
-    }else{
-      this.typeLogin.set(TypeLogin.email)
+    } else {
+      this.selectedOperator = null;
+      this.formNumber.reset();
     }
   }
 

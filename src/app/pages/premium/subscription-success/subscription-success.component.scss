@@ -1,0 +1,115 @@
+.temp-create-account-success {
+  display: flex;
+  height: 100vh;
+  flex-direction: column;
+  background: linear-gradient(180deg, #FFF 23%, rgba(255, 255, 255, 0.72) 100%), url('/assets/images/fondoSuccessAlta.jpeg') lightgray 50% / cover no-repeat;
+  
+  .header {
+    display: flex;
+    width: 100%;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 40px;
+    position: absolute;
+    top: 44px;
+    right: 0;
+    z-index: 10;
+    
+    .close {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      
+      mat-icon {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        font-size: 32px;
+        color: #373A40;
+      }
+    }
+  }
+  
+  .success-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 0 20px;
+    text-align: center;
+    flex: 1;
+    margin-top: -40px;
+    
+    .logo-container {
+      width: 100px;
+      height: 100px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    
+    .logo {
+      width: 80px;
+      height: 80px;
+    }
+    
+    .success-title {
+      color: var(--DarkGrey, #373A40);
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 24px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 38px; /* 158.333% */
+      margin-top: 40px;
+      margin-bottom: 16px;
+    }
+    
+    .success-message {
+      color: var(--Grey2, #686D76);
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 22px; /* 137.5% */
+      margin-bottom: 40px;
+      max-width: 343px;
+    }
+    
+    .highlight {
+      color: var(--Grey2, #686D76);
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 22px;
+    }
+    
+    .btn-green {
+      display: flex;
+      width: 330px;
+      padding: 10px 0px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 8px;
+      background-color: #2E5343;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      
+    
+    }
+  }
+} 

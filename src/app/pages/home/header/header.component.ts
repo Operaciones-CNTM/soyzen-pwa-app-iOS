@@ -13,6 +13,7 @@ import { SectionService, SectionServiceData } from '@services/section.service';
 import { environment } from '../../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import VideoplayerComponent from '../../videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../../audio-player/audio-player.component';
 import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
@@ -21,6 +22,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { AppComponent } from '../../../app.component';
+import { OperatorsComponent } from '@shared/components/operators/operators.component';
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -36,8 +38,10 @@ import { AppComponent } from '../../../app.component';
     VideoplayerComponent,
     AudioPlayerComponent,
     MatDialogModule,
+    MatBottomSheetModule,
     ModalSubscribeAlertComponent,
-    ModalSubscriptionComponent
+    ModalSubscriptionComponent,
+    OperatorsComponent
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss','./header-mobile.component.scss'],
@@ -58,12 +62,13 @@ tryandbuy: boolean = false;
   @ViewChild('modalSubscribeAlert') modalSubscribeAlert!: TemplateRef<any>;
 
   @ViewChild('inputSearch') inputSearch: ElementRef | undefined;
-  @ViewChild('menu') menu: ElementRef | undefined;
+  @ViewChild('searchResults') searchResults: ElementRef | undefined;
   private urlMedia = environment.urlMedia;
   public router = inject(Router);
   private sectionService = inject(SectionService);
   private renderer = inject(Renderer2);
   private dialog = inject(MatDialog);
+  private bottomSheet = inject(MatBottomSheet);
   private authService = inject(AuthService);
   clevertapService = inject(ClevertapService);
 
@@ -136,7 +141,8 @@ responseTry:any
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
     this.renderer.listen('window', 'click',(e:Event)=>{
-      this.showSearch() && e.target !== this.inputSearch!.nativeElement && e.target!==this.menu!.nativeElement && this.showSearch.set(false);
+      this.showSearch() && e.target !== this.inputSearch!.nativeElement && 
+      (this.searchResults && e.target!==this.searchResults.nativeElement) && this.showSearch.set(false);
     })
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
@@ -264,7 +270,8 @@ ngOnchanges(){
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -334,7 +341,8 @@ ngOnchanges(){
       }
     } else {
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -354,4 +362,23 @@ ngOnchanges(){
     }
   }
 
+  openOperatorsModal() {
+    if (this.isMobile) {
+      const config: MatBottomSheetConfig = {
+        panelClass: 'custom-bottom-sheet',
+        disableClose: false,
+        hasBackdrop: true,
+        backdropClass: 'bottom-sheet-backdrop',
+      };
+      this.bottomSheet.open(OperatorsComponent, config);
+    } else {
+      this.dialog.open(OperatorsComponent, {
+        width: '770px',
+        maxWidth: '770px',
+        height: '384px',
+        maxHeight: '384px',
+        panelClass: 'operators-modal'
+      });
+    }
+  }
 }

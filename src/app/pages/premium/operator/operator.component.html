@@ -1,24 +1,27 @@
 <div class="temp-create-account-success">
     <header class="header">
-      <img class="btn-boton-logo"  [src]="operador =='digitel'? '/assets/images/digitel.png' : '/assets/images/movistar.png' " alt="{{operador}}">
+      <img class="btn-boton-logo"  [src]="operador =='digitel'? '/assets/images/logo-digitelNew.svg' : '/assets/images/logo-movistarNew.svg' " alt="{{operador}}">
   
       <button class="btn close" [routerLink]="['/home']"> 
         <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> 
       </button>
     </header>
   
-    <div class="px-6 py-4 boxHe">
-      <h4 class="titles">5 días gratis</h4>
-      <p class="content">Empezando hoy 01 Septiembre</p>
-      <p class="titles">PMVP Bs. {{operador=='digitel' ? '13,78' : '7,79'}} con impuesto</p>
-      <p class="content">Costo diario al terminar la prueba gratuita.</p>
-
+    <div class="boxHe" [ngClass]="{'boxHe-tryandbuy': tryandbuy}">
+      <p class="titles tryandbuy" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
+      <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
+      <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
+      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
+      <p class="content" [class.loading]="isLoadingOperator()"> {{operadorData.precio}}</p>
+      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}">Total a pagar {{operadorData.total_precio}}</p>
+      <p class="content" *ngIf="!tryandbuy">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
-    <div class="px-6 py-4">
-        <p class="titles">Cancela cuando quieras...</p>
-        <p class="content">Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento desde tu Perfil/Manejar Suscripción.</p>
-      <ng-container [formGroup]="emailForm" class="">
+    <div class="px-6 py-4 txtcenter">
+        <p class="titles" [ngClass]="{'cancel-tryandbuy': tryandbuy}">Cancela cuando quieras...</p>
+        <p class="content wdthdesktop2">Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento desde tu Perfil/Manejar Suscripción.</p>
+        <div class="wdthdesktop">
+      <ng-container [formGroup]="emailForm" >
         <div class="form-group w-full  sm:w-11/12 input-icon-right mt14">
           <input type="text" maxlength="40" [class.input-error]="getInputError('name')" (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)"  class="input w-full" placeholder="Nombre"  formControlName="name"  />
           <mat-icon [class.colorIcon]="getInputError('name')" class="input-icon material-symbols-rounded" svgIcon="my-user" ></mat-icon>
@@ -30,27 +33,25 @@
         <div class="form-group w-full sm:w-11/12 input-icon-right flex gap-2 mb0">
             <!-- Campo del código telefónico -->
             <div class="w-1/3 form-group input-icon-right relative">
-              <select formControlName="phoneCode" [class.input-error]="getInputError('phoneCode')" class="input w-full">
-                <option value="412" *ngIf="operador=='digitel'">0412</option>
-                <option value="414" *ngIf="operador=='movistar'">0414</option>
-                <option value="424" *ngIf="operador=='movistar'">0424</option>
+              <select formControlName="phoneCode" [class.input-error]="getInputError('phoneCode')" class="input w-full mobile">
+                <option value="412" *ngIf="operador=='digitel'" [selected]="operador=='digitel'">0412</option>
                 <option value="422" *ngIf="operador=='digitel'">0422</option>
-                <!-- Otros códigos de teléfono -->
+                <option value="414" *ngIf="operador=='movistar'" [selected]="operador=='movistar'">0414</option>
+                <option value="424" *ngIf="operador=='movistar'">0424</option>
               </select>
-              <!-- <mat-icon [class.colorIcon]="getInputError('phoneCode')" class="input-icon material-symbols-rounded" svgIcon="my-phone"></mat-icon> -->
             </div>
           
             <!-- Campo del número de teléfono -->
             <div class="w-2/3 form-group input-icon-right relative">
-              <input type="text" [maxlength]="7" onlyNumber [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
+              <input type="text" [maxlength]="7" (keypress)="allowOnlyNumbers($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
               <mat-icon [class.colorIcon]="getInputError('phone')" class="input-icon material-symbols-rounded" svgIcon="my-smartphone"></mat-icon>
             </div>
           </div>
           
           
           
-          <div *ngIf="!token" class="form-group w-full  sm:w-11/12 input-icon-right">
-            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email"  />
+          <div *ngIf="!token" class="form-group w-full sm:w-11/12 input-icon-right">
+            <input type="email" [class.input-error]="getInputError('email')" class="input w-full" placeholder="Email" formControlName="email" (blur)="validateUserEmail()" (input)="validateEmailFormat($event)" />
             <mat-icon [class.colorIcon]="getInputError('email')" class="input-icon material-symbols-rounded" svgIcon="my-email" ></mat-icon>
           </div>
       
@@ -58,14 +59,19 @@
             <input [class.input-error]="getInputError('password')" (input)="limitPasswordInput($event)"  type="{{ passwordVisible ? 'text' : 'password' }}" class="input w-full" formControlName="password" placeholder="Contraseña">
               <mat-icon [class.colorIcon]="getInputError('password')" (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
           </div>
+          <div *ngIf="!token && emailExists" class="form-group w-full sm:w-11/12 mb0">
+            <div class="forgot-container">
+              <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
+            </div>
+          </div>
       
           <div class="wdth">
             @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('name', 'required')|| getTypeError('lastname', 'required')){
               <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
             }@else {
               <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-              @if(getTypeError('email', 'email')){
-                <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato inválido. Intenta nuevamente.</span> </span>
+              @if(getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')){
+                <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato de email inválido.</span> </span>
               }@else if(getTypeError('password', 'maxlength')){
                 <span class="text-error ft-text">
                   La contraseña debe ser maximo 10 caracteres.
@@ -80,25 +86,31 @@
          
           
         </ng-container>
-
+      </div>
       
     </div>
       
       <!-- Términos y Condiciones -->
       <div class="mt67 classFoot">
         <p class="txtTerm tipoGraf mb27">
-            Al crear la cuenta aceptas nuestros 
-            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>.
+            Al crear la cuenta aceptas nuestros<br> 
+            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>
         </p>
-        <button class="btn-green" (click)="save()">Aceptar</button>
+        <button class="btn-green" [id]="'suscripcion-' + operador" [disabled]="isLoading()" (click)="save()">
+            <span *ngIf="!isLoading()">Aceptar</span>
+            <div *ngIf="isLoading()" class="loading-indicator">
+                <mat-icon class="spinner">sync</mat-icon>
+                <span>Procesando...</span>
+            </div>
+        </button>
     </div>
   </div>
 
   <ng-template #modalTerm>
-   
-    <div class="line-close-modal"></div>
-    <div class="temp-info" (click)="closeSheet()">
-      <app-term-condictions [operador]="operador"></app-term-condictions>
+    <div class="modal-container">
+      <div class="line-close-modal"></div>
+      <div class="temp-info" (click)="closeSheet()">
+        <app-term-condictions [operador]="operador" [operadorData]="operadorData"></app-term-condictions>
+      </div>
     </div>
-    
   </ng-template>

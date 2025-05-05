@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { MatSelectModule } from '@angular/material/select';
 
 import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
+import { AppComponent } from '../../../app.component';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -44,134 +45,227 @@ export default class OperatorComponent {
   private  _bottomSheet = inject(MatBottomSheet);
   operador:any
   token:any
-  constructor(private fb: FormBuilder,private route: ActivatedRoute) {
+  operadorData:any = {
+    fechamarcaje: 'Cargando...',
+    precio: 'Cargando...',
+    total_precio: 'Cargando...'
+  };
+  isLoadingOperator = signal<boolean>(true);
+  emailExists: boolean = false;
+  isLoading = signal<boolean>(false);
+  responseTry:any
+  tryandbuy:boolean = false;
+  fechaMarcaje = new Date();
+  userData: any = null;
+  constructor(
+    private fb: FormBuilder,
+    private route: ActivatedRoute, 
+    private appComponent: AppComponent, 
+    private cdr: ChangeDetectorRef) {
+      
     this.token=localStorage.getItem('token');
     this.emailForm = this.fb.group({
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required, Validators.minLength(6)]],
       name: [null,[Validators.required, Validators.maxLength(40)]],
       phone: [null,[Validators.required]],
-      phoneCode: [[Validators.required]],
+      phoneCode: [this.operador == 'digitel' ? '412' : '414', [Validators.required]],
       lastname: ['',[Validators.required, Validators.maxLength(40)]],
     });
     this.route.paramMap.subscribe(params => {
       this.operador = params.get('operator');
-    })
+      if (this.operador) {
+        this.loadOperatorDetail();
+        // Actualizar el código de teléfono según el operador
+        this.emailForm.get('phoneCode')?.setValue(this.operador == 'digitel' ? '412' : '414');
+      }
+    });
 
-    // Si el token está presente, removemos las validaciones de 'email' y 'password'
+    // Si el token está presente, consultamos la información del usuario
     if (this.token) {
-      this.emailForm.get('email')?.clearValidators();  // Quitamos todas las validaciones
+      const userId = localStorage.getItem('userId');
+      
+      if (userId) {
+        this.loadUserData(userId);
+      }
+      
+      // Quitar validaciones de email y password
+      this.emailForm.get('email')?.clearValidators();
       this.emailForm.get('password')?.clearValidators();
 
-      // Debemos actualizar el estado del formulario después de remover validaciones
+      // Actualizar el estado del formulario después de remover validaciones
       this.emailForm.get('email')?.updateValueAndValidity();
       this.emailForm.get('password')?.updateValueAndValidity();
     }
+    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
   }
+
+  loadUserData(userId: string) {
+    this.authService.getUser()?.subscribe({
+      next: (userData) => {
+        console.log('Datos del usuario:', userData);
+        this.userData = userData;
+        
+        // Cargar datos en el formulario
+        if (userData) {
+          // Cargar nombre y apellido
+          this.emailForm.get('name')?.setValue(userData.firstname || '');
+          this.emailForm.get('lastname')?.setValue(userData.lastname || '');
+          
+          // Cargar email aunque esté oculto
+          this.emailForm.get('email')?.setValue(userData.email || '');
+        }
+      },
+      error: (err) => {
+        console.error('Error al obtener datos del usuario:', err);
+        this.showSnackBar('No se pudieron cargar los datos del usuario.', 'snack-red snack-bottom');
+      }
+    });
+  }
+
+  loadOperatorDetail() {
+    this.isLoadingOperator.set(true);
+    this.authService.getOperatorDetail(this.operador).subscribe({
+      next: (response) => {
+        console.log('Detalles del operador:', response);
+        this.operadorData = response;
+        this.isLoadingOperator.set(false);
+      },
+      error: (err) => {
+        console.error('Error al obtener detalles del operador:', err);
+        this.operadorData = {
+          fechamarcaje: 'No disponible',
+          precio: 'No disponible',
+          total_precio: 'No disponible'
+        };
+        this.isLoadingOperator.set(false);
+        // this.showSnackBar('Error al cargar los datos del operador. Por favor, intente nuevamente.', 'snack-red snack-bottom');
+      }
+    });
+  }
+
   togglePasswordVisibility() {
     this.passwordVisible = !this.passwordVisible;
   }
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'custom-bottom-sheet',
+      hasBackdrop: true,
+      disableClose: false
+    });
   }
 
   closeSheet(): void {
     this._bottomSheet.dismiss();
   }
   get mapData() {
-
     const formValue = { ...this.emailForm.value };
-    //console.log(formValue);
     
     return {
-      
-      name: formValue.name +' '+formValue.lastname,
+      firstname: formValue.name +' '+formValue.lastname,
       lastname: formValue.lastname,
-      password:formValue.password,
-      email:formValue.email,
-      phone:'58'+formValue.phoneCode+formValue.phone
-   
+      password: formValue.password,
+      email: formValue.email,
+      phone: '58' + formValue.phoneCode + formValue.phone
     };
   }
 
   save() {
-
     if (this.emailForm.invalid) {
       this.emailForm.markAllAsTouched();
-      
       return;
     }
 
-    if (this.emailForm.valid) {
+    // Activar el estado de carga
+    this.isLoading.set(true);
 
-        if(this.token){
-          const user=localStorage.getItem('userId')
-          const formValues = {
-            name: this.emailForm.get('name')?.value,
-            lastname: this.emailForm.get('lastname')?.value,
-            phone: '58'+this.emailForm.get('phoneCode')?.value +this.emailForm.get('phone')?.value,
-          };
-
-          this.authService.update(user,formValues).subscribe({
-            next: (response) => {
-              this._snackBar.open('Has sido registrado exitosamente.', '', {
-                duration: 5000,
-                horizontalPosition: 'left',
-                verticalPosition: 'bottom',
-              });
-             
-             
-                this.router.navigate(['/home'])
-              
+    // Preparar los datos para la suscripción según si el usuario está logueado o no
+    let subscriptionData: any;
+    const phoneCode = this.emailForm.get('phoneCode')?.value;
+    const phone = this.emailForm.get('phone')?.value;
     
-            },
-            error: (err) => {
-              const errorMessage = err?.error?.message || 'Ha ocurrido un error';
-              this.errMessage.set(errorMessage);
-              this.authService.finalLoading();
-            }
-          });
-        }else{
-
-          this.authService.signup(this.mapData).subscribe({
-            next: (response) => {
-              this._snackBar.open('Has sido registrado exitosamente.', '', {
-                duration: 5000,
-                horizontalPosition: 'left',
-                verticalPosition: 'bottom',
-              });
-              // //console.log('respuesta',response)
-              localStorage.setItem('name', JSON.parse(JSON.stringify(response)).name);
-              localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
-              localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
-              localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
-              localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
-            
-              if(this.operador==='movistar'){
-                // window.location.href="https://wap.alamano.com/sbk/lwp.html?s=1166";
-                window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-                this.router.navigateByUrl('/home');
-              }else{
-                // window.location.href="https://gprs.digitel.com.ve/suscripcionesPreview.do?idSc=100390&ac=reg";
-                window.open("https://gprs.digitel.com.ve/contenido/subscription?idSc=100390&ac=reg ", "_blank");
-                this.router.navigateByUrl('/home');
-              }
-                // this.router.navigate(['/home'])
-           
-    
-            },
-            error: (err) => {
-              const errorMessage = err?.error?.message || 'Ha ocurrido un error';
-              this.errMessage.set(errorMessage);
-              this.authService.finalLoading();
-            }
-          });
-
-        }
-     
+    if (this.token) {
+      // Si el usuario está logueado, incluir también el email del localStorage
+      const email = localStorage.getItem('email');
+      subscriptionData = {
+        firstname: this.emailForm.get('name')?.value,
+        lastname: this.emailForm.get('lastname')?.value,
+        phone: '58' + phoneCode + phone,
+        email: email || ''  // Incluir el email del localStorage o string vacío si no existe
+      };
     } else {
-      //console.log('Formulario no válido');
+      subscriptionData = {
+        firstname: this.emailForm.get('name')?.value,
+        lastname: this.emailForm.get('lastname')?.value,
+        password: this.emailForm.get('password')?.value,
+        email: this.emailForm.get('email')?.value,
+        phone: '58' + phoneCode + phone
+      };
     }
+
+    // Llamar al endpoint de suscripción
+    this.authService.userSubscription(this.operador, subscriptionData).subscribe({
+      next: (response) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
+
+        console.log('prueba',response)
+        // Respuesta exitosa (código 200)
+        // this.showSnackBar('Has sido suscrito exitosamente.', 'snack-bottom');
+        
+        // Si el usuario no está logueado, guardar los datos de sesión
+    
+          localStorage.setItem('name', JSON.parse(JSON.stringify(response)).firstname);
+     
+          localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
+          localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name);
+          localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString());
+          if (!this.token) {
+            localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
+          }
+        
+        // Abrir la página de pago según el operador
+        if (this.operador === 'movistar') {
+          window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
+        }else{
+          this.router.navigate(['/premium/subscription-success']);
+        }
+      },
+      error: (err) => {
+        // Desactivar el estado de carga
+        this.isLoading.set(false);
+        this.authService.finalLoading();
+        
+        // Verificar si es un error 401 y mostrar el mensaje específico
+        if (err.status === 401 && err.error && err.error.message) {
+          this.showSnackBar(err.error.message, 'snack-red snack-bottom');
+          this.errMessage.set(err.error.message);
+        } else {
+          // Otro tipo de error
+          const errorMessage = err?.error?.message || 'Ha ocurrido un error';
+          this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+          this.errMessage.set(errorMessage);
+        }
+      }
+    });
+  }
+
+  // Método personalizado para mostrar SnackBar
+  showSnackBar(message: string, panelClass: string) {
+    // Configurar el snackbar con posicionamiento forzado en la parte inferior
+    const config = {
+      duration: 5000,
+      horizontalPosition: 'center' as 'center',
+      verticalPosition: 'bottom' as 'bottom',
+      panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
+    };
+    
+    // Abrir el snackbar con la configuración especificada
+    this._snackBar.open(message, '', config);
   }
 
   limitPasswordInput(event: Event) {
@@ -201,6 +295,39 @@ export default class OperatorComponent {
     }
     return true;
   }
+
+  allowOnlyNumbers(event: KeyboardEvent): boolean {
+    const inputChar = event.key;
+    
+    // Permitir teclas de navegación y control
+    const allowedKeys = ['Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'Tab', 'Home', 'End'];
+    if (allowedKeys.includes(inputChar)) {
+      return true;
+    }
+
+    // Permitir números del 0 al 9
+    const isNumber = /^[0-9]$/.test(inputChar);
+    
+    if (!isNumber) {
+      event.preventDefault();
+      return false;
+    }
+
+    // Obtener el input actual
+    const input = event.target as HTMLInputElement;
+    const currentValue = input.value;
+    const selectionStart = input.selectionStart;
+    const selectionEnd = input.selectionEnd;
+
+    // Verificar si excede el máximo de 7 caracteres
+    if (currentValue.length >= 7 && selectionStart === selectionEnd) {
+      event.preventDefault();
+      return false;
+    }
+
+    return true;
+  }
+
   limitInputLength(event: any) {
     const maxLength = 40;
     const inputField = event.target;
@@ -210,4 +337,50 @@ export default class OperatorComponent {
     }
   }
 
+  validateUserEmail() {
+    const email = this.emailForm.get('email')?.value;
+    if (email && this.emailForm.get('email')?.valid) {
+      this.authService.validateEmail(email).subscribe({
+        next: (response) => {
+          console.log('Validación de email:', response);
+          // Si el email es válido y existe, mostramos el enlace de recuperación
+          this.emailExists = response.isExist;
+        },
+        error: (err) => {
+          console.error('Error al validar email:', err);
+          this.emailExists = false;
+        }
+      });
+    } else {
+      this.emailExists = false;
+    }
+  }
+
+  validateEmailFormat(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const email = input.value;
+    
+    // Expresión regular completa para validar formato de email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    
+    // Validar el formato
+    const isValidFormat = emailRegex.test(email);
+    
+    // Obtener el control del formulario
+    const emailControl = this.emailForm.get('email');
+    
+    if (email && !isValidFormat) {
+      // Si hay texto pero el formato es inválido, establecer error personalizado
+      emailControl?.setErrors({ 'invalidFormat': true });
+    } else {
+      // Mantener otros errores si existen, pero quitar el error de formato
+      const currentErrors = emailControl?.errors || {};
+      if (currentErrors['invalidFormat']) {
+        delete currentErrors['invalidFormat'];
+        
+        // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
+        emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
+      }
+    }
+  }
 }

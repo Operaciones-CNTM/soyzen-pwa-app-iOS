@@ -70,6 +70,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   public codePhoneList = signal<any[]>([
     {code:'0412',value:'412'},
+    {code:'0422',value:'422'},
     {code:'0414',value:'414'},
     {code:'0424',value:'424'},
     {code:'0422',value:'422'}

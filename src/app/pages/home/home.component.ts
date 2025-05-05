@@ -32,6 +32,7 @@ import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import SwiperCore, { Swiper } from 'swiper';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { LocationService } from '../../shared/services/location.service';
 
 @Component({
   selector: 'app-home',
@@ -110,9 +111,28 @@ export default class HomeComponent implements AfterViewInit {
   taboolaScriptLoaded = false;
   public epomScriptLoaded = true;
   scriptLoaded = false;
-  constructor(private cdr: ChangeDetectorRef){
+
+  isVenezuela: boolean = true; // Valor predeterminado
+  countryName: string = '';
+  
+  constructor(private cdr: ChangeDetectorRef, private locationService: LocationService){
     // this.filter_options.set(filter_options_data);
-//console.log('entramos')
+    
+    // Usar los valores del servicio centralizado
+    this.isVenezuela = this.locationService.isInVenezuela;
+    this.countryName = this.locationService.countryName;
+    
+    // Suscribirse a cambios en el estado de Venezuela
+    this.locationService.isVenezuela$.subscribe(isVE => {
+      this.isVenezuela = isVE;
+      this.cdr.detectChanges();
+    });
+    
+    // Suscribirse a cambios en el nombre del país
+    this.locationService.countryName$.subscribe(name => {
+      this.countryName = name;
+      this.cdr.detectChanges();
+    });
   }
 
   detectDevice() {
@@ -378,7 +398,8 @@ export default class HomeComponent implements AfterViewInit {
       }
     }else{
       this.dialog.open(this.modalEvent, {
-        width: '505px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -458,7 +479,8 @@ export default class HomeComponent implements AfterViewInit {
       }
     } else {
       this.dialog.open(this.modalEvent, {
-        width: '400px',
+        width: this.isMobile ? '343px' : '505px',
+        height: this.isMobile ? '251px' : '320px',
         panelClass: 'full-screen-modal'
       });
     }
@@ -524,5 +546,19 @@ export default class HomeComponent implements AfterViewInit {
     script.src = 'https://embed.typeform.com/next/embed.js';
     script.async = true;
     document.body.appendChild(script);
+  }
+  
+  private checkLocation(): void {
+    // Esta función ya no es necesaria, se gestiona desde el servicio
+  }
+
+  shouldShowSection(section: any): boolean {
+    // Verificamos si la sección tiene una categoría con id 8 (Astrología)
+    if (section?.category?.id === 8 || 
+        section?.category?.name?.toLowerCase() === 'astrología' ||
+        section?.category?.slug?.includes('astrologia')) {
+      return this.isVenezuela;
+    }
+    return true;
   }
 }
