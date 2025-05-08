@@ -229,6 +229,9 @@ ngOnchanges(){
     
     // Forzar la detección de cambios
     this.cdr.markForCheck();
+
+    // Recargar la página actual para forzar la actualización completa del estado
+    window.location.reload();
   }
 
   clearNotify(event:any){

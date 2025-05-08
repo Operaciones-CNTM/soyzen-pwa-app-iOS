@@ -285,4 +285,31 @@ export class AuthService {
       notifications: []
     }));
   }
+
+  getUserInfo() {
+    const token = localStorage.getItem('token');
+    if (!token) return null;
+
+    return this.http.get<any>(`${this.urlApi}/auth/user`)
+      .pipe(
+        tap({
+          next: (response) => {
+            if (response && response.tier) {
+              // Actualizar el rol en localStorage con el tier recibido
+              localStorage.setItem('role', response.tier.name);
+              
+              // Actualizar el estado de autenticación con los datos del usuario
+              this.#authData.update(value => ({ 
+                ...value, 
+                userAuth: response,
+                role: response.tier.name
+              }));
+            }
+          },
+          error: (err) => {
+            console.error('Error obteniendo información del usuario:', err);
+          }
+        })
+      );
+  }
 }
