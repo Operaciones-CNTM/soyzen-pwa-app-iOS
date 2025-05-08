@@ -198,6 +198,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/typeform/typeform.component')
       },
       {
+        path:'landings/2025/cual-es-tu-gema-del-alma',
+        loadComponent: () => import('./pages/typeform/typeform.component')
+      },
+
+      {
         path:'profile',
         loadComponent: () => import('./pages/profile/profile.component')
       },

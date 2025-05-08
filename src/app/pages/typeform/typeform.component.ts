@@ -21,8 +21,10 @@ export default class TypeformComponent implements AfterViewInit  {
       this.formId = '01JMWRGJHTMTGNAKFAR3WVC04X';
     } else if (this.router.url.includes('manejo-efectivo-del-estres')) {
       this.formId = '01JRT6ZDE8TE1DTEP9HVNEVJ92';
-    } else {
-      this.formId = '01JRT6ZDE8TE1DTEP9HVNEVJ92';
+    } else if (this.router.url.includes('cual-es-tu-gema-del-alma')) {
+      this.formId = '01JRT76EFCY4T24WJ9NEN0FGQ1';
+    }else{
+      this.formId = '01JKE1CJ2K72GRBSVDKM1VPP44';
     }
 
        // Detectar si es iOS
