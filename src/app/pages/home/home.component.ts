@@ -60,11 +60,10 @@ import { LocationService } from '../../shared/services/location.service';
     CardArticleComponent,
     ReelComponent,
     ModalSubscriptionComponent
-
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss','./home-mobile.component.scss'],
-  changeDetection: ChangeDetectionStrategy.OnPush,
+  changeDetection: ChangeDetectionStrategy.Default,
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
 export default class HomeComponent implements AfterViewInit {
@@ -91,6 +90,8 @@ export default class HomeComponent implements AfterViewInit {
   private renderer = inject(Renderer2);
   public role = localStorage.getItem('role');
   private authservice = inject(AuthService);
+  private authService = inject(AuthService);
+  public authData = computed(() => this.authService.authData());
 
   public notifications = signal<notifyItem[]>([]);
   private inputSubject = new Subject<string>();
@@ -125,13 +126,13 @@ export default class HomeComponent implements AfterViewInit {
     // Suscribirse a cambios en el estado de Venezuela
     this.locationService.isVenezuela$.subscribe(isVE => {
       this.isVenezuela = isVE;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
     
     // Suscribirse a cambios en el nombre del país
     this.locationService.countryName$.subscribe(name => {
       this.countryName = name;
-      this.cdr.detectChanges();
+      this.cdr.markForCheck();
     });
   }
 
@@ -420,7 +421,7 @@ export default class HomeComponent implements AfterViewInit {
   }
 
   isUnLock(item:any){
-    return this.authservice.isUnLock(item);
+    return this.authService.isUnLock(item);
   }
   close(){
     this.dialog.closeAll()
