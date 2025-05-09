@@ -17,6 +17,14 @@ import { environment } from './environments/environment';
   //   rejectButtonText: "No",// personalizar mensaje
   //   okButtonColor: "#2A5449", // Color del botón aceptar (verde en este caso)
   // });
+  clevertap.notifications.push({
+    titleText: " ",
+    bodyText: " ",
+    okButtonText: "OK",
+    rejectButtonText: "Cancel",
+    serviceWorkerPath: "/clevertap_sw.js"
+  });
+
 registerSwiperElements();
 bootstrapApplication(AppComponent, appConfig)
   .catch((err) => console.error(err));
