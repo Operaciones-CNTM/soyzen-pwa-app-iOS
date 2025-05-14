@@ -1,92 +1,170 @@
 <div class="temp-create-account-success">
-    <header class="header">
-      <img class="btn-boton-logo" [routerLink]="['/home']" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
-  
-      <button class="btn close" [routerLink]="['/home']" > <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> </button>
-    </header>
-  
-    <div class="top">
-        <h3 class="titlePrincipal">¡Prueba Gratis por {{responseTry.days}} días!</h3>
-        <div class="flex flex-col items-center  p-6 max-w-md mx-auto">
-            <!-- Día 1 -->
-            <div class="flex items-start space-x-4 w-[341px]">
-              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-                <img src="assets/images/icoYoga.svg" alt="icono yoga" class="w-8 h-8" />
-                <img src="assets/images/Vector2.svg" alt="espacio" class="mt-1 mb-1" />
-              </div>
-              <div class="flex-1 max-w-full">
-                <p class="font-semibold text-lg titleAlto">HOY empieza tu acceso gratuito</p>
-                <p class="text-sm textContent">Disfruta de todo el contenido Premium.</p>
-              </div>
-            </div>
-          
-            <!-- Día 3 -->
-            <div class="flex items-start space-x-4 w-[341px]">
-              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-                <img src="assets/images/icoTest2.svg" alt="icono meditacion" class="w-8 h-8" />
-                <img src="assets/images/Vector1.svg" alt="espacio" class=" mt-1 mb-1" />
-              </div>
-              <div class="flex-1 max-w-full">
-                <p class="font-semibold text-lg titleAlto">DÍA {{responseTry.reminderDay}}, recordatorio</p>
-                <p class="text-sm textContent">Te enviaremos un recordatorio, informando que tu prueba está por terminar.</p>
-              </div>
-            </div>
-          
-            <!-- Día 5 -->
-            <div class="flex items-start space-x-4 w-[341px]">
-              <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-                <img src="assets/images/icoTest3.svg" alt="icono test"  class="w-8 h-8" />
-              </div>
-              <div class="flex-1 max-w-full">
-                <p class="font-semibold text-lg titleAlto">DÍA {{responseTry.days}}, finaliza tu acceso</p>
-                <p class="text-sm textContent">
-                  Cancela con antelación tu acceso. A las 24hrs se cobrará el primer día de suscripción.
-                </p>
-              </div>
-            </div>
-          </div>
-          
-          
-          
-      <button class="btn-green2" (click)="openOperatorsModal()">Empezar Prueba Gratuita</button>
+    <!-- Sección de banner principal que ahora incluye el header -->
+    <div class="banner-principal">
+      <header class="header">
+        <img class="btn-boton-logo" [routerLink]="['/home']" srcset="/assets/images/logoBlanco.png" alt="Logo soyzen">
+        <button class="btn close" [routerLink]="['/home']"> <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> </button>
+      </header>
+      
+      <div class="banner-content">
+        <h1 class="banner-title">
+          <span class="days-text">{{responseTry.days}} días gratis</span> en tu Oasis de Paz
+        </h1>
+      </div>
     </div>
-  
-    <div class="content-info justify-content-center" style="view-transition-name: img-transition-background-green;">
-        <div class="info">
-          <!-- Contenedor principal para organizar las columnas -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-[900px] mx-auto text-white">
-            
-            <!-- Columna izquierda con el título -->
-            <div class="md:text-left text-center">
-              <h2 class="titleObtain mb-4 w-[314px]">¿Qué obtienes con tu suscripción?</h2>
-            </div>
-            
-            <!-- Columna derecha con las viñetas -->
-            <div class="md:text-left  clasMobil">
-              <ul class=" list-disc space-y-2">
-                <li class="vinetas">Acceso a todo el contenido de Soy Zen.</li>
-                <li class="vinetas">Cancela cuando quieras.</li>
-                <li class="vinetas">Ingresa desde cualquier dispositivo móvil o computadora.</li>
-              </ul>
 
-              <button class="btn-white" (click)="openOperatorsModal()">Empezar Prueba Gratuita</button>
-            </div>
+    <!-- Sección de información con el gradiente -->
+    <div class="info-gradient-section">
+      <p class="info-subtitle desktop-subtitle">Tu camino al bienestar empieza aquí: yoga, meditación y transformación personal con Soy Zen.</p>
+      <div class="info-items">
+        <div class="info-item">
+          <img src="assets/images/icoYogaTry.png" alt="Icono yoga" class="info-icon">
+          <div class="info-content">
+            <p class="info-title-mobile">Más de 70 clases</p>
+            <p class="info-text-mobile">de yoga para todos los niveles.</p>
           </div>
-          
-          <!-- Sección para el enlace 'Por ahora no, Gracias' centrado debajo -->
-          <div class="text-center mt-68">
-            <a [routerLink]="['/home']" class="txtLater">Por ahora no, Gracias.</a>
+        </div>
+        <div class="info-item">
+          <img src="assets/images/icoMeditacion2Try.png" alt="Icono meditación" class="info-icon">
+          <div class="info-content">
+            <p class="info-title-mobile">Más de 80 meditaciones</p>
+            <p class="info-text-mobile">para aliviar la ansiedad y conciliar el sueño.</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <img src="assets/images/icoMeditacionTry.png" alt="Icono respiración" class="info-icon">
+          <div class="info-content">
+            <p class="info-title-mobile">Ejercicios de respiración</p>
+            <p class="info-text-mobile">para incrementar tu energía y enfoque.</p>
+          </div>
+        </div>
+        <div class="info-item">
+          <img src="assets/images/icoPazMentalTry.png" alt="Icono salud mental" class="info-icon">
+          <div class="info-content">
+            <p class="info-title-mobile">Más de 60 artículos</p>
+            <p class="info-text-mobile">de expertos para mejorar tu bienestar y salud mental.</p>
           </div>
         </div>
       </div>
-      
+    </div>
+  
+    <!-- Sección de ruta de bienestar con fondo de gradiente e imagen -->
+    <div class="ruta-bienestar">
+      <h2 class="ruta-title">RUTA DE BIENESTAR</h2>
+      <p class="ruta-subtitle">que recorrerás con nosotros</p>
+  
+      <div class="ruta-items">
+        <div class="ruta-item">
+          <div class="ruta-item-title">
+            <h3><mat-icon svgIcon="my-check-try"></mat-icon>Recupera tu equilibrio interior</h3>
+          </div>
+          <p>Respira, suelta y calma tu mente. Aprende a gestionar el estrés y las emociones con técnicas de mindfulness.</p>
+        </div>
+        <div class="ruta-item">
+          <div class="ruta-item-title">
+            <h3><mat-icon svgIcon="my-check-try"></mat-icon>Duerme mejor despierta con energía</h3>
+          </div>
+          <p>Mejora tu descanso con prácticas guiadas y despierta cada día con vitalidad renovada.</p>
+        </div>
+        <div class="ruta-item">
+          <div class="ruta-item-title">
+            <h3><mat-icon svgIcon="my-check-try"></mat-icon>Conecta de verdad con los demás</h3>
+          </div>
+          <p>Fortalece tus vínculos con habilidades de comunicación empática y escucha activa.</p>
+        </div>
+        <div class="ruta-item">
+          <div class="ruta-item-title">
+            <h3><mat-icon svgIcon="my-check-try"></mat-icon>Crea hábitos que sí duran</h3>
+          </div>
+          <p>Construye una rutina de bienestar sostenible que te acompañe a largo plazo.</p>
+        </div>
+        <div class="ruta-item">
+          <div class="ruta-item-title">
+            <h3><mat-icon svgIcon="my-check-try"></mat-icon>Vive con propósito y paz</h3>
+          </div>
+          <p>Encuentra calma y sentido a través de la meditación, la reflexión y la conexión espiritual.</p>
+        </div>
+      </div>
+    </div>
+  
+    <!-- Sección "saluda a tu mejor versión" con estilos mejorados -->
+    <div class="top">
+      <h2 class="ruta-title">saluda a tu mejor</h2>
+      <p class="ruta-subtitle">
+        <span class="ruta-subtitle-regular">versión con </span> 
+        <span class="ruta-subtitle-bold">{{responseTry.days}} días gratis</span>
+      </p>
+      <div class="flex flex-col items-center p-6 max-w-md mx-auto">
+          <!-- Día 1 -->
+          <div class="flex items-start space-x-4 w-[341px]">
+            <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+              <img src="assets/images/icoReloj.png" alt="icono yoga" class="w-8 h-8" />
+              <img src="assets/images/Vector2.svg" alt="espacio" class="mt-1 mb-1" />
+            </div>
+            <div class="flex-1 max-w-full">
+              <p class="titleAlto">HOY empieza tu acceso gratuito</p>
+              <p class="textContent">Disfruta de todo el contenido Premium.</p>
+            </div>
+          </div>
+        
+          <!-- Día 3 -->
+          <div class="flex items-start space-x-4 w-[341px]">
+            <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+              <img src="assets/images/icoCampana.png" alt="icono meditacion" class="w-8 h-8" />
+              <img src="assets/images/Vector1.svg" alt="espacio" class=" mt-1 mb-1" />
+            </div>
+            <div class="flex-1 max-w-full">
+              <p class="titleAlto">DÍA {{responseTry.reminderDay}}, recordatorio</p>
+              <p class="textContent">Te enviaremos un recordatorio, informando que tu prueba está por terminar.</p>
+            </div>
+          </div>
+        
+          <!-- Día 5 -->
+          <div class="flex items-start space-x-4 w-[341px]">
+            <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
+              <img src="assets/images/icoListo.png" alt="icono test"  class="w-8 h-8" />
+            </div>
+            <div class="flex-1 max-w-full">
+              <p class="titleAlto">DÍA {{responseTry.days}}, finaliza tu acceso</p>
+              <p class="textContent">
+                Cancela con antelación tu acceso. A las 24hrs se cobrará el primer día de suscripción.
+              </p>
+            </div>
+          </div>
+        </div>
+    </div>
+    
+    <!-- Sección con ventajas de la suscripción -->
+    <div class="benefits-section">
+      <ul class="benefits-list">
+        <li>Cancela cuando quieras. Sin compromisos, ni sorpresas.</li>
+        <li>Ingresa desde cualquier dispositivo móvil o computadora.</li>
+        <li class="last-benefit">Sin anuncios, sin distracciones.</li>
+      </ul>
+    </div>
+    
+    <!-- Espacio para que el contenido no quede oculto detrás del botón fijo -->
+    <div class="bottom-space"></div>
   </div>
   
+  <!-- Sección del botón fijo en la parte inferior -->
+  <div class="btn-section">
+    <button class="btn-prueba" (click)="openOperatorsModal()">Empezar Prueba Gratuita</button>
+      
+    <!-- Enlace 'Por ahora no, Gracias' centrado debajo -->
+    <div class="text-center mt-68">
+      <a [routerLink]="['/home']" class="txtLater">Por ahora no, Gracias.</a>
+    </div>
+  </div>
+  
+  <!-- Template para el modal de términos y condiciones -->
   <ng-template #modalOperator>
-   
     <div *ngIf="isMobile" class="line-close-modal"></div>
     <div class="temp-info" (click)="closeSheet()">
       <app-operators></app-operators>
     </div>
-    
   </ng-template>
+
+
+
+ 

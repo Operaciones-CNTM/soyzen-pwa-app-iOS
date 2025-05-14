@@ -67,6 +67,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   private modalTimerSet = false; // Flag para controlar que el timer se configure solo una vez
   private modalShownThisSession = false; // Flag para controlar que el modal se muestre solo una vez por sesión
   private timerPending = true; // Flag para bloquear cualquier intento de mostrar el modal antes del timer
+  private isDesktop = false; // Flag para identificar si es un dispositivo desktop
   
   constructor(
     private matIconRegistry: MatIconRegistry,
@@ -85,8 +86,19 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       localStorage.setItem('role', 'guest');
     }
     
+    // Detectar si es un dispositivo desktop
+    this.isDesktop = this.detectDesktop();
+    
     // Crear utilidades de depuración
     this.setupDebugTools();
+  }
+  
+  // Método para detectar si el dispositivo es desktop
+  private detectDesktop(): boolean {
+    // Consideramos desktop si no es móvil (no es Android ni iOS) y el ancho es mayor a 768px
+    const isMobile = this.platform.ANDROID || this.platform.IOS;
+    const isLargeScreen = window.innerWidth > 768;
+    return !isMobile && isLargeScreen;
   }
   
   ngOnInit() {
@@ -97,13 +109,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.subscriptions.push(
       this.pwaService.showInstallPrompt$.subscribe(show => {
         this.zone.run(() => {
-          // Solo mostrar si no se ha mostrado en esta sesión Y el timer de 35 segundos ya ha pasado
-          if (show && !this.modalShownThisSession && !this.timerPending) {
+          // Solo mostrar si no se ha mostrado en esta sesión Y el timer de 35 segundos ya ha pasado Y no es desktop
+          if (show && !this.modalShownThisSession && !this.timerPending && !this.isDesktop) {
             this.showInstallButton = show;
             this.modalShownThisSession = true; // Marcar como mostrado en esta sesión
             console.log('[PWA] Estado del botón de instalación actualizado:', show);
           } else {
-            console.log('[PWA] Ignorando solicitud de mostrar botón - Timer pendiente o ya mostrado');
+            console.log('[PWA] Ignorando solicitud de mostrar botón - Timer pendiente, ya mostrado o es desktop');
           }
         });
       })
@@ -133,14 +145,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     window.addEventListener('pwa-prompt-available', () => {
       console.log('[PWA] Evento pwa-prompt-available recibido');
       // Solo mostrar si está dentro del tiempo de espera de 35 segundos
-      // y no se ha mostrado en esta sesión Y el timer ya ha pasado
-      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending) {
+      // y no se ha mostrado en esta sesión Y el timer ya ha pasado Y no es desktop
+      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending && !this.isDesktop) {
         this.zone.run(() => {
           this.showInstallButton = true;
           this.modalShownThisSession = true; // Marcar como mostrado
         });
       } else {
-        console.log('[PWA] Ignorando evento pwa-prompt-available - Timer pendiente o ya mostrado');
+        console.log('[PWA] Ignorando evento pwa-prompt-available - Timer pendiente, ya mostrado o es desktop');
       }
     });
     
@@ -148,8 +160,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     window.addEventListener('pwa-android-force-button', () => {
       console.log('[PWA] Evento específico de Android recibido');
       // Solo mostrar si está dentro del tiempo de espera de 35 segundos
-      // y no se ha mostrado en esta sesión Y el timer ya ha pasado
-      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending) {
+      // y no se ha mostrado en esta sesión Y el timer ya ha pasado Y no es desktop
+      if (!this.modalShownThisSession && this.modalTimerSet && !this.timerPending && !this.isDesktop) {
         this.zone.run(() => {
           if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
             this.showInstallButton = true;
@@ -158,7 +170,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           }
         });
       } else {
-        console.log('[PWA] Ignorando evento pwa-android-force-button - Timer pendiente o ya mostrado');
+        console.log('[PWA] Ignorando evento pwa-android-force-button - Timer pendiente, ya mostrado o es desktop');
       }
     });
     
@@ -189,9 +201,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     // Forzar ocultar modal al inicio para evitar flashes
     this.showInstallButton = false;
     
-    // Verificar si ya está instalada o en modo standalone
-    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
-      console.log('[PWA] App ya instalada o en modo standalone, no se mostrará el prompt');
+    // Verificar si ya está instalada o en modo standalone o es desktop
+    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true' || this.isDesktop) {
+      console.log('[PWA] App ya instalada, en modo standalone o es un dispositivo desktop, no se mostrará el prompt');
       this.showInstallButton = false;
       return;
     }
@@ -211,10 +223,11 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         this.timerPending = false; 
         console.log('[PWA] Timer de 35 segundos completado, permitiendo mostrar prompt');
         
-        // Verificar de nuevo si no se ha mostrado y no está instalada
+        // Verificar de nuevo si no se ha mostrado y no está instalada y no es desktop
         if (!this.modalShownThisSession && 
             !this.pwaService.standaloneMode && 
-            localStorage.getItem('pwa-installed') !== 'true') {
+            localStorage.getItem('pwa-installed') !== 'true' &&
+            !this.isDesktop) {
           console.log('[PWA] Verificando instalador');
           this.forceCheckPwaInstaller();
         }
@@ -236,9 +249,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const subscription = interval(10000).subscribe(() => {
       // Verificar solo si necesitamos ocultar el botón
       if (this.showInstallButton) {
-        // Si la app está instalada, ocultar el botón
-        if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
-          console.log('[PWA] App instalada detectada en verificación periódica, ocultando botón');
+        // Si la app está instalada o es un dispositivo desktop, ocultar el botón
+        if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true' || this.isDesktop) {
+          console.log('[PWA] App instalada o dispositivo desktop detectado en verificación periódica, ocultando botón');
           this.zone.run(() => {
             this.showInstallButton = false;
           });
@@ -269,6 +282,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           botonVisible: this.showInstallButton,
           isIos: this.pwaService.isIos,
           isAndroid: this.pwaService.isAndroid,
+          isDesktop: this.isDesktop,
           isStandalone: this.pwaService.standaloneMode,
           timerPending: this.timerPending,
           modalShownThisSession: this.modalShownThisSession
@@ -277,9 +291,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         return status;
       },
       forceShow: () => {
-        // Solo permitir forzar la visualización si el timer ya pasó
+        // Solo permitir forzar la visualización si el timer ya pasó y no es desktop
         if (this.timerPending) {
           console.log('[PWA] No se puede forzar la visualización hasta que termine el timer de 35 segundos');
+          return;
+        }
+        
+        if (this.isDesktop) {
+          console.log('[PWA] No se puede forzar la visualización en dispositivos desktop');
           return;
         }
         
@@ -299,6 +318,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   // Método para instalar la PWA 
   installPwa() {
     console.log('[PWA] Iniciando instalación nativa de la PWA');
+    
+    // No permitir la instalación en dispositivos desktop
+    if (this.isDesktop) {
+      console.log('[PWA] Instalación no disponible en dispositivos desktop');
+      this.hideInstallButton();
+      return;
+    }
     
     // Para iOS simplemente mostramos instrucciones (el botón ya está en el HTML)
     if (this.pwaService.isIos) {
@@ -419,6 +445,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const icoLinkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/icoLinkWhite.svg');
     const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
     const cancelBaja = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelBaja.svg');
+    const checkTry = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/CheckTry.svg');
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -446,6 +473,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
+    this.matIconRegistry.addSvgIcon('my-check-try', checkTry);
   }
   
   requestNotificationPermission() {
@@ -471,9 +499,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       return;
     }
     
-    // Verificar si ya está instalada o en modo standalone
-    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true') {
-      console.log('[PWA] App ya instalada o marcada como instalada, no se mostrará el prompt');
+    // Verificar si ya está instalada o en modo standalone o es desktop
+    if (this.pwaService.standaloneMode || localStorage.getItem('pwa-installed') === 'true' || this.isDesktop) {
+      console.log('[PWA] App ya instalada, marcada como instalada o es un dispositivo desktop, no se mostrará el prompt');
       this.showInstallButton = false;
       return;
     }
@@ -512,14 +540,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         const status = window.pwaInstaller.forceCheck();
         console.log('[PWA] Estado del instalador nativo:', status);
         
-        // Si hay un prompt disponible, mostrar el botón
-        if (status.promptExists) {
+        // Si hay un prompt disponible y no es desktop, mostrar el botón
+        if (status.promptExists && !this.isDesktop) {
           console.log('[PWA] Hay un prompt disponible, mostrando botón');
           this.zone.run(() => {
             this.showInstallButton = true;
             this.modalShownThisSession = true; // Marcar como mostrado
           });
-        } else if ((status as any).isAndroid && !status.isInstalled) {
+        } else if ((status as any).isAndroid && !status.isInstalled && !this.isDesktop) {
           console.log('[PWA] Dispositivo Android sin PWA instalada, mostrar botón de todas formas');
           // En Android siempre mostramos el botón si la app no está instalada
           this.zone.run(() => {
@@ -539,7 +567,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
       console.log('[PWA] Instalador nativo no disponible');
       
       // Caso especial para dispositivos Android: mostrar el botón de todas formas
-      if (this.pwaService.isAndroid && !this.pwaService.standaloneMode) {
+      if (this.pwaService.isAndroid && !this.pwaService.standaloneMode && !this.isDesktop) {
         console.log('[PWA] Dispositivo Android detectado, mostrando botón aunque no haya instalador');
         this.zone.run(() => {
           this.showInstallButton = true;
