@@ -35,6 +35,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/baja-digitel/baja-digitel.component').then(m => m.BajaDigitelComponent)
   },
   {
+    path:'paywall',
+    loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent)
+  },
+  {
     path:'auth',
     canActivate:[unauthGuard],
     children:[

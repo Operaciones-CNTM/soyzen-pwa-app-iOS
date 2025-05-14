@@ -57,6 +57,11 @@ $font-url-bold: '../font/NotoSans-Bold.ttf';
   font-weight: 700;
 }
 
+@font-face {
+  font-family: 'Montserrat';
+  src: url('../font/Montserrat-VariableFont_wght.ttf') format('truetype');
+  font-weight: normal;
+}
 
 @function calculateRem($size) {
   $remSize: calc($size / 16px);

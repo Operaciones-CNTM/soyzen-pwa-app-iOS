@@ -1,0 +1,14 @@
+<div class="footer-container" [ngClass]="{'mobile': isMobile}">
+  <div class="terms-container" *ngIf="currentStep !== paywallStep.DESCRIPTION">
+    <a href="javascript:void(0)" (click)="onTermsClick()">Términos y Condiciones</a>
+  </div>
+  <div class="button-container">
+    <button 
+      class="continue-button" 
+      [disabled]="isDisabled"
+      [ngClass]="{'disabled': isDisabled}"
+      (click)="onContinue()">
+      Continuar
+    </button>
+  </div>
+</div> 

@@ -1,0 +1,84 @@
+.paywall-header {
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  
+  .header-web {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0;
+    max-height: 80px;
+    box-sizing: border-box;
+    width: 100%;
+    background-color: white;
+    
+    .logo-container {
+      flex: 1;
+      display: flex;
+      justify-content: flex-start;
+      padding-left: 20px;
+      
+      .logo {
+        height: 40px;
+        object-fit: contain;
+      }
+    }
+    
+    .close-button {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      margin-right: 10px;
+      
+      &:hover {
+        opacity: 0.8;
+      }
+    }
+  }
+  
+  .header-mobile {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    min-height: 60px;
+    box-sizing: border-box;
+    width: 100%;
+    background-color: transparent;
+    position: relative;
+    z-index: 11;
+    
+    .logo-container {
+      flex: 1;
+      display: flex;
+      justify-content: flex-start;
+      
+      .logo {
+        height: 35px;
+        object-fit: contain;
+      }
+    }
+    
+    .close-button {
+      width: 40px;
+      height: 40px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: transparent;
+      font-size: 40px;
+      margin-right: 10px;
+      
+      mat-icon{
+        width: 40px;
+        height: 40px;
+      }
+      
+    }
+  }
+} 

@@ -1,0 +1,57 @@
+<div class="paywall-container" [ngClass]="{'mobile': isMobile}">
+  <!-- Header común -->
+  <app-paywall-header 
+    [isMobile]="isMobile" 
+    [showBackButton]="isMobile && currentStep === PaywallStep.PAYMENT" 
+    (close)="onClose()" 
+    (back)="onBackClick()">
+  </app-paywall-header>
+  
+  <!-- Versión Web (ambas secciones lado a lado) -->
+  <div class="paywall-web" *ngIf="!isMobile">
+    <div class="description-section">
+      <app-paywall-description [isMobile]="isMobile"></app-paywall-description>
+    </div>
+    <div class="payment-section">
+      <app-paywall-payment 
+        [isMobile]="isMobile"
+        [paymentMethods]="paymentMethods"
+        (methodSelected)="onPaymentMethodSelected($event)">
+      </app-paywall-payment>
+      
+      <!-- Footer solo en la columna de métodos de pago para web -->
+      <app-paywall-footer 
+        [isMobile]="isMobile"
+        [isDisabled]="!selectedPaymentMethod"
+        (continue)="onContinue()"
+        (termsClick)="onTermsClick()">
+      </app-paywall-footer>
+    </div>
+  </div>
+  
+  <!-- Versión Móvil (pantallas separadas) -->
+  <div class="paywall-mobile" *ngIf="isMobile">
+    <!-- Pantalla de descripción en móvil -->
+    <div class="mobile-step" *ngIf="currentStep === PaywallStep.DESCRIPTION">
+      <app-paywall-description [isMobile]="isMobile"></app-paywall-description>
+    </div>
+    
+    <!-- Pantalla de pago en móvil -->
+    <div class="mobile-step" *ngIf="currentStep === PaywallStep.PAYMENT">
+      <app-paywall-payment 
+        [isMobile]="isMobile"
+        [paymentMethods]="paymentMethods"
+        (methodSelected)="onPaymentMethodSelected($event)">
+      </app-paywall-payment>
+    </div>
+    
+    <!-- Footer para versión móvil (siempre visible) -->
+    <app-paywall-footer 
+      [isMobile]="isMobile"
+      [isDisabled]="isMobile && currentStep === PaywallStep.DESCRIPTION ? false : !selectedPaymentMethod"
+      [currentStep]="currentStep"
+      (continue)="onContinue()"
+      (termsClick)="onTermsClick()">
+    </app-paywall-footer>
+  </div>
+</div>
