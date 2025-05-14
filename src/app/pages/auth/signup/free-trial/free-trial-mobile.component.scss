@@ -1,6 +1,9 @@
 @media (max-width: 500px) , (max-device-width: 500px)  {
     .temp-create-account-success {
-      gap: 30px;
+      align-items: inherit;
+      padding-bottom: 100px;
+      overflow-y: auto;
+      height: 100%;
   
       .header {
         padding: 15px 10px;
@@ -23,15 +26,73 @@
         }
       }
   
+      .banner-principal {
+        height: 280px;
+        
+        .banner-title {
+          font-size: 32px;
+        }
+        
+        .days-text {
+          font-size: 32px;
+        }
+      }
+      
+      .info-gradient-section {
+        padding: 16px 16px 30px;
+        
+        .info-subtitle {
+          font-size: 16px;
+          margin-bottom: 20px;
+        }
+        
+        .info-item {
+          margin-bottom: 16px;
+          
+          .info-title-mobile {
+            font-size: 18px;
+          }
+          
+          .info-text-mobile {
+            font-size: 14px;
+          }
+        }
+      }
+      
+      .ruta-bienestar {
+        padding: 30px 16px;
+        
+        .ruta-title {
+          font-size: 22px;
+        }
+        
+        .ruta-subtitle {
+          font-size: 16px;
+          letter-spacing: 0.5px;
+        }
+        
+        .ruta-items {
+          gap: 20px;
+        }
+        
+        .ruta-item {
+          margin-bottom: 10px;
+          
+          h3 {
+            font-size: 16px;
+          }
+          
+          p {
+            font-size: 14px;
+            line-height: 1.4;
+          }
+        }
+      }
+  
       .top {
         justify-self: start;
         padding: 25px 15px 15px;
         gap: 5px !important;
-      }
-  
-      .info {
-        /* Ajustes adicionales si es necesario */
-  
       }
     }
   
@@ -46,161 +107,154 @@
       line-height: 22px;
     }
   
-    .btn-gold {
-      width: 100%;
-      padding: 10px;
+    .tagSpan {
+      width: 341px;
       font-size: 14px;
-      line-height: 19.6px;
-      letter-spacing: 0.02em;
-      margin-top: 20px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 22px;
     }
   
-    .mt-28 {
-      margin-top: 5rem;
+    .titleObtain {
+      color: #FFF;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 22px;
+      margin-left: auto;
+      margin-right: auto;
     }
   
-    /* Ajustes específicos para pantallas de 375px */
-  
-    .temp-create-account-success .content-info {
-   
-      padding: 43px 17px;
-      border-top-right-radius: 24px;
-      border-top-left-radius: 24px;
-      height: 398px;
-      background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
-    
+    .vinetas {
+      color: #FFF;
+      font-size: 16px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
     }
   
-    .temp-create-account-success .content-info .info {
-      display: block; 
-    
-  }
-  .tagSpan{
-    width: 341px;
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: 22px;
-  }
+    ul li {
+      position: relative;
+      padding-left: 18px;
+    }
   
-  .temp-create-account-success {
-   
-   align-items: inherit;
-  }
-  .btn-green2[_ngcontent-ng-c2119098083] {
+    .clasMobil {
+      width: 345px;
+      margin-left: auto;
+      margin-right: auto;
+    }
   
-    border-radius: 8px;
-    padding: 10px 0px;
-  margin-top: 32px;
-  }
-
-  .temp-create-account-success[_ngcontent-ng-c3728851409] .content-info[_ngcontent-ng-c3728851409] .info[_ngcontent-ng-c3728851409] {
-     width: auto;
-   
-}
-
-.titleObtain{
-  color:  #FFF;
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 700;
-  line-height: 22px; /* 122.222% */
-  margin-left: auto;
-    margin-right: auto;
-}
-
-.temp-create-account-success .content-info .info {
-  width: inherit;
-
-}
-
-.vinetas{
-  color:  #FFF;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: normal;
-}
-
-ul li {
-  position: relative;
-  padding-left: 18px; /* Ajusta el espacio para el SVG */
-}
-.clasMobil{
-  width: 345px;
-    margin-left: auto;
-    margin-right: auto;
-}
-.btn-white{
-  width: 100%;
-  display: block;
-  border-radius: 16px;
-  border: 1px solid var(--VerdeSZ, #2A5449);
-  background: var(--White, #FFF);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: #2A5449;
-  margin-top: 21px;
-  height: 55px;
-  font-size: 16px;
-  font-weight: 700;
-}
-.mt-68{
-  margin-top: 21px;
-}
-
-.btn-green2{
-  display: none;
-}
-
-.titlePrincipal {
-
-  font-size: 26px;
-
-}
-
-.p-6{
-  padding: 1rem;
-}
-
-.custom-bottom-sheet .mat-bottom-sheet-container {
-  left: 0 !important;
-  position: fixed !important;
-  width: 100% !important;
-  display: flex !important;
-  justify-content: center !important;
-  align-items: flex-start !important;
-}
+    .mt-68 {
+      margin-top: 8px;
+    }
   
-  }
-    @media (max-width: 415px) {
-      .temp-create-account-success .content-info {
-        height: auto;
-        background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 0px -1.509px / 100% 155.841% no-repeat;
+    .titlePrincipal {
+      font-size: 26px;
+    }
   
-        // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
+    .p-6 {
+      padding: 1rem;
+    }
+  
+    /* Ajustes para el botón fijo */
+    .btn-section {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 999;
+      padding: 32px 16px;
+      background: #FFFFFF;
+      border-top: 1px solid #E0E2E7;
+      box-shadow: 0px -6px 8px 0px rgba(0, 0, 0, 0.06);
+    }
+  
+    .btn-prueba {
+      font-size: 16px;
+      padding: 14px 80px;
+      width: 100%;
+      background: var(--BrunswickGreen-SZ, #2A5449);
+      color: white;
+    }
+  
+    .bottom-space {
+      height: 120px;
+      width: 100%;
+      margin-top: 0;
+    }
+  
+    .txtLater {
+      font-size: 14px;
+      color: #373A40;
+    }
+  
+    /* Ajuste para las listas de beneficios */
+    .benefits-section {
+      padding: 16px 16px 24px;
+      margin-bottom: 0px;
+      
+      .benefits-list {
+        padding-left: 16px;
+        
+        li {
+          font-size: 14px;
+          margin-bottom: 10px;
+        }
+        
+        li.last-benefit {
+          margin-bottom: 0;
+          padding-bottom: 40px;
+        }
       }
     }
+}
 
-  ::ng-deep {
-    .free-trial-bottom-sheet {
-      .mat-bottom-sheet-container {
-        left: 0 !important;
-        position: fixed !important;
-        width: 100% !important;
-        display: flex !important;
-        justify-content: center !important;
-        align-items: flex-start !important;
+@media (max-width: 415px) {
+  .temp-create-account-success {
+    .banner-principal {
+      height: 250px;
+    }
+    
+    .info-items {
+      gap: 8px;
+    }
+    
+    .top {
+      padding: 20px 16px 10px;
+      
+      .ruta-title {
+        font-size: 30px;
       }
       
-      .cdk-overlay-pane {
-        left: 0 !important;
-        right: 0 !important;
-        margin: 0 auto !important;
-        width: 100% !important;
-        display: flex !important;
-        justify-content: center !important;
+      .ruta-subtitle {
+        .ruta-subtitle-regular,
+        .ruta-subtitle-bold {
+          font-size: 18px;
+          letter-spacing: 1px;
+        }
       }
     }
   }
+}
+
+::ng-deep {
+  .free-trial-bottom-sheet {
+    .mat-bottom-sheet-container {
+      left: 0 !important;
+      position: fixed !important;
+      width: 100% !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: flex-start !important;
+    }
+    
+    .cdk-overlay-pane {
+      left: 0 !important;
+      right: 0 !important;
+      margin: 0 auto !important;
+      width: 100% !important;
+      display: flex !important;
+      justify-content: center !important;
+    }
+  }
+}
