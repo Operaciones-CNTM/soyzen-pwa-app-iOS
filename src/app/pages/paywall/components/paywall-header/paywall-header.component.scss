@@ -7,8 +7,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 0;
-    max-height: 80px;
+    padding: 10px 40px 8px 40px;
+    height: 80px;
     box-sizing: border-box;
     width: 100%;
     background-color: white;
@@ -26,16 +26,23 @@
     }
     
     .close-button {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
       margin-right: 10px;
+      color: #686D76;
       
       &:hover {
         opacity: 0.8;
+      }
+      
+      mat-icon {
+        width: 48px;
+        height: 48px;
+        font-weight: normal;
       }
     }
   }
@@ -64,19 +71,20 @@
     }
     
     .close-button {
-      width: 40px;
-      height: 40px;
+      width: 48px;
+      height: 48px;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      color: transparent;
+      color: #686D76;
       font-size: 40px;
       margin-right: 10px;
       
       mat-icon{
-        width: 40px;
-        height: 40px;
+        width: 48px;
+        height: 48px;
+        font-weight: normal;
       }
       
     }

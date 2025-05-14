@@ -13,9 +13,13 @@
            [class.selected]="selectedMethodId === operator.id" 
            (click)="selectMethod(operator)">
         <div class="option-selector">
-          <input type="radio" [id]="operator.id" name="paymentMethod" 
-                 [checked]="selectedMethodId === operator.id">
-          <label [for]="operator.id">
+          <div class="custom-radio">
+            <!-- Radio personalizado -->
+            <div class="radio-outer" [class.checked]="selectedMethodId === operator.id">
+              <img *ngIf="selectedMethodId === operator.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+            </div>
+          </div>
+          <label>
             <span>Suscribirse con {{ operator.name }}</span>
           </label>
         </div>
@@ -33,9 +37,13 @@
            [class.selected]="selectedMethodId === card.id"
            (click)="selectMethod(card)">
         <div class="option-selector">
-          <input type="radio" [id]="card.id" name="paymentMethod" 
-                 [checked]="selectedMethodId === card.id">
-          <label [for]="card.id">
+          <div class="custom-radio">
+            <!-- Radio personalizado -->
+            <div class="radio-outer" [class.checked]="selectedMethodId === card.id">
+              <img *ngIf="selectedMethodId === card.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+            </div>
+          </div>
+          <label>
             <span>Pagar con {{ card.name }}</span>
           </label>
         </div>

@@ -23,40 +23,66 @@
     width: 100%;
     
     a {
-      color: #2a5c4c;
-      text-decoration: none;
+      color: var(--Info, #5192E9);
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: Montserrat;
       font-size: 14px;
+      font-style: normal;
+      font-weight: 900;
+      line-height: 20px; /* 142.857% */
+      text-decoration-line: underline;
+      text-decoration-style: solid;
+      text-decoration-skip-ink: none;
+      text-decoration-thickness: auto;
+      text-underline-offset: auto;
+      text-underline-position: from-font;
       transition: color 0.2s ease;
       
       &:hover {
         text-decoration: underline;
-        color: darken(#2a5c4c, 10%);
+        color: darken(#5192E9, 10%);
       }
     }
   }
   
   .button-container {
     width: 100%;
+    display: flex;
+    justify-content: center;
     
     .continue-button {
-      width: 100%;
-      padding: 12px 20px;
+      padding: 10px 135px;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+      align-self: stretch;
+      border-radius: 8px;
+      background: var(--BrunswickGreen-SZ, #2A5449);
+      width: 343px;
       font-size: 16px;
       font-weight: 500;
-      background-color: #2a5c4c;
       color: white;
       border: none;
-      border-radius: 5px;
       cursor: pointer;
       transition: background-color 0.2s ease;
+      display: flex;
       
       &:hover:not(.disabled) {
-        background-color: darken(#2a5c4c, 5%);
+        background-color: darken(#2a5449, 5%);
       }
       
       &.disabled {
         background-color: #ccc;
         cursor: not-allowed;
+      }
+    }
+  }
+  
+  &.mobile {
+    .button-container {
+      .continue-button {
+        width: 100%;
       }
     }
   }

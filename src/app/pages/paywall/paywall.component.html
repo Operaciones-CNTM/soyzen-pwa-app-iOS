@@ -2,7 +2,7 @@
   <!-- Header común -->
   <app-paywall-header 
     [isMobile]="isMobile" 
-    [showBackButton]="isMobile && currentStep === PaywallStep.PAYMENT" 
+    [showBackButton]="isMobile && (currentStep === PaywallStep.PAYMENT || currentStep === PaywallStep.PLANS)" 
     (close)="onClose()" 
     (back)="onBackClick()">
   </app-paywall-header>
@@ -13,6 +13,7 @@
       <app-paywall-description [isMobile]="isMobile"></app-paywall-description>
     </div>
     <div class="payment-section">
+      <!-- Componente de planes solo se muestra en la versión móvil o cuando se abre el modal -->
       <app-paywall-payment 
         [isMobile]="isMobile"
         [paymentMethods]="paymentMethods"
@@ -36,6 +37,14 @@
       <app-paywall-description [isMobile]="isMobile"></app-paywall-description>
     </div>
     
+    <!-- Pantalla de planes en móvil -->
+    <div class="mobile-step" *ngIf="currentStep === PaywallStep.PLANS">
+      <app-paywall-plans 
+        [isMobile]="isMobile"
+        (planSelected)="onPlanSelected($event)">
+      </app-paywall-plans>
+    </div>
+    
     <!-- Pantalla de pago en móvil -->
     <div class="mobile-step" *ngIf="currentStep === PaywallStep.PAYMENT">
       <app-paywall-payment 
@@ -48,7 +57,10 @@
     <!-- Footer para versión móvil (siempre visible) -->
     <app-paywall-footer 
       [isMobile]="isMobile"
-      [isDisabled]="isMobile && currentStep === PaywallStep.DESCRIPTION ? false : !selectedPaymentMethod"
+      [isDisabled]="isMobile && 
+                   (currentStep === PaywallStep.DESCRIPTION ? false : 
+                    currentStep === PaywallStep.PLANS ? !selectedPlan : 
+                    !selectedPaymentMethod)"
       [currentStep]="currentStep"
       (continue)="onContinue()"
       (termsClick)="onTermsClick()">
