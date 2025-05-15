@@ -56,10 +56,7 @@ export class ModalSubscribeAlertComponent {
   }
   // linkData().link?.link 
   exitSubscribe(){
-
-    this.router.navigate(['/baja-digitel'])
-  
-
+    this.router.navigate(['/baja-suscripcion']);
   }
   exitSubscribe2(link:any){
     
