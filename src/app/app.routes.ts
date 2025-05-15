@@ -39,6 +39,14 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent)
   },
   {
+    path:'paywall-payment-mobile',
+    loadComponent: () => import('./pages/paywall-payment-mobile/paywall-payment-mobile.component').then(m => m.PaywallPaymentMobileComponent)
+  },
+  {
+    path:'paywall-register',
+    loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent)
+  },
+  {
     path:'auth',
     canActivate:[unauthGuard],
     children:[

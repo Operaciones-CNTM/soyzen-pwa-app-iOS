@@ -1,4 +1,10 @@
 <div class="footer-container" [ngClass]="{'mobile': isMobile}">
+  <!-- Plan info -->
+  <div class="plan-info" *ngIf="showPlanInfo">
+    <span class="plan-title">{{ planTitle }}</span>
+    <span class="plan-price">${{ planPrice }}</span>
+  </div>
+  
   <div class="terms-container" *ngIf="currentStep !== paywallStep.DESCRIPTION">
     <a href="javascript:void(0)" (click)="onTermsClick()">Términos y Condiciones</a>
   </div>
@@ -8,7 +14,7 @@
       [disabled]="isDisabled"
       [ngClass]="{'disabled': isDisabled}"
       (click)="onContinue()">
-      Continuar
+      {{ getButtonText() }}
     </button>
   </div>
 </div> 

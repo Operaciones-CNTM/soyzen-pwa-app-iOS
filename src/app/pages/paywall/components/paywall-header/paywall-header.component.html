@@ -2,7 +2,10 @@
   <!-- Header para versión web -->
   <div class="header-web" *ngIf="!isMobile">
     <div class="logo-container">
-      <img srcset="/assets/images/logozen.svg" alt="Soy Zen Logo" class="logo">
+      <!-- Usar logozen.svg cuando no estamos en paywall (versión web) -->
+      <img *ngIf="!isPaywall" srcset="/assets/images/logozen.svg" alt="Soy Zen Logo" class="logo">
+      <!-- Usar logo.webp cuando estamos en paywall (versión web) -->
+      <img *ngIf="isPaywall" srcset="/assets/images/logo.webp" alt="Soy Zen Logo" class="logo">
     </div>
     <div class="close-button" (click)="onClose()">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
@@ -11,11 +14,17 @@
   
   <!-- Header para versión móvil -->
   <div class="header-mobile" *ngIf="isMobile">
+    <button *ngIf="showBackButton" class="back-button" (click)="onBack()">
+      <mat-icon svgIcon="my-arrowBack"></mat-icon>
+    </button>
     <div class="logo-container">
-      <img srcset="/assets/images/logo.webp" alt="Soy Zen Logo" class="logo">
+      <!-- Usar logozen.svg cuando no estamos en paywall y estamos en móvil -->
+      <img *ngIf="!isPaywall" srcset="/assets/images/logozen.svg" alt="Soy Zen Logo" class="logo">
+      <!-- Usar logo.webp cuando estamos en paywall y estamos en móvil -->
+      <img *ngIf="isPaywall" srcset="/assets/images/logo.webp" alt="Soy Zen Logo" class="logo">
     </div>
     <div class="close-button" (click)="onClose()">
-      <mat-icon svgIcon="my-cancelOutline"></mat-icon>
+      <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
     </div>
   </div>
 </div> 

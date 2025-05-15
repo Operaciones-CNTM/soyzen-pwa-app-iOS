@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
 .paywall-container {
   position: relative;
   width: 100%;
@@ -12,6 +14,7 @@
   flex-direction: column;
   height: 100vh;
   min-height: 100vh;
+  font-family: 'Montserrat', sans-serif;
   
   &.mobile {
     height: 100vh;
@@ -23,6 +26,11 @@
     app-paywall-header {
       position: relative;
       z-index: 20;
+    }
+    
+    // Quitar padding en móvil
+    .paywall-mobile .mobile-step {
+      padding: 0;
     }
   }
   
@@ -63,11 +71,27 @@
       app-paywall-payment {
         flex: 1;
         overflow-y: auto;
-     
       }
       
       app-paywall-footer {
         flex-shrink: 0;
+      }
+    }
+    
+    .register-section {
+      flex: 6;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow-y: auto;
+      height: 100%;
+      background-color: white;
+      
+      app-paywall-register {
+        flex: 1;
+        overflow-y: auto;
+        display: block;
+        padding: 20px 0;
       }
     }
   }
@@ -86,6 +110,10 @@
       position: relative;
       padding: 15px;
       background-color: white;
+      
+      app-paywall-register {
+        display: block;
+      }
     }
     
     app-paywall-footer {

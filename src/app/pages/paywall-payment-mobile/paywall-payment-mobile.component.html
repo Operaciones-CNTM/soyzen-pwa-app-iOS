@@ -1,0 +1,26 @@
+<div class="paywall-payment-mobile-container">
+  <!-- Header -->
+  <app-paywall-header 
+    [isMobile]="isMobile" 
+    [showBackButton]="true" 
+    [isPaywall]="false"
+    (close)="onClose()" 
+    (back)="onBackClick()">
+  </app-paywall-header>
+  
+  <!-- Componente de métodos de pago -->
+  <app-paywall-payment 
+    [isMobile]="isMobile"
+    [paymentMethods]="paymentMethods"
+    (methodSelected)="onPaymentMethodSelected($event)">
+  </app-paywall-payment>
+  
+  <!-- Footer -->
+  <app-paywall-footer 
+    [isMobile]="isMobile"
+    [isDisabled]="!selectedPaymentMethod"
+    [currentStep]="currentStep"
+    (continue)="onContinue()"
+    (termsClick)="onTermsClick()">
+  </app-paywall-footer>
+</div>

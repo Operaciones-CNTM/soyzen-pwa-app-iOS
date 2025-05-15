@@ -12,10 +12,15 @@ import { MatIconModule } from '@angular/material/icon';
 export class PaywallHeaderComponent {
   @Input() isMobile: boolean = false;
   @Input() showBackButton: boolean = false;
+  @Input() isPaywall: boolean = true;
   @Output() close = new EventEmitter<void>();
+  @Output() back = new EventEmitter<void>();
 
   onClose(): void {
     this.close.emit();
   }
-
+  
+  onBack(): void {
+    this.back.emit();
+  }
 } 

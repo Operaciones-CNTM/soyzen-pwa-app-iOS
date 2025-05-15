@@ -14,7 +14,8 @@ import { TerminosCondicionesGlobalComponent } from '../../shared/components/term
 export enum PaywallStep {
   DESCRIPTION = 'description',
   PLANS = 'plans',
-  PAYMENT = 'payment'
+  PAYMENT = 'payment',
+  REGISTER = 'register'
 }
 
 @Component({
@@ -39,11 +40,43 @@ export class PaywallComponent implements OnInit {
   selectedPaymentMethod: PaymentMethod | null = null;
   selectedPlan: Plan | null = null;
   currentStep: PaywallStep = PaywallStep.DESCRIPTION;
+  userData: any = null;
   
   @ViewChild('modalTerminos') modalTerminos!: TemplateRef<any>;
   
   // Enum para usar en la plantilla
   PaywallStep = PaywallStep;
+  
+  // Planes disponibles
+  plans: Plan[] = [
+    {
+      id: 'monthly',
+      type: 'monthly',
+      title: 'Plan Mensual',
+      price: 4.99,
+      trial: {
+        days: 7,
+        isFree: true
+      },
+      isSelected: true
+    },
+    {
+      id: 'quarterly',
+      type: 'quarterly',
+      title: 'Plan Trimestral',
+      price: 10.99,
+      pricePerMonth: 3.66,
+      discount: '26%'
+    },
+    {
+      id: 'annual',
+      type: 'annual',
+      title: 'Plan Anual',
+      price: 29.99,
+      pricePerMonth: 2.50,
+      discount: '49%'
+    }
+  ];
   
   paymentMethods: PaymentMethod[] = [
     {
@@ -97,27 +130,78 @@ export class PaywallComponent implements OnInit {
     this.selectedPlan = plan;
   }
   
+  onRegisterComplete(userData: any) {
+    this.userData = userData;
+    this.processPurchase();
+  }
+  
   onContinue() {
     if (this.isMobile) {
       if (this.currentStep === PaywallStep.DESCRIPTION) {
-        this.currentStep = PaywallStep.PLANS;
+        // En móvil, al hacer clic en "Continuar" desde la descripción, 
+        // navegamos directamente a la página de métodos de pago
+        this.router.navigate(['/paywall-payment-mobile']);
       } else if (this.currentStep === PaywallStep.PLANS && this.selectedPlan) {
-        this.currentStep = PaywallStep.PAYMENT;
+        // En móvil, al hacer clic en "Continuar" desde la selección de planes,
+        // guardamos el plan seleccionado y navegamos a la nueva página de métodos de pago
+        localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
+        this.router.navigate(['/paywall-payment-mobile']);
       } else if (this.currentStep === PaywallStep.PAYMENT && this.selectedPaymentMethod) {
-        this.processPurchase();
+        // Este bloque ya no se utilizará porque ahora navegamos a otra página
+        // pero lo dejamos por compatibilidad
+        if (this.selectedPaymentMethod.type === 'mobile') {
+          if (this.selectedPaymentMethod.id === 'digitel') {
+            this.router.navigate(['/premium/operator/digitel']);
+          } else if (this.selectedPaymentMethod.id === 'movistar') {
+            this.router.navigate(['/premium/operator/movistar']);
+          }
+        } else {
+          this.navigateToRegister();
+        }
       }
     } else {
       // En versión web
       if (this.selectedPaymentMethod) {
+        // Redirección según el operador móvil seleccionado
+        if (this.selectedPaymentMethod.type === 'mobile') {
+          if (this.selectedPaymentMethod.id === 'digitel') {
+            this.router.navigate(['/premium/operator/digitel']);
+          } else if (this.selectedPaymentMethod.id === 'movistar') {
+            this.router.navigate(['/premium/operator/movistar']);
+          }
+        } 
         // Solo abrir el modal de planes si el método de pago es tarjeta
-        if (this.selectedPaymentMethod.type === 'card') {
+        else if (this.selectedPaymentMethod.type === 'card') {
           this.openPlansModal();
         } else {
-          // Para otros métodos de pago, procesar directamente con plan por defecto
-          this.processPurchase();
+          // Para otros métodos de pago, navegar al registro con plan por defecto
+          this.navigateToRegister();
         }
       }
     }
+  }
+
+  navigateToRegister() {
+    // Guardar los datos seleccionados en localStorage para accederlos en la página de registro
+    if (this.selectedPlan) {
+      localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
+    } else {
+      // Si no hay un plan seleccionado, usar el plan mensual por defecto
+      const defaultPlan = this.plans?.[0] || {
+        id: 'monthly',
+        type: 'monthly',
+        title: 'Plan Mensual',
+        price: 4.99
+      };
+      localStorage.setItem('selectedPlan', JSON.stringify(defaultPlan));
+    }
+    
+    if (this.selectedPaymentMethod) {
+      localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.selectedPaymentMethod));
+    }
+    
+    // Navegar a la página de registro
+    this.router.navigate(['/paywall-register']);
   }
 
   openPlansModal() {
@@ -127,24 +211,22 @@ export class PaywallComponent implements OnInit {
       height: '456px',
       panelClass: 'plans-modal-dialog',
       data: {
-        selectedPlan: this.selectedPlan
+        selectedPlan: this.selectedPlan,
+        paymentMethod: this.selectedPaymentMethod
       }
     });
 
-    dialogRef.afterClosed().subscribe(result => {
-      if (result) {
-        this.selectedPlan = result;
-        if (this.selectedPlan && this.selectedPaymentMethod) {
-          this.processPurchase();
-        }
-      }
+    dialogRef.afterClosed().subscribe(() => {
+      // No hacemos nada aquí, la navegación se maneja en el modal
     });
   }
 
   processPurchase() {
-    // Aquí iría la lógica para procesar el pago
+    // Aquí iría la lógica para procesar el pago con los datos del usuario
     console.log('Procesando pago con:', this.selectedPaymentMethod);
     console.log('Plan seleccionado:', this.selectedPlan);
+    console.log('Datos de usuario:', this.userData);
+    
     // Redireccionar después del pago o mostrar confirmación
     // this.router.navigate(['/confirmation']);
   }

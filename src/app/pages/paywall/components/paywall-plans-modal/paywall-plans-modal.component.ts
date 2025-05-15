@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Plan } from '../paywall-plans/paywall-plans.component';
 import { PaywallPlansComponent } from '../paywall-plans/paywall-plans.component';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-paywall-plans-modal',
@@ -19,6 +20,7 @@ import { PaywallPlansComponent } from '../paywall-plans/paywall-plans.component'
 })
 export class PaywallPlansModalComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<PaywallPlansModalComponent>);
+  private router = inject(Router);
   
   isMobile: boolean = false;
   selectedPlan: Plan | null = null;
@@ -41,7 +43,19 @@ export class PaywallPlansModalComponent implements OnInit {
   
   close() {
     if (this.selectedPlan) {
-      this.dialogRef.close(this.selectedPlan);
+      // Guardar el plan seleccionado en localStorage
+      localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
+      
+      // Guardar el método de pago (que debe ser tarjeta en este caso)
+      if (this.data && this.data.paymentMethod) {
+        localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.data.paymentMethod));
+      }
+      
+      // Cerrar el diálogo sin devolver datos
+      this.dialogRef.close();
+      
+      // Navegar directamente al registro
+      this.router.navigate(['/paywall-register']);
     } else {
       this.dialogRef.close();
     }

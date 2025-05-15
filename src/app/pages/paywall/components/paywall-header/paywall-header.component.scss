@@ -48,9 +48,9 @@
   }
   
   .header-mobile {
-    display: flex;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
     align-items: center;
-    justify-content: space-between;
     padding: 16px;
     min-height: 60px;
     box-sizing: border-box;
@@ -59,8 +59,26 @@
     position: relative;
     z-index: 11;
     
+    .back-button {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-right: 8px;
+      color: #686D76;
+      
+      mat-icon {
+        width: 24px;
+        height: 24px;
+      }
+    }
+    
     .logo-container {
-      flex: 1;
       display: flex;
       justify-content: flex-start;
       
@@ -79,14 +97,12 @@
       cursor: pointer;
       color: #686D76;
       font-size: 40px;
-      margin-right: 10px;
       
       mat-icon{
         width: 48px;
         height: 48px;
         font-weight: normal;
       }
-      
     }
   }
 } 

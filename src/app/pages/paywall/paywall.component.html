@@ -24,6 +24,7 @@
       <app-paywall-footer 
         [isMobile]="isMobile"
         [isDisabled]="!selectedPaymentMethod"
+        [currentStep]="currentStep"
         (continue)="onContinue()"
         (termsClick)="onTermsClick()">
       </app-paywall-footer>
@@ -60,7 +61,8 @@
       [isDisabled]="isMobile && 
                    (currentStep === PaywallStep.DESCRIPTION ? false : 
                     currentStep === PaywallStep.PLANS ? !selectedPlan : 
-                    !selectedPaymentMethod)"
+                    currentStep === PaywallStep.PAYMENT ? !selectedPaymentMethod :
+                    false)"
       [currentStep]="currentStep"
       (continue)="onContinue()"
       (termsClick)="onTermsClick()">
