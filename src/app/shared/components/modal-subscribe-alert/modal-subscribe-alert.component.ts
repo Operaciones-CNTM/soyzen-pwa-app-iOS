@@ -36,6 +36,7 @@ export class ModalSubscribeAlertComponent {
   private authService = inject(AuthService);
   private _snackBar = inject(MatSnackBar);
   public linkData = computed<LinkServiceData>(()=> this.authService.linkData());
+  
   constructor(private http: HttpClient){}
 
   detectDevice() {
@@ -51,15 +52,10 @@ export class ModalSubscribeAlertComponent {
 
   ngAfterViewInit(): void {
     // this.authService.getCancelar()
-    
-    
   }
   // linkData().link?.link 
   exitSubscribe(){
-
-    this.router.navigate(['/baja-digitel'])
-  
-
+    this.router.navigate(['/baja-suscripcion']);
   }
   exitSubscribe2(link:any){
     
