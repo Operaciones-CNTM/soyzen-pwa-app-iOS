@@ -345,7 +345,7 @@
     top: 3px;
     width: 16px;
     height: 16px;
-    background-image: url('/assets/images/Check.svg');
+    // background-image: url('/assets/images/Check.svg');
     background-size: contain;
     background-repeat: no-repeat;
   }
@@ -644,9 +644,14 @@
       line-height: 1.4;
       margin-bottom: 12px;
       padding: 0;
+      display: flex;
+      align-items: flex-start;
       
       .disc {
-        margin-right: 4px;
+        display: inline-block;
+        margin-right: 8px;
+        font-size: 20px;
+        line-height: 1;
       }
     }
     
@@ -1058,6 +1063,12 @@
       text-underline-offset: auto;
       text-underline-position: from-font;
     }
+  }
+}
+
+@media (min-width: 768px) {
+  .mobile-break {
+    display: none;
   }
 }
 
