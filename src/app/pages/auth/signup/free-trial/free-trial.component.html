@@ -2,7 +2,8 @@
     <!-- Sección de banner principal que ahora incluye el header -->
     <div class="banner-principal">
       <header class="header">
-        <img class="btn-boton-logo" [routerLink]="['/home']" srcset="/assets/images/logoBlanco.png" alt="Logo soyzen">
+        <img class="btn-boton-logo logo-mobile" [routerLink]="['/home']" srcset="/assets/images/logoBlanco.png" alt="Logo soyzen">
+        <img class="btn-boton-logo logo-desktop" [routerLink]="['/home']" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
         <button class="btn close" [routerLink]="['/home']"> <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> </button>
       </header>
       
@@ -98,7 +99,7 @@
           <!-- Día 1 -->
           <div class="flex items-start space-x-4 w-[341px]">
             <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-              <img src="assets/images/icoReloj.png" alt="icono yoga" class="w-8 h-8" />
+              <img src="assets/images/icoReloj.svg" alt="icono yoga" class="w-8 h-8" />
               <img src="assets/images/Vector2.svg" alt="espacio" class="mt-1 mb-1" />
             </div>
             <div class="flex-1 max-w-full">
@@ -110,11 +111,11 @@
           <!-- Día 3 -->
           <div class="flex items-start space-x-4 w-[341px]">
             <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-              <img src="assets/images/icoCampana.png" alt="icono meditacion" class="w-8 h-8" />
+              <img src="assets/images/icoCampana.svg" alt="icono meditacion" class="w-8 h-8" />
               <img src="assets/images/Vector1.svg" alt="espacio" class=" mt-1 mb-1" />
             </div>
             <div class="flex-1 max-w-full">
-              <p class="titleAlto">DÍA {{responseTry.reminderDay}}, recordatorio</p>
+              <p class="titleAlto">Recordatorio</p>
               <p class="textContent">Te enviaremos un recordatorio, informando que tu prueba está por terminar.</p>
             </div>
           </div>
@@ -122,7 +123,7 @@
           <!-- Día 5 -->
           <div class="flex items-start space-x-4 w-[341px]">
             <div class="flex flex-col items-center justify-center w-8 h-auto flex-shrink-0">
-              <img src="assets/images/icoListo.png" alt="icono test"  class="w-8 h-8" />
+              <img src="assets/images/icoListo.svg" alt="icono test"  class="w-8 h-8" />
             </div>
             <div class="flex-1 max-w-full">
               <p class="titleAlto">DÍA {{responseTry.days}}, finaliza tu acceso</p>
@@ -137,9 +138,9 @@
     <!-- Sección con ventajas de la suscripción -->
     <div class="benefits-section">
       <ul class="benefits-list">
-        <li>Cancela cuando quieras. Sin compromisos, ni sorpresas.</li>
-        <li>Ingresa desde cualquier dispositivo móvil o computadora.</li>
-        <li class="last-benefit">Sin anuncios, sin distracciones.</li>
+        <li><span class="disc">•</span> Cancela cuando quieras. Sin compromisos, ni sorpresas.</li>
+        <li><span class="disc">•</span> Ingresa desde cualquier dispositivo móvil o computadora.</li>
+        <li class="last-benefit"><span class="disc">•</span> Sin anuncios, sin distracciones.</li>
       </ul>
     </div>
     
