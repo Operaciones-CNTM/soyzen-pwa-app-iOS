@@ -1,4 +1,4 @@
-import { Component, inject, ViewEncapsulation, OnInit } from '@angular/core';
+import { Component, inject, ViewEncapsulation, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -20,12 +20,18 @@ export class BajaDigitelComponent implements OnInit {
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
   isLoading = false;
-  
+  phone = signal<string | null>(null);
+  isDigitel = false;
   constructor() { }
   
   ngOnInit() {
     // Insertar estilo CSS para forzar el snackbar a aparecer en la parte inferior
     this.inyectarCSS();
+    this.phone.set(localStorage.getItem('phone'));
+    //verificar si el telefono es de digitel
+    if (this.phone()?.startsWith('58412') || this.phone()?.startsWith('58422')) {
+      this.isDigitel = true;
+    }
   }
   
   // Método simple para inyectar CSS directamente en el head
