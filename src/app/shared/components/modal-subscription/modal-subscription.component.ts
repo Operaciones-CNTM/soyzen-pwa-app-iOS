@@ -68,7 +68,7 @@ export class ModalSubscriptionComponent {
   }
   
   goSubscription(){
-    this.sendEventClevertapTryAndBuy();
+    // this.sendEventClevertapTryAndBuy();
     window.location.href = '/auth/free-trial';
   }
   
