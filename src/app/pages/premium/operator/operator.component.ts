@@ -15,6 +15,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
 import { AppComponent } from '../../../app.component';
+import { ClevertapService } from '@shared/services/clevertap.service';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -41,6 +42,7 @@ export default class OperatorComponent {
   private _snackBar = inject(MatSnackBar);
   private router = inject(Router);
   private authService = inject(AuthService);
+  clevertapService = inject(ClevertapService);
   @ViewChild('modalTerm') modalInfo!: TemplateRef<any>;
   private  _bottomSheet = inject(MatBottomSheet);
   operador:any
@@ -57,6 +59,9 @@ export default class OperatorComponent {
   tryandbuy:boolean = false;
   fechaMarcaje = new Date();
   userData: any = null;
+  public email = signal<string | null>('');
+  public phone = signal<string | null>('');
+  public role = signal<string | null>('');
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute, 
@@ -87,6 +92,9 @@ export default class OperatorComponent {
       
       if (userId) {
         this.loadUserData(userId);
+        this.email.set(localStorage.getItem('email'));
+        this.role.set( localStorage.getItem('role'));
+        this.phone.set(localStorage.getItem('phone'));
       }
       
       // Quitar validaciones de email y password
@@ -227,6 +235,16 @@ export default class OperatorComponent {
           if (!this.token) {
             localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
           }
+          const userId= JSON.parse(JSON.stringify(response)).phone ?? JSON.parse(JSON.stringify(response)).email
+          const dataClevertap = {
+            timestamp: new Date(),
+            user_id: userId ?? '',
+            device_type: this.clevertapService.detectDevice(),
+            carrier:this.operador,
+            subscription_status: this.operador === 'digitel' ? 'completed' : 'pending',
+            user_subscription: JSON.parse(JSON.stringify(response))?.tier?.name ?? 'guest'
+          }
+          this.sendEventClevertapOperator(dataClevertap);
         
         // Abrir la página de pago según el operador
         if (this.operador === 'movistar') {
@@ -239,7 +257,18 @@ export default class OperatorComponent {
         // Desactivar el estado de carga
         this.isLoading.set(false);
         this.authService.finalLoading();
-        
+        const phoneCode = this.emailForm.get('phoneCode')?.value;
+        const phone = this.emailForm.get('phone')?.value;
+        const userId= '58' + phoneCode + phone
+        const dataClevertap = {
+          timestamp: new Date(),
+          user_id: userId ?? '',
+          device_type: this.clevertapService.detectDevice(),
+          carrier: this.operador,
+          subscription_status: 'failed',
+          user_subscription: this.role() ?? 'guest'
+        }
+        this.sendEventClevertapOperator(dataClevertap);
         // Verificar si es un error 401 y mostrar el mensaje específico
         if (err.status === 401 && err.error && err.error.message) {
           this.showSnackBar(err.error.message, 'snack-red snack-bottom');
@@ -250,6 +279,7 @@ export default class OperatorComponent {
           this.showSnackBar(errorMessage, 'snack-red snack-bottom');
           this.errMessage.set(errorMessage);
         }
+        
       }
     });
   }
@@ -383,4 +413,11 @@ export default class OperatorComponent {
       }
     }
   }
+
+  sendEventClevertapOperator(dataClevertap:any){
+    
+    console.log("operator",dataClevertap)
+  
+  this.clevertapService.sendEvent("direct_subscription_started", dataClevertap);
+}
 }
