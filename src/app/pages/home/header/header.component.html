@@ -85,7 +85,7 @@
 
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
               Prueba Gratis {{responseTry?.days}} días
             </button>
 
@@ -133,7 +133,7 @@
             </button>
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy && responseTry" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']" (click)="sendEventClevertapTryAndBuy()">
+            <button *ngIf="tryandbuy && responseTry" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
               Prueba Gratis {{responseTry.days}} días
             </button>
           </mat-menu>
