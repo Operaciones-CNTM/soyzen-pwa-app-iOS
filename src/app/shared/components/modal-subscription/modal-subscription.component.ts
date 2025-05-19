@@ -26,6 +26,7 @@ import { OperatorsComponent } from '@shared/components/operators/operators.compo
 })
 
 export class ModalSubscriptionComponent {
+  @Input() redirectToHome: boolean = false;
   tryandbuy: boolean = false;
   responseTry: any = null;
   public email = signal<string | null>('');
@@ -67,7 +68,7 @@ export class ModalSubscriptionComponent {
   }
   
   goSubscription(){
-    this.sendEventClevertapTryAndBuy();
+    // this.sendEventClevertapTryAndBuy();
     window.location.href = '/auth/free-trial';
   }
   
@@ -88,6 +89,10 @@ export class ModalSubscriptionComponent {
   close(){
     if(this.dialog.openDialogs.length > 0){
       this.dialog.closeAll();
+    }
+    
+    if(this.redirectToHome){
+      this.router.navigate(['/home']);
     }
   }
   
