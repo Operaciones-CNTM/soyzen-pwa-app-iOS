@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+.paywall-register-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background: linear-gradient(180deg, #FFF 0%, #F3F4F5 50%);
+  border-radius: 0;
+  border-top: 1px solid var(--Grey5, #E0E2E7);
+  overflow: hidden;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 100vh;
+  font-family: 'Montserrat', sans-serif;
+  
+  // Estilos específicos para el header dentro de este componente
+  ::ng-deep app-paywall-header {
+    .paywall-header {
+      .header-web, .header-mobile {
+        border-bottom: 1px solid var(--Grey5, #E0E2E7);
+      }
+      
+      .header-mobile {
+        padding: 16px !important;
+        display: grid !important;
+        grid-template-columns: 24px 1fr 48px !important;
+        align-items: center !important;
+        
+        .back-button {
+          grid-column: 1 !important;
+        }
+        
+        .logo-container {
+          grid-column: 2 !important;
+          text-align: left !important;
+          display: flex !important;
+          justify-content: flex-start !important;
+          
+          .logo {
+            height: 35px;
+          }
+        }
+        
+        .close-button {
+          grid-column: 3 !important;
+          margin-left: auto !important;
+        }
+      }
+    }
+  }
+  
+  &.mobile {
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  
+  .register-content {
+    flex: 1;
+    overflow-y: auto;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 20px;
+    
+    .register-form {
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      
+      .header {
+        text-align: center;
+        margin-bottom: 30px;
+        
+        h2 {
+          font-size: 24px;
+          font-weight: 600;
+          color: #1D4542;
+          font-family: 'Montserrat', sans-serif;
+        }
+      }
+      
+      .form-container {
+        margin-bottom: 20px;
+        
+        .form-group {
+          position: relative;
+          margin-bottom: 16px;
+          
+          .input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 1px solid #E0E0E0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Montserrat', sans-serif;
+            background-color: #fff;
+            
+            &:focus {
+              outline: none;
+              border-color: #1D4542;
+            }
+            
+            &.input-error {
+              border-color: #FF3B30;
+            }
+          }
+          
+          .icon-container {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            
+            &.password-icon {
+              cursor: pointer;
+            }
+            
+            mat-icon {
+              font-size: 20px;
+              height: 20px;
+              width: 20px;
+              color: #999;
+            }
+          }
+          
+          .error-message {
+            margin-top: 4px;
+            
+            .text-error {
+              display: block;
+              color: #FF3B30;
+              font-size: 12px;
+              font-family: 'Montserrat', sans-serif;
+            }
+          }
+        }
+        
+        .error-container {
+          margin-top: 8px;
+          
+          .text-error {
+            display: block;
+            color: #FF3B30;
+            font-size: 14px;
+            font-family: 'Montserrat', sans-serif;
+            margin-bottom: 4px;
+          }
+        }
+      }
+      
+      .plan-info {
+        background-color: #F8F8F8;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 20px;
+        text-align: center;
+        
+        .plan-details {
+          p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1D4542;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+          }
+        }
+      }
+      
+      .terms-container {
+        text-align: center;
+        margin: 20px 0;
+        
+        .terms-link {
+          color: #1D4542;
+          text-decoration: underline;
+          cursor: pointer;
+          font-family: 'Montserrat', sans-serif;
+          font-size: 14px;
+          
+          &:hover {
+            color: darken(#1D4542, 10%);
+          }
+        }
+      }
+    }
+  }
+} 

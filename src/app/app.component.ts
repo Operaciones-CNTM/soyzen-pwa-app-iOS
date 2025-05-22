@@ -446,6 +446,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const shareAndroidBlack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/share-androidBlack.svg');
     const cancelBaja = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancelBaja.svg');
     const checkTry = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/CheckTry.svg');
+    const cancelOutline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel-outline.svg');
+    const checkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/check-circled-outline-white.svg');
+    const arrowBack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/arrow-back.svg');
+    
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
     this.matIconRegistry.addSvgIcon('my-facebook-white', facebookIconUrl);
@@ -474,6 +478,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
     this.matIconRegistry.addSvgIcon('my-check-try', checkTry);
+    this.matIconRegistry.addSvgIcon('my-cancelOutline', cancelOutline);
+    this.matIconRegistry.addSvgIcon('my-check-white', checkWhite);
+    this.matIconRegistry.addSvgIcon('my-arrowBack', arrowBack);
   }
   
   requestNotificationPermission() {

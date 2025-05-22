@@ -1,0 +1,145 @@
+/* Importar fuente Montserrat */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+.register-container {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  max-width: 480px;
+  margin: 0 auto;
+  font-family: 'Montserrat', sans-serif;
+  
+  .header {
+    text-align: center;
+    margin-bottom: 30px;
+    
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1D4542;
+      font-family: 'Montserrat', sans-serif;
+    }
+  }
+  
+  .form-container {
+    margin-bottom: 20px;
+    
+    .form-group {
+      position: relative;
+      margin-bottom: 16px;
+      
+      .input {
+        width: 100%;
+        padding: 12px 40px 12px 16px;
+        border: 1px solid #E0E0E0;
+        border-radius: 8px;
+        font-size: 16px;
+        transition: border-color 0.3s;
+        font-family: 'Montserrat', sans-serif;
+        background-color: #fff;
+        
+        &:focus {
+          outline: none;
+          border-color: #1D4542;
+        }
+        
+        &.input-error {
+          border-color: #FF3B30;
+        }
+      }
+      
+      .icon-container {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #999;
+        
+        &.password-icon {
+          cursor: pointer;
+        }
+        
+        mat-icon {
+          font-size: 20px;
+          height: 20px;
+          width: 20px;
+          color: #999;
+        }
+      }
+    }
+    
+    .error-container {
+      margin-top: 8px;
+      
+      .text-error {
+        display: block;
+        color: #FF3B30;
+        font-size: 14px;
+        font-family: 'Montserrat', sans-serif;
+        margin-bottom: 4px;
+      }
+    }
+  }
+  
+  .plan-info {
+    background-color: #F8F8F8;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+    text-align: center;
+    
+    .plan-details {
+      p {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1D4542;
+        font-family: 'Montserrat', sans-serif;
+        margin: 0;
+      }
+    }
+  }
+  
+  .terms-container {
+    text-align: center;
+    margin: 20px 0;
+    
+    .terms-link {
+      color: #1D4542;
+      text-decoration: underline;
+      cursor: pointer;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 14px;
+      
+      &:hover {
+        color: darken(#1D4542, 10%);
+      }
+    }
+  }
+  
+  .button-container {
+    margin-top: 10px;
+    
+    .submit-button {
+      background-color: #1D4542;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.3s;
+      font-family: 'Montserrat', sans-serif;
+      width: 100%;
+      
+      &:hover {
+        background-color: darken(#1D4542, 10%);
+      }
+      
+      &:disabled {
+        background-color: #CCCCCC;
+        cursor: not-allowed;
+      }
+    }
+  }
+} 
