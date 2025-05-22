@@ -2,9 +2,11 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
+import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 
 @Component({
   selector: 'app-paywall-payment-international',
@@ -12,9 +14,11 @@ import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/pa
   imports: [
     CommonModule,
     MatSnackBarModule,
+    MatBottomSheetModule,
     PaywallHeaderComponent,
     PaywallFooterComponent,
-    PaywallPaymentComponent
+    PaywallPaymentComponent,
+    TerminosCondicionesGlobalComponent
   ],
   templateUrl: './paywall-payment-international.component.html',
   styleUrls: ['./paywall-payment-international.component.scss']
@@ -32,13 +36,13 @@ export class PaywallPaymentInternationalComponent implements OnInit {
       name: 'Tarjeta',
       type: 'card',
       logo: 'assets/images/logos-tdc.svg'
-    },
-
+    }
   ];
   
   constructor(
     private _snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private bottomSheet: MatBottomSheet
   ) {}
   
   ngOnInit() {
@@ -120,6 +124,20 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   }
   
   onTermsClick() {
-    // Implementar lógica para mostrar términos y condiciones
+    try {
+      // Abrir el componente de términos y condiciones como bottom sheet
+      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
+        panelClass: 'custom-bottom-sheet',
+        hasBackdrop: true,
+        disableClose: false
+      });
+      
+      // Verificar si se abrió correctamente
+      if (!sheetRef) {
+        console.error('No se pudo abrir el bottom sheet');
+      }
+    } catch (error) {
+      console.error('Error al abrir el bottom sheet:', error);
+    }
   }
 }
