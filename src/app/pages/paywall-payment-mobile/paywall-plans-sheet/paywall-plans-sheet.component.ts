@@ -25,6 +25,7 @@ register();
 export class PaywallPlansSheetComponent implements AfterViewInit {
   isMobile = true;
   selectedPlan: Plan | null = null;
+  isUserLoggedIn: boolean = false;
   plans: Plan[] = [
     {
       id: 'monthly',
@@ -62,6 +63,9 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   ) {
     // Establecer el plan mensual como seleccionado por defecto
     this.selectedPlan = this.plans[0];
+    
+    // Verificar si el usuario está logueado
+    this.checkLoginStatus();
   }
   
   ngAfterViewInit() {
@@ -110,6 +114,12 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
     }, 100);
   }
   
+  checkLoginStatus() {
+    // Verificar si existe un token en localStorage
+    const token = localStorage.getItem('token');
+    this.isUserLoggedIn = !!token;
+  }
+  
   onPlanSelected(plan: Plan): void {
     this.selectedPlan = plan;
   }
@@ -134,8 +144,15 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       // Cerrar el bottom sheet
       this.bottomSheetRef.dismiss(this.selectedPlan);
       
-      // Navegar a la página de registro
-      this.router.navigate(['/paywall-register']);
+      // Solo navegar al registro si el usuario no está logueado
+      if (!this.isUserLoggedIn) {
+        // Si no está logueado, navegar a la página de registro
+        this.router.navigate(['/paywall-register']);
+        console.log('Usuario no logueado, redirigiendo a registro');
+      } else {
+        // Si el usuario ya está logueado, no hacer nada más
+        console.log('Usuario ya logueado, no se requiere registro');
+      }
     }
   }
   

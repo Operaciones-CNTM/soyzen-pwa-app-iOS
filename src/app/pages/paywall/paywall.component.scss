@@ -76,6 +76,19 @@
       app-paywall-footer {
         flex-shrink: 0;
       }
+
+      .payment-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        
+        &.hidden {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
     }
     
     .register-section {
@@ -113,6 +126,16 @@
       
       app-paywall-register {
         display: block;
+      }
+
+      .payment-content {
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        
+        &.hidden {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
     }
     
@@ -163,5 +186,32 @@
         min-height: 180px;
       }
     }
+  }
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  width: 100%;
+  flex: 1;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-left-color: #2A5449;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }

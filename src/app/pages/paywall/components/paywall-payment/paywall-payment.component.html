@@ -1,11 +1,11 @@
-<div class="payment-container">
+<div class="payment-container" [ngStyle]="containerStyle">
   <div class="header">
     <h2>Métodos de Pago</h2>
     <p>Selecciona tu medio de pago preferido.</p>
   </div>
   
   <!-- Operadores móviles -->
-  <div class="payment-section" *ngIf="mobileOperators.length > 0">
+  <div class="payment-section" *ngIf="mobileOperators.length > 0" [ngStyle]="paymentSectionStyle">
     <h3>Suscríbete con tu Operadora Móvil</h3>
     
     <div class="payment-options">
@@ -29,7 +29,7 @@
   </div>
   
   <!-- Tarjetas -->
-  <div class="payment-section" *ngIf="cardMethods.length > 0">
+  <div class="payment-section" *ngIf="cardMethods.length > 0" [ngStyle]="paymentSectionStyle">
     <h3>Suscríbete con Tarjeta</h3>
     
     <div class="payment-options">

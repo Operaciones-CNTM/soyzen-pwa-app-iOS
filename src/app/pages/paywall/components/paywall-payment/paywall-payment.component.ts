@@ -20,11 +20,31 @@ export interface PaymentMethod {
 export class PaywallPaymentComponent {
   @Input() isMobile: boolean = false;
   @Input() paymentMethods: PaymentMethod[] = [];
+  @Input() useGrayBackground: boolean = false;
+  @Input() customSectionWidth: boolean = false;
   @Output() methodSelected = new EventEmitter<PaymentMethod>();
   
   selectedMethodId: string = '';
   
   constructor(private router: Router) {}
+  
+  get containerStyle() {
+    return {
+      'background-color': this.useGrayBackground ? '#f3f4f5' : 'white'
+    };
+  }
+  
+  get paymentSectionStyle() {
+    if (this.customSectionWidth) {
+      return {
+        'width': '560px',
+        'max-width': '100%',
+        'margin-left': 'auto',
+        'margin-right': 'auto'
+      };
+    }
+    return {};
+  }
   
   get mobileOperators(): PaymentMethod[] {
     return this.paymentMethods.filter(method => method.type === 'mobile');

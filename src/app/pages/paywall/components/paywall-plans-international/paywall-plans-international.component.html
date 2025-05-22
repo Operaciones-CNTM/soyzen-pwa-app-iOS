@@ -1,0 +1,50 @@
+<div class="plans-international-container" [ngClass]="{'mobile': isMobile}">
+  <div class="header">
+    <h2>Elige un plan</h2>
+
+  </div>
+  <div class="plans-international-list">
+    <div *ngFor="let plan of plans" 
+         class="plan-international-card" 
+         [ngClass]="{'selected': plan.isSelected}"
+         (click)="selectPlan(plan)">
+      
+      <!-- Etiqueta superior -->
+      <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.discount">
+        <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
+        <span *ngIf="plan.discount">Ahorra {{plan.discount}}</span>
+      </div>
+      
+      <div class="plan-content">
+        <!-- Lado izquierdo: Título y precio -->
+        <div class="plan-main-info">
+          <!-- Título del plan -->
+          <h3 class="plan-title">{{plan.title}}</h3>
+          
+          <!-- Precio principal -->
+          <div class="plan-price">
+            <span class="currency">$</span>
+            <span class="amount">{{plan.price}}</span>
+          </div>
+        </div>
+        
+        <!-- Lado derecho: Información adicional -->
+        <div class="plan-additional-info">
+          <!-- Información adicional -->
+          <div class="plan-info" *ngIf="plan.pricePerMonth">
+            <span>${{plan.pricePerMonth}} al mes</span>
+          </div>
+          
+          <!-- Información de prueba gratuita -->
+          <div class="trial-info" *ngIf="plan.trial?.days">
+            <span>Primeros {{plan.trial?.days}} días gratis</span>
+          </div>
+          
+          <div class="plan-arrow">
+            <i class="fas fa-chevron-right"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> 

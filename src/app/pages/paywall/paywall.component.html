@@ -13,17 +13,35 @@
       <app-paywall-description [isMobile]="isMobile"></app-paywall-description>
     </div>
     <div class="payment-section">
-      <!-- Componente de planes solo se muestra en la versión móvil o cuando se abre el modal -->
-      <app-paywall-payment 
-        [isMobile]="isMobile"
-        [paymentMethods]="paymentMethods"
-        (methodSelected)="onPaymentMethodSelected($event)">
-      </app-paywall-payment>
+      <!-- Spinner de carga mientras se determina la ubicación -->
+      <div class="loading-container" *ngIf="!isLocationReady">
+        <div class="spinner"></div>
+      </div>
+      
+      <!-- Contenido de pago (solo visible cuando la ubicación está lista) -->
+      <div class="payment-content" *ngIf="isLocationReady" [ngClass]="{'hidden': !isLocationReady}">
+        <!-- Componente de planes solo se muestra en la versión móvil o cuando se abre el modal -->
+        <app-paywall-payment 
+          *ngIf="isVenezuela"
+          [isMobile]="isMobile"
+          [paymentMethods]="paymentMethods"
+          (methodSelected)="onPaymentMethodSelected($event)">
+        </app-paywall-payment>
+        
+        <!-- Componente de planes internacionales cuando el usuario NO está en Venezuela -->
+        <app-paywall-plans-international
+          *ngIf="!isVenezuela"
+          [isMobile]="isMobile"
+          [plans]="plans"
+          (planSelected)="onPlanSelected($event)">
+        </app-paywall-plans-international>
+      </div>
       
       <!-- Footer solo en la columna de métodos de pago para web -->
       <app-paywall-footer 
+        *ngIf="isLocationReady"
         [isMobile]="isMobile"
-        [isDisabled]="!selectedPaymentMethod"
+        [isDisabled]="isVenezuela ? !selectedPaymentMethod : !selectedPlan"
         [currentStep]="currentStep"
         (continue)="onContinue()"
         (termsClick)="onTermsClick()">
@@ -48,21 +66,39 @@
     
     <!-- Pantalla de pago en móvil -->
     <div class="mobile-step" *ngIf="currentStep === PaywallStep.PAYMENT">
-      <app-paywall-payment 
-        [isMobile]="isMobile"
-        [paymentMethods]="paymentMethods"
-        (methodSelected)="onPaymentMethodSelected($event)">
-      </app-paywall-payment>
+      <!-- Spinner de carga mientras se determina la ubicación -->
+      <div class="loading-container" *ngIf="!isLocationReady">
+        <div class="spinner"></div>
+      </div>
+      
+      <!-- Contenido de pago (solo visible cuando la ubicación está lista) -->
+      <div class="payment-content" *ngIf="isLocationReady" [ngClass]="{'hidden': !isLocationReady}">
+        <!-- Mostrar componente de pago solo si está en Venezuela -->
+        <app-paywall-payment 
+          *ngIf="isVenezuela"
+          [isMobile]="isMobile"
+          [paymentMethods]="paymentMethods"
+          (methodSelected)="onPaymentMethodSelected($event)">
+        </app-paywall-payment>
+        
+        <!-- Mostrar componente de planes internacionales si NO está en Venezuela -->
+        <app-paywall-plans-international
+          *ngIf="!isVenezuela"
+          [isMobile]="isMobile"
+          [plans]="plans"
+          (planSelected)="onPlanSelected($event)">
+        </app-paywall-plans-international>
+      </div>
     </div>
     
     <!-- Footer para versión móvil (siempre visible) -->
     <app-paywall-footer 
       [isMobile]="isMobile"
-      [isDisabled]="isMobile && 
+      [isDisabled]="!isLocationReady || (isMobile && 
                    (currentStep === PaywallStep.DESCRIPTION ? false : 
                     currentStep === PaywallStep.PLANS ? !selectedPlan : 
-                    currentStep === PaywallStep.PAYMENT ? !selectedPaymentMethod :
-                    false)"
+                    currentStep === PaywallStep.PAYMENT ? (isVenezuela ? !selectedPaymentMethod : !selectedPlan) :
+                    false))"
       [currentStep]="currentStep"
       (continue)="onContinue()"
       (termsClick)="onTermsClick()">

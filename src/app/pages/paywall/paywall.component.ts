@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ViewChild, TemplateRef } from '@angular/core';
+import { Component, OnInit, HostListener, ViewChild, TemplateRef, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PaywallDescriptionComponent } from './components/paywall-description/paywall-description.component';
@@ -7,9 +7,13 @@ import { PaywallFooterComponent } from './components/paywall-footer/paywall-foot
 import { PaywallHeaderComponent } from './components/paywall-header/paywall-header.component';
 import { PaywallPlansComponent, Plan } from './components/paywall-plans/paywall-plans.component';
 import { PaywallPlansModalComponent } from './components/paywall-plans-modal/paywall-plans-modal.component';
+import { PaywallPlansInternationalComponent } from './components/paywall-plans-international/paywall-plans-international.component';
+import { PaywallPlansSheetComponent } from '../paywall-payment-mobile/paywall-plans-sheet/paywall-plans-sheet.component';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
+import { LocationService } from '../../shared/services/location.service';
+import { Subscription } from 'rxjs';
 
 export enum PaywallStep {
   DESCRIPTION = 'description',
@@ -29,18 +33,23 @@ export enum PaywallStep {
     PaywallHeaderComponent,
     PaywallPlansComponent,
     PaywallPlansModalComponent,
+    PaywallPlansInternationalComponent,
+    PaywallPlansSheetComponent,
     MatDialogModule,
     MatBottomSheetModule
   ],
   templateUrl: './paywall.component.html',
   styleUrls: ['./paywall.component.scss']
 })
-export class PaywallComponent implements OnInit {
+export class PaywallComponent implements OnInit, OnDestroy {
   isMobile: boolean = false;
   selectedPaymentMethod: PaymentMethod | null = null;
   selectedPlan: Plan | null = null;
   currentStep: PaywallStep = PaywallStep.DESCRIPTION;
   userData: any = null;
+  isVenezuela: boolean = true;
+  isLocationReady: boolean = false;
+  private subscriptions: Subscription = new Subscription();
   
   @ViewChild('modalTerminos') modalTerminos!: TemplateRef<any>;
   
@@ -102,11 +111,46 @@ export class PaywallComponent implements OnInit {
   constructor(
     private router: Router,
     private dialog: MatDialog,
-    private bottomSheet: MatBottomSheet
+    private bottomSheet: MatBottomSheet,
+    private locationService: LocationService
   ) {}
   
   ngOnInit() {
     this.checkScreenSize();
+    
+    // Inicializar con el valor actual del servicio de ubicación
+    this.isVenezuela = this.locationService.isInVenezuela;
+    console.log('Valor inicial de ubicación:', this.isVenezuela ? 'Venezuela' : 'Internacional');
+    
+    // Mostrar spinner durante un tiempo fijo para evitar parpadeos
+    setTimeout(() => {
+      // Suscribirse a los cambios de ubicación
+      const locationSub = this.locationService.isVenezuela$.subscribe(isVE => {
+        console.log('Actualización de ubicación:', isVE ? 'Venezuela' : 'Internacional');
+        this.isVenezuela = isVE;
+        // Marcar como listo después de recibir la primera actualización
+        if (!this.isLocationReady) {
+          this.isLocationReady = true;
+        }
+      });
+      
+      this.subscriptions.add(locationSub);
+      
+      // Si después de 3 segundos aún no está listo, mostrar el contenido de todos modos
+      setTimeout(() => {
+        if (!this.isLocationReady) {
+          console.warn('Timeout esperando ubicación, usando valor por defecto');
+          this.isLocationReady = true;
+        }
+      }, 3000);
+    }, 500); // Delay inicial para evitar parpadeos
+    
+    // Forzar una actualización de la ubicación
+    this.locationService.refreshLocation();
+  }
+  
+  ngOnDestroy() {
+    this.subscriptions.unsubscribe();
   }
   
   @HostListener('window:resize')
@@ -138,14 +182,25 @@ export class PaywallComponent implements OnInit {
   onContinue() {
     if (this.isMobile) {
       if (this.currentStep === PaywallStep.DESCRIPTION) {
-        // En móvil, al hacer clic en "Continuar" desde la descripción, 
-        // navegamos directamente a la página de métodos de pago
-        this.router.navigate(['/paywall-payment-mobile']);
+        // En móvil, al hacer clic en "Continuar" desde la descripción
+        if (this.isVenezuela) {
+          // Si está en Venezuela, ir a la página de pago móvil
+          this.router.navigate(['/paywall-payment-mobile']);
+        } else {
+          // Si no está en Venezuela, abrir el bottom sheet de planes
+          this.openPlansSheet();
+        }
       } else if (this.currentStep === PaywallStep.PLANS && this.selectedPlan) {
         // En móvil, al hacer clic en "Continuar" desde la selección de planes,
-        // guardamos el plan seleccionado y navegamos a la nueva página de métodos de pago
+        // guardamos el plan seleccionado y navegamos a la página correspondiente
         localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
-        this.router.navigate(['/paywall-payment-mobile']);
+        
+        if (this.isVenezuela) {
+          this.router.navigate(['/paywall-payment-mobile']);
+        } else {
+          // Si no está en Venezuela, navegar a la página de pago internacional
+          this.router.navigate(['/paywall-payment-international']);
+        }
       } else if (this.currentStep === PaywallStep.PAYMENT && this.selectedPaymentMethod) {
         // Este bloque ya no se utilizará porque ahora navegamos a otra página
         // pero lo dejamos por compatibilidad
@@ -161,21 +216,31 @@ export class PaywallComponent implements OnInit {
       }
     } else {
       // En versión web
-      if (this.selectedPaymentMethod) {
-        // Redirección según el operador móvil seleccionado
-        if (this.selectedPaymentMethod.type === 'mobile') {
-          if (this.selectedPaymentMethod.id === 'digitel') {
-            this.router.navigate(['/premium/operator/digitel']);
-          } else if (this.selectedPaymentMethod.id === 'movistar') {
-            this.router.navigate(['/premium/operator/movistar']);
+      if (this.isVenezuela) {
+        // Si está en Venezuela
+        if (this.selectedPaymentMethod) {
+          // Redirección según el operador móvil seleccionado
+          if (this.selectedPaymentMethod.type === 'mobile') {
+            if (this.selectedPaymentMethod.id === 'digitel') {
+              this.router.navigate(['/premium/operator/digitel']);
+            } else if (this.selectedPaymentMethod.id === 'movistar') {
+              this.router.navigate(['/premium/operator/movistar']);
+            }
+          } 
+          // Solo abrir el modal de planes si el método de pago es tarjeta
+          else if (this.selectedPaymentMethod.type === 'card') {
+            this.openPlansModal();
+          } else {
+            // Para otros métodos de pago, navegar al registro con plan por defecto
+            this.navigateToRegister();
           }
-        } 
-        // Solo abrir el modal de planes si el método de pago es tarjeta
-        else if (this.selectedPaymentMethod.type === 'card') {
-          this.openPlansModal();
-        } else {
-          // Para otros métodos de pago, navegar al registro con plan por defecto
-          this.navigateToRegister();
+        }
+      } else {
+        // Si no está en Venezuela y ha seleccionado un plan
+        if (this.selectedPlan) {
+          localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
+          // Navegar a la página de pago internacional
+          this.router.navigate(['/paywall-payment-international']);
         }
       }
     }
@@ -216,8 +281,39 @@ export class PaywallComponent implements OnInit {
       }
     });
 
-    dialogRef.afterClosed().subscribe(() => {
-      // No hacemos nada aquí, la navegación se maneja en el modal
+    dialogRef.afterClosed().subscribe(result => {
+      // Cuando se cierre el modal, si se seleccionó un plan, navegar a la página de pago internacional
+      const planData = localStorage.getItem('selectedPlan');
+      if (planData && !this.isVenezuela) {
+        this.router.navigate(['/paywall-payment-international']);
+      }
+    });
+  }
+  
+  openPlansSheet() {
+    // Crear un método de pago ficticio para tarjeta internacional
+    const paymentMethod: PaymentMethod = {
+      id: 'card',
+      name: 'Tarjeta',
+      type: 'card',
+      logo: 'assets/images/logos-tdc.svg'
+    };
+    
+    const bottomSheetRef = this.bottomSheet.open(PaywallPlansSheetComponent, {
+      data: { paymentMethod: paymentMethod },
+      panelClass: 'custom-bottom-sheet',
+      hasBackdrop: true,
+      disableClose: false,
+      autoFocus: false
+    });
+    
+    bottomSheetRef.afterDismissed().subscribe(result => {
+      if (result) {
+        // El usuario seleccionó un plan y continuó
+        this.selectedPlan = result;
+        // Navegar a la página de pago internacional
+        this.router.navigate(['/paywall-payment-international']);
+      }
     });
   }
 

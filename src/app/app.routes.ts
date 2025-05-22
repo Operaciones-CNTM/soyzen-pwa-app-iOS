@@ -43,6 +43,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/paywall-payment-mobile/paywall-payment-mobile.component').then(m => m.PaywallPaymentMobileComponent)
   },
   {
+    path:'paywall-payment-international',
+    loadComponent: () => import('./pages/paywall-payment-international/paywall-payment-international.component').then(m => m.PaywallPaymentInternationalComponent)
+  },
+  {
     path:'paywall-register',
     loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent)
   },
