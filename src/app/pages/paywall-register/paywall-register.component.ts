@@ -4,9 +4,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { AuthService } from '@shared/services/auth.service';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
+import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 
 // Interfaz para la respuesta de validación de email
 interface EmailCheckResponse {
@@ -22,8 +24,10 @@ interface EmailCheckResponse {
     ReactiveFormsModule, 
     MatIconModule, 
     MatSnackBarModule,
+    MatBottomSheetModule,
     PaywallHeaderComponent,
-    PaywallFooterComponent
+    PaywallFooterComponent,
+    TerminosCondicionesGlobalComponent
   ],
   templateUrl: './paywall-register.component.html',
   styleUrls: ['./paywall-register.component.scss']
@@ -42,7 +46,8 @@ export class PaywallRegisterComponent implements OnInit {
     private fb: FormBuilder,
     private authService: AuthService,
     private _snackBar: MatSnackBar,
-    private router: Router
+    private router: Router,
+    private bottomSheet: MatBottomSheet
   ) {
     this.registerForm = this.fb.group({
       name: [null, [Validators.required, Validators.maxLength(40)]],
@@ -208,7 +213,20 @@ export class PaywallRegisterComponent implements OnInit {
   }
   
   onTermsClick() {
-    // Implementar apertura de términos y condiciones
-    console.log('Mostrar términos y condiciones');
+    try {
+      // Importar el componente TerminosCondicionesGlobalComponent
+      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
+        panelClass: 'custom-bottom-sheet',
+        hasBackdrop: true,
+        disableClose: false
+      });
+      
+      // Verificar si se abrió correctamente
+      if (!sheetRef) {
+        console.error('No se pudo abrir el bottom sheet');
+      }
+    } catch (error) {
+      console.error('Error al abrir el bottom sheet:', error);
+    }
   }
 } 

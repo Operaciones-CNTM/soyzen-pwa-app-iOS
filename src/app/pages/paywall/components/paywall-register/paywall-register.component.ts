@@ -4,7 +4,8 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '@shared/services/auth.service';
-
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { TerminosCondicionesGlobalComponent } from '../../../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 // Interfaz para la respuesta de validación de email
 interface EmailCheckResponse {
   isValid: boolean;
@@ -36,7 +37,8 @@ export class PaywallRegisterComponent {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private _snackBar: MatSnackBar
+    private _snackBar: MatSnackBar,
+    private bottomSheet: MatBottomSheet
   ) {
     this.registerForm = this.fb.group({
       name: [null, [Validators.required, Validators.maxLength(40)]],
@@ -149,5 +151,17 @@ export class PaywallRegisterComponent {
     // Emitir el evento con los datos del usuario registrado
     this.registerComplete.emit(userData);
     this.isLoading = false;
+  }
+  onTermsClick() {
+    // Abrir el componente de términos y condiciones como bottom sheet
+    this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
+      panelClass: 'custom-bottom-sheet',
+      hasBackdrop: true,
+      disableClose: false
+    });
+  }
+  
+  closeSheet() {
+    this.bottomSheet.dismiss();
   }
 } 
