@@ -1,0 +1,26 @@
+import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+
+@Component({
+  selector: 'app-paywall-header',
+  standalone: true,
+  imports: [CommonModule, MatIconModule],
+  templateUrl: './paywall-header.component.html',
+  styleUrls: ['./paywall-header.component.scss']
+})
+export class PaywallHeaderComponent {
+  @Input() isMobile: boolean = false;
+  @Input() showBackButton: boolean = false;
+  @Input() isPaywall: boolean = true;
+  @Output() close = new EventEmitter<void>();
+  @Output() back = new EventEmitter<void>();
+
+  onClose(): void {
+    this.close.emit();
+  }
+  
+  onBack(): void {
+    this.back.emit();
+  }
+} 

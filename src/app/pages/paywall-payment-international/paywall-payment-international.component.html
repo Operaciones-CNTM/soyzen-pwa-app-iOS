@@ -1,0 +1,31 @@
+<div class="paywall-payment-international-container" [ngClass]="{'mobile': isMobile}">
+  <!-- Header común -->
+  <app-paywall-header 
+    [isMobile]="isMobile" 
+    [showBackButton]="true" 
+    [isPaywall]="false"
+    (close)="onClose()" 
+    (back)="onBackClick()">
+  </app-paywall-header>
+  
+  <!-- Componente de métodos de pago -->
+  <app-paywall-payment 
+    [isMobile]="isMobile"
+    [paymentMethods]="paymentMethods"
+    [useGrayBackground]="true"
+    [customSectionWidth]="true"
+    (methodSelected)="onPaymentMethodSelected($event)">
+  </app-paywall-payment>
+  
+  <!-- Footer común -->
+  <app-paywall-footer 
+    [isMobile]="isMobile"
+    [isDisabled]="!selectedPaymentMethod || isLoading"
+    [buttonText]="'Continuar'"
+    [showPlanInfo]="true"
+    [planTitle]="selectedPlan?.title || 'Plan'"
+    [planPrice]="selectedPlan?.price || '0.00'"
+    (continue)="onContinue()"
+    (termsClick)="onTermsClick()">
+  </app-paywall-footer>
+</div>

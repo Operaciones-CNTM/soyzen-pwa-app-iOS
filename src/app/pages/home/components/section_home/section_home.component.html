@@ -16,49 +16,51 @@
 
   </div>
 
-  <swiper-container
-    slides-per-view="auto"
-    speed="500"
-    loop="false"
-    freemode="true"
-    class="overflow-auto"
-    #swiper
+  <div class="swiper-container-wrapper">
+    <swiper-container
+      slides-per-view="auto"
+      speed="500"
+      loop="false"
+      freemode="true"
+      centered-slides="true"
+      class="overflow-auto section-swiper"
+      #swiper
+    >
 
-  >
+      <swiper-slide
+      *ngFor="let item of section()?.posts; let  i = index" [ngClass]="{
+        'swiper-slide-first': i === 0,
 
-    <swiper-slide
-    *ngFor="let item of section()?.posts; let  i = index" [ngClass]="{
-      'swiper-slide-first': i === 0,
+        'swiper-slide-active': i === activeSlideIndex
+      }" >
+        <app-card
+          *ngIf="item.postType?.name!='blog'"
+          [setPost]="item"
+          [index]="getIndexByItem(item)!"
+          [setPosts]="section()?.posts!"
+          [titleSection]="section()?.name"
+          [textColor]="section()?.textColor"
+        />
 
-      'swiper-slide-active': i === activeSlideIndex
-    }" >
-      <app-card
-        *ngIf="item.postType?.name!='blog'"
-        [setPost]="item"
-        [index]="getIndexByItem(item)!"
-        [setPosts]="section()?.posts!"
-        [titleSection]="section()?.name"
+        <app-card-article
+          [setPost]="item"
+        *ngIf="item.postType?.name==='blog' "
+        [category]="item.category.name!"
+        [idSection]="section()?.id"
+        [slug]="item.slug"
+        [idPost]="item.id"
+        [time]="item.duration!"
+        [title]="item.title!"
+        [isLock]="!isUnLock(item)"
+        [url_img]="item.postDetail!.thumbnail"
         [textColor]="section()?.textColor"
+        [user]="item.user!"
+        [type]="item.postType.name!"
       />
+      </swiper-slide>
 
-      <app-card-article
-        [setPost]="item"
-      *ngIf="item.postType?.name==='blog' "
-      [category]="item.category.name!"
-      [idSection]="section()?.id"
-      [slug]="item.slug"
-      [idPost]="item.id"
-      [time]="item.duration!"
-      [title]="item.title!"
-      [isLock]="!isUnLock(item)"
-      [url_img]="item.postDetail!.thumbnail"
-      [textColor]="section()?.textColor"
-      [user]="item.user!"
-      [type]="item.postType.name!"
-    />
-    </swiper-slide>
-
-  </swiper-container>
+    </swiper-container>
+  </div>
 
   <div class="section-ad" *ngIf="section()?.hasAds && !isAcustico(section()?.url_ads)">
     <div [ngClass]="screenWidth < '600' ?'grid' : 'm-auto  max-w-[900px]' ">

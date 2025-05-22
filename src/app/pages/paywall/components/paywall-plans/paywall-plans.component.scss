@@ -1,0 +1,186 @@
+/* Importar fuente Montserrat específica para este componente */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+
+:host {
+  .plans-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    
+    &.mobile {
+      padding: 0.5rem;
+    }
+  }
+
+  .plans-grid {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    
+    .mobile & {
+      flex-direction: row;
+      justify-content: flex-start;
+      overflow-x: auto;
+      width: 100%;
+      padding: 10px 0;
+    }
+  }
+
+  .plan-card {
+    position: relative;
+    width: 152.5px;
+    height: 170px;
+    padding: 28px 2px 16px 2px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    border-radius: 20px;
+    background: #FCFFFD;
+    box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s ease;
+    border: 3px solid transparent;
+    
+    .mobile & {
+      flex-shrink: 0;
+    }
+    
+    &:hover {
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.selected {
+      border-radius: 20px;
+      background: 
+        linear-gradient(white, white) padding-box, 
+        linear-gradient(to bottom, rgb(237, 232, 220), rgb(144, 139, 117)) border-box;
+      border: 4px solid transparent;
+      box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.08);
+      transition: none;
+      
+      .plan-tag {
+        background: linear-gradient(180deg, #EDE8DC 0%, #C3BDA6 100%);
+      }
+      
+      .plan-price {
+        .currency, .amount {
+          overflow: hidden;
+          color: var(--BrunswickGreen-SZ, #2A5449);
+          text-align: center;
+          text-overflow: ellipsis;
+          font-family: Montserrat;
+          font-style: normal;
+          font-weight: 700;
+          line-height: normal;
+        }
+        
+        .amount {
+          font-size: 30px;
+        }
+      }
+    }
+  }
+
+  .plan-tag {
+    position: absolute;
+    top: -12px;
+    left: 15px;
+    transform: none;
+    display: flex;
+    padding: 6px 14px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 360px;
+    background: #F3F4F5;
+    color: var(--Black2, #000308);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    z-index: 1;
+    transition: background 0.1s linear;
+    
+    span {
+      color: var(--Black2, #000308);
+      font-family: 'Montserrat', sans-serif;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+    }
+  }
+
+  .plan-title {
+    margin: 0;
+    overflow: hidden;
+    color: var(--Black, #191F2B);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Montserrat;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 135%;
+  }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    margin: 0;
+    overflow: hidden;
+    color: var(--Black, #191F2B);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Montserrat;
+    font-style: normal;
+    line-height: normal;
+    
+    .currency, .amount {
+      overflow: hidden;
+      color: var(--Black, #191F2B);
+      text-overflow: ellipsis;
+      font-family: Montserrat;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+    
+    .currency {
+      font-size: 18px;
+    }
+    
+    .amount {
+      font-size: 30px;
+    }
+  }
+
+  .plan-info {
+    margin: 0;
+    color: var(--Grey3, #464C55);
+    text-align: center;
+    font-family: Montserrat;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .trial-info {
+    margin: 0;
+    color: var(--Grey3, #464C55);
+    text-align: center;
+    font-family: Montserrat;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+  }
+} 

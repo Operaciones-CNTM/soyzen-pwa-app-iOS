@@ -1,0 +1,30 @@
+<div class="payment-container">
+  <div class="header">
+    <h2>Métodos de Pago Internacionales</h2>
+    <p>Selecciona tu medio de pago preferido.</p>
+  </div>
+  
+  <!-- Tarjetas y otros métodos internacionales -->
+  <div class="payment-section">
+    <h3>Pago Internacional</h3>
+    
+    <div class="payment-options">
+      <div class="payment-option" *ngFor="let method of paymentMethods" 
+           [class.selected]="selectedMethodId === method.id"
+           (click)="selectMethod(method)">
+        <div class="option-selector">
+          <div class="custom-radio">
+            <!-- Radio personalizado -->
+            <div class="radio-outer" [class.checked]="selectedMethodId === method.id">
+              <img *ngIf="selectedMethodId === method.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+            </div>
+          </div>
+          <label>
+            <span>Pagar con {{ method.name }}</span>
+          </label>
+        </div>
+        <img [src]="method.logo" [alt]="method.name + ' logo'" class="provider-logo">
+      </div>
+    </div>
+  </div>
+</div>

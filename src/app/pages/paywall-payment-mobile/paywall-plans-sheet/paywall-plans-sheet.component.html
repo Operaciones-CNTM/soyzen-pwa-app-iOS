@@ -1,0 +1,62 @@
+<div class="plans-sheet-container">
+  <div class="line-close-modal"></div>
+  <div class="sheet-header">
+    <span class="title">Elige un plan</span>
+  </div>
+  
+  <div class="plans-content">
+    <!-- Swiper para planes -->
+    <div class="swiper-container-wrapper">
+      <swiper-container 
+        class="plans-swiper"
+        slides-per-view="auto"
+        space-between="16"
+        centered-slides="true"
+        initial-slide="0"
+        grab-cursor="true">
+        
+        <swiper-slide *ngFor="let plan of plans" class="plan-slide">
+          <div class="plan-card" 
+               [ngClass]="{'selected': plan.isSelected}"
+               (click)="selectPlan(plan)">
+            
+            <!-- Etiqueta superior -->
+            <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.discount">
+              <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
+              <span *ngIf="plan.discount">Ahorra {{plan.discount}}</span>
+            </div>
+            
+            <!-- Título del plan -->
+            <h3 class="plan-title">{{plan.title}}</h3>
+            
+            <!-- Precio principal -->
+            <div class="plan-price">
+              <span class="currency">$</span>
+              <span class="amount">{{plan.price}}</span>
+            </div>
+            
+            <!-- Información adicional -->
+            <div class="plan-info" *ngIf="plan.pricePerMonth">
+              <span>${{plan.pricePerMonth}} al mes</span>
+            </div>
+            
+            <!-- Información de prueba gratuita -->
+            <div class="trial-info" *ngIf="plan.trial?.days">
+              <span>Primeros {{plan.trial?.days}} días gratis</span>
+            </div>
+          </div>
+        </swiper-slide>
+        
+      </swiper-container>
+    </div>
+  </div>
+  
+  <div class="sheet-footer">
+    <button 
+      class="continue-button" 
+      [disabled]="!selectedPlan" 
+      (click)="onContinue()">
+      Continuar
+    </button>
+  </div>
+</div>
