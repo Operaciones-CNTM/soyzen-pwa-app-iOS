@@ -75,24 +75,7 @@ export class OperatorsComponent implements OnInit {
       this.close();
       return;
     }
-
-    if (this.isMobile) {
-      this.close();
-      if (operador == 'digitel') {
-        this.router.navigate(['/premium/operator', operador]);
-      } else {
-        console.log('redirigiendo a movistar');
-        window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-        this.router.navigateByUrl('auth/login');
-      }
-    } else {
-      if (operador == 'digitel') {
-        this.close();
-        this.router.navigate(['/premium/operator', operador]);
-      } else {
-        window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-        this.router.navigateByUrl('auth/login');
-      }
-    }
+    this.close();
+    this.router.navigate(['/premium/operator', operador]);
   }
 }
