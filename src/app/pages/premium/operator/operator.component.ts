@@ -16,6 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
 import { AppComponent } from '../../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { OperatorEnum } from '@shared/enums/operators.enums';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -62,6 +63,7 @@ export default class OperatorComponent {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
+  orpetorsEnum = OperatorEnum
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute, 
@@ -247,11 +249,9 @@ export default class OperatorComponent {
           this.sendEventClevertapOperator(dataClevertap);
         
         // Abrir la página de pago según el operador
-        if (this.operador === 'movistar') {
-          window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-        }else{
-          this.router.navigate(['/premium/subscription-success']);
-        }
+    
+        this.router.navigate(['/premium/subscription-success']);
+        
       },
       error: (err) => {
         // Desactivar el estado de carga

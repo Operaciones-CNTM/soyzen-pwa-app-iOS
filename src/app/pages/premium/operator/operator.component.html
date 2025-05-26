@@ -1,6 +1,6 @@
 <div class="temp-create-account-success">
     <header class="header">
-      <img class="btn-boton-logo"  [src]="operador =='digitel'? '/assets/images/logo-digitelNew.svg' : '/assets/images/logo-movistarNew.svg' " alt="{{operador}}">
+      <img class="btn-boton-logo"  [src]="operador === orpetorsEnum.DIGITEL ? '/assets/images/logo-digitelNew.svg' : '/assets/images/logo-movistarNew.svg' " alt="{{operador}}">
   
       <button class="btn close" [routerLink]="['/home']"> 
         <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> 
@@ -10,10 +10,11 @@
     <div class="boxHe" [ngClass]="{'boxHe-tryandbuy': tryandbuy}">
       <p class="titles tryandbuy" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
       <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
-      <p class="marcaje">Fecha de marcaje {{operadorData.fechamarcaje}}</p>
-      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
-      <p class="content" [class.loading]="isLoadingOperator()"> {{operadorData.precio}}</p>
-      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}">Total a pagar {{operadorData.total_precio}}</p>
+      <p class="marcaje" *ngIf="operador === orpetorsEnum.DIGITEL">Fecha de marcaje {{ operadorData.fechamarcaje }}</p>
+      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL || (operador === orpetorsEnum.MOVISTAR && tryandbuy)">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
+      <p class="content" [class.loading]="isLoadingOperator()" *ngIf="operador === orpetorsEnum.DIGITEL"> {{operadorData.precio}}</p>
+      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL">Total a pagar {{operadorData.total_precio}}</p>
+      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.MOVISTAR"> {{ operadorData.descripcion }}</p>
       <p class="content" *ngIf="!tryandbuy">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
