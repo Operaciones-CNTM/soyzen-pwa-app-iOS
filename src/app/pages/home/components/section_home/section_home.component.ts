@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component,  CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, Input, signal, ViewChild, AfterViewInit  } from '@angular/core';
+import { ChangeDetectionStrategy, Component,  CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, Input, signal, ViewChild  } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { SectionPost } from '@interfaces/section_post';
@@ -30,7 +30,7 @@ import { Post } from '@interfaces/post';
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
-export class SectionHomeComponent implements AfterViewInit {
+export class SectionHomeComponent {
   @ViewChild("swiper")
   swiperRef: ElementRef | undefined;
 
@@ -55,7 +55,6 @@ export class SectionHomeComponent implements AfterViewInit {
   constructor(){
     this.screenWidth = window.innerWidth;
   }
-  
   ngOnInit(){
     this.detectDevice();
     console.log('Iniciando sección con anuncios:', {
@@ -74,40 +73,6 @@ export class SectionHomeComponent implements AfterViewInit {
       this.loadEpomDesktop();
     }
   }
-
-  ngAfterViewInit() {
-    // Inicializar el swiper
-    setTimeout(() => {
-      if (this.swiperRef && this.swiperRef.nativeElement) {
-        const swiperEl = this.swiperRef.nativeElement;
-        // Configurar el swiper con los parámetros necesarios
-        const swiperParams = {
-          slidesPerView: 'auto',
-          centeredSlides: true,
-          speed: 500,
-          grabCursor: true,
-          centerInsufficientSlides: true
-        };
-        
-        // Aplicar la configuración
-        Object.assign(swiperEl, swiperParams);
-        
-        // Inicializar el swiper si aún no lo está
-        if (!swiperEl.swiper) {
-          swiperEl.initialize();
-        }
-        
-        // Asegurar que el wrapper del swiper esté centrado
-        setTimeout(() => {
-          const wrapper = document.querySelector('.swiper-wrapper');
-          if (wrapper) {
-            wrapper.classList.add('centered-wrapper');
-          }
-        }, 100);
-      }
-    }, 100);
-  }
-
   detectDevice() {
     const userAgent = navigator.userAgent;
     this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
@@ -185,3 +150,4 @@ export class SectionHomeComponent implements AfterViewInit {
   }
 
 }
+
