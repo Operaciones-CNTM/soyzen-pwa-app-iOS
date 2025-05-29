@@ -14,7 +14,7 @@
       <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL || (operador === orpetorsEnum.MOVISTAR && tryandbuy)">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
       <p class="content" [class.loading]="isLoadingOperator()" *ngIf="operador === orpetorsEnum.DIGITEL"> {{operadorData.precio}}</p>
       <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL">Total a pagar {{operadorData.total_precio}}</p>
-      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.MOVISTAR"> {{ operadorData.descripcion }}</p>
+      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.MOVISTAR"> {{ operadorData.descripcion ? operadorData.descripcion : 'No disponible' }}</p>
       <p class="content" *ngIf="!tryandbuy">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
@@ -95,7 +95,7 @@
       <div class="mt67 classFoot">
         <p class="txtTerm tipoGraf mb27">
             Al crear la cuenta aceptas nuestros<br> 
-            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones y Uso del Servicio</a>
+            <a (click)="openBottomSheet()"  class="underline tipoGrafLink">Términos y Condiciones</a>
         </p>
         <button class="btn-green" [id]="'suscripcion-' + operador" [disabled]="isLoading()" (click)="save()">
             <span *ngIf="!isLoading()">Aceptar</span>
