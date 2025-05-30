@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, Vie
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarConfig, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
 import { AuthService } from '@services/auth.service';
@@ -287,10 +287,10 @@ export default class OperatorComponent {
   // Método personalizado para mostrar SnackBar
   showSnackBar(message: string, panelClass: string) {
     // Configurar el snackbar con posicionamiento forzado en la parte inferior
-    const config = {
+    const config:MatSnackBarConfig = {
       duration: 5000,
-      horizontalPosition: 'center' as 'center',
-      verticalPosition: 'bottom' as 'bottom',
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
       panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
     };
     
