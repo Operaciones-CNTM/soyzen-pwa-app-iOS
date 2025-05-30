@@ -44,7 +44,7 @@
           
             <!-- Campo del número de teléfono -->
             <div class="w-2/3 form-group input-icon-right relative">
-              <input type="text" [maxlength]="7" (keypress)="allowOnlyNumbers($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
+              <input type="tel" maxlength="7" pattern="[0-9]*" inputmode="numeric" (keypress)="allowOnlyNumbers($event)" (input)="limitPhoneLength($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
               <mat-icon [class.colorIcon]="getInputError('phone')" class="input-icon material-symbols-rounded" svgIcon="my-smartphone"></mat-icon>
             </div>
           </div>

@@ -367,6 +367,22 @@ export default class OperatorComponent {
     }
   }
 
+  limitPhoneLength(event: any) {
+    const maxLength = 7;
+    const inputField = event.target;
+    
+    // Elimina cualquier carácter que no sea número
+    inputField.value = inputField.value.replace(/\D/g, '');
+    
+    // Limita la longitud a 7 caracteres
+    if (inputField.value.length > maxLength) {
+      inputField.value = inputField.value.slice(0, maxLength);
+    }
+    
+    // Actualiza el valor en el formulario
+    this.emailForm.get('phone')?.setValue(inputField.value);
+  }
+
   validateUserEmail() {
     const email = this.emailForm.get('email')?.value;
     if (email && this.emailForm.get('email')?.valid) {
