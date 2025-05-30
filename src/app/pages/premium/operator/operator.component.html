@@ -7,15 +7,15 @@
       </button>
     </header>
   
-    <div class="boxHe" [ngClass]="{'boxHe-tryandbuy': tryandbuy}">
+    <div class="boxHe" [ngClass]="{'boxHe-tryandbuy': tryandbuy && operador === orpetorsEnum.DIGITEL}">
       <p class="titles tryandbuy" *ngIf="tryandbuy">{{responseTry.days}} días gratis</p>
       <p class="content mb-tryandbuy" *ngIf="tryandbuy">Empezando hoy {{fechaMarcaje | date:'dd/MM/yyyy'}}</p>
       <p class="marcaje" *ngIf="operador === orpetorsEnum.DIGITEL">Fecha de marcaje {{ operadorData.fechamarcaje }}</p>
-      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL || (operador === orpetorsEnum.MOVISTAR && tryandbuy)">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
+      <p class="titles" [ngClass]="{'titles-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL">Costo {{ tryandbuy ? 'diario al terminar la prueba gratuita' : '' }}</p>
       <p class="content" [class.loading]="isLoadingOperator()" *ngIf="operador === orpetorsEnum.DIGITEL"> {{operadorData.precio}}</p>
       <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.DIGITEL">Total a pagar {{operadorData.total_precio}}</p>
-      <p class="titles" [ngClass]="{'total-tryandbuy': tryandbuy}" *ngIf="operador === orpetorsEnum.MOVISTAR"> {{ operadorData.descripcion ? operadorData.descripcion : 'No disponible' }}</p>
-      <p class="content" *ngIf="!tryandbuy">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
+      <p class="titles" *ngIf="operador === orpetorsEnum.MOVISTAR"> {{ operadorData.descripcion ? operadorData.descripcion : 'No disponible' }}</p>
+      <p class="content" *ngIf="(operador === orpetorsEnum.DIGITEL && !tryandbuy )|| (operador === orpetorsEnum.MOVISTAR && tryandbuy)">Costo diario de la suscripción{{tryandbuy ? ' al terminar la prueba gratuita.' : '.'}}</p>
     </div>
   
     <div class="px-6 py-0 txtcenter cancela-container">
@@ -44,7 +44,7 @@
           
             <!-- Campo del número de teléfono -->
             <div class="w-2/3 form-group input-icon-right relative">
-              <input type="text" [maxlength]="7" (keypress)="allowOnlyNumbers($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
+              <input type="tel" maxlength="7" pattern="[0-9]*" inputmode="numeric" (keypress)="allowOnlyNumbers($event)" (input)="limitPhoneLength($event)" [class.input-error]="getInputError('phone')" class="input w-full" placeholder="Ej. 1234567" formControlName="phone" />
               <mat-icon [class.colorIcon]="getInputError('phone')" class="input-icon material-symbols-rounded" svgIcon="my-smartphone"></mat-icon>
             </div>
           </div>
