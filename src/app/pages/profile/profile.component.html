@@ -1,9 +1,12 @@
 @if(user$ | async; as user){
 <app-profile-avatar 
   [name]="user.name" 
-  [avatarUrl]="user.image" 
-  [userId]="user.id"
-  (avatarUpdated)="loadProfile()" 
+  [avatarUrl]="user.image || '/assets/images/avatar-default.svg'"
+  (avatarFileSelected)="onAvatarFileSelected($event)" 
 />
-<app-profile-form [userData]="user" (loadProfile)="loadProfile()" />
+<app-profile-form 
+  [userData]="user" 
+  [avatarFile]="selectedAvatarFile"
+  (loadProfile)="loadProfile()" 
+/>
 }

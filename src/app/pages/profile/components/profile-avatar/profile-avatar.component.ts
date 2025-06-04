@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
-import { UserServiceService } from '@shared/services/userService.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 @Component({
@@ -16,14 +15,12 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 export class ProfileAvatarComponent implements OnInit, OnChanges {
   @Input() name: string = '';
   @Input() avatarUrl: string = '/assets/images/avatar-default.svg';
-  @Input() userId: number | null = null;
-  @Output() avatarUpdated = new EventEmitter<void>();
+  @Output() avatarFileSelected = new EventEmitter<File | null>();
   @ViewChild('avatarFileInput') private _avatarFileInput!: ElementRef;
   
   avatarFile: any = null;
   currentAvatarUrl: string = '/assets/images/avatar-default.svg';
 
-  private userService = inject(UserServiceService);
   private snackBar = inject(MatSnackBar);
 
   constructor(
@@ -32,13 +29,46 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
   ) {}
 
   ngOnInit() {
-    this.currentAvatarUrl = this.avatarUrl || '/assets/images/avatar-default.svg';
+    this.updateCurrentAvatarUrl();
   }
 
   ngOnChanges() {
     if (!this.avatarFile) {
-      this.currentAvatarUrl = this.avatarUrl || '/assets/images/avatar-default.svg';
+      this.updateCurrentAvatarUrl();
     }
+  }
+
+  // Método helper para determinar la URL correcta del avatar
+  private updateCurrentAvatarUrl(): void {
+    // Si hay archivo cargado por el usuario, usar ese
+    if (this.avatarFile && this.avatarFile.render) {
+      this.currentAvatarUrl = this.avatarFile.render;
+      return;
+    }
+
+    // Si no hay archivo cargado, verificar la URL del usuario
+    if (this.isValidImageUrl(this.avatarUrl)) {
+      this.currentAvatarUrl = this.avatarUrl;
+    } else {
+      // Usar imagen por defecto si no hay imagen válida
+      this.currentAvatarUrl = '/assets/images/avatar-default.svg';
+    }
+    
+    console.log('Avatar URL actualizada:', {
+      input: this.avatarUrl,
+      output: this.currentAvatarUrl,
+      isValid: this.isValidImageUrl(this.avatarUrl)
+    });
+  }
+
+  // Método para validar si la URL de imagen es válida
+  private isValidImageUrl(url: string | null | undefined): boolean {
+    if (!url) return false;
+    if (url.trim() === '') return false;
+    if (url === 'null' || url === 'undefined') return false;
+    // Verificar que no sea solo espacios en blanco
+    if (url.trim().length === 0) return false;
+    return true;
   }
 
   getAvatarUrl(): string {
@@ -65,13 +95,13 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return;
     }
 
-    console.log('Cargando nueva imagen...'); // Debug
+    console.log('Imagen seleccionada para preview...'); // Debug
 
-    // Upload the avatar
+    // Upload the avatar para preview
     const reader = new FileReader();
     
     reader.onload = (e: any) => {
-      // Actualizar directamente la URL actual
+      // Actualizar directamente la URL actual para preview
       this.currentAvatarUrl = e.target.result;
       
       // Guardar la información del archivo
@@ -81,56 +111,28 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
         url: this.sanitizer.bypassSecurityTrustUrl(window.URL.createObjectURL(file))
       };
       
-      console.log('Imagen actualizada:', this.currentAvatarUrl); // Debug
+      console.log('Preview de imagen actualizado'); // Debug
       
       // Forzar detección de cambios
       this.cdr.detectChanges();
 
-      // Actualizar avatar automáticamente si tenemos userId
-      if (this.userId) {
-        this.updateAvatarInServer();
-      }
+      // Emitir el archivo al componente padre para que lo maneje cuando se guarde
+      this.avatarFileSelected.emit(file);
     };
     
     reader.readAsDataURL(file);
   }
 
-  private async updateAvatarInServer(): Promise<void> {
-    if (!this.avatarFile?.file || !this.userId) {
-      return;
-    }
+  // Método para resetear el avatar (por si se cancela o hay error)
+  resetAvatar(): void {
+    this.avatarFile = null;
+    this.avatarFileSelected.emit(null);
+    this.updateCurrentAvatarUrl();
+    this.cdr.detectChanges();
+  }
 
-    try {
-      console.log('Actualizando avatar en servidor...');
-      
-      const response = await this.userService.updateUserWithImage(
-        this.userId, 
-        {}, // Sin datos adicionales, solo la imagen
-        this.avatarFile.file
-      ).toPromise();
-
-      if (response) {
-        this.snackBar.open('Avatar actualizado exitosamente', 'Cerrar', {
-          duration: 3000,
-          horizontalPosition: 'center',
-          verticalPosition: 'top',
-        });
-        
-        // Emitir evento para actualizar el perfil
-        this.avatarUpdated.emit();
-      }
-    } catch (error) {
-      console.error('Error al actualizar avatar:', error);
-      this.snackBar.open('Error al actualizar avatar', 'Cerrar', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top',
-      });
-      
-      // Revertir la imagen en caso de error
-      this.currentAvatarUrl = this.avatarUrl || '/assets/images/avatar-default.svg';
-      this.avatarFile = null;
-      this.cdr.detectChanges();
-    }
+  // Método para obtener el archivo actual (si lo necesita el padre)
+  getCurrentFile(): File | null {
+    return this.avatarFile?.file || null;
   }
 }
