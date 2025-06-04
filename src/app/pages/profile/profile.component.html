@@ -1,4 +1,9 @@
 @if(user$ | async; as user){
-<app-profile-avatar [name]="user.name" [avatarUrl]="user.image" />
+<app-profile-avatar 
+  [name]="user.name" 
+  [avatarUrl]="user.image" 
+  [userId]="user.id"
+  (avatarUpdated)="loadProfile()" 
+/>
 <app-profile-form [userData]="user" (loadProfile)="loadProfile()" />
 }
