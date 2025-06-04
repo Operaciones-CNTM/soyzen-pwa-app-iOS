@@ -58,6 +58,26 @@ export class PaywallComponent implements OnInit, OnDestroy {
   
   // Planes disponibles
   plans: Plan[] = [
+    // 1. Plan Anual (primero)
+    {
+      id: 'annual',
+      type: 'annual',
+      title: 'Plan Anual',
+      price: 29.99,
+      pricePerMonth: 2.50,
+      discount: '49%'
+    },
+    // 2. Plan Trimestral (segundo) - SELECCIONADO POR DEFECTO
+    {
+      id: 'quarterly',
+      type: 'quarterly',
+      title: 'Plan Trimestral',
+      price: 10.99,
+      pricePerMonth: 3.66,
+      discount: '26%',
+      isSelected: true
+    },
+    // 3. Plan Mensual (tercero)
     {
       id: 'monthly',
       type: 'monthly',
@@ -66,17 +86,12 @@ export class PaywallComponent implements OnInit, OnDestroy {
       trial: {
         days: 7,
         isFree: true
-      },
-      isSelected: true
-    },
-    {
-      id: 'quarterly',
-      type: 'quarterly',
-      title: 'Plan Trimestral',
-      price: 10.99,
-      pricePerMonth: 3.66,
-      discount: '26%'
-    },
+      }
+    }
+  ];
+
+  plansInternational: Plan[] = [
+    // 1. Plan Anual (primero)
     {
       id: 'annual',
       type: 'annual',
@@ -84,6 +99,27 @@ export class PaywallComponent implements OnInit, OnDestroy {
       price: 29.99,
       pricePerMonth: 2.50,
       discount: '49%'
+    },
+    // 2. Plan Trimestral (segundo) - SELECCIONADO POR DEFECTO
+    {
+      id: 'quarterly',
+      type: 'quarterly',
+      title: 'Plan Trimestral',
+      price: 10.99,
+      pricePerMonth: 3.66,
+      discount: '26%',
+      isSelected: true
+    },
+    // 3. Plan Mensual (tercero)
+    {
+      id: 'monthly',
+      type: 'monthly',
+      title: 'Plan Mensual',
+      price: 4.99,
+      trial: {
+        days: 7,
+        isFree: true
+      }
     }
   ];
   
@@ -330,7 +366,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
   onTermsClick() {
     // Abrir el componente de términos y condiciones como bottom sheet
     this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
-      panelClass: 'custom-bottom-sheet',
+      panelClass: ['custom-bottom-sheet', 'sin-scroll'],
       hasBackdrop: true,
       disableClose: false
     });

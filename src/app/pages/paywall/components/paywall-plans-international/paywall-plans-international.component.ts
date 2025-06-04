@@ -28,19 +28,20 @@ export class PaywallPlansInternationalComponent implements OnInit {
   @Output() planSelected = new EventEmitter<Plan>();
 
   ngOnInit() {
+    console.log('plans', this.plans);
     if (!this.plans || this.plans.length === 0) {
       this.plans = [
+        // 1. Plan Anual (primero)
         {
-          id: 'monthly',
-          type: 'monthly',
-          title: 'Plan Mensual',
-          price: 4.99,
-          trial: {
-            days: 7,
-            isFree: true
-          },
+          id: 'annual',
+          type: 'annual',
+          title: 'Plan Anual',
+          price: 29.99,
+          pricePerMonth: 2.50,
+          discount: '49%',
           isSelected: true
         },
+        // 2. Plan Trimestral (segundo)
         {
           id: 'quarterly',
           type: 'quarterly',
@@ -49,13 +50,16 @@ export class PaywallPlansInternationalComponent implements OnInit {
           pricePerMonth: 3.66,
           discount: '26%'
         },
+        // 3. Plan Mensual (tercero)
         {
-          id: 'annual',
-          type: 'annual',
-          title: 'Plan Anual',
-          price: 29.99,
-          pricePerMonth: 2.50,
-          discount: '49%'
+          id: 'monthly',
+          type: 'monthly',
+          title: 'Plan Mensual',
+          price: 4.99,
+          trial: {
+            days: 7,
+            isFree: true
+          }
         }
       ];
     }

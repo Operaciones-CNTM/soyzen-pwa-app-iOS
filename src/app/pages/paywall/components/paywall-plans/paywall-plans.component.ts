@@ -37,7 +37,7 @@ export class PaywallPlansComponent implements OnInit {
         days: 7,
         isFree: true
       },
-      isSelected: true
+ 
     },
     {
       id: 'quarterly',
@@ -45,7 +45,8 @@ export class PaywallPlansComponent implements OnInit {
       title: 'Plan Trimestral',
       price: 10.99,
       pricePerMonth: 3.66,
-      discount: '26%'
+      discount: '26%',
+      isSelected: true
     },
     {
       id: 'annual',
