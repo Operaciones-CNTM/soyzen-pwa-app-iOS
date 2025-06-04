@@ -9,7 +9,7 @@ import { catchError, tap, timeout } from 'rxjs/operators';
 export class LocationService {
   // Variable fija para activar/desactivar la geolocalización en toda la aplicación
   // CAMBIAR ESTE VALOR A false PARA DESACTIVAR LA GEOLOCALIZACIÓN
-  private readonly GEOLOCATION_ENABLED = false;
+  private readonly GEOLOCATION_ENABLED = true;
   
   // Por defecto asumimos que está en Venezuela hasta que se demuestre lo contrario
   private _isVenezuela = new BehaviorSubject<boolean>(true);
