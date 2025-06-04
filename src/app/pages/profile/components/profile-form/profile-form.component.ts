@@ -46,6 +46,7 @@ dayjs.extend(utc);
 })
 export class ProfileFormComponent implements OnInit, OnChanges {
   @Input() userData!: UserAuth;
+  @Input() avatarFile: File | null = null;
   @Output() loadProfile = new EventEmitter<void>();
   private formBuilder = inject(FormBuilder);
   private phonePrefix: string = '';
@@ -87,6 +88,12 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     if (changes['userData']?.currentValue) {
       console.log('userData changed:', this.userData);
       this.loadProfileData();
+    }
+    
+    // Detectar cambios en avatarFile
+    if (changes['avatarFile']) {
+      console.log('avatarFile changed:', this.avatarFile);
+      this.checkFormChanges();
     }
   }
 
@@ -184,7 +191,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         }
 
         const updateData: Partial<UserAuth> = {
-          
           firstname: this.profileForm.value.firstname || '',
           lastname: this.profileForm.value.lastname || '',
           email: this.profileForm.value.email || this.userData.email,
@@ -195,7 +201,21 @@ export class ProfileFormComponent implements OnInit, OnChanges {
             this.userData.phone
         };
 
-        const response = await this.userService.updateUser(this.userData.id, updateData).toPromise();
+        let response;
+        
+        // Si hay archivo de avatar, usar el método con imagen
+        if (this.avatarFile) {
+          console.log('Actualizando perfil con nueva imagen...');
+          response = await this.userService.updateUserWithImage(
+            this.userData.id, 
+            updateData,
+            this.avatarFile
+          ).toPromise();
+        } else {
+          // Si no hay archivo, usar el método normal
+          console.log('Actualizando perfil sin imagen...');
+          response = await this.userService.updateUser(this.userData.id, updateData).toPromise();
+        }
         
         if (response) {
           this.snackBar.open('Perfil actualizado exitosamente', 'Cerrar', {
@@ -256,11 +276,14 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       gender: this.userData.gender || ''
     };
 
-    const hasChanges = Object.keys(currentValues).some(key => {
+    const hasFormChanges = Object.keys(currentValues).some(key => {
       return currentValues[key as keyof typeof currentValues] !== originalValues[key as keyof typeof originalValues];
     });
 
-    this.hasFormChanges.set(hasChanges);
+    // También considerar si hay un archivo de avatar seleccionado
+    const hasAvatarChange = this.avatarFile !== null;
+
+    this.hasFormChanges.set(hasFormChanges || hasAvatarChange);
   }
 
   private validateMaxLength(value: string | null | undefined, maxLength: number): string {
