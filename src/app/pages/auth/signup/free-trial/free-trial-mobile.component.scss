@@ -83,6 +83,7 @@
           font-weight: 500;
           line-height: normal;
           text-transform: uppercase;
+          letter-spacing: .5px
         }
         
         .ruta-subtitle {
@@ -269,6 +270,15 @@
         }
       }
     }
+  }
+}
+
+@media (max-width: 390px) , (max-device-width: 390px)  {
+  .ruta-title {
+    font-size: 29px !important;
+  }
+  .ruta-subtitle {
+    font-size: 17px !important;
   }
 }
 

@@ -1,0 +1,105 @@
+.plans-modal {
+  width: 770px;
+  max-width: 100%;
+  padding: 20px 80px;
+  height: 456px;
+  background-color: #fff;
+  border-radius: 20px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24px 24px 0;
+}
+
+.modal-title {
+  color: #1B2821;
+  font-family: Montserrat, sans-serif;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 130%;
+  margin: 0;
+}
+
+.close-button {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  width: 48px;
+  height: 48px;
+  
+  mat-icon {
+    color: #686D76;
+    font-size: 48px;
+    height: 48px;
+    width: 48px;
+  }
+}
+
+.modal-content {
+  padding: 56px 80px;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  
+  ::ng-deep {
+    .plans-container {
+      padding: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .plans-grid {
+      display: flex;
+      gap: 24px;
+      justify-content: center;
+      align-items: center;
+    }
+  }
+}
+
+.modal-footer {
+  padding: 0 24px 24px;
+  display: flex;
+  justify-content: center;
+}
+
+.continue-button {
+  width: 100%;
+  padding: 12px;
+  background-color: #2A5449;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  
+  &:disabled {
+    background-color: #E8E8E8;
+    color: #686D76;
+    cursor: not-allowed;
+  }
+}
+
+::ng-deep {
+  .mat-mdc-dialog-container .mdc-dialog__surface {
+    border-radius: 20px !important;
+    overflow: hidden !important;
+  }
+} 

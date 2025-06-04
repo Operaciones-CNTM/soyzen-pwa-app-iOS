@@ -1,0 +1,114 @@
+<div class="paywall-register-container" [ngClass]="{'mobile': isMobile}">
+  <!-- Header común -->
+  <app-paywall-header 
+    [isMobile]="isMobile" 
+    [showBackButton]="true" 
+    [isPaywall]="false"
+    (close)="onClose()" 
+    (back)="onBackClick()">
+  </app-paywall-header>
+  
+  <div class="register-content">
+    <div class="register-form">
+      <div class="header">
+        <h2>Registro</h2>
+      </div>
+      
+      <div class="form-container" [formGroup]="registerForm">
+        <div class="form-group">
+          <input 
+            type="text" 
+            maxlength="40" 
+            [class.input-error]="getInputError('name')" 
+            (keypress)="allowOnlyLetters($event)"  
+            (input)="limitInputLength($event)"  
+            class="input" 
+            placeholder="Nombre"  
+            formControlName="name" 
+          />
+          <div class="icon-container">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('name', 'required')">
+            <span class="text-error">Campo requerido.</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <input 
+            type="text" 
+            maxlength="40" 
+            [class.input-error]="getInputError('lastname')" 
+            (keypress)="allowOnlyLetters($event)"  
+            (input)="limitInputLength($event)"  
+            class="input" 
+            placeholder="Apellido"  
+            formControlName="lastname" 
+          />
+          <div class="icon-container">
+            <mat-icon>person</mat-icon>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('lastname', 'required')">
+            <span class="text-error">Campo requerido.</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <input 
+            type="email" 
+            [class.input-error]="getInputError('email')" 
+            class="input" 
+            placeholder="Email" 
+            formControlName="email" 
+            (blur)="validateUserEmail()" 
+            (input)="validateEmailFormat($event)" 
+          />
+          <div class="icon-container">
+            <mat-icon>email</mat-icon>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('email', 'required')">
+            <span class="text-error">Campo requerido.</span>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')">
+            <span class="text-error">Formato de email inválido.</span>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <input 
+            [class.input-error]="getInputError('password')" 
+            (input)="limitPasswordInput($event)"  
+            type="{{ passwordVisible ? 'text' : 'password' }}" 
+            class="input" 
+            formControlName="password" 
+            placeholder="Contraseña"
+          />
+          <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
+            <mat-icon>{{ passwordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('password', 'required')">
+            <span class="text-error">Campo requerido.</span>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('password', 'minlength')">
+            <span class="text-error">La contraseña debe ser mínimo 6 caracteres.</span>
+          </div>
+          <div class="error-message" *ngIf="getTypeError('password', 'maxlength')">
+            <span class="text-error">La contraseña debe ser máximo 10 caracteres.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Footer común -->
+  <app-paywall-footer 
+    [isMobile]="isMobile"
+    [isDisabled]="registerForm.invalid || isLoading || emailExists"
+    [buttonText]="'Continuar'"
+    [showPlanInfo]="true"
+    [planTitle]="selectedPlan?.title || 'Plan'"
+    [planPrice]="selectedPlan?.price || '0.00'"
+    (continue)="onContinue()"
+    (termsClick)="onTermsClick()">
+  </app-paywall-footer>
+</div> 
