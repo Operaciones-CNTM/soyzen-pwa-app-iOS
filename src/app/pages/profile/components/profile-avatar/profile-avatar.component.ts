@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterModule } from '@angular/router';
 import { DomSanitizer } from '@angular/platform-browser';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { environment } from '../../../../../environments/environment';
 
 @Component({
   selector: 'app-profile-avatar',
@@ -17,7 +18,7 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
   @Input() avatarUrl: string = '/assets/images/avatar-default.svg';
   @Output() avatarFileSelected = new EventEmitter<File | null>();
   @ViewChild('avatarFileInput') private _avatarFileInput!: ElementRef;
-  
+  private urlMedia = environment.urlMedia;
   avatarFile: any = null;
   currentAvatarUrl: string = '/assets/images/avatar-default.svg';
 
@@ -48,7 +49,7 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
 
     // Si no hay archivo cargado, verificar la URL del usuario
     if (this.isValidImageUrl(this.avatarUrl)) {
-      this.currentAvatarUrl = this.avatarUrl;
+      this.currentAvatarUrl = this.getImg2(this.avatarUrl);
     } else {
       // Usar imagen por defecto si no hay imagen válida
       this.currentAvatarUrl = '/assets/images/avatar-default.svg';
@@ -73,6 +74,22 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
 
   getAvatarUrl(): string {
     return this.currentAvatarUrl;
+  }
+
+  // Método para obtener la URL de imagen que se muestra en el template
+  getDisplayAvatarUrl(): string {
+    // Si hay archivo temporal (preview), usarlo directamente
+    if (this.avatarFile && this.avatarFile.render) {
+      return this.avatarFile.render;
+    }
+
+    // Si hay URL válida del usuario, usar getImg2()
+    if (this.isValidImageUrl(this.avatarUrl)) {
+      return this.getImg2(this.avatarUrl);
+    }
+
+    // Si no hay imagen válida, usar imagen por defecto
+    return '/assets/images/avatar-default.svg';
   }
 
   uploadAvatar(fileList: FileList | null): void {
@@ -134,5 +151,9 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
   // Método para obtener el archivo actual (si lo necesita el padre)
   getCurrentFile(): File | null {
     return this.avatarFile?.file || null;
+  }
+
+  getImg2(url:string){
+    return `${this.urlMedia}${url}`;
   }
 }
