@@ -53,7 +53,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow-y: auto;
+  overflow: hidden;
   
   ::ng-deep {
     .plans-container {

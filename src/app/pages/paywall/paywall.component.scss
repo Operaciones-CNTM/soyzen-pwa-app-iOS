@@ -59,7 +59,7 @@
       display: flex;
       flex-direction: column;
       padding: 0;
-      overflow-y: auto;
+      overflow-y: none;
       height: 100%;
       background-color: white;
       
@@ -157,6 +157,46 @@
     border-top-left-radius: 24px !important;
     border-top-right-radius: 24px !important;
     overflow: hidden !important;
+    
+    &.sin-scroll {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      
+      // Ocultar scrollbars pero permitir scroll
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+      
+      .mat-bottom-sheet-container {
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        
+        &::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+        
+        * {
+          scrollbar-width: none !important;
+          -ms-overflow-style: none !important;
+          
+          &::-webkit-scrollbar {
+            display: none !important;
+            width: 0 !important;
+            height: 0 !important;
+          }
+        }
+      }
+    }
   }
   
   .mat-bottom-sheet-container {
@@ -164,6 +204,71 @@
     border-top-left-radius: 24px !important;
     border-top-right-radius: 24px !important;
     max-height: 80vh !important;
+    
+    &.sin-scroll {
+      overflow-y: auto !important;
+      overflow-x: hidden !important;
+      
+      // Ocultar scrollbars pero permitir scroll
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+      
+      * {
+        scrollbar-width: none !important;
+        -ms-overflow-style: none !important;
+        
+        &::-webkit-scrollbar {
+          display: none !important;
+          width: 0 !important;
+          height: 0 !important;
+        }
+      }
+    }
+  }
+  
+  // Clase específica para quitar todos los overflow
+  .sin-scroll {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    
+    // Ocultar scrollbars pero permitir scroll
+    scrollbar-width: none !important; /* Firefox */
+    -ms-overflow-style: none !important; /* Internet Explorer 10+ */
+    
+    &::-webkit-scrollbar {
+      display: none !important; /* Safari and Chrome */
+      width: 0 !important;
+      height: 0 !important;
+    }
+    
+    * {
+      scrollbar-width: none !important; /* Firefox */
+      -ms-overflow-style: none !important; /* Internet Explorer 10+ */
+      
+      &::-webkit-scrollbar {
+        display: none !important; /* Safari and Chrome */
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
+    
+    // Aplicar a todos los elementos hijos también
+    & > * {
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      
+      &::-webkit-scrollbar {
+        display: none !important;
+        width: 0 !important;
+        height: 0 !important;
+      }
+    }
   }
   
   // Estilos para el modal de planes
