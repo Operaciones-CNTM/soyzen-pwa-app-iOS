@@ -6,6 +6,7 @@ import { UserAuth } from '@interfaces/user-request.interface';
 import { Router } from '@angular/router';
 import { Post } from '@interfaces/post';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { OperatorEnum } from '@shared/enums/operators.enums';
 
 export enum Roles {
   GUEST = 'guest',
@@ -122,7 +123,7 @@ export class AuthService {
       .pipe(
         tap({
           next: (data) => {
-            if (data.operator == 'Digitel') {
+            if (data.operator == OperatorEnum.DIGITEL || data.operator == OperatorEnum.MOVISTAR) {
               localStorage.clear();
               // window.open(`${data.link}`, "_blank");
               this.router.navigate(['/home'])

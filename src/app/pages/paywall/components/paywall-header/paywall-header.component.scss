@@ -1,0 +1,117 @@
+.paywall-header {
+  width: 100%;
+  position: relative;
+  z-index: 10;
+  
+  .header-web {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 40px 8px 40px;
+    height: 80px;
+    box-sizing: border-box;
+    width: 100%;
+    background-color: white;
+    
+    .logo-container {
+      flex: 1;
+      display: flex;
+      justify-content: flex-start;
+      padding-left: 20px;
+      
+      .logo {
+        height: 40px;
+        object-fit: contain;
+      }
+    }
+    
+    .close-button {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      margin-right: 10px;
+      color: #686D76;
+      
+      &:hover {
+        opacity: 0.8;
+      }
+      
+      mat-icon {
+        width: 48px;
+        height: 48px;
+        font-weight: normal;
+      }
+    }
+  }
+  
+  .header-mobile {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    padding: 16px;
+    min-height: 60px;
+    box-sizing: border-box;
+    width: 100%;
+    background-color: transparent;
+    position: relative;
+    z-index: 11;
+    
+    .back-button {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin-right: 8px;
+      color: #686D76;
+      
+      mat-icon {
+        width: 24px;
+        height: 24px;
+      }
+    }
+    
+    .logo-container {
+      display: flex;
+      justify-content: flex-start;
+      
+      .logo {
+        height: 35px;
+        object-fit: contain;
+      }
+    }
+    
+    .close-button {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      color: #686D76;
+      font-size: 40px;
+      
+      mat-icon{
+        width: 48px;
+        height: 48px;
+        font-weight: normal;
+      }
+
+      &.paywall-close {
+        margin-left: auto;
+        color: white;
+        
+        ::ng-deep mat-icon {
+          color: white;
+        }
+      }
+    }
+  }
+} 

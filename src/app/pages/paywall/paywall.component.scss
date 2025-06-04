@@ -1,0 +1,217 @@
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap');
+
+.paywall-container {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #f5f5f5;
+  border-radius: 0;
+  overflow: hidden;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 100vh;
+  font-family: 'Montserrat', sans-serif;
+  
+  &.mobile {
+    height: 100vh;
+    max-height: 100vh;
+    border-radius: 0;
+    box-shadow: none;
+    
+    // Posicionar el header para permitir que el fondo se extienda bajo él
+    app-paywall-header {
+      position: relative;
+      z-index: 20;
+    }
+    
+    // Quitar padding en móvil
+    .paywall-mobile .mobile-step {
+      padding: 0;
+    }
+  }
+  
+  .paywall-web {
+    display: flex;
+    flex: 1;
+    height: calc(100vh - 80px); // Restar altura del header
+    overflow: hidden;
+    
+    .description-section {
+      flex: 4;
+      padding: 0;
+      overflow-y: auto;
+      height: 100%;
+      display: flex;
+      
+      app-paywall-description {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+      }
+    }
+    
+    .payment-section {
+      flex: 6;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow-y: auto;
+      height: 100%;
+      background-color: white;
+      
+      app-paywall-plans {
+        padding: 20px;
+        flex-shrink: 0;
+      }
+      
+      app-paywall-payment {
+        flex: 1;
+        overflow-y: auto;
+      }
+      
+      app-paywall-footer {
+        flex-shrink: 0;
+      }
+
+      .payment-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        
+        &.hidden {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+    }
+    
+    .register-section {
+      flex: 6;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      overflow-y: auto;
+      height: 100%;
+      background-color: white;
+      
+      app-paywall-register {
+        flex: 1;
+        overflow-y: auto;
+        display: block;
+        padding: 20px 0;
+      }
+    }
+  }
+  
+  .paywall-mobile {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    height: calc(100vh - 60px); // Restar altura del header móvil
+    position: relative;
+    
+    .mobile-step {
+      flex: 1;
+      overflow-y: auto;
+      position: relative;
+      padding: 15px;
+      background-color: white;
+      
+      app-paywall-register {
+        display: block;
+      }
+
+      .payment-content {
+        opacity: 1;
+        transition: opacity 0.3s ease;
+        
+        &.hidden {
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+    }
+    
+    app-paywall-footer {
+      flex-shrink: 0;
+      position: relative;
+      z-index: 5;
+    }
+  }
+}
+
+// Estilos para el diálogo de términos y condiciones como sheet
+::ng-deep {
+  .custom-bottom-sheet {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+    overflow: hidden !important;
+  }
+  
+  .mat-bottom-sheet-container {
+    padding: 0 !important;
+    border-top-left-radius: 24px !important;
+    border-top-right-radius: 24px !important;
+    max-height: 80vh !important;
+  }
+  
+  // Estilos para el modal de planes
+  .plans-modal-dialog {
+    .mat-mdc-dialog-container {
+      padding: 0 !important;
+      
+      .mdc-dialog__surface {
+        border-radius: 20px !important;
+        overflow: hidden !important;
+      }
+    }
+    
+    app-paywall-plans {
+      .plans-container {
+        padding: 0 !important;
+      }
+      
+      .plan-card {
+        min-height: 180px;
+      }
+    }
+  }
+}
+
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 200px;
+  width: 100%;
+  flex: 1;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  border-left-color: #2A5449;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}

@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, Vie
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatSnackBar, MatSnackBarConfig, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
 import { AuthService } from '@services/auth.service';
@@ -16,6 +16,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
 import { AppComponent } from '../../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { OperatorEnum } from '@shared/enums/operators.enums';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -62,6 +63,7 @@ export default class OperatorComponent {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
+  orpetorsEnum = OperatorEnum
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute, 
@@ -247,11 +249,9 @@ export default class OperatorComponent {
           this.sendEventClevertapOperator(dataClevertap);
         
         // Abrir la página de pago según el operador
-        if (this.operador === 'movistar') {
-          window.open("https://wap.alamano.com/sbk/lwp.html?s=1166", "_blank");
-        }else{
-          this.router.navigate(['/premium/subscription-success']);
-        }
+    
+        this.router.navigate(['/premium/subscription-success']);
+        
       },
       error: (err) => {
         // Desactivar el estado de carga
@@ -287,10 +287,10 @@ export default class OperatorComponent {
   // Método personalizado para mostrar SnackBar
   showSnackBar(message: string, panelClass: string) {
     // Configurar el snackbar con posicionamiento forzado en la parte inferior
-    const config = {
+    const config:MatSnackBarConfig = {
       duration: 5000,
-      horizontalPosition: 'center' as 'center',
-      verticalPosition: 'bottom' as 'bottom',
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
       panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
     };
     
@@ -365,6 +365,22 @@ export default class OperatorComponent {
     if (inputField.value.length > maxLength) {
       inputField.value = inputField.value.slice(0, maxLength);
     }
+  }
+
+  limitPhoneLength(event: any) {
+    const maxLength = 7;
+    const inputField = event.target;
+    
+    // Elimina cualquier carácter que no sea número
+    inputField.value = inputField.value.replace(/\D/g, '');
+    
+    // Limita la longitud a 7 caracteres
+    if (inputField.value.length > maxLength) {
+      inputField.value = inputField.value.slice(0, maxLength);
+    }
+    
+    // Actualiza el valor en el formulario
+    this.emailForm.get('phone')?.setValue(inputField.value);
   }
 
   validateUserEmail() {

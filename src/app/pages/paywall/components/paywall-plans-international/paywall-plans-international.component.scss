@@ -1,0 +1,256 @@
+/* Importar fuente Montserrat específica para este componente */
+@import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap');
+
+:host {
+  .plans-international-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: white;
+    height: 100%;
+    border-radius: 0;
+    
+    &.mobile {
+      padding: 0.5rem;
+    }
+    
+    .header {
+      width: 100%;
+      height: 90px;
+      padding: 24px 40px 16px 40px;
+      margin-bottom: 0;
+      border-bottom: 1px solid var(--Grey5, #E0E2E7);
+      border-top: 1px solid var(--Grey5, #E0E2E7);
+      
+      h2 {
+        color: #000000;
+        font-family: Montserrat;
+        font-size: 24px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 130%; /* 31.2px */
+        margin-bottom: 8px;
+      }
+      
+      p {
+        color: #686D76;
+        font-family: Montserrat;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 135%; /* 18.9px */
+        margin: 0;
+      }
+    }
+  }
+
+  .plans-international-list {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    width: 640px;
+    max-width: 100%;
+    padding: 24px 40px;
+  }
+
+  .plan-international-card {
+    position: relative;
+    width: 400px;
+    padding: 24px 24px 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-radius: 20px;
+    background: #FCFFFD;
+    box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: box-shadow 0.2s ease;
+    border: 3px solid transparent;
+    margin: 0 auto;
+
+    &:hover {
+      box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.selected {
+      border-radius: 20px;
+      background: 
+        linear-gradient(white, white) padding-box, 
+        linear-gradient(to bottom, rgb(237, 232, 220), rgb(144, 139, 117)) border-box;
+      border: 4px solid transparent;
+      box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.08);
+      transition: none;
+      
+      .plan-tag {
+        background: linear-gradient(180deg, #EDE8DC 0%, #C3BDA6 100%);
+      }
+      
+      .plan-price {
+        .currency, .amount {
+          overflow: hidden;
+          color: var(--BrunswickGreen-SZ, #2A5449);
+          text-align: center;
+          text-overflow: ellipsis;
+          font-family: Montserrat;
+          font-style: normal;
+          font-weight: 700;
+          line-height: normal;
+        }
+      }
+    }
+  }
+
+  .plan-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+  }
+  
+  .plan-main-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .plan-additional-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    text-align: right;
+  }
+
+  .plan-tag {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    display: flex;
+    padding: 6px 14px;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 360px;
+    background: #F3F4F5;
+    color: #1B2821;
+    font-family: Montserrat;
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    z-index: 1;
+    transition: background 0.1s linear;
+    
+    span {
+      color: #1B2821;
+      font-family: Montserrat;
+      font-size: 13px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: normal;
+    }
+  }
+
+  .plan-info {
+    overflow: hidden;
+    color: var(--Grey3, #464C55);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Montserrat;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0;
+  }
+
+  .plan-title {
+    overflow: hidden;
+    color: var(--Black, #191F2B);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Montserrat;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 135%;
+    margin: 0;
+  }
+
+  .plan-price {
+    display: flex;
+    align-items: baseline;
+    gap: 4px;
+    justify-content: center;
+
+    .currency, .amount {
+      overflow: hidden;
+      color: var(--Black, #191F2B);
+      text-align: center;
+      text-overflow: ellipsis;
+      font-family: Montserrat;
+      font-size: 30px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+    }
+
+    .currency {
+      font-size: 30px;
+    }
+
+    .amount {
+      font-size: 30px;
+    }
+  }
+
+  .trial-info {
+    overflow: hidden;
+    color: var(--Grey3, #464C55);
+    text-align: center;
+    text-overflow: ellipsis;
+    font-family: Montserrat;
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin: 0;
+  }
+
+  .plan-arrow {
+    color: var(--Grey4, #999999);
+    font-size: 16px;
+    margin-top: 8px;
+  }
+}
+
+:host-context(.mobile) {
+  .plans-international-container {
+    border-radius: 0;
+    padding: 15px;
+    
+    .header {
+      height: auto;
+      padding: 0;
+      border-bottom: none;
+      border-top: none;
+      margin-bottom: 25px;
+      
+      h2 {
+        font-size: 20px;
+      }
+    }
+    
+    .plans-international-list {
+      padding: 0;
+    }
+    
+    .plan-international-card {
+      width: 100%;
+    }
+  }
+} 

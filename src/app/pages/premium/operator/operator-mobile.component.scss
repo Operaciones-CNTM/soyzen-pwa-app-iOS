@@ -158,7 +158,7 @@ ul li {
 
 .boxHe {
   height: auto;
-  min-height: 180px;
+  min-height: 190px;
   text-align: left;
   padding: 24px 16px;
   border-bottom: 1px solid var(--Grey5, #E0E2E7);
@@ -291,9 +291,17 @@ background: #FFF;
         // background: url(/assets/images/bg-footer-mobil.jpeg) lightgray 50% / cover no-repeat;
       }
     }
+    @media (max-width: 375px) , (max-device-width: 375px)  {
+      .boxHe{
+        min-height: 200px;
+      }
+    }
     @media (max-width: 360px) , (max-device-width: 360px)  {
       .wdthdesktop2{
         width: 355px;
+      }
+      .boxHe{
+        min-height: 210px;
       }
     }
 

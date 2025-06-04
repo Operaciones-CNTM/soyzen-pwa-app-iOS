@@ -35,6 +35,22 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/baja-digitel/baja-digitel.component').then(m => m.BajaDigitelComponent)
   },
   {
+    path:'paywall',
+    loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent)
+  },
+  {
+    path:'paywall-payment-mobile',
+    loadComponent: () => import('./pages/paywall-payment-mobile/paywall-payment-mobile.component').then(m => m.PaywallPaymentMobileComponent)
+  },
+  {
+    path:'paywall-payment-international',
+    loadComponent: () => import('./pages/paywall-payment-international/paywall-payment-international.component').then(m => m.PaywallPaymentInternationalComponent)
+  },
+  {
+    path:'paywall-register',
+    loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent)
+  },
+  {
     path:'auth',
     canActivate:[unauthGuard],
     children:[
