@@ -27,10 +27,26 @@ export class BajaDigitelComponent implements OnInit {
   ngOnInit() {
     // Insertar estilo CSS para forzar el snackbar a aparecer en la parte inferior
     this.inyectarCSS();
-    this.phone.set(localStorage.getItem('phone'));
-    //verificar si el telefono es de digitel
-    if (this.phone()?.startsWith('58412') || this.phone()?.startsWith('58422')) {
-      this.isDigitel = true;
+    
+    // Obtener el teléfono del localStorage
+    const phoneFromStorage = localStorage.getItem('phone');
+    this.phone.set(phoneFromStorage);
+
+ 
+
+    // Verificar si el telefono es de digitel
+    if (this.phone()) {
+      if (this.phone()?.startsWith('58412') || this.phone()?.startsWith('58422')) {
+        this.isDigitel = true;
+
+      } else {
+    
+      }
+    } else {
+  
+      
+      // Intentar obtener el teléfono desde la API
+      this.intentarObtenerTelefonoDesdeAPI();
     }
   }
   
@@ -76,13 +92,25 @@ export class BajaDigitelComponent implements OnInit {
   darBaja() {
     if (this.isLoading) return;
     
+    // Validar que existe un teléfono
+    if (!this.phone()) {
+
+      return;
+    }
+    
+    // Validar que es un teléfono Digitel
+    if (!this.isDigitel) {
+
+      return;
+    }
+    
     this.isLoading = true;
     
     // Verificamos si existe un token de autenticación
     const token = localStorage.getItem('token');
     if (!token) {
       this.isLoading = false;
-      this.mostrarError('No se encontró token de autenticación');
+
       return;
     }
     
@@ -90,9 +118,10 @@ export class BajaDigitelComponent implements OnInit {
     const userId = localStorage.getItem('userId');
     if (!userId) {
       this.isLoading = false;
-      this.mostrarError('No se encontró ID de usuario');
+
       return;
     }
+
 
     // Utilizamos el método del servicio auth original
     const cancelacion = this.authService.getCancelar();
@@ -109,11 +138,14 @@ export class BajaDigitelComponent implements OnInit {
           }, 2000);
         },
         error: (error) => {
+          console.error('❌ Error en cancelación:', error);
+   
           this.isLoading = false;
         }
       });
     } else {
       // Si no hay suscripción, terminamos el loading
+
       this.isLoading = false;
     }
   }
@@ -137,5 +169,50 @@ export class BajaDigitelComponent implements OnInit {
       horizontalPosition: 'center'
     };
     this.snackBar.open(mensaje, '', config);
+  }
+
+  // Método para intentar obtener el teléfono desde la API
+  private intentarObtenerTelefonoDesdeAPI() {
+    const userId = localStorage.getItem('userId');
+    const token = localStorage.getItem('token');
+    
+    if (!userId || !token) {
+  
+      return;
+    }
+
+    console.log('🔄 Intentando obtener teléfono desde la API...');
+    
+    // Usar el método getUser del servicio de autenticación
+    const userObservable = this.authService.getUser();
+    if (userObservable) {
+      userObservable.subscribe({
+        next: (userData) => {
+       
+          
+          if (userData && userData.phone) {
+   
+            
+            // Guardar el teléfono en localStorage y en el signal
+            localStorage.setItem('phone', userData.phone);
+            this.phone.set(userData.phone);
+            
+            // Verificar si es Digitel
+            if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
+              this.isDigitel = true;
+          
+            } else {
+    
+            }
+          } else {
+
+          }
+        },
+        error: (error) => {
+          console.error('❌ Error al obtener datos del usuario:', error);
+      
+        }
+      });
+    }
   }
 } 
