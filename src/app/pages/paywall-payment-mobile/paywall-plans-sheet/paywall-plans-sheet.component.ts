@@ -35,8 +35,7 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       trial: {
         days: 7,
         isFree: true
-      },
-      isSelected: true
+      }
     },
     {
       id: 'quarterly',
@@ -44,7 +43,8 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       title: 'Plan Trimestral',
       price: 10.99,
       pricePerMonth: 3.66,
-      discount: '26%'
+      discount: '26%',
+      isSelected: true
     },
     {
       id: 'annual',
@@ -61,8 +61,8 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
     private router: Router,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { paymentMethod: PaymentMethod }
   ) {
-    // Establecer el plan mensual como seleccionado por defecto
-    this.selectedPlan = this.plans[0];
+    // Establecer el plan trimestral como seleccionado por defecto
+    this.selectedPlan = this.plans[1];
     
     // Verificar si el usuario está logueado
     this.checkLoginStatus();
@@ -77,16 +77,17 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
           slidesPerView: 'auto',
           spaceBetween: 16,
           centeredSlides: true,
-          initialSlide: 0,
+          initialSlide: 1,
           grabCursor: true,
           centerInsufficientSlides: true,
           slideToClickedSlide: true,
           speed: 300,
-          loopFillGroupWithBlank: true, 
-          loopAdditionalSlides: 1,
-          centerPadding: '0px',
+          centerMode: true,
+          centerPadding: '60px',
           slidesOffsetBefore: 0,
-          slidesOffsetAfter: 0
+          slidesOffsetAfter: 0,
+          watchSlidesProgress: true,
+          watchSlidesVisibility: true
         };
         
         // Aplicar la configuración
@@ -94,6 +95,11 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         
         // Inicializar el swiper
         swiperEl.initialize();
+        
+        // Forzar ir al slide del plan trimestral después de inicializar
+        setTimeout(() => {
+          swiperEl.swiper.slideTo(1, 0);
+        }, 50);
         
         // Evento cuando cambia el slide
         swiperEl.addEventListener('slidechange', (event) => {
@@ -109,7 +115,9 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
           if (wrapper) {
             wrapper.classList.add('centered-wrapper');
           }
-        }, 100);
+          // Volver a centrar el slide correcto
+          swiperEl.swiper.slideTo(1, 300);
+        }, 200);
       }
     }, 100);
   }
