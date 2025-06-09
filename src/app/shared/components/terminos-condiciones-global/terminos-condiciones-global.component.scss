@@ -119,3 +119,9 @@ background: var(--LightGrey, #EDEEF1);
     overflow-x: hidden !important;
   }
 }
+
+.custom-bottom-sheet .mat-bottom-sheet-container {
+
+  overflow-y: hidden !important;
+  overflow-x: hidden !important;
+}
