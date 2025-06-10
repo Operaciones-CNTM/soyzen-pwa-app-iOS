@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ViewChild, TemplateRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, ViewChild, TemplateRef, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PaywallDescriptionComponent } from './components/paywall-description/paywall-description.component';
@@ -14,6 +14,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 import { LocationService } from '../../shared/services/location.service';
 import { Subscription } from 'rxjs';
+import { PaymentService } from '@shared/services/payment.service';
 
 export enum PaywallStep {
   DESCRIPTION = 'description',
@@ -52,10 +53,10 @@ export class PaywallComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription = new Subscription();
   
   @ViewChild('modalTerminos') modalTerminos!: TemplateRef<any>;
-  
+  private paymentService = inject(PaymentService);
   // Enum para usar en la plantilla
   PaywallStep = PaywallStep;
-  
+  tes: any[] = [];
   // Planes disponibles
   plans: Plan[] = [
     // 1. Plan Anual (primero)
@@ -180,7 +181,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
         }
       }, 3000);
     }, 500); // Delay inicial para evitar parpadeos
-    
+    this.loadStripeProducts();
     // Forzar una actualización de la ubicación
     this.locationService.refreshLocation();
   }
@@ -388,5 +389,19 @@ export class PaywallComponent implements OnInit, OnDestroy {
     // Navegar a la página anterior o a una página específica
     console.log('Cerrando paywall');
     // this.router.navigate(['/home']);
+  }
+
+  private loadStripeProducts(): void {
+    this.paymentService.getStripeProducts().subscribe({
+      next: (products: any[]) => {
+        this.plans = products;
+        console.log('Productos de Stripe obtenidos:', products);
+        // Aquí puedes mapear los productos de Stripe a tus planes si es necesario
+        // this.mapStripeProductsToPlans(products);
+      },
+      error: (error) => {
+        console.error('Error al obtener productos de Stripe:', error);
+      }
+    });
   }
 }

@@ -12,17 +12,18 @@
       </div>
       
       <!-- Título del plan -->
-      <h3 class="plan-title">{{plan.title}}</h3>
+      <h3 class="plan-title">{{plan.name}}</h3>
       
       <!-- Precio principal -->
       <div class="plan-price">
         <span class="currency">$</span>
-        <span class="amount">{{plan.price}}</span>
+        <span class="amount">{{plan.price?.amount}}</span>
       </div>
       
       <!-- Información adicional -->
-      <div class="plan-info" *ngIf="plan.pricePerMonth">
-        <span>${{plan.pricePerMonth}} al mes</span>
+      <div class="plan-info" *ngIf="plan.description">
+        <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
+        <span>{{plan.description}}</span>
       </div>
       
       <!-- Información de prueba gratuita -->

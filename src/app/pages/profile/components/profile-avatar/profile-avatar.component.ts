@@ -49,7 +49,12 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
 
     // Si no hay archivo cargado, verificar la URL del usuario
     if (this.isValidImageUrl(this.avatarUrl)) {
-      this.currentAvatarUrl = this.getImg2(this.avatarUrl);
+      // Si es un asset local, no concatenar URL del servidor
+      if (this.isLocalAsset(this.avatarUrl)) {
+        this.currentAvatarUrl = this.avatarUrl;
+      } else {
+        this.currentAvatarUrl = this.getImg2(this.avatarUrl);
+      }
     } else {
       // Usar imagen por defecto si no hay imagen válida
       this.currentAvatarUrl = '/assets/images/avatar-default.svg';
@@ -58,8 +63,15 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
     console.log('Avatar URL actualizada:', {
       input: this.avatarUrl,
       output: this.currentAvatarUrl,
-      isValid: this.isValidImageUrl(this.avatarUrl)
+      isValid: this.isValidImageUrl(this.avatarUrl),
+      isLocalAsset: this.isLocalAsset(this.avatarUrl)
     });
+  }
+
+  // Método para verificar si es un asset local
+  private isLocalAsset(url: string | null | undefined): boolean {
+    if (!url) return false;
+    return url.startsWith('/assets/') || url.startsWith('assets/');
   }
 
   // Método para validar si la URL de imagen es válida
@@ -83,9 +95,14 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return this.avatarFile.render;
     }
 
-    // Si hay URL válida del usuario, usar getImg2()
+    // Si hay URL válida del usuario
     if (this.isValidImageUrl(this.avatarUrl)) {
-      return this.getImg2(this.avatarUrl);
+      // Si es un asset local, no concatenar URL del servidor
+      if (this.isLocalAsset(this.avatarUrl)) {
+        return this.avatarUrl;
+      } else {
+        return this.getImg2(this.avatarUrl);
+      }
     }
 
     // Si no hay imagen válida, usar imagen por defecto
@@ -98,7 +115,7 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return;
     }
 
-    const allowedTypes = ['image/jpeg', 'image/png'];
+    const allowedTypes = ['image/jpeg', 'image/png','image/webp'];
     const file = fileList[0];
 
     // Return if the file is not allowed
