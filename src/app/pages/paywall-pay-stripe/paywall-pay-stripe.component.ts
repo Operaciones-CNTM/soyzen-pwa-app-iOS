@@ -174,10 +174,8 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     }
 
     try {
-      // Verificar si Stripe está disponible
-      if (typeof Stripe === 'undefined') {
-        throw new Error('Stripe.js no se pudo cargar');
-      }
+      // Verificar si Stripe está disponible con un mecanismo de retry
+      await this.waitForStripe();
       
       const stripe = Stripe(this.STRIPE_PUBLIC_KEY);
       
@@ -200,22 +198,47 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
         if (updatedCheckoutElement) {
           // Montar el checkout en el contenedor vacío
           checkout.mount('#checkout');
-          console.log('Stripe checkout inicializado correctamente');
+          console.log('✅ Stripe checkout inicializado correctamente');
         } else {
-          console.error('No se encontró el elemento checkout después de la actualización');
+          console.error('❌ No se encontró el elemento checkout después de la actualización');
           this.errorMessage = 'Error al cargar el contenedor de pago.';
         }
       }, 100);
       
     } catch (error: any) {
-      console.error('Error al inicializar Stripe checkout:', error);
+      console.error('❌ Error al inicializar Stripe checkout:', error);
       
       // Ocultar mensaje de carga
       this.isLoading = false;
       
       // Mostrar error
-      this.errorMessage = error.message;
+      this.errorMessage = error.message || 'Error al cargar el sistema de pagos. Intente refrescar la página.';
     }
+  }
+
+  // Función auxiliar para esperar a que Stripe se cargue
+  private async waitForStripe(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      let attempts = 0;
+      const maxAttempts = 20; // 10 segundos máximo
+      
+      const checkStripe = () => {
+        attempts++;
+        
+        if (typeof Stripe !== 'undefined') {
+          console.log('✅ Stripe.js cargado exitosamente');
+          resolve();
+        } else if (attempts >= maxAttempts) {
+          console.error('❌ Timeout esperando Stripe.js');
+          reject(new Error('Stripe.js no se pudo cargar después de varios intentos. Verifique su conexión a internet.'));
+        } else {
+          console.log(`⏳ Esperando Stripe.js... intento ${attempts}/${maxAttempts}`);
+          setTimeout(checkStripe, 500);
+        }
+      };
+      
+      checkStripe();
+    });
   }
 
   showSnackBar(message: string, panelClass: string) {
