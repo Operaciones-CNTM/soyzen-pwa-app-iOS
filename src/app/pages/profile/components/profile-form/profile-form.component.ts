@@ -222,6 +222,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
             duration: 3000,
             horizontalPosition: 'center',
             verticalPosition: 'top',
+            panelClass: ['center-toast']
           });
           
           // Actualizar el formulario con los nuevos datos
@@ -235,6 +236,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           duration: 3000,
           horizontalPosition: 'center',
           verticalPosition: 'top',
+          panelClass: ['center-toast']
         });
       }
     }
