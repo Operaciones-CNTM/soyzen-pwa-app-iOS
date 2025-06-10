@@ -254,6 +254,20 @@ export class AuthService {
     return this.http.post<{isValid: boolean, isExist: boolean}>(`${this.urlApi}/users/validate-email`, { email });
   }
 
+  stripeSubscription(data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data).pipe(
+      tap({
+        next: () => {
+          this.#authData.update(value => ({ ...value, loading: false }));
+        },
+        error: () => {
+          this.#authData.update(value => ({ ...value, loading: false }));
+        }
+      })
+    );
+  }
+
   getOperatorDetail(operator: string) {
     return this.http.get<any>(`${this.urlApi}/operators/${operator}/detail`);
   }

@@ -10,29 +10,30 @@
          (click)="selectPlan(plan)">
       
       <!-- Etiqueta superior -->
-      <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.discount">
+      <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.metadata?.ahorro">
         <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
-        <span *ngIf="plan.discount">Ahorra {{plan.discount}}</span>
+        <span *ngIf="plan.metadata?.ahorro">{{plan.metadata.ahorro}}</span>
       </div>
       
       <div class="plan-content">
         <!-- Lado izquierdo: Título y precio -->
         <div class="plan-main-info">
           <!-- Título del plan -->
-          <h3 class="plan-title">{{plan.title}}</h3>
+          <h3 class="plan-title">{{plan.name}}</h3>
           
           <!-- Precio principal -->
           <div class="plan-price">
             <span class="currency">$</span>
-            <span class="amount">{{plan.price}}</span>
+            <span class="amount">{{plan.price?.amount}}</span>
           </div>
         </div>
         
         <!-- Lado derecho: Información adicional -->
         <div class="plan-additional-info">
           <!-- Información adicional -->
-          <div class="plan-info" *ngIf="plan.pricePerMonth">
-            <span>${{plan.pricePerMonth}} al mes</span>
+          <div class="plan-info" *ngIf="plan.description">
+            <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
+            <span>{{plan.description}}</span>
           </div>
           
           <!-- Información de prueba gratuita -->

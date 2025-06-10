@@ -1,0 +1,246 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
+import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
+
+declare var Stripe: any;
+
+interface StripeCheckoutData {
+  success: boolean;
+  client_secret: string;
+  session_id: string;
+  embedded_html: string;
+  checkout_url: string;
+  product_info: {
+    name: string;
+    description: string;
+    amount: number;
+    currency: string;
+    recurring: {
+      interval: string;
+      interval_count: number;
+      meter: any;
+      trial_period_days: any;
+      usage_type: string;
+    };
+  };
+}
+
+@Component({
+  selector: 'app-paywall-pay-stripe',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatIconModule,
+    MatSnackBarModule,
+    PaywallHeaderComponent,
+    PaywallFooterComponent
+  ],
+  templateUrl: './paywall-pay-stripe.component.html',
+  styleUrls: ['./paywall-pay-stripe.component.scss']
+})
+export class PaywallPayStripeComponent implements OnInit, OnDestroy {
+  
+  // Clave pública de Stripe - Cambiar por la tuya real
+  private readonly STRIPE_PUBLIC_KEY = 'pk_test_HWqz8BZPQLKkhciKQZDfSW7X';
+  
+  isMobile: boolean = false;
+  isLoading: boolean = true;
+  checkoutReady: boolean = false;
+  errorMessage: string = '';
+  
+  stripeCheckoutData: StripeCheckoutData | null = null;
+  productInfo: any = null;
+
+  constructor(
+    private router: Router,
+    private _snackBar: MatSnackBar,
+    private sanitizer: DomSanitizer
+  ) {}
+
+  ngOnInit() {
+    console.log('🎯 PaywallPayStripeComponent - ngOnInit iniciado');
+    this.checkScreenSize();
+    this.loadStripeCheckoutData();
+  }
+
+  ngOnDestroy() {
+    console.log('🔥 PaywallPayStripeComponent - ngOnDestroy');
+  }
+
+  checkScreenSize() {
+    this.isMobile = window.innerWidth < 768;
+    console.log('📱 Screen size check - isMobile:', this.isMobile);
+  }
+
+  loadStripeCheckoutData() {
+    console.log('💾 Cargando datos de Stripe desde localStorage...');
+    const storedData = localStorage.getItem('stripeCheckoutData');
+    
+    if (!storedData) {
+      console.error('❌ No se encontraron datos de Stripe en localStorage');
+      this.errorMessage = 'No se encontraron datos de pago. Por favor, intente nuevamente.';
+      this.isLoading = false;
+      return;
+    }
+
+    console.log('✅ Datos encontrados en localStorage:', storedData);
+
+    try {
+      this.stripeCheckoutData = JSON.parse(storedData);
+      this.productInfo = this.stripeCheckoutData?.product_info;
+      
+      console.log('📦 Datos de Stripe parseados:', this.stripeCheckoutData);
+      console.log('🛍️ Información del producto:', this.productInfo);
+      
+      // Validaciones adicionales
+      this.validateStripeData();
+      
+      if (this.stripeCheckoutData?.success) {
+        console.log('✅ Datos válidos, iniciando checkout...');
+        // Pequeño delay para asegurar que el DOM esté listo
+        setTimeout(() => this.initializeCheckout(), 100);
+      } else {
+        console.error('❌ Datos de Stripe inválidos - success: false');
+        this.errorMessage = 'Error en los datos de pago. Por favor, intente nuevamente.';
+        this.isLoading = false;
+      }
+    } catch (error) {
+      console.error('❌ Error parsing checkout data:', error);
+      this.errorMessage = 'Error al procesar los datos de pago.';
+      this.isLoading = false;
+    }
+  }
+
+  private validateStripeData() {
+    if (!this.stripeCheckoutData) {
+      throw new Error('No hay datos de Stripe');
+    }
+
+    console.log('🔍 Validando datos de Stripe...');
+    
+    // Verificar client_secret
+    if (!this.stripeCheckoutData.client_secret) {
+      console.error('❌ Falta client_secret');
+      throw new Error('Falta client_secret');
+    }
+    
+    // Decodificar el client_secret si viene URL encoded
+    const originalClientSecret = this.stripeCheckoutData.client_secret;
+    this.stripeCheckoutData.client_secret = this.decodeClientSecret(originalClientSecret);
+    
+    console.log('🔧 Client secret original:', originalClientSecret);
+    console.log('🔧 Client secret decodificado:', this.stripeCheckoutData.client_secret);
+    
+    if (!this.stripeCheckoutData.client_secret.startsWith('cs_')) {
+      console.error('❌ Client secret inválido:', this.stripeCheckoutData.client_secret);
+      throw new Error('Client secret con formato inválido');
+    }
+    
+    // Verificar product_info
+    if (!this.stripeCheckoutData.product_info) {
+      console.warn('⚠️ Falta información del producto');
+    }
+    
+    console.log('✅ Datos de Stripe validados correctamente');
+  }
+
+  private decodeClientSecret(clientSecret: string): string {
+    try {
+      // Decodificar URL encoding
+      const decoded = decodeURIComponent(clientSecret);
+      console.log('🔓 Client secret decodificado exitosamente');
+      return decoded;
+    } catch (error) {
+      console.warn('⚠️ Error decodificando client secret, usando original:', error);
+      return clientSecret;
+    }
+  }
+
+  // Función async para inicializar Stripe checkout (como en tu HTML funcional)
+  async initializeCheckout() {
+    const loadingElement = document.getElementById('loading-message');
+    const checkoutElement = document.getElementById('checkout');
+    const errorContainer = document.getElementById('error-container');
+    
+    if (!this.stripeCheckoutData?.client_secret) {
+      this.errorMessage = 'No se pudo obtener la información de pago.';
+      this.isLoading = false;
+      return;
+    }
+
+    try {
+      // Verificar si Stripe está disponible
+      if (typeof Stripe === 'undefined') {
+        throw new Error('Stripe.js no se pudo cargar');
+      }
+      
+      const stripe = Stripe(this.STRIPE_PUBLIC_KEY);
+      
+      // Asegurar que el contenedor esté completamente vacío
+      if (checkoutElement) {
+        checkoutElement.innerHTML = '';
+      }
+      
+      const checkout = await stripe.initEmbeddedCheckout({
+        clientSecret: this.stripeCheckoutData.client_secret
+      });
+      
+      // Ocultar mensaje de carga y mostrar checkout
+      this.isLoading = false;
+      this.checkoutReady = true;
+      
+      // Pequeño delay para asegurar que Angular actualice el DOM
+      setTimeout(() => {
+        const updatedCheckoutElement = document.getElementById('checkout');
+        if (updatedCheckoutElement) {
+          // Montar el checkout en el contenedor vacío
+          checkout.mount('#checkout');
+          console.log('Stripe checkout inicializado correctamente');
+        } else {
+          console.error('No se encontró el elemento checkout después de la actualización');
+          this.errorMessage = 'Error al cargar el contenedor de pago.';
+        }
+      }, 100);
+      
+    } catch (error: any) {
+      console.error('Error al inicializar Stripe checkout:', error);
+      
+      // Ocultar mensaje de carga
+      this.isLoading = false;
+      
+      // Mostrar error
+      this.errorMessage = error.message;
+    }
+  }
+
+  showSnackBar(message: string, panelClass: string) {
+    this._snackBar.open(message, 'Cerrar', {
+      duration: 5000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: [panelClass]
+    });
+  }
+
+  onBackClick() {
+    // Confirmar si el usuario quiere cancelar el pago
+    const confirmCancel = confirm('¿Está seguro que desea cancelar el proceso de pago?');
+    if (confirmCancel) {
+      this.router.navigate(['/paywall']);
+    }
+  }
+
+  onClose() {
+    // Limpiar datos y navegar a inicio
+    const confirmClose = confirm('¿Está seguro que desea salir? Se perderá el progreso del pago.');
+    if (confirmClose) {
+      localStorage.removeItem('stripeCheckoutData');
+      this.router.navigate(['/home']);
+    }
+  }
+}

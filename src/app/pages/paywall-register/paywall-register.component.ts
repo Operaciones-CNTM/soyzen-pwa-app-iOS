@@ -159,40 +159,87 @@ export class PaywallRegisterComponent implements OnInit {
   }
   
   onSubmit() {
+    console.log('🚀 onSubmit() iniciado');
+    
     if (this.registerForm.invalid) {
+      console.log('❌ Formulario inválido');
       this.registerForm.markAllAsTouched();
       return;
     }
     
     if (this.emailExists) {
+      console.log('❌ Email ya existe');
       this.showSnackBar('Este email ya está registrado. Por favor inicia sesión.', 'snack-red snack-bottom');
       return;
     }
     
     this.isLoading = true;
+    console.log('⏳ Iniciando carga...');
     
-    const userData = {
+    const subscriptionData = {
       firstname: this.registerForm.get('name')?.value,
       lastname: this.registerForm.get('lastname')?.value,
       email: this.registerForm.get('email')?.value,
       password: this.registerForm.get('password')?.value,
-      plan: this.selectedPlan,
-      paymentMethod: this.selectedPaymentMethod
+      productIdStripe: this.selectedPlan?.productIdStripe || this.selectedPlan?.id
     };
     
-    // Aquí iría la lógica para procesar el registro y pago
-    console.log('Procesando registro con:', userData);
+    console.log('📤 Enviando datos de suscripción a Stripe:', subscriptionData);
+    console.log('📦 Plan seleccionado:', this.selectedPlan);
     
-    // Simular proceso completado
-    setTimeout(() => {
-      this.isLoading = false;
-      // Limpiar datos guardados
-      localStorage.removeItem('selectedPlan');
-      localStorage.removeItem('selectedPaymentMethod');
-      
-      // Navegar a la página de éxito
-      this.router.navigate(['/premium/subscription-success']);
-    }, 2000);
+    this.authService.stripeSubscription(subscriptionData).subscribe({
+      next: (response) => {
+        console.log('✅ Respuesta de suscripción exitosa:', response);
+        this.isLoading = false;
+        
+        // Verificar si la respuesta tiene responseStripe
+        if (!response.responseStripe) {
+          console.error('❌ No se recibió responseStripe en la respuesta');
+          this.showSnackBar('Error: No se recibieron datos de pago.', 'snack-red snack-bottom');
+          return;
+        }
+        
+        console.log('💳 Datos de Stripe recibidos:', response.responseStripe);
+        
+        // Guardar datos del usuario en localStorage similar al operator.component.ts
+        localStorage.setItem('name', response.firstname);
+        localStorage.setItem('email', response.email);
+        localStorage.setItem('role', response?.tier?.name);
+        localStorage.setItem('userId', response.id.toString());
+        if (!localStorage.getItem('token')) {
+          localStorage.setItem('token', response.token);
+        }
+        
+        // Guardar datos de Stripe para el checkout
+        localStorage.setItem('stripeCheckoutData', JSON.stringify(response.responseStripe));
+        console.log('💾 Datos guardados en localStorage');
+        
+        // Limpiar datos de selección anteriores
+        localStorage.removeItem('selectedPlan');
+        localStorage.removeItem('selectedPaymentMethod');
+        
+        console.log('🔄 Iniciando redirección inmediata a /paywall-pay-stripe...');
+        
+        // Método de respaldo para redirección
+        this.redirectToPayment();
+      },
+      error: (error) => {
+        console.error('❌ Error en la suscripción:', error);
+        this.isLoading = false;
+        
+        let errorMessage = 'Error al procesar la suscripción. Intenta nuevamente.';
+        
+        if (error.error && error.error.message) {
+          errorMessage = error.error.message;
+        } else if (error.status === 400) {
+          errorMessage = 'Datos inválidos. Verifica la información ingresada.';
+        } else if (error.status === 500) {
+          errorMessage = 'Error del servidor. Por favor intenta más tarde.';
+        }
+        
+        this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+      }
+    });
   }
   
   onContinue() {
@@ -228,5 +275,37 @@ export class PaywallRegisterComponent implements OnInit {
     } catch (error) {
       console.error('Error al abrir el bottom sheet:', error);
     }
+  }
+
+  private redirectToPayment() {
+    console.log('🚀 Ejecutando redirectToPayment()');
+    
+    // Verificar que los datos estén guardados
+    const stripeData = localStorage.getItem('stripeCheckoutData');
+    if (!stripeData) {
+      console.error('❌ No hay datos de Stripe en localStorage');
+      this.showSnackBar('Error: No se encontraron datos de pago.', 'snack-red snack-bottom');
+      return;
+    }
+    
+    console.log('✅ Datos de Stripe confirmados en localStorage');
+    
+    // Intentar navegación
+    this.router.navigate(['/paywall-pay-stripe']).then((navigationResult) => {
+      console.log('✅ Resultado de navegación:', navigationResult);
+      if (navigationResult) {
+        console.log('🎉 Redirección exitosa a paywall-pay-stripe');
+      } else {
+        console.error('❌ Falló la redirección a paywall-pay-stripe');
+        // Método de respaldo usando window.location
+        console.log('🔄 Intentando redirección con window.location...');
+        window.location.href = '/paywall-pay-stripe';
+      }
+    }).catch((error) => {
+      console.error('❌ Error durante la navegación:', error);
+      // Método de respaldo usando window.location
+      console.log('🔄 Usando método de respaldo window.location...');
+      window.location.href = '/paywall-pay-stripe';
+    });
   }
 } 
