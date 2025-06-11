@@ -24,7 +24,7 @@ export class BajaDigitelComponent implements OnInit {
   phone = signal<string | null>(null);
   isDigitel = false;
   isMovistar = false;
-  subscriptionSource = false;
+  subscriptionSource: string | null = null;
   constructor() { }
   
   ngOnInit() {
@@ -106,8 +106,10 @@ export class BajaDigitelComponent implements OnInit {
     }
     
     // Si no hay teléfono, intentar obtenerlo desde la API
-    if (!this.phone() && !this.subscriptionSource) {
-      console.log('📞 No hay teléfono ni subscriptionSource, intentando obtener desde API...');
+    // Para "operadora" necesitamos el teléfono para validar operador (UI)
+    // Para "stripe" no necesitamos teléfono
+    if (!this.phone() && this.subscriptionSource !== 'stripe') {
+      console.log('📞 No hay teléfono y subscriptionSource no es stripe, intentando obtener desde API...');
       this.isLoading = true;
       
       try {
@@ -125,14 +127,18 @@ export class BajaDigitelComponent implements OnInit {
     }
     
     // Validar según el caso:
-    // 1. Si tiene subscriptionSource = true, puede proceder sin más validaciones
-    // 2. Si no tiene subscriptionSource, debe tener teléfono y ser Digitel/Movistar
-    if (!this.subscriptionSource) {
-      console.log('🔍 No tiene subscriptionSource, validando teléfono y operador...');
+    // 1. Si tiene subscriptionSource = "stripe", puede proceder sin validaciones de operador
+    // 2. Si tiene subscriptionSource = "operadora", debe validar operador para UI pero puede proceder
+    // 3. Si no tiene subscriptionSource, debe tener teléfono y ser Digitel/Movistar
+    if (this.subscriptionSource === 'stripe') {
+      console.log('✅ Tiene subscriptionSource = stripe, saltando todas las validaciones de operador');
+    } else {
+      // Para "operadora" o sin subscriptionSource, necesita validaciones de operador
+      console.log('🔍 Validando teléfono y operador para UI...');
       
       // Validar que existe un teléfono
       if (!this.phone()) {
-        console.log('❌ No se pudo obtener el teléfono y no tiene subscriptionSource');
+        console.log('❌ No se pudo obtener el teléfono');
         this.isLoading = false;
         this.mostrarError('No se pudo obtener información del teléfono');
         return;
@@ -140,13 +146,19 @@ export class BajaDigitelComponent implements OnInit {
       
       // Validar que es un teléfono Digitel o Movistar
       if (!this.isDigitel && !this.isMovistar) {
-        console.log('❌ No es Digitel ni Movistar y no tiene subscriptionSource');
-        this.isLoading = false;
-        this.mostrarError('Este servicio solo está disponible para Digitel y Movistar');
-        return;
+        if (!this.subscriptionSource || this.subscriptionSource === '') {
+          // Sin subscriptionSource, no puede proceder
+          console.log('❌ No es Digitel ni Movistar y no tiene subscriptionSource');
+          this.isLoading = false;
+          this.mostrarError('Este servicio solo está disponible para Digitel y Movistar');
+          return;
+        } else if (this.subscriptionSource === 'operadora') {
+          // Con subscriptionSource = operadora, puede proceder pero mostramos advertencia
+          console.log('⚠️ No es Digitel ni Movistar pero tiene subscriptionSource = operadora, permitiendo continuar');
+        }
+      } else {
+        console.log('✅ Operador validado:', this.isDigitel ? 'Digitel' : 'Movistar');
       }
-    } else {
-      console.log('✅ Tiene subscriptionSource = true, saltando validaciones de operador');
     }
     
     console.log('✅ Validaciones pasadas, iniciando proceso...');
@@ -253,12 +265,12 @@ export class BajaDigitelComponent implements OnInit {
               }
               
               resolve();
-            } else if (this.subscriptionSource) {
-              console.log('✅ No hay teléfono pero tiene subscriptionSource = true');
+            } else if (this.subscriptionSource === 'stripe') {
+              console.log('✅ No hay teléfono pero tiene subscriptionSource = stripe');
               resolve();
             } else {
-              console.log('❌ No se encontró teléfono ni subscriptionSource');
-              reject('No se encontró teléfono ni subscriptionSource');
+              console.log('❌ No se encontró teléfono y subscriptionSource no es stripe');
+              reject('No se encontró teléfono y subscriptionSource no es stripe');
             }
           },
           error: (error) => {
