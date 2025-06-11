@@ -74,6 +74,10 @@ export class PaywallPlansComponent implements OnInit {
       next: (products: any[]) => {
         // Filtrar solo los productos activos
         this.plans = products.filter(product => product.active === true);
+        
+        // Seleccionar el plan trimestral por defecto
+        this.selectQuarterlyPlanAsDefault();
+        
         console.log('Productos de Stripe obtenidos (solo activos):', this.plans);
         // Aquí puedes mapear los productos de Stripe a tus planes si es necesario
         // this.mapStripeProductsToPlans(products);
@@ -82,6 +86,34 @@ export class PaywallPlansComponent implements OnInit {
         console.error('Error al obtener productos de Stripe:', error);
       }
     });
+  }
+
+  private selectQuarterlyPlanAsDefault(): void {
+    // Primero, deseleccionar todos los planes
+    this.plans.forEach(plan => plan.isSelected = false);
+    
+    // Buscar el plan trimestral (puede ser por nombre, descripción, o metadata)
+    const quarterlyPlan = this.plans.find(plan => 
+      plan.name?.toLowerCase().includes('trimestral') ||
+      plan.name?.toLowerCase().includes('quarterly') ||
+      plan.description?.toLowerCase().includes('trimestral') ||
+      plan.description?.toLowerCase().includes('quarterly') ||
+      (plan.price?.recurring?.interval === 'month' && plan.price?.recurring?.interval_count === 3)
+    );
+    
+    if (quarterlyPlan) {
+      quarterlyPlan.isSelected = true;
+      // Emitir el evento de selección automática
+      this.planSelected.emit(quarterlyPlan);
+      console.log('Plan trimestral seleccionado por defecto:', quarterlyPlan);
+    } else {
+      // Si no se encuentra plan trimestral, seleccionar el primer plan disponible
+      if (this.plans.length > 0) {
+        this.plans[0].isSelected = true;
+        this.planSelected.emit(this.plans[0]);
+        console.log('Plan trimestral no encontrado, seleccionando primer plan disponible:', this.plans[0]);
+      }
+    }
   }
 
   private mapStripeProductsToPlans(stripeProducts: StripeProduct[]): void {

@@ -85,6 +85,24 @@
     overflow: hidden;
     position: relative;
     
+    .no-plans-message {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 220px;
+      
+      p {
+        color: var(--Grey3, #464C55);
+        text-align: center;
+        font-family: Montserrat;
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: normal;
+        margin: 0;
+      }
+    }
+    
     .swiper-container-wrapper {
       width: 100%;
       display: flex;

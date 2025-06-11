@@ -23,8 +23,8 @@
     [isDisabled]="!selectedPaymentMethod || isLoading"
     [buttonText]="'Continuar'"
     [showPlanInfo]="true"
-    [planTitle]="selectedPlan?.title || 'Plan'"
-    [planPrice]="selectedPlan?.price || '0.00'"
+    [planTitle]="selectedPlan?.name || 'Plan'"
+    [planPrice]="selectedPlan?.price?.amount || '0.00'"
     (continue)="onContinue()"
     (termsClick)="onTermsClick()">
   </app-paywall-footer>
