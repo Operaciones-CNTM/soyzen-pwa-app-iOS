@@ -230,8 +230,13 @@ export class AuthService {
     const userId = localStorage.getItem('userId')
     if (!userId) return;
 
-    return this.http.get<any>(`${this.urlApi}/users/${userId}`)
-  
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+
+    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers })
   }
 
   resetpass(data:any){
