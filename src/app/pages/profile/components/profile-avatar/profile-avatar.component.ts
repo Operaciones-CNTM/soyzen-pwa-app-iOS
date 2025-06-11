@@ -120,8 +120,8 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
 
     // Return if the file is not allowed
     if (!allowedTypes.includes(file.type)) {
-      console.warn('Tipo de archivo no permitido. Solo se permiten JPEG y PNG.');
-      this.snackBar.open('Solo se permiten archivos JPEG y PNG', 'Cerrar', {
+      console.warn('Tipo de archivo no permitido. Solo se permiten JPEG, PNG y WEBP.');
+      this.snackBar.open('Solo se permiten archivos JPEG, PNG y WEBP', 'Cerrar', {
         duration: 3000,
         horizontalPosition: 'center',
         verticalPosition: 'top',

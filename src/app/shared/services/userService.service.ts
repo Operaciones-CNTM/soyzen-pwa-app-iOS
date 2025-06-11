@@ -56,4 +56,12 @@ export class UserServiceService {
       tap(console.log),
     )
   }
+
+  verifySession(sessionId: string): Observable<any> {
+    return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
+      .pipe(
+        map(response => response),
+        tap(response => console.log('Verificación de sesión:', response))
+      );
+  }
 }

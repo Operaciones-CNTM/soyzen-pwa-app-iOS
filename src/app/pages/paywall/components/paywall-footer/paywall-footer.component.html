@@ -1,6 +1,7 @@
 <div class="footer-container" [ngClass]="{'mobile': isMobile}">
   <!-- Plan info -->
   <div class="plan-info" *ngIf="showPlanInfo">
+    
     <span class="plan-title">{{ planTitle }}</span>
     <span class="plan-price">${{ planPrice }}</span>
   </div>
