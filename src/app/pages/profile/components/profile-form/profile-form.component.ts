@@ -221,8 +221,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           this.snackBar.open('Perfil actualizado exitosamente', 'Cerrar', {
             duration: 3000,
             horizontalPosition: 'center',
-            verticalPosition: 'top',
-            panelClass: ['center-toast']
+            verticalPosition: 'bottom',
+            panelClass: ['bottom-snackbar']
           });
           
           // Actualizar el formulario con los nuevos datos
@@ -235,8 +235,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         this.snackBar.open('Error al actualizar el perfil', 'Cerrar', {
           duration: 3000,
           horizontalPosition: 'center',
-          verticalPosition: 'top',
-          panelClass: ['center-toast']
+          verticalPosition: 'bottom',
+          panelClass: ['bottom-snackbar']
         });
       }
     }
