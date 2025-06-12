@@ -375,11 +375,9 @@ input[type=radio]:checked {
   cursor: pointer;
 }
 
-// Estilos para centrar los toasts de este componente
-::ng-deep .center-toast {
-  position: fixed !important;
-  top: 50% !important;
-  left: 50% !important;
-  transform: translate(-50%, -50%) !important;
-  z-index: 1000 !important;
+// Forzar snackbar abajo
+::ng-deep .bottom-snackbar {
+  bottom: 20px !important;
+  top: auto !important;
+  transform: none !important;
 }

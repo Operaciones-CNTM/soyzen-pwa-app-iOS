@@ -124,7 +124,8 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       this.snackBar.open('Solo se permiten archivos JPEG, PNG y WEBP', 'Cerrar', {
         duration: 3000,
         horizontalPosition: 'center',
-        verticalPosition: 'top',
+        verticalPosition: 'bottom',
+        panelClass: 'bottom-snackbar'
       });
       return;
     }
