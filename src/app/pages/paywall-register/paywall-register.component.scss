@@ -192,4 +192,138 @@
       }
     }
   }
+}
+
+/* Estilos para ¿Olvidaste tu contraseña? - igual que en operator component */
+
+/* Contenedor para el olvido de contraseña */
+.forgot-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+/* Estilo para el texto de olvidaste contraseña */
+.forgot-text {
+  color: var(--DarkGrey, #373A40);
+  text-align: center;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+}
+
+/* Estilo para el CLICK AQUÍ */
+.click-aqui {
+  color: var(--DarkGrey, #373A40);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+  margin-left: 4px;
+  cursor: pointer;
+}
+
+/* Estilos para forzar snackbars abajo - igual que en operator component */
+::ng-deep {
+  .mdc-snackbar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    justify-content: center !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+  }
+  
+  .mdc-snackbar__surface {
+    min-width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  
+  .snack-bottom {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 0 !important;
+    transform: translateY(0) !important;
+  }
+  
+  .mat-mdc-snack-bar-container.snack-bottom {
+    margin: 0 !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    min-width: 100% !important;
+    max-width: 100% !important;
+    
+    .mdc-snackbar__surface {
+      min-width: 100% !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      width: 100% !important;
+      text-align: center !important;
+    }
+  }
+  
+  .cdk-overlay-container .cdk-global-overlay-wrapper {
+    display: flex !important;
+    position: fixed !important;
+    z-index: 1000 !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    justify-content: center !important;
+    pointer-events: none !important;
+  }
+  
+  .cdk-overlay-container .cdk-overlay-pane.mat-mdc-snack-bar-container {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    margin: 0 !important;
+    min-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .cdk-overlay-container {
+    .cdk-overlay-connected-position-bounding-box {
+      top: auto !important;
+      bottom: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      width: 100% !important;
+      height: auto !important;
+      
+      .cdk-overlay-pane {
+        margin: 0 !important;
+        transform: none !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+    }
+  }
 } 

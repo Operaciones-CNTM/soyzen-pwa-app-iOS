@@ -64,15 +64,9 @@ export class PaywallPlansModalComponent implements OnInit {
       // Cerrar el diálogo sin devolver datos
       this.dialogRef.close(this.selectedPlan);
       
-      // Solo navegar al registro si el usuario no está logueado
-      if (!this.isUserLoggedIn) {
-        // Si no está logueado, navegar a la página de registro
-        this.router.navigate(['/paywall-register']);
-        console.log('Usuario no logueado, redirigiendo a registro');
-      } else {
-        // Si el usuario ya está logueado, no hacer nada más
-        console.log('Usuario ya logueado, no se requiere registro');
-      }
+      // Siempre navegar al registro, independientemente del estado de login
+      this.router.navigate(['/paywall-register']);
+      console.log('Redirigiendo a registro con plan seleccionado');
     } else {
       this.dialogRef.close();
     }
