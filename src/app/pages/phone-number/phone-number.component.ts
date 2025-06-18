@@ -40,12 +40,12 @@ export class PhoneNumberComponent implements OnInit {
         if (this.isValidPhoneNumber(this.phoneNumber)) {
           this.addPhoneNumber(this.phoneNumber);
         } else {
-          this._snackBar.open('Número de teléfono no válido.', '', {
-            duration: 6000,
-            horizontalPosition: 'left',
-            verticalPosition: 'bottom',
-            panelClass: 'snack-red'
-          });
+          // this._snackBar.open('Número de teléfono no válido.', '', {
+          //   duration: 6000,
+          //   horizontalPosition: 'left',
+          //   verticalPosition: 'bottom',
+          //   panelClass: 'snack-red'
+          // });
           console.error('Número de teléfono no válido');
           this.router.navigate(['/home']);
         }
