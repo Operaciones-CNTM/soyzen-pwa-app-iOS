@@ -42,5 +42,10 @@
     </div>
   </div>
 
-  <app-paywall-footer></app-paywall-footer>
+  <app-paywall-footer 
+    [isMobile]="isMobile"
+    [showButton]="false"
+    [showPlanInfo]="false"
+    (termsClick)="onTermsClick()">
+  </app-paywall-footer>
 </div>

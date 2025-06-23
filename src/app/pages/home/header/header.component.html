@@ -56,7 +56,7 @@
           <button class="btn !font-semibold" id="btn-login" [routerLink]="['/auth/login']" >
             Iniciar sesión
           </button>
-          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : openOperatorsModal()" [routerLink]="tryandbuy ? ['/auth/free-trial'] : null">
+          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : '' " [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -67,7 +67,7 @@
 
           <mat-menu #guestMenu="matMenu" class="mtp14">
             <!-- <div  routerLink="/premium/subscribe_operator" class="flex items-center gap-2 p-[15px]"> -->
-              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]" (click)="openOperatorsModal()">
+              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]" [routerLink]="['/paywall']">
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
                 <span class="text-[16px] leading-[21.79px] font-bold" >Suscríbete a Soy Zen </span>
               </button>
@@ -85,7 +85,7 @@
 
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
               Prueba Gratis {{responseTry?.days}} días
             </button>
 
@@ -94,7 +94,7 @@
       }
       @case (roles.REGISTER) {
         <div class="flex gap-3">
-          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : openOperatorsModal()" [routerLink]="tryandbuy ? ['/auth/free-trial'] : null">
+          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : '' " [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
             {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
           </button>
 
@@ -117,7 +117,7 @@
               <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
             </button> -->
-            <button *ngIf="!tryandbuy" mat-menu-item (click)="openOperatorsModal()">
+            <button *ngIf="!tryandbuy" mat-menu-item [routerLink]="['/paywall']">
               <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
               <span class="text-[16px] leading-[21.79px] font-bold" >Suscribirme </span>
             </button>
@@ -133,7 +133,7 @@
             </button>
             <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
 
-            <button *ngIf="tryandbuy && responseTry" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/premium/subscribe_operator']">
+            <button *ngIf="tryandbuy && responseTry" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
               Prueba Gratis {{responseTry.days}} días
             </button>
           </mat-menu>

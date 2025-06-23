@@ -27,7 +27,7 @@
             formControlName="name" 
           />
           <div class="icon-container">
-            <mat-icon>person</mat-icon>
+            <mat-icon [class.colorIcon]="getInputError('name')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
           </div>
           <div class="error-message" *ngIf="getTypeError('name', 'required')">
             <span class="text-error">Campo requerido.</span>
@@ -46,14 +46,14 @@
             formControlName="lastname" 
           />
           <div class="icon-container">
-            <mat-icon>person</mat-icon>
+            <mat-icon [class.colorIcon]="getInputError('lastname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
           </div>
           <div class="error-message" *ngIf="getTypeError('lastname', 'required')">
             <span class="text-error">Campo requerido.</span>
           </div>
         </div>
         
-        <div class="form-group">
+        <div class="form-group" *ngIf="!token">
           <input 
             type="email" 
             [class.input-error]="getInputError('email')" 
@@ -64,7 +64,7 @@
             (input)="validateEmailFormat($event)" 
           />
           <div class="icon-container">
-            <mat-icon>email</mat-icon>
+            <mat-icon [class.colorIcon]="getInputError('email')" class="material-symbols-rounded" svgIcon="my-email"></mat-icon>
           </div>
           <div class="error-message" *ngIf="getTypeError('email', 'required')">
             <span class="text-error">Campo requerido.</span>
@@ -74,7 +74,7 @@
           </div>
         </div>
         
-        <div class="form-group">
+        <div class="form-group" *ngIf="!token">
           <input 
             [class.input-error]="getInputError('password')" 
             (input)="limitPasswordInput($event)"  
@@ -84,7 +84,7 @@
             placeholder="Contraseña"
           />
           <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
-            <mat-icon>{{ passwordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
+            <mat-icon [class.colorIcon]="getInputError('password')" class="material-symbols-rounded" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
           </div>
           <div class="error-message" *ngIf="getTypeError('password', 'required')">
             <span class="text-error">Campo requerido.</span>
@@ -96,6 +96,13 @@
             <span class="text-error">La contraseña debe ser máximo 10 caracteres.</span>
           </div>
         </div>
+
+        <!-- Mostrar "¿Olvidaste tu contraseña?" solo si no está logueado y el email existe -->
+        <div *ngIf="!token && emailExists" class="form-group">
+          <div class="forgot-container">
+            <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -103,7 +110,7 @@
   <!-- Footer común -->
   <app-paywall-footer 
     [isMobile]="isMobile"
-    [isDisabled]="registerForm.invalid || isLoading || emailExists"
+    [isDisabled]="registerForm.invalid || isLoading"
     [buttonText]="'Continuar'"
     [showPlanInfo]="true"
     [planTitle]="selectedPlan?.name || 'Plan'"

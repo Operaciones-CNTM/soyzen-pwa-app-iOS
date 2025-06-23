@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { Router } from '@angular/router';
+import { MatSnackBar, MatSnackBarModule, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { Router, RouterModule } from '@angular/router';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { AuthService } from '@shared/services/auth.service';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
@@ -25,6 +25,7 @@ interface EmailCheckResponse {
     MatIconModule, 
     MatSnackBarModule,
     MatBottomSheetModule,
+    RouterModule,
     PaywallHeaderComponent,
     PaywallFooterComponent,
     TerminosCondicionesGlobalComponent
@@ -36,11 +37,16 @@ export class PaywallRegisterComponent implements OnInit {
   isMobile: boolean = false;
   selectedPlan: any = null;
   selectedPaymentMethod: any = null;
+  token: any = null;
+  userData: any = null;
   
   registerForm: FormGroup;
   passwordVisible = false;
   emailExists: boolean = false;
   isLoading = false;
+  
+  // Signal para mostrar errores del backend igual que en operator
+  public errMessage = signal<string | null>(null);
   
   constructor(
     private fb: FormBuilder,
@@ -49,12 +55,31 @@ export class PaywallRegisterComponent implements OnInit {
     private router: Router,
     private bottomSheet: MatBottomSheet
   ) {
+    this.token = localStorage.getItem('token');
+    
     this.registerForm = this.fb.group({
       name: [null, [Validators.required, Validators.maxLength(40)]],
       lastname: [null, [Validators.required, Validators.maxLength(40)]],
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required, Validators.minLength(6), Validators.maxLength(10)]]
     });
+
+    // Si el token está presente, consultamos la información del usuario y removemos validaciones
+    if (this.token) {
+      const userId = localStorage.getItem('userId');
+      
+      if (userId) {
+        this.loadUserData(userId);
+      }
+      
+      // Quitar validaciones de email y password si está logueado
+      this.registerForm.get('email')?.clearValidators();
+      this.registerForm.get('password')?.clearValidators();
+
+      // Actualizar el estado del formulario después de remover validaciones
+      this.registerForm.get('email')?.updateValueAndValidity();
+      this.registerForm.get('password')?.updateValueAndValidity();
+    }
   }
   
   ngOnInit() {
@@ -78,6 +103,29 @@ export class PaywallRegisterComponent implements OnInit {
       this.selectedPaymentMethod = JSON.parse(paymentData);
     }
   }
+
+  loadUserData(userId: string) {
+    this.authService.getUser()?.subscribe({
+      next: (userData) => {
+        console.log('Datos del usuario:', userData);
+        this.userData = userData;
+        
+        // Cargar datos en el formulario
+        if (userData) {
+          // Cargar nombre y apellido
+          this.registerForm.get('name')?.setValue(userData.firstname || '');
+          this.registerForm.get('lastname')?.setValue(userData.lastname || '');
+          
+          // Cargar email aunque esté oculto
+          this.registerForm.get('email')?.setValue(userData.email || '');
+        }
+      },
+      error: (err) => {
+        console.error('Error al obtener datos del usuario:', err);
+        this.showSnackBar('No se pudieron cargar los datos del usuario.', 'snack-red snack-bottom');
+      }
+    });
+  }
   
   togglePasswordVisibility() {
     this.passwordVisible = !this.passwordVisible;
@@ -94,68 +142,92 @@ export class PaywallRegisterComponent implements OnInit {
   }
   
   allowOnlyLetters(event: KeyboardEvent): boolean {
-    const pattern = /[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/;
-    const inputChar = String.fromCharCode(event.charCode);
-    
-    if (!pattern.test(inputChar)) {
-      event.preventDefault();
+    const inputChar = event.key;
+
+    // Verificar si la tecla presionada no es una letra (mayúscula o minúscula)
+    const isLetter = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]+$/.test(inputChar);
+
+    if (!isLetter && event.key !== 'Backspace') { // Si no es letra y no es la tecla de retroceso
+      event.preventDefault(); // Evitar que se escriba
       return false;
     }
     return true;
   }
   
   limitInputLength(event: any) {
-    const input = event.target;
-    if (input.value.length > 40) {
-      input.value = input.value.slice(0, 40);
+    const maxLength = 40;
+    const inputField = event.target;
+    
+    if (inputField.value.length > maxLength) {
+      inputField.value = inputField.value.slice(0, maxLength);
     }
   }
   
   limitPasswordInput(event: Event) {
     const input = event.target as HTMLInputElement;
     if (input.value.length > 10) {
-      input.value = input.value.slice(0, 10);
+      input.value = input.value.substring(0, 10);
     }
   }
   
   validateEmailFormat(event: Event): void {
-    const emailControl = this.registerForm.get('email');
-    const emailValue = (event.target as HTMLInputElement).value;
+    const input = event.target as HTMLInputElement;
+    const email = input.value;
     
-    if (emailControl) {
-      const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-      if (!emailPattern.test(emailValue) && emailValue) {
-        emailControl.setErrors({ invalidFormat: true });
+    // Expresión regular completa para validar formato de email
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    
+    // Validar el formato
+    const isValidFormat = emailRegex.test(email);
+    
+    // Obtener el control del formulario
+    const emailControl = this.registerForm.get('email');
+    
+    if (email && !isValidFormat) {
+      // Si hay texto pero el formato es inválido, establecer error personalizado
+      emailControl?.setErrors({ 'invalidFormat': true });
+    } else {
+      // Mantener otros errores si existen, pero quitar el error de formato
+      const currentErrors = emailControl?.errors || {};
+      if (currentErrors['invalidFormat']) {
+        delete currentErrors['invalidFormat'];
+        
+        // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
+        emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
       }
     }
   }
   
   validateUserEmail() {
     const email = this.registerForm.get('email')?.value;
-    if (!email) return;
-    
-    this.authService.validateEmail(email).subscribe({
-      next: (response: EmailCheckResponse) => {
-        if (response.isExist) {
-          this.emailExists = true;
-          this.showSnackBar('Este email ya está registrado. Por favor inicia sesión.', 'snack-red snack-bottom');
-        } else {
+    if (email && this.registerForm.get('email')?.valid) {
+      this.authService.validateEmail(email).subscribe({
+        next: (response: EmailCheckResponse) => {
+          console.log('Validación de email:', response);
+          // Si el email es válido y existe, mostramos el enlace de recuperación
+          this.emailExists = response.isExist;
+        },
+        error: (err: any) => {
+          console.error('Error al verificar email:', err);
           this.emailExists = false;
         }
-      },
-      error: (err: any) => {
-        console.error('Error al verificar email:', err);
-      }
-    });
+      });
+    } else {
+      this.emailExists = false;
+    }
   }
   
   showSnackBar(message: string, panelClass: string) {
-    this._snackBar.open(message, 'Cerrar', {
+    // Configurar el snackbar con posicionamiento forzado en la parte inferior igual que en operator
+    const config: MatSnackBarConfig = {
       duration: 5000,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
-      panelClass: [panelClass]
-    });
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
+      panelClass: panelClass.split(' ') // Convertir la cadena con espacios en un array de clases
+    };
+    
+    // Abrir el snackbar con la configuración especificada
+    this._snackBar.open(message, '', config);
   }
   
   onSubmit() {
@@ -167,22 +239,29 @@ export class PaywallRegisterComponent implements OnInit {
       return;
     }
     
-    if (this.emailExists) {
-      console.log('❌ Email ya existe');
-      this.showSnackBar('Este email ya está registrado. Por favor inicia sesión.', 'snack-red snack-bottom');
-      return;
-    }
-    
     this.isLoading = true;
     console.log('⏳ Iniciando carga...');
     
-    const subscriptionData = {
-      firstname: this.registerForm.get('name')?.value,
-      lastname: this.registerForm.get('lastname')?.value,
-      email: this.registerForm.get('email')?.value,
-      password: this.registerForm.get('password')?.value,
-      productIdStripe: this.selectedPlan?.productIdStripe || this.selectedPlan?.id
-    };
+    let subscriptionData: any;
+    
+    if (this.token) {
+      // Si el usuario está logueado, incluir también el email del localStorage
+      const email = localStorage.getItem('email');
+      subscriptionData = {
+        firstname: this.registerForm.get('name')?.value,
+        lastname: this.registerForm.get('lastname')?.value,
+        email: email || '',  // Incluir el email del localStorage o string vacío si no existe
+        productIdStripe: this.selectedPlan?.productIdStripe || this.selectedPlan?.id
+      };
+    } else {
+      subscriptionData = {
+        firstname: this.registerForm.get('name')?.value,
+        lastname: this.registerForm.get('lastname')?.value,
+        email: this.registerForm.get('email')?.value,
+        password: this.registerForm.get('password')?.value,
+        productIdStripe: this.selectedPlan?.productIdStripe || this.selectedPlan?.id
+      };
+    }
     
     console.log('📤 Enviando datos de suscripción a Stripe:', subscriptionData);
     console.log('📦 Plan seleccionado:', this.selectedPlan);
@@ -206,17 +285,13 @@ export class PaywallRegisterComponent implements OnInit {
         localStorage.setItem('email', response.email);
         localStorage.setItem('role', response?.tier?.name);
         localStorage.setItem('userId', response.id.toString());
-        if (!localStorage.getItem('token')) {
+        if (!this.token) {
           localStorage.setItem('token', response.token);
         }
         
         // Guardar datos de Stripe para el checkout
         localStorage.setItem('stripeCheckoutData', JSON.stringify(response.responseStripe));
         console.log('💾 Datos guardados en localStorage');
-        
-        // Limpiar datos de selección anteriores
-        localStorage.removeItem('selectedPlan');
-        localStorage.removeItem('selectedPaymentMethod');
         
         console.log('🔄 Iniciando redirección inmediata a /paywall-pay-stripe...');
         
@@ -227,17 +302,17 @@ export class PaywallRegisterComponent implements OnInit {
         console.error('❌ Error en la suscripción:', error);
         this.isLoading = false;
         
-        let errorMessage = 'Error al procesar la suscripción. Intenta nuevamente.';
-        
-        if (error.error && error.error.message) {
-          errorMessage = error.error.message;
-        } else if (error.status === 400) {
-          errorMessage = 'Datos inválidos. Verifica la información ingresada.';
-        } else if (error.status === 500) {
-          errorMessage = 'Error del servidor. Por favor intenta más tarde.';
+        // Manejo de errores igual que en operator component
+        // Verificar si es un error 401 y mostrar el mensaje específico
+        if (error.status === 401 && error.error && error.error.message) {
+          this.showSnackBar(error.error.message, 'snack-red snack-bottom');
+          this.errMessage.set(error.error.message);
+        } else {
+          // Otro tipo de error
+          const errorMessage = error?.error?.message || 'Error al procesar la suscripción. Intenta nuevamente.';
+          this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+          this.errMessage.set(errorMessage);
         }
-        
-        this.showSnackBar(errorMessage, 'snack-red snack-bottom');
       }
     });
   }

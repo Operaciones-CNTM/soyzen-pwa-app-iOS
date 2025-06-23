@@ -1,11 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { Component, Inject, OnInit, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnInit, inject } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialogModule, MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { Plan } from '../paywall-plans/paywall-plans.component';
 import { PaywallPlansComponent } from '../paywall-plans/paywall-plans.component';
 import { Router } from '@angular/router';
-
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 @Component({
   selector: 'app-paywall-plans-modal',
   standalone: true,
@@ -21,12 +21,15 @@ import { Router } from '@angular/router';
 export class PaywallPlansModalComponent implements OnInit {
   private dialogRef = inject(MatDialogRef<PaywallPlansModalComponent>);
   private router = inject(Router);
+  private tryAndBuyService = inject(TryAndBuyService);
   
   isMobile: boolean = false;
   selectedPlan: Plan | null = null;
   isUserLoggedIn: boolean = false;
+  tryandbuy:boolean = false;
+  responseTry:any
   
-  constructor(@Inject(MAT_DIALOG_DATA) public data: any) {
+  constructor(@Inject(MAT_DIALOG_DATA) public data: any, private cdr: ChangeDetectorRef) {
     // Si ya hay un plan seleccionado, lo usamos
     if (data && data.selectedPlan) {
       this.selectedPlan = data.selectedPlan;
@@ -34,6 +37,14 @@ export class PaywallPlansModalComponent implements OnInit {
     
     // Verificar si el usuario está logueado
     this.checkLoginStatus();
+    
+    // Suscribirse al observable del servicio
+    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy: any) => {
+      console.log('tryAndBuy', tryAndBuy);
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
   }
   
   ngOnInit(): void {
@@ -64,15 +75,9 @@ export class PaywallPlansModalComponent implements OnInit {
       // Cerrar el diálogo sin devolver datos
       this.dialogRef.close(this.selectedPlan);
       
-      // Solo navegar al registro si el usuario no está logueado
-      if (!this.isUserLoggedIn) {
-        // Si no está logueado, navegar a la página de registro
-        this.router.navigate(['/paywall-register']);
-        console.log('Usuario no logueado, redirigiendo a registro');
-      } else {
-        // Si el usuario ya está logueado, no hacer nada más
-        console.log('Usuario ya logueado, no se requiere registro');
-      }
+      // Siempre navegar al registro, independientemente del estado de login
+      this.router.navigate(['/paywall-register']);
+      console.log('Redirigiendo a registro con plan seleccionado');
     } else {
       this.dialogRef.close();
     }
