@@ -3,9 +3,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
+import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 
 declare var Stripe: any;
 
@@ -37,8 +39,10 @@ interface StripeCheckoutData {
     CommonModule,
     MatIconModule,
     MatSnackBarModule,
+    MatBottomSheetModule,
     PaywallHeaderComponent,
-    PaywallFooterComponent
+    PaywallFooterComponent,
+    TerminosCondicionesGlobalComponent
   ],
   templateUrl: './paywall-pay-stripe.component.html',
   styleUrls: ['./paywall-pay-stripe.component.scss']
@@ -63,7 +67,8 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
   constructor(
     private router: Router,
     private _snackBar: MatSnackBar,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private bottomSheet: MatBottomSheet
   ) {}
 
   ngOnInit() {
@@ -348,6 +353,24 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     if (confirmClose) {
       localStorage.removeItem('stripeCheckoutData');
       this.router.navigate(['/home']);
+    }
+  }
+
+  onTermsClick() {
+    try {
+      // Abrir el componente de términos y condiciones como bottom sheet
+      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
+        panelClass: 'custom-bottom-sheet',
+        hasBackdrop: true,
+        disableClose: false
+      });
+      
+      // Verificar si se abrió correctamente
+      if (!sheetRef) {
+        console.error('No se pudo abrir el bottom sheet');
+      }
+    } catch (error) {
+      console.error('Error al abrir el bottom sheet:', error);
     }
   }
 }

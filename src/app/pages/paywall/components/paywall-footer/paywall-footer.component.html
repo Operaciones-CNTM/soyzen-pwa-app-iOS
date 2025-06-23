@@ -9,7 +9,7 @@
   <div class="terms-container" >
     <a href="javascript:void(0)" (click)="onTermsClick()">Términos y Condiciones</a>
   </div>
-  <div class="button-container">
+  <div class="button-container" *ngIf="showButton">
     <button 
       class="continue-button" 
       [disabled]="isDisabled"

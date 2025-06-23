@@ -1,4 +1,4 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit, inject } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { Router } from '@angular/router';
@@ -10,6 +10,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { register } from 'swiper/element/bundle';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { PaymentService, StripeProduct } from '@shared/services/payment.service';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 // Registrar Swiper
 register();
 
@@ -26,7 +27,10 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   isMobile = true;
   selectedPlan: Plan | null = null;
   private paymentService = inject(PaymentService);
+  private tryAndBuyService = inject(TryAndBuyService);
   isUserLoggedIn: boolean = false;
+  tryandbuy: boolean = false;
+  responseTry: any;
   plans: any[] = [];
   stripeProducts: StripeProduct[] = [];
   // plans: Plan[] = [
@@ -62,10 +66,19 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   constructor(
     private bottomSheetRef: MatBottomSheetRef<PaywallPlansSheetComponent>,
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { paymentMethod: PaymentMethod }
   ) {
     // Verificar si el usuario está logueado
     this.checkLoginStatus();
+    
+    // Suscribirse al observable del servicio try and buy
+    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy: any) => {
+      console.log('tryAndBuy', tryAndBuy);
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
   }
   
   ngOnInit(): void {
