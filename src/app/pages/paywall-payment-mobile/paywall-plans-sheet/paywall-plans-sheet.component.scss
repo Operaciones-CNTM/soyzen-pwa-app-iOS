@@ -61,8 +61,12 @@
   .sheet-header {
     display: flex;
     justify-content: flex-start;
-    align-items: center;
+    align-items: flex-start;
     padding: 16px 20px;
+    
+    .header-content {
+      flex: 1;
+    }
     
     .title {
       color: #1B2821;
@@ -72,6 +76,16 @@
       font-weight: 700;
       line-height: 130%;
       text-align: left;
+    }
+    
+    .additional-text {
+      color: var(--Grey3, #464C55);
+      font-family: Montserrat;
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: normal;
+      margin-top: 8px;
     }
   }
   

@@ -142,3 +142,18 @@
 :host ::ng-deep .sin-scroll .mat-bottom-sheet-container {
   overflow: hidden !important;
 }
+
+// Estilos para el bottom sheet de términos y condiciones (sin clase sin-scroll)
+:host ::ng-deep .custom-bottom-sheet {
+  .mat-bottom-sheet-container {
+    padding: 0;
+    border-radius: 16px 16px 0 0;
+    overflow: hidden;
+    max-height: 80vh;
+    position: fixed !important;
+    bottom: 0 !important;
+    margin: 0 auto !important;
+    left: 0 !important;
+    right: 0 !important;
+  }
+}

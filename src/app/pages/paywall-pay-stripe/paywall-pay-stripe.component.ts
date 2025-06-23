@@ -3,9 +3,11 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
+import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 
 declare var Stripe: any;
 
@@ -37,8 +39,10 @@ interface StripeCheckoutData {
     CommonModule,
     MatIconModule,
     MatSnackBarModule,
+    MatBottomSheetModule,
     PaywallHeaderComponent,
-    PaywallFooterComponent
+    PaywallFooterComponent,
+    TerminosCondicionesGlobalComponent
   ],
   templateUrl: './paywall-pay-stripe.component.html',
   styleUrls: ['./paywall-pay-stripe.component.scss']
@@ -56,10 +60,15 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
   stripeCheckoutData: StripeCheckoutData | null = null;
   productInfo: any = null;
 
+  // Variables para rastrear instancias de Stripe
+  private stripeInstance: any = null;
+  private checkoutInstance: any = null;
+
   constructor(
     private router: Router,
     private _snackBar: MatSnackBar,
-    private sanitizer: DomSanitizer
+    private sanitizer: DomSanitizer,
+    private bottomSheet: MatBottomSheet
   ) {}
 
   ngOnInit() {
@@ -70,6 +79,28 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     console.log('🔥 PaywallPayStripeComponent - ngOnDestroy');
+    
+    // Destruir instancia de checkout si existe
+    if (this.checkoutInstance) {
+      console.log('🧹 Destruyendo instancia de checkout...');
+      try {
+        this.checkoutInstance.destroy();
+        console.log('✅ Checkout destruido correctamente');
+      } catch (error) {
+        console.warn('⚠️ Error al destruir checkout:', error);
+      }
+      this.checkoutInstance = null;
+    }
+    
+    // Limpiar variables de Stripe
+    this.stripeInstance = null;
+    
+    // Limpiar contenedor DOM si todavía existe
+    const checkoutElement = document.getElementById('checkout');
+    if (checkoutElement) {
+      checkoutElement.innerHTML = '';
+      console.log('🧹 Contenedor DOM limpiado en ngOnDestroy');
+    }
   }
 
   checkScreenSize() {
@@ -177,14 +208,32 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
       // Verificar si Stripe está disponible con un mecanismo de retry
       await this.waitForStripe();
       
-      const stripe = Stripe(this.STRIPE_PUBLIC_KEY);
+      // Limpiar instancia anterior si existe
+      if (this.checkoutInstance) {
+        console.log('🧹 Limpiando instancia anterior de checkout...');
+        try {
+          this.checkoutInstance.destroy();
+        } catch (error) {
+          console.warn('⚠️ Error al destruir checkout anterior:', error);
+        }
+        this.checkoutInstance = null;
+      }
       
       // Asegurar que el contenedor esté completamente vacío
       if (checkoutElement) {
         checkoutElement.innerHTML = '';
+        console.log('🧹 Contenedor de checkout limpiado');
       }
       
-      const checkout = await stripe.initEmbeddedCheckout({
+      // Crear nueva instancia de Stripe si no existe o usar la existente
+      if (!this.stripeInstance) {
+        this.stripeInstance = Stripe(this.STRIPE_PUBLIC_KEY);
+        console.log('✨ Nueva instancia de Stripe creada');
+      }
+      
+      // Crear nueva instancia de checkout
+      console.log('🚀 Creando nueva instancia de Embedded Checkout...');
+      this.checkoutInstance = await this.stripeInstance.initEmbeddedCheckout({
         clientSecret: this.stripeCheckoutData.client_secret
       });
       
@@ -195,9 +244,9 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
       // Pequeño delay para asegurar que Angular actualice el DOM
       setTimeout(() => {
         const updatedCheckoutElement = document.getElementById('checkout');
-        if (updatedCheckoutElement) {
+        if (updatedCheckoutElement && this.checkoutInstance) {
           // Montar el checkout en el contenedor vacío
-          checkout.mount('#checkout');
+          this.checkoutInstance.mount('#checkout');
           console.log('✅ Stripe checkout inicializado correctamente');
         } else {
           console.error('❌ No se encontró el elemento checkout después de la actualización');
@@ -211,8 +260,13 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
       // Ocultar mensaje de carga
       this.isLoading = false;
       
-      // Mostrar error
-      this.errorMessage = error.message || 'Error al cargar el sistema de pagos. Intente refrescar la página.';
+      // Mostrar error específico para múltiples instancias
+      if (error.message && error.message.includes('multiple Embedded Checkout')) {
+        this.errorMessage = 'Error de configuración de pago. Por favor, refresque la página e intente nuevamente.';
+        console.log('🔄 Sugiriendo refresh por error de múltiples instancias');
+      } else {
+        this.errorMessage = error.message || 'Error al cargar el sistema de pagos. Intente refrescar la página.';
+      }
     }
   }
 
@@ -299,6 +353,24 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     if (confirmClose) {
       localStorage.removeItem('stripeCheckoutData');
       this.router.navigate(['/home']);
+    }
+  }
+
+  onTermsClick() {
+    try {
+      // Abrir el componente de términos y condiciones como bottom sheet
+      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
+        panelClass: 'custom-bottom-sheet',
+        hasBackdrop: true,
+        disableClose: false
+      });
+      
+      // Verificar si se abrió correctamente
+      if (!sheetRef) {
+        console.error('No se pudo abrir el bottom sheet');
+      }
+    } catch (error) {
+      console.error('Error al abrir el bottom sheet:', error);
     }
   }
 }

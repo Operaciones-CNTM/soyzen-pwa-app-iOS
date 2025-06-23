@@ -97,30 +97,10 @@ export class ModalSubscriptionComponent {
   }
   
   openOperatorsModal() {
-    if (this.isMobile) {
-      this.dialog.closeAll();
-      
-      const config: MatBottomSheetConfig = {
-        panelClass: ['custom-bottom-sheet', 'operators-sheet'],
-        disableClose: false,
-        hasBackdrop: true,
-        backdropClass: 'bottom-sheet-backdrop',
-      };
-      document.body.classList.add('bottom-sheet-open');
-      const bottomSheetRef = this.bottomSheet.open(OperatorsComponent, config);
-      bottomSheetRef.afterDismissed().subscribe(() => {
-        document.body.classList.remove('bottom-sheet-open');
-      });
-    } else {
-      this.dialog.closeAll();
-      
-      this.dialog.open(OperatorsComponent, {
-        width: '770px',
-        maxWidth: '770px',
-        height: '384px',
-        maxHeight: '384px',
-        panelClass: 'operators-modal'
-      });
-    }
+    // Cerrar cualquier modal abierto antes de navegar
+    this.dialog.closeAll();
+    
+    // Navegar a la ruta /paywall
+    this.router.navigate(['/paywall']);
   }
 }
