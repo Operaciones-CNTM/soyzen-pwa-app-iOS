@@ -20,11 +20,13 @@
             type="text" 
             maxlength="40" 
             [class.input-error]="getInputError('name')" 
-            (keypress)="allowOnlyLetters($event)"  
-            (input)="limitInputLength($event)"  
+            (keypress)="allowOnlyLetters($event)"
+            (input)="validateAndLimitName($event)"  
             class="input" 
             placeholder="Nombre"  
             formControlName="name" 
+            pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]*"
+            inputmode="text"
           />
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('name')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
@@ -40,10 +42,12 @@
             maxlength="40" 
             [class.input-error]="getInputError('lastname')" 
             (keypress)="allowOnlyLetters($event)"  
-            (input)="limitInputLength($event)"  
+            (input)="validateAndLimitLastname($event)"  
             class="input" 
             placeholder="Apellido"  
             formControlName="lastname" 
+            pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]*"
+            inputmode="text"
           />
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('lastname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
