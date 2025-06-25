@@ -178,21 +178,27 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
     setTimeout(() => {
       const swiperEl = document.querySelector('swiper-container');
       if (swiperEl) {
+        const initialSlideIndex = this.plans.length > 1 ? 1 : 0;
+        
         const swiperParams = {
           slidesPerView: 'auto',
           spaceBetween: 16,
           centeredSlides: true,
-          initialSlide: this.plans.length > 1 ? 1 : 0, // ✅ MEJORADO: Usar índice dinámico
-          grabCursor: true,
           centerInsufficientSlides: true,
+          initialSlide: initialSlideIndex,
+          grabCursor: true,
           slideToClickedSlide: true,
           speed: 300,
-          centerMode: true,
-          centerPadding: '60px',
-          slidesOffsetBefore: 0,
-          slidesOffsetAfter: 0,
+          simulateTouch: true,
+          touchRatio: 1,
+          resistance: true,
+          resistanceRatio: 0.25,
+          preventInteractionOnTransition: false,
+          allowTouchMove: true,
           watchSlidesProgress: true,
-          watchSlidesVisibility: true
+          watchSlidesVisibility: true,
+          loopedSlides: 0,
+          centeredSlidesBounds: true
         };
         
         // Aplicar la configuración
@@ -201,10 +207,15 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         // Inicializar el swiper
         swiperEl.initialize();
         
-        // ✅ MEJORADO: Forzar ir al slide correcto después de inicializar
-        const targetSlide = this.plans.length > 1 ? 1 : 0;
+        // Ir al slide inicial después de la inicialización
         setTimeout(() => {
-          swiperEl.swiper.slideTo(targetSlide, 0);
+          if (swiperEl.swiper && this.plans.length > 0) {
+            swiperEl.swiper.slideTo(initialSlideIndex, 0);
+            // Seleccionar el plan correspondiente al slide inicial
+            if (this.plans[initialSlideIndex]) {
+              this.selectPlan(this.plans[initialSlideIndex]);
+            }
+          }
         }, 50);
         
         // Evento cuando cambia el slide
@@ -214,16 +225,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
             this.selectPlan(this.plans[swiper.activeIndex]);
           }
         });
-        
-        // Asegurar que el swiper esté centrado después de inicializarse
-        setTimeout(() => {
-          const wrapper = document.querySelector('.swiper-wrapper');
-          if (wrapper) {
-            wrapper.classList.add('centered-wrapper');
-          }
-          // Volver a centrar el slide correcto
-          swiperEl.swiper.slideTo(targetSlide, 300);
-        }, 200);
       }
     }, 100);
   }

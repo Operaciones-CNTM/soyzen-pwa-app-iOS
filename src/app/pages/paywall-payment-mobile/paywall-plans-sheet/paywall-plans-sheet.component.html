@@ -20,8 +20,13 @@
         slides-per-view="auto"
         space-between="16"
         centered-slides="true"
-        initial-slide="0"
-        grab-cursor="true">
+        center-insufficient-slides="true"
+        initial-slide="1"
+        grab-cursor="true"
+        simulate-touch="true"
+        touch-ratio="1"
+        resistance="true"
+        resistance-ratio="0.15">
         
         <swiper-slide *ngFor="let plan of plans; trackBy: trackByPlanId" class="plan-slide">
           <div class="plan-card" 
