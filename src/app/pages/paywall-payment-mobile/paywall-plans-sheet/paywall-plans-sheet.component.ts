@@ -181,16 +181,18 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         const swiperParams = {
           slidesPerView: 'auto',
           spaceBetween: 16,
-          centeredSlides: true,
-          initialSlide: this.plans.length > 1 ? 1 : 0, // ✅ MEJORADO: Usar índice dinámico
-          grabCursor: true,
+          centeredSlides: false,
           centerInsufficientSlides: true,
+          initialSlide: 0,
+          grabCursor: true,
           slideToClickedSlide: true,
           speed: 300,
-          centerMode: true,
-          centerPadding: '60px',
-          slidesOffsetBefore: 0,
-          slidesOffsetAfter: 0,
+          simulateTouch: true,
+          touchRatio: 1,
+          resistance: true,
+          resistanceRatio: 0.15,
+          preventInteractionOnTransition: false,
+          allowTouchMove: true,
           watchSlidesProgress: true,
           watchSlidesVisibility: true
         };
@@ -201,12 +203,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         // Inicializar el swiper
         swiperEl.initialize();
         
-        // ✅ MEJORADO: Forzar ir al slide correcto después de inicializar
-        const targetSlide = this.plans.length > 1 ? 1 : 0;
-        setTimeout(() => {
-          swiperEl.swiper.slideTo(targetSlide, 0);
-        }, 50);
-        
         // Evento cuando cambia el slide
         swiperEl.addEventListener('slidechange', (event) => {
           const [swiper] = event.detail;
@@ -214,16 +210,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
             this.selectPlan(this.plans[swiper.activeIndex]);
           }
         });
-        
-        // Asegurar que el swiper esté centrado después de inicializarse
-        setTimeout(() => {
-          const wrapper = document.querySelector('.swiper-wrapper');
-          if (wrapper) {
-            wrapper.classList.add('centered-wrapper');
-          }
-          // Volver a centrar el slide correcto
-          swiperEl.swiper.slideTo(targetSlide, 300);
-        }, 200);
       }
     }, 100);
   }

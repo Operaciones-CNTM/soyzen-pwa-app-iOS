@@ -106,10 +106,23 @@
 
       &.paywall-close {
         margin-left: auto;
-        color: white;
+        color: white !important;
+        
+        mat-icon {
+          color: white !important;
+        }
         
         ::ng-deep mat-icon {
-          color: white;
+          color: white !important;
+          
+          svg {
+            fill: white !important;
+            
+            path {
+              stroke: white !important;
+              fill: white !important;
+            }
+          }
         }
       }
     }
