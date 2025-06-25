@@ -22,6 +22,8 @@ export class BajaDigitelComponent implements OnInit {
   isLoading = false;
   phone = signal<string | null>(null);
   isDigitel = false;
+  isMovistar = false;
+  
   constructor() { }
   
   ngOnInit() {
@@ -32,19 +34,16 @@ export class BajaDigitelComponent implements OnInit {
     const phoneFromStorage = localStorage.getItem('phone');
     this.phone.set(phoneFromStorage);
 
- 
-
-    // Verificar si el telefono es de digitel
+    // Verificar la operadora del teléfono
     if (this.phone()) {
       if (this.phone()?.startsWith('58412') || this.phone()?.startsWith('58422')) {
         this.isDigitel = true;
-
+      } else if (this.phone()?.startsWith('58414') || this.phone()?.startsWith('58424')) {
+        this.isMovistar = true;
       } else {
-    
+        // Número no válido para ninguna operadora soportada
       }
     } else {
-  
-      
       // Intentar obtener el teléfono desde la API
       this.intentarObtenerTelefonoDesdeAPI();
     }
@@ -94,13 +93,12 @@ export class BajaDigitelComponent implements OnInit {
     
     // Validar que existe un teléfono
     if (!this.phone()) {
-
       return;
     }
     
-    // Validar que es un teléfono Digitel
-    if (!this.isDigitel) {
-
+    // Validar que es un teléfono de operadora soportada (Digitel o Movistar)
+    if (!this.isDigitel && !this.isMovistar) {
+      this.mostrarError('Este número no es válido para dar de baja el servicio');
       return;
     }
     
@@ -110,7 +108,7 @@ export class BajaDigitelComponent implements OnInit {
     const token = localStorage.getItem('token');
     if (!token) {
       this.isLoading = false;
-
+      this.mostrarError('No se encontró token de autenticación');
       return;
     }
     
@@ -118,10 +116,9 @@ export class BajaDigitelComponent implements OnInit {
     const userId = localStorage.getItem('userId');
     if (!userId) {
       this.isLoading = false;
-
+      this.mostrarError('No se encontró información del usuario');
       return;
     }
-
 
     // Utilizamos el método del servicio auth original
     const cancelacion = this.authService.getCancelar();
@@ -139,13 +136,13 @@ export class BajaDigitelComponent implements OnInit {
         },
         error: (error) => {
           console.error('❌ Error en cancelación:', error);
-   
+          this.mostrarError('Error al procesar la cancelación');
           this.isLoading = false;
         }
       });
     } else {
       // Si no hay suscripción, terminamos el loading
-
+      this.mostrarError('No se pudo procesar la cancelación');
       this.isLoading = false;
     }
   }
@@ -177,7 +174,6 @@ export class BajaDigitelComponent implements OnInit {
     const token = localStorage.getItem('token');
     
     if (!userId || !token) {
-  
       return;
     }
 
@@ -188,29 +184,25 @@ export class BajaDigitelComponent implements OnInit {
     if (userObservable) {
       userObservable.subscribe({
         next: (userData) => {
-       
-          
           if (userData && userData.phone) {
-   
-            
             // Guardar el teléfono en localStorage y en el signal
             localStorage.setItem('phone', userData.phone);
             this.phone.set(userData.phone);
             
-            // Verificar si es Digitel
+            // Verificar la operadora
             if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
               this.isDigitel = true;
-          
+            } else if (userData.phone.startsWith('58414') || userData.phone.startsWith('58424')) {
+              this.isMovistar = true;
             } else {
-    
+              // Número no válido para ninguna operadora soportada
             }
           } else {
-
+            // No se pudo obtener el teléfono
           }
         },
         error: (error) => {
           console.error('❌ Error al obtener datos del usuario:', error);
-      
         }
       });
     }
