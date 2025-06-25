@@ -85,6 +85,9 @@ export class PaywallRegisterComponent implements OnInit {
   ngOnInit() {
     this.checkScreenSize();
     this.loadSavedData();
+    
+    // Validar que exista un plan seleccionado
+    this.validateSelectedPlan();
   }
   
   checkScreenSize() {
@@ -102,6 +105,21 @@ export class PaywallRegisterComponent implements OnInit {
     if (paymentData) {
       this.selectedPaymentMethod = JSON.parse(paymentData);
     }
+    
+    // Validar plan después de cargar los datos
+    this.validateSelectedPlan();
+  }
+
+  /**
+   * Valida si hay un plan seleccionado, si no lo hay redirije a /paywall
+   */
+  private validateSelectedPlan() {
+    if (!this.selectedPlan || !this.selectedPlan.id) {
+      console.log('⚠️ No hay plan seleccionado, redirigiendo a /paywall');
+      this.router.navigate(['/paywall']);
+      return;
+    }
+    console.log('✅ Plan válido encontrado:', this.selectedPlan);
   }
 
   loadUserData(userId: string) {
@@ -160,6 +178,52 @@ export class PaywallRegisterComponent implements OnInit {
     
     if (inputField.value.length > maxLength) {
       inputField.value = inputField.value.slice(0, maxLength);
+    }
+  }
+
+  /**
+   * Valida y limita el campo de nombre para que solo contenga letras y máximo 40 caracteres
+   * Compatible con Android y otros dispositivos móviles
+   */
+  validateAndLimitName(event: any) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+    
+    // Remover caracteres que no sean letras, espacios o caracteres especiales del español
+    const onlyLettersRegex = /[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s]/g;
+    const cleanedValue = value.replace(onlyLettersRegex, '');
+    
+    // Limitar a 40 caracteres
+    const limitedValue = cleanedValue.slice(0, 40);
+    
+    // Actualizar el valor del input si fue modificado
+    if (value !== limitedValue) {
+      input.value = limitedValue;
+      // Actualizar el FormControl
+      this.registerForm.get('name')?.setValue(limitedValue);
+    }
+  }
+
+  /**
+   * Valida y limita el campo de apellido para que solo contenga letras y máximo 40 caracteres
+   * Compatible con Android y otros dispositivos móviles
+   */
+  validateAndLimitLastname(event: any) {
+    const input = event.target as HTMLInputElement;
+    let value = input.value;
+    
+    // Remover caracteres que no sean letras, espacios o caracteres especiales del español
+    const onlyLettersRegex = /[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s]/g;
+    const cleanedValue = value.replace(onlyLettersRegex, '');
+    
+    // Limitar a 40 caracteres
+    const limitedValue = cleanedValue.slice(0, 40);
+    
+    // Actualizar el valor del input si fue modificado
+    if (value !== limitedValue) {
+      input.value = limitedValue;
+      // Actualizar el FormControl
+      this.registerForm.get('lastname')?.setValue(limitedValue);
     }
   }
   
