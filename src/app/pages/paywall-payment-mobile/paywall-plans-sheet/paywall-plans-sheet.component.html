@@ -2,7 +2,7 @@
   <div class="line-close-modal"></div>
   <div class="sheet-header">
     <div class="header-content">
-      <span class="title">{{!tryandbuy ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</span>
+      <span class="title">{{!tryandbuy ? 'fix' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</span>
       <!-- Texto adicional que solo aparece cuando try and buy está activo -->
       <div class="additional-text" *ngIf="tryandbuy">
         Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
@@ -19,9 +19,9 @@
         class="plans-swiper"
         slides-per-view="auto"
         space-between="16"
-        centered-slides="false"
+        centered-slides="true"
         center-insufficient-slides="true"
-        initial-slide="0"
+        initial-slide="1"
         grab-cursor="true"
         simulate-touch="true"
         touch-ratio="1"

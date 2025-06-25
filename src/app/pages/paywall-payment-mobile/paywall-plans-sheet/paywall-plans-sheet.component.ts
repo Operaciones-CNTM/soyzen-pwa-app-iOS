@@ -178,23 +178,27 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
     setTimeout(() => {
       const swiperEl = document.querySelector('swiper-container');
       if (swiperEl) {
+        const initialSlideIndex = this.plans.length > 1 ? 1 : 0;
+        
         const swiperParams = {
           slidesPerView: 'auto',
           spaceBetween: 16,
-          centeredSlides: false,
+          centeredSlides: true,
           centerInsufficientSlides: true,
-          initialSlide: 0,
+          initialSlide: initialSlideIndex,
           grabCursor: true,
           slideToClickedSlide: true,
           speed: 300,
           simulateTouch: true,
           touchRatio: 1,
           resistance: true,
-          resistanceRatio: 0.15,
+          resistanceRatio: 0.25,
           preventInteractionOnTransition: false,
           allowTouchMove: true,
           watchSlidesProgress: true,
-          watchSlidesVisibility: true
+          watchSlidesVisibility: true,
+          loopedSlides: 0,
+          centeredSlidesBounds: true
         };
         
         // Aplicar la configuración
@@ -202,6 +206,17 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         
         // Inicializar el swiper
         swiperEl.initialize();
+        
+        // Ir al slide inicial después de la inicialización
+        setTimeout(() => {
+          if (swiperEl.swiper && this.plans.length > 0) {
+            swiperEl.swiper.slideTo(initialSlideIndex, 0);
+            // Seleccionar el plan correspondiente al slide inicial
+            if (this.plans[initialSlideIndex]) {
+              this.selectPlan(this.plans[initialSlideIndex]);
+            }
+          }
+        }, 50);
         
         // Evento cuando cambia el slide
         swiperEl.addEventListener('slidechange', (event) => {

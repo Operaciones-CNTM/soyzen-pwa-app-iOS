@@ -20,7 +20,7 @@
     width: 100% !important;
     overflow: hidden !important;
     margin: 0 !important;
-    padding: 0 20px !important;
+    padding: 0 !important;
   }
   
   ::ng-deep .swiper-wrapper {
@@ -118,8 +118,9 @@
     
     .swiper-container-wrapper {
       width: 100%;
-      padding: 0 20px;
+      padding: 0;
       box-sizing: border-box;
+      overflow: hidden;
     }
     
     .plans-swiper {
@@ -319,7 +320,7 @@
 // Añadir estilos específicos para el centrado del swiper
 ::ng-deep {
   .plans-swiper {
-    overflow: visible !important;
+    overflow: hidden !important;
     
     .swiper-wrapper {
       align-items: center;
@@ -327,9 +328,9 @@
     }
     
     swiper-slide {
-      transform: scale(0.9);
-      opacity: 0.6;
       transition: all 0.3s ease;
+      transform: scale(0.92);
+      opacity: 0.7;
       
       &.swiper-slide-active {
         transform: scale(1);
@@ -339,19 +340,9 @@
       
       &.swiper-slide-next,
       &.swiper-slide-prev {
-        transform: scale(0.95);
-        opacity: 0.8;
+        transform: scale(0.96);
+        opacity: 0.85;
       }
     }
-  }
-  
-  .centered-wrapper {
-    transform: translateX(0) !important;
-    left: 0 !important;
-    right: 0 !important;
-    margin-left: auto !important;
-    margin-right: auto !important;
-    justify-content: center !important;
-    display: flex !important;
   }
 }
