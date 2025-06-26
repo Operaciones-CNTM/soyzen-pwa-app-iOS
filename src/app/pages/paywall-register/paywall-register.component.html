@@ -61,7 +61,7 @@
           </div>
         </div>
         
-        <div class="form-group" *ngIf="!token">
+        <div class="form-group" *ngIf="!registerForm.get('email')?.value">
           <input 
             type="email" 
             [class.input-error]="getInputError('email')" 
