@@ -110,6 +110,18 @@
             &.input-error {
               border-color: #FF3B30;
             }
+            
+            &.input-readonly {
+              background-color: #F5F5F5;
+              border-color: #D3D3D3;
+              color: #666;
+              cursor: not-allowed;
+              
+              &:focus {
+                border-color: #D3D3D3;
+                outline: none;
+              }
+            }
           }
           
           .icon-container {

@@ -45,6 +45,10 @@ export class PaywallRegisterComponent implements OnInit {
   emailExists: boolean = false;
   isLoading = false;
   
+  // Propiedades para controlar si los campos están precargados
+  isNamePrecargado: boolean = false;
+  isLastnamePrecargado: boolean = false;
+  
   // Signal para mostrar errores del backend igual que en operator
   public errMessage = signal<string | null>(null);
   
@@ -131,8 +135,15 @@ export class PaywallRegisterComponent implements OnInit {
         // Cargar datos en el formulario
         if (userData) {
           // Cargar nombre y apellido
-          this.registerForm.get('name')?.setValue(userData.firstname || '');
-          this.registerForm.get('lastname')?.setValue(userData.lastname || '');
+          const firstname = userData.firstname || '';
+          const lastname = userData.lastname || '';
+          
+          this.registerForm.get('name')?.setValue(firstname);
+          this.registerForm.get('lastname')?.setValue(lastname);
+          
+          // Establecer si los campos están precargados
+          this.isNamePrecargado = firstname.trim() !== '';
+          this.isLastnamePrecargado = lastname.trim() !== '';
           
           // Cargar email aunque esté oculto
           this.registerForm.get('email')?.setValue(userData.email || '');
@@ -157,6 +168,20 @@ export class PaywallRegisterComponent implements OnInit {
   getTypeError(field: string, type: string): boolean {
     const control = this.registerForm.get(field);
     return control ? (control.hasError(type) && (control.dirty || control.touched)) : false;
+  }
+  
+  /**
+   * Verifica si un campo está en modo de solo lectura
+   */
+  isFieldReadonly(field: string): boolean {
+    switch (field) {
+      case 'name':
+        return this.isNamePrecargado;
+      case 'lastname':
+        return this.isLastnamePrecargado;
+      default:
+        return false;
+    }
   }
   
   allowOnlyLetters(event: KeyboardEvent): boolean {
