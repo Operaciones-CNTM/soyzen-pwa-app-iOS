@@ -64,7 +64,7 @@ export class PaywallRegisterComponent implements OnInit {
     this.registerForm = this.fb.group({
       name: [null, [Validators.required, Validators.maxLength(40)]],
       lastname: [null, [Validators.required, Validators.maxLength(40)]],
-      email: [null, [Validators.required, Validators.email]],
+      email: [null, [Validators.required, Validators.email, this.noGuestEmailValidator]],
       password: [null, [Validators.required, Validators.minLength(6), Validators.maxLength(10)]]
     });
 
@@ -193,6 +193,17 @@ export class PaywallRegisterComponent implements OnInit {
   hasGuestEmail(): boolean {
     return this.userData?.email?.includes('@soyzenguest.com') || false;
   }
+
+  /**
+   * Validador personalizado para evitar emails ficticios
+   */
+  private noGuestEmailValidator(control: any) {
+    const email = control.value;
+    if (email && email.includes('@soyzenguest.com')) {
+      return { guestEmail: true };
+    }
+    return null;
+  }
   
   allowOnlyLetters(event: KeyboardEvent): boolean {
     const inputChar = event.key;
@@ -279,21 +290,30 @@ export class PaywallRegisterComponent implements OnInit {
     // Validar el formato
     const isValidFormat = emailRegex.test(email);
     
+    // Validar que no sea un email ficticio de soyzenguest
+    const isGuestEmail = email && email.includes('@soyzenguest.com');
+    
     // Obtener el control del formulario
     const emailControl = this.registerForm.get('email');
     
     if (email && !isValidFormat) {
       // Si hay texto pero el formato es inválido, establecer error personalizado
       emailControl?.setErrors({ 'invalidFormat': true });
+    } else if (isGuestEmail) {
+      // Si contiene el dominio ficticio, establecer error específico
+      emailControl?.setErrors({ 'guestEmail': true });
     } else {
-      // Mantener otros errores si existen, pero quitar el error de formato
+      // Mantener otros errores si existen, pero quitar los errores de formato y guest
       const currentErrors = emailControl?.errors || {};
       if (currentErrors['invalidFormat']) {
         delete currentErrors['invalidFormat'];
-        
-        // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
-        emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
       }
+      if (currentErrors['guestEmail']) {
+        delete currentErrors['guestEmail'];
+      }
+      
+      // Si no quedan errores, establecer a null, de lo contrario mantener los otros errores
+      emailControl?.setErrors(Object.keys(currentErrors).length ? currentErrors : null);
     }
   }
   
