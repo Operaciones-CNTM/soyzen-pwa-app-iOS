@@ -61,7 +61,7 @@
           </div>
         </div>
         
-        <div class="form-group" *ngIf="!registerForm.get('email')?.value">
+        <div class="form-group" *ngIf="!registerForm.get('email')?.value || registerForm.get('email')?.value?.includes('@soyzenguest.com')">
           <input 
             type="email" 
             [class.input-error]="getInputError('email')" 
