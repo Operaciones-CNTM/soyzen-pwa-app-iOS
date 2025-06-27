@@ -80,6 +80,9 @@
           <div class="error-message" *ngIf="getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')">
             <span class="text-error">Formato de email inválido.</span>
           </div>
+          <div class="error-message" *ngIf="getTypeError('email', 'guestEmail')">
+            <span class="text-error">Email inválido.</span>
+          </div>
         </div>
         
         <div class="form-group" *ngIf="!token || registerForm.get('email')?.value?.includes('@soyzenguest.com')">
