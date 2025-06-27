@@ -145,8 +145,11 @@ export class PaywallRegisterComponent implements OnInit {
           this.isNamePrecargado = firstname.trim() !== '';
           this.isLastnamePrecargado = lastname.trim() !== '';
           
-          // Cargar email aunque esté oculto
-          this.registerForm.get('email')?.setValue(userData.email || '');
+          // Solo cargar email si no es de @soyzenguest.com
+          const userEmail = userData.email || '';
+          if (!userEmail.includes('@soyzenguest.com')) {
+            this.registerForm.get('email')?.setValue(userEmail);
+          }
         }
       },
       error: (err) => {
@@ -182,6 +185,13 @@ export class PaywallRegisterComponent implements OnInit {
       default:
         return false;
     }
+  }
+
+  /**
+   * Verifica si el usuario actual tiene un email de soyzenguest
+   */
+  hasGuestEmail(): boolean {
+    return this.userData?.email?.includes('@soyzenguest.com') || false;
   }
   
   allowOnlyLetters(event: KeyboardEvent): boolean {
