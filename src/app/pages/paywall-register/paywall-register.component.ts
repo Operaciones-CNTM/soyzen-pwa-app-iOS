@@ -150,6 +150,13 @@ export class PaywallRegisterComponent implements OnInit {
           if (!userEmail.includes('@soyzenguest.com')) {
             this.registerForm.get('email')?.setValue(userEmail);
           }
+          if (userEmail.includes('@soyzenguest.com')) {
+            // Agregar validador de email y contraseña si no es de @soyzenguest.com
+            this.registerForm.get('email')?.addValidators([Validators.required, Validators.email, this.noGuestEmailValidator]);
+            this.registerForm.get('email')?.updateValueAndValidity();
+            this.registerForm.get('password')?.addValidators([Validators.required, Validators.minLength(6), Validators.maxLength(10)]);
+            this.registerForm.get('password')?.updateValueAndValidity();
+          }
         }
       },
       error: (err) => {
