@@ -82,7 +82,7 @@
           </div>
         </div>
         
-        <div class="form-group" *ngIf="!token">
+        <div class="form-group" *ngIf="!token || registerForm.get('email')?.value?.includes('@soyzenguest.com')">
           <input 
             [class.input-error]="getInputError('password')" 
             (input)="limitPasswordInput($event)"  
