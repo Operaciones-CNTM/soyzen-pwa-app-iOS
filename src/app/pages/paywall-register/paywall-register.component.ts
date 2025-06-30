@@ -376,9 +376,13 @@ export class PaywallRegisterComponent implements OnInit {
       subscriptionData = {
         firstname: this.registerForm.get('name')?.value,
         lastname: this.registerForm.get('lastname')?.value,
-        email: email || '',  // Incluir el email del localStorage o string vacío si no existe
+        email: this.registerForm.get('email')?.value || '',  // Incluir el email del localStorage o string vacío si no existe
         productIdStripe: this.selectedPlan?.productIdStripe || this.selectedPlan?.id
       };
+      // agregar password si el localStorage email es de soyzenguest
+      if (email && email.includes('@soyzenguest.com')) {
+        subscriptionData.password = this.registerForm.get('password')?.value;
+      }
     } else {
       subscriptionData = {
         firstname: this.registerForm.get('name')?.value,
