@@ -50,12 +50,12 @@ export class PostService {
     
     // Formato para categorías: filter.category.slug.name=$in:categoria1,categoria2
     if (categories && categories.length > 0) {
-      url += `&filter.category.slug.name=$in:${categories.join(',')}`;
+      url += `&filter.category.slug=$in:${categories.join(',')}`;
     }
     
     // Formato para subcategorías: filter.subcategory.slug.name=$in:subcategoria1,subcategoria2
     if (subcategories && subcategories.length > 0) {
-      url += `&filter.subcategory.slug.name=$in:${subcategories.join(',')}`;
+      url += `&filter.subcategory.slug=$in:${subcategories.join(',')}`;
     }
 
     this.http.get(url).subscribe({
