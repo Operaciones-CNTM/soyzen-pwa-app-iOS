@@ -45,9 +45,6 @@ export default class BibliotecaComponent {
   private urlMedia = environment.urlMedia;
   public loading = true;
 
-  attempts: number = 0;
-  maxAttempts: number = 4;
-
   constructor() {
     this.loading = true;
 
@@ -165,32 +162,41 @@ export default class BibliotecaComponent {
   }
 
   onImageError(event: any, post: any) {
-    // Verifica si ya se ha intentado cargar todas las imágenes
-    if (this.attempts >= this.maxAttempts) {
-      // Si se han agotado los intentos, usar la imagen de fallback por defecto
-      event.target.src = '/assets/images/bg-premium.png';
+    // Obtener el número de intentos para esta imagen específica
+    const currentAttempts = parseInt(event.target.getAttribute('data-attempts') || '0');
+    const maxAttempts = 4;
+
+    // Imagen de fallback segura (placeholder gris)
+    const safeFallback = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgdmlld0JveD0iMCAwIDIwMCAyMDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0xMDAgNzBDOTQuNDc3MSA3MCA5MCA3NC40NzcxIDkwIDgwVjEyMEM5MCA5Ny45MDg2IDkwIDExMC40NzcgMTAwIDExMEMxMDUuNTIzIDExMCAxMTAgMTA1LjUyMyAxMTAgMTAwVjgwQzExMCA3NC40NzcxIDEwNS41MjMgNzAgMTAwIDcwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNMTIwIDExMEgxNDBDMTQ1LjUyMyAxMTAgMTUwIDEwNS41MjMgMTUwIDEwMEM5MCA5MS42MzEzIDk1IDk1IDk1IDEwMFYxMDBDOTUgMTA1LjUyMyA5MC41MjMgMTEwIDEwMCAxMTBIMTIwWiIgZmlsbD0iIzlDQTNBRiIvPgo8cGF0aCBkPSJNNzAgMTIwSDUwQzQ0LjQ3NzEgMTIwIDQwIDEyNC40NzcgNDAgMTMwVjE0MEM0MCA5NS41MjMgNDQuNDc3MSAxNTAgNTAgMTUwSDcwQzc1LjUyMyAxNTAgODAgMTQ1LjUyMyA4MCAxNDBWMTMwQzgwIDEyNC40NzcgNzUuNTIzIDEyMCA3MCAxMjBaIiBmaWxsPSIjOUNBM0FGIi8+Cjx0ZXh0IHg9IjEwMCIgeT0iMTI1IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjNkI3Mjc5IiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMTIiPkltYWdlbjwvdGV4dD4KPC9zdmc+';
+
+    // Si ya se agotaron los intentos, usar imagen de fallback final
+    if (currentAttempts >= maxAttempts) {
+      event.target.src = safeFallback;
+      // Remover el listener de error para evitar bucles infinitos
+      event.target.onerror = null;
       return;
     }
 
-    // Lista de posibles imágenes a intentar cargar
+    // Lista de posibles imágenes a intentar cargar (filtrando las vacías/undefined)
     const fallbackImages = [
-      `${this.urlMedia}${post?.thumbnail}`,
-      `${this.urlMedia}${post?.coverMobile}`,
-      `${this.urlMedia}${post?.coverWeb}`,
-      '/assets/images/bg-premium.png',
-    ];
+      post?.thumbnail ? `${this.urlMedia}${post.thumbnail}` : null,
+      post?.coverMobile ? `${this.urlMedia}${post.coverMobile}` : null,
+      post?.coverWeb ? `${this.urlMedia}${post.coverWeb}` : null,
+      '/assets/images/logozen.png', // Imagen que existe en el proyecto
+      safeFallback // Placeholder seguro que siempre funcionará
+    ].filter(Boolean); // Remover valores null/undefined
 
-    // Verifica si existe una imagen alternativa en la lista
-    const nextImage = fallbackImages[this.attempts];
+    // Incrementar el contador de intentos para esta imagen específica
+    event.target.setAttribute('data-attempts', (currentAttempts + 1).toString());
 
-    if (nextImage) {
-      // Cambia la fuente de la imagen al siguiente intento
-      event.target.src = nextImage;
-
-      this.attempts++;
+    // Si hay una imagen alternativa disponible, intentar cargarla
+    if (currentAttempts < fallbackImages.length) {
+      event.target.src = fallbackImages[currentAttempts];
     } else {
-      // Si no hay más imágenes, usa la imagen por defecto
-      event.target.src = '/assets/images/bg-premium.png';
+      // Si no hay más opciones, usar la imagen de fallback final
+      event.target.src = safeFallback;
+      // Remover el listener de error para evitar bucles infinitos
+      event.target.onerror = null;
     }
   }
 
