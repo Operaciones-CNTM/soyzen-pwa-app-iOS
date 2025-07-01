@@ -23,6 +23,8 @@ export interface TestGet{
 
 export enum TypeTest { range = 'range', select_icon = 'select_icon', select_single = 'select_single', multiple = 'multiple' }
 
+export enum TypeViews { grid = 'grid', list = 'list' }
+
 export interface BodyTest{
   id:number,
   title:string,
