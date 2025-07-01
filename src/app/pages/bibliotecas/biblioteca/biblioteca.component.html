@@ -1,0 +1,413 @@
+<section class="bg-[#ffffff] px-4 py-8 sm:px-6 pt-28 sm:pt-[10px]">
+  <div *ngIf="!isFilterMobileShow()" class="max-w-[95vw] mx-auto">
+    <!-- Header Navigation -->
+    <div class="grid p-0 mb-6">
+      <button class="btn justify-self-start" routerLink="/home">
+        <mat-icon
+          class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"
+        >
+          arrow_back
+        </mat-icon>
+      </button>
+      <img
+        class="justify-self-center"
+        width="80"
+        height="80"
+        src="/assets/images/icoMeditacion2.svg"
+        alt="Recursos"
+      />
+      <span class="recursos-title">
+        Recursos
+      </span>
+    </div>
+    <div *ngIf="isDesktop" class="flex justify-end mb-4 gap-4">
+      <button (click)="setTypeView(_typeViews.grid)">
+        <mat-icon
+          svgIcon="my-icon-square"
+          [class]="typeView() == _typeViews.grid ? 'text-[#81D5CB]' : 'text-gray-500'"
+        ></mat-icon>
+      </button>
+      <button (click)="setTypeView(_typeViews.list)">
+        <mat-icon
+          svgIcon="my-icon-list"
+          [class]="typeView() == _typeViews.list ? 'text-[#81D5CB]' : 'text-gray-500'"
+        ></mat-icon>
+      </button>
+    </div>
+
+    <div class="flex flex-col lg:flex-row gap-6">
+      <!-- Sidebar Filters -->
+      <aside *ngIf="isDesktop" class="w-full sm:w-[216px] p-4 rounded-lg">
+        <h2 class="mb-2" style="color: var(--Schemes-Primary, #006A62); font-family: 'Noto Sans'; font-size: 18px; font-style: normal; font-weight: 600; line-height: normal;">Filtros</h2>
+                  <h3 class="mb-4" style="color: var(--Schemes-On-Surface-Variant, #3F484A); font-family: 'Noto Sans'; font-size: var(--Label-Size-Large, 14px); font-style: normal; font-weight: var(--Label-Font-Weight-SemiBold, 600); line-height: normal;">Categorías</h3>
+
+        <div *ngFor="let category of resourcesCategories()">
+          <!-- Categoría principal -->
+          <div class="flex items-center justify-between cursor-pointer" style="margin-bottom: 12.5px;">
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input
+                type="checkbox"
+                [checked]="selectedCategorySlugs.has(category.slug)"
+                (change)="toggleCategory(category, 'checkbox', 'cat')"
+                class="myinput"
+              />
+
+              <span style="color: var(--DarkGrey, #373A40); font-family: 'Noto Sans'; font-size: 14px; font-style: normal; font-weight: 600; line-height: normal;">{{ category.name }}</span>
+            </label>
+
+            <svg
+              (click)="openCategory(category)"
+              class="w-4 h-4 text-gray-400 transition-transform duration-300"
+              [class.rotate-180]="category.open"
+              *ngIf="category.subcategories.length > 0"
+              xmlns="http://www.w3.org/2000/svg"
+              width="16"
+              height="16"
+              viewBox="0 0 16 16"
+              fill="none"
+            >
+              <mask
+                id="mask0_18133_6660"
+                style="mask-type: alpha"
+                maskUnits="userSpaceOnUse"
+                x="0"
+                y="0"
+                width="16"
+                height="16"
+              >
+                <rect width="16" height="16" fill="#D9D9D9" />
+              </mask>
+              <g mask="url(#mask0_18133_6660)">
+                <path
+                  d="M8 11.9997L4 7.99967L4.93333 7.06634L7.33333 9.46634V3.33301H8.66667V9.46634L11.0667 7.06634L12 7.99967L8 11.9997Z"
+                  fill="#ADAAAA"
+                />
+              </g>
+            </svg>
+          </div>
+
+          <!-- Subcategorías -->
+          <div class="ml-6 space-y-2" *ngIf="category.subcategories.length > 0 && category.open">
+            <div *ngFor="let sub of category.subcategories">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+                <input
+                  type="checkbox"
+                  [checked]="selectedSubCategorySlugs.has(sub.slug)"
+                  (change)="toggleCategory(sub, 'checkbox', 'subcat')"
+                  class="myinput"
+                />
+                {{ sub.name }}
+              </label>
+            </div>
+          </div>
+        </div>
+      </aside>
+      <aside *ngIf="isMobile" class="w-full p-4">
+        <div class="flex gap-4 items-center pb-3">
+          <mat-chip-row class="chip-selected !border-[#0C857C] !border !bg-white">
+            <div class="flex gap-2 items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <mask
+                  id="mask0_17023_13441"
+                  style="mask-type: alpha"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="16"
+                  height="16"
+                >
+                  <rect width="16" height="16" fill="#D9D9D9" />
+                </mask>
+                <g mask="url(#mask0_17023_13441)">
+                  <path
+                    d="M7.99992 13.8337C7.85814 13.8337 7.73941 13.7857 7.64375 13.6898C7.54797 13.594 7.50008 13.4753 7.50008 13.3337V10.667C7.50008 10.5253 7.54803 10.4066 7.64392 10.3108C7.7398 10.2149 7.85858 10.167 8.00025 10.167C8.14203 10.167 8.26075 10.2149 8.35641 10.3108C8.45219 10.4066 8.50008 10.5253 8.50008 10.667V11.5003H13.3334C13.4751 11.5003 13.5938 11.5483 13.6896 11.6442C13.7855 11.74 13.8334 11.8588 13.8334 12.0005C13.8334 12.1423 13.7855 12.261 13.6896 12.3567C13.5938 12.4524 13.4751 12.5003 13.3334 12.5003H8.50008V13.3337C8.50008 13.4753 8.45214 13.594 8.35625 13.6898C8.26036 13.7857 8.14158 13.8337 7.99992 13.8337ZM2.66675 12.5003C2.52508 12.5003 2.40636 12.4524 2.31058 12.3565C2.21469 12.2606 2.16675 12.1418 2.16675 12.0002C2.16675 11.8584 2.21469 11.7397 2.31058 11.644C2.40636 11.5482 2.52508 11.5003 2.66675 11.5003H5.33341C5.47508 11.5003 5.5938 11.5483 5.68958 11.6442C5.78547 11.74 5.83341 11.8588 5.83341 12.0005C5.83341 12.1423 5.78547 12.261 5.68958 12.3567C5.5938 12.4524 5.47508 12.5003 5.33341 12.5003H2.66675ZM5.33325 9.83366C5.19147 9.83366 5.07275 9.78571 4.97708 9.68983C4.8813 9.59405 4.83341 9.47533 4.83341 9.33366V8.50033H2.66675C2.52508 8.50033 2.40636 8.45238 2.31058 8.35649C2.21469 8.2606 2.16675 8.14183 2.16675 8.00016C2.16675 7.85838 2.21469 7.73966 2.31058 7.64399C2.40636 7.54821 2.52508 7.50033 2.66675 7.50033H4.83341V6.66699C4.83341 6.52533 4.88136 6.4066 4.97725 6.31083C5.07314 6.21494 5.19192 6.16699 5.33358 6.16699C5.47536 6.16699 5.59408 6.21494 5.68975 6.31083C5.78553 6.4066 5.83341 6.52533 5.83341 6.66699V9.33366C5.83341 9.47533 5.78547 9.59405 5.68958 9.68983C5.59369 9.78571 5.47491 9.83366 5.33325 9.83366ZM8.00008 8.50033C7.85841 8.50033 7.73969 8.45238 7.64392 8.35649C7.54803 8.2606 7.50008 8.14183 7.50008 8.00016C7.50008 7.85838 7.54803 7.73966 7.64392 7.64399C7.73969 7.54821 7.85841 7.50033 8.00008 7.50033H13.3334C13.4751 7.50033 13.5938 7.54827 13.6896 7.64416C13.7855 7.74005 13.8334 7.85883 13.8334 8.00049C13.8334 8.14227 13.7855 8.26099 13.6896 8.35666C13.5938 8.45244 13.4751 8.50033 13.3334 8.50033H8.00008ZM10.6666 5.83366C10.5248 5.83366 10.4061 5.78571 10.3104 5.68983C10.2146 5.59405 10.1667 5.47533 10.1667 5.33366V2.66699C10.1667 2.52533 10.2147 2.4066 10.3106 2.31083C10.4065 2.21494 10.5252 2.16699 10.6669 2.16699C10.8087 2.16699 10.9274 2.21494 11.0231 2.31083C11.1189 2.4066 11.1667 2.52533 11.1667 2.66699V3.50033H13.3334C13.4751 3.50033 13.5938 3.54827 13.6896 3.64416C13.7855 3.74005 13.8334 3.85883 13.8334 4.00049C13.8334 4.14227 13.7855 4.26099 13.6896 4.35666C13.5938 4.45244 13.4751 4.50033 13.3334 4.50033H11.1667V5.33366C11.1667 5.47533 11.1188 5.59405 11.0229 5.68983C10.927 5.78571 10.8082 5.83366 10.6666 5.83366ZM2.66675 4.50033C2.52508 4.50033 2.40636 4.45238 2.31058 4.35649C2.21469 4.2606 2.16675 4.14183 2.16675 4.00016C2.16675 3.85838 2.21469 3.73966 2.31058 3.64399C2.40636 3.54821 2.52508 3.50033 2.66675 3.50033H8.00008C8.14175 3.50033 8.26047 3.54827 8.35625 3.64416C8.45214 3.74005 8.50008 3.85883 8.50008 4.00049C8.50008 4.14227 8.45214 4.26099 8.35625 4.35666C8.26047 4.45244 8.14175 4.50033 8.00008 4.50033H2.66675Z"
+                    fill="#006A62"
+                  />
+                </g>
+              </svg>
+              <span (click)="toggleIsFilterMobileShow()" class="text-[#0C857C]">Filtros</span>
+            </div>
+          </mat-chip-row>
+          <div>
+            <span class="text-[#6F797A] font-['Noto_Sans'] text-xs font-normal" (click)="removeAllFilter()"
+              >limpiar todo</span
+            >
+          </div>
+        </div>
+        <div class="flex gap-3 flex-wrap">
+          @for (filter_option of selectedCategorySlugs; track $index) {
+            <mat-chip-row class="chip-selected !bg-[#DAE2FF]" tabindex="-1" *ngIf="filter_option != null">
+              <div class="flex gap-2">
+                <span class="text-[#001947] font-">{{ kebabToCapitalizedWords(filter_option) }}</span>
+
+                <mat-icon
+                  class="text-[#001947] w-4 h-4 text-base"
+                  (click)="toggleCategory(filter_option, 'pills', 'cat')"
+                  >close</mat-icon
+                >
+              </div>
+            </mat-chip-row>
+          }
+          @for (filter_option of selectedSubCategorySlugs; track $index) {
+            <mat-chip-row class="chip-selected !bg-[#DAE2FF]" tabindex="-1" *ngIf="filter_option != null">
+              <div class="flex gap-2">
+                <span class="text-[#001947] font-">{{ kebabToCapitalizedWords(filter_option) }}</span>
+
+                <mat-icon
+                  class="text-[#001947] w-4 h-4 text-base"
+                  (click)="toggleCategory(filter_option, 'pills', 'subcat')"
+                  >close</mat-icon
+                >
+              </div>
+            </mat-chip-row>
+          }
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <!-- <main *ngIf="isLoading()" class="flex-1">loading</main> -->
+      <main class="flex-1">
+        <!-- <span *ngIf="resources()!.data?.length == 0">No hay resultados</span> -->
+        <!-- Header Tools -->
+
+        <!-- Grid Recursos -->
+        <!-- Skeleton Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 sm:gap-3 gap-2" *ngIf="loading">
+          <div *ngFor="let i of [1, 2, 3, 4, 5, 6]" class="animate-pulse bg-white rounded-2xl overflow-hidden shadow">
+            <div class="w-full h-48 bg-gray-200 rounded-t-2xl"></div>
+            <div class="p-4 space-y-2">
+              <div class="h-4 bg-gray-300 rounded w-3/4 mx-auto"></div>
+              <div class="h-3 bg-gray-300 rounded w-1/4 mx-auto mt-3"></div>
+            </div>
+          </div>
+        </div>
+        <div
+          class="grid grid-cols-2 sm:grid-cols-4 sm:gap-3 gap-2"
+          [ngClass]="isMobile ? 'custom-grid-cols-2' : 'custom-grid-cols-4'"
+          *ngIf="typeView() === _typeViews.grid"
+        >
+          <article
+            *ngFor="let item of resources()?.data"
+            class="bg-white cardZen rounded-2xl overflow-hidden hover:shadow-md transition-shadow p-4 sm:min-w-[248px] sm:max-w-[300px]"
+            (click)="goToDetail(item)"
+          >
+            <div class="relative">
+              <div class="w-full h-48 object-cover rounded-md absolute bg-shadow-custom"></div>
+              <img
+                [src]="getImg(item.postDetail.thumbnail)"
+                alt="{{ item.title }}"
+                class="w-full h-48 object-cover rounded-md"
+                (error)="onImageError($event, item?.postDetail)"
+              />
+
+              <!-- <span
+                class="w-[90%] sm:w-max whitespace-nowrap overflow-hidden text-ellipsis text-center absolute bottom-2 left-1/2 font-['visby'] transform -translate-x-1/2 text-[#E4FFFA] text-sm font-semibold px-4 py-1 border border-white rounded-full"
+              >
+                {{ item.category.name }}
+              </span> -->
+            </div>
+            <div class="p-4">
+              <h3 class="text-sm font-semibold text-[#3F484A] font-['Noto_Sans'] truncate leading-snug">
+                {{ item.title }}
+              </h3>
+
+              <p class="text-xs text-[#006A62] font-['Noto_Sans'] font-semibold mt-3">Guía</p>
+            </div>
+          </article>
+        </div>
+
+        <!-- List Recursos -->
+        <!-- Skeleton List -->
+        <div class="space-y-4" *ngIf="loading">
+          <div
+            *ngFor="let i of [1, 2, 3, 4]"
+            class="flex h-[90px] bg-white rounded-[16px] shadow p-3 gap-4 animate-pulse items-center"
+          >
+            <div class="w-[100px] h-[66px] bg-gray-200 rounded-md"></div>
+            <div class="flex justify-between flex-1 gap-4">
+              <div class="flex-1 space-y-2">
+                <div class="h-4 bg-gray-300 rounded w-3/4"></div>
+                <div class="h-3 bg-gray-300 rounded w-1/3"></div>
+              </div>
+              <div class="flex items-center gap-4">
+                <div class="h-4 w-8 bg-gray-300 rounded"></div>
+                <div class="h-4 w-6 bg-gray-300 rounded"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="space-y-4" *ngIf="typeView() === _typeViews.list">
+          <div
+            *ngFor="let item of resources()?.data"
+            class="resource-list-item flex h-[90px] bg-white rounded-[16px] shadow-[0_8px_16px_8px_rgba(0,106,98,0.08)] p-3 gap-4 transition-shadow items-center"
+            (click)="goToDetail(item)"
+          >
+            <img
+              [src]="getImg(item.postDetail.thumbnail)"
+              alt="{{ item.title }}"
+              class="w-[100px] h-[66px] aspect-[50/33] object-cover rounded-md"
+              (error)="onImageError($event, item?.postDetail)"
+            />
+            <div class="flex justify-between flex-1 overflow-hidden">
+              <!-- Título -->
+              <h3 class="text-sm font-semibold text-[#3F484A] font-['Noto_Sans'] truncate">
+                {{ item.title }}
+              </h3>
+
+              <!-- Pie de info -->
+              <div class="flex items-center justify-between text-sm gap-6">
+                <span class="text-xs text-[#006A62] font-['Noto_Sans'] font-semibold">Guía</span>
+
+                <!-- <div class="flex items-center gap-1 text-gray-500">
+                  <svg
+                    class="w-4 h-4 text-gray-400"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M21 8.25c0-2.485-2.239-4.5-5-4.5-1.828 0-3.41 1.01-4 2.475C11.41 4.76 9.828 3.75 8 3.75c-2.761 0-5 2.015-5 4.5 0 3.636 3.4 6.493 8.55 11.366a1.22 1.22 0 0 0 1.9 0C17.6 14.743 21 11.886 21 8.25z"
+                    />
+                  </svg>
+                   <span class="text-xs">{{ item.countLikes || 234 }}</span> 
+                </div> -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <!-- <div class="flex items-center justify-center mt-8 space-x-2 text-sm">
+          <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100">1</button>
+          <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100">2</button>
+          <span class="text-gray-500">...</span>
+          <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100">20</button>
+          <button class="px-3 py-1 rounded-md border border-gray-300 hover:bg-gray-100">»</button>
+        </div> -->
+      </main>
+    </div>
+  </div>
+
+  <div *ngIf="isFilterMobileShow()" class="w-full h-full">
+    <aside *ngIf="isMobile" class="w-full md:w-64 p-4 bg-white rounded-lg shadow-md">
+      <h2 class="text-lg font-semibold text-center text-green-800 mb-4">Filtros</h2>
+
+      <div *ngFor="let category of resourcesCategories()" class="border border-[#BFC8CA]rounded-lg p-3 mb-4">
+        <!-- Categoría principal -->
+        <div class="flex items-center justify-between cursor-pointer mb-2">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input
+              type="checkbox"
+              [checked]="selectedCategorySlugs.has(category.slug)"
+              (change)="toggleCategory(category, 'checkbox', 'cat')"
+              class="myinput"
+            />
+            <span class="font-medium text-gray-800">{{ category.name }}</span>
+          </label>
+          <svg
+            (click)="openCategory(category)"
+            class="w-4 h-4 text-gray-400 transition-transform duration-300"
+            [class.rotate-180]="category.open"
+            *ngIf="category.subcategories.length > 0"
+            xmlns="http://www.w3.org/2000/svg"
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+          >
+            <mask
+              id="mask0_18133_6660"
+              style="mask-type: alpha"
+              maskUnits="userSpaceOnUse"
+              x="0"
+              y="0"
+              width="16"
+              height="16"
+            >
+              <rect width="16" height="16" fill="#D9D9D9" />
+            </mask>
+            <g mask="url(#mask0_18133_6660)">
+              <path
+                d="M8 11.9997L4 7.99967L4.93333 7.06634L7.33333 9.46634V3.33301H8.66667V9.46634L11.0667 7.06634L12 7.99967L8 11.9997Z"
+                fill="#ADAAAA"
+              />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Subcategorías -->
+        <div class="ml-6 space-y-2" *ngIf="category.subcategories.length > 0 && category.open">
+          <div *ngFor="let sub of category.subcategories">
+            <label class="inline-flex items-center gap-2 cursor-pointer text-sm text-gray-600">
+              <input
+                type="checkbox"
+                [checked]="selectedSubCategorySlugs.has(sub.slug)"
+                (change)="toggleCategory(sub, 'checkbox', 'subcat')"
+                class="myinput"
+              />
+              {{ sub.name }}
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botón de Mostrar resultados -->
+      <button
+        class="w-full mt-4 py-2 px-4 bg-[#00201D] text-white text-center font-medium rounded-full transition"
+        (click)="toggleIsFilterMobileShow()"
+      >
+        Mostrar resultados
+      </button>
+    </aside>
+  </div>
+
+  <!-- Pagiantion -->
+
+  <div
+    class="flex place-content-center p-4 gap-5"
+    *ngIf="!resources()?.notMore && resources()?.data && resources()!.data.length > 0"
+  >
+    <button
+      (click)="goToPrev((getCurrentPage() || 0) - 1)"
+      [ngClass]="{
+        disabled: disablePrev(),
+        'cursor-not-allowed': disablePrev(),
+      }"
+      [disabled]="disablePrev()"
+      class="text-[var(--gray4)] flex items-center"
+    >
+      <mat-icon class="material-symbols-rounded font-thin rotate-180" svgIcon="my-arrow-right"></mat-icon>
+    </button>
+
+    <div>
+      <button
+        (click)="gotToPage(page)"
+        class="font-semibold py-1 px-4 rounded"
+        [ngClass]="{
+          'text-[var(--white)]': getCurrentPage().toString() == page,
+          'bg-[var(--green7)] ': getCurrentPage().toString() == page,
+        }"
+        *ngFor="let page of getPages()"
+      >
+        {{ page }}
+      </button>
+    </div>
+
+    <button
+      (click)="goToNext((getCurrentPage() || 0) + 1)"
+      [ngClass]="{
+        disabled: disableNext(),
+        'cursor-not-allowed': disableNext(),
+      }"
+      [disabled]="disableNext()"
+      class="text-[var(--gray4)] flex items-center"
+    >
+      <mat-icon class="material-symbols-rounded font-thin" svgIcon="my-arrow-right"></mat-icon>
+    </button>
+  </div>
+
+  <!-- ////////////////////////////////////////////////////////// -->
+</section>
