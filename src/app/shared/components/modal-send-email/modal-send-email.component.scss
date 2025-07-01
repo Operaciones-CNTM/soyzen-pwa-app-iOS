@@ -1,0 +1,123 @@
+.modal-register{
+  padding: 0px !important;
+  
+  @media (min-width: 769px) {
+    padding: 56px 80px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: center !important;
+    align-items: center !important;
+    gap: 32px !important;
+    position: relative !important;
+    
+    .grid {
+      display: flex !important;
+      flex-direction: column !important;
+      width: 100% !important;
+      gap: 0 !important;
+    }
+  }
+}
+.padding-icon-close{
+  padding-top: 21px !important;
+  padding-right: 29px !important;
+  padding-bottom: 0 !important;
+  padding-left: 0 !important;
+  @media (min-width: 769px) {
+    position: absolute !important;
+    top: 20px !important;
+    right: 20px !important;
+    padding: 0 !important;
+  }
+  @media (max-width: 768px) {
+    padding-top: 24px !important;
+    padding-right: 32px !important;
+  }
+  @media (max-width: 375px) {
+    padding-top: 16px !important;
+    padding-right: 24px !important;
+  }
+  @media (max-width: 360px) {
+    padding-top: 14px !important;
+    padding-right: 18px !important;
+  }
+}
+.modal-content{
+  margin: 0 110px;
+  @media (min-width: 769px) {
+    margin: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+  }
+  @media (max-width: 768px) {
+    margin: 0 27px;
+  }
+  @media (max-width: 375px) {
+    margin: 0 12px;
+  }
+  @media (max-width: 360px) {
+    margin: 0 6px;
+  }
+  .title-modal{
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Noto Sans";
+    font-size: 28px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    margin-bottom: 20px;
+    @media (max-width: 768px) {
+      font-size: 20px;
+      font-weight: 700;
+    }
+    
+  }
+  .description-modal{
+    color:#686D76;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Noto Sans";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 22px; /* 157.143% */
+    margin-bottom: 32px;
+    @media (max-width: 768px) {
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+  }
+  button{
+    width: 70%;
+    text-align: center;
+    font-family: "Noto Sans";
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 19.6px; /* 140% */
+    letter-spacing: 0.28px;
+    padding: 10px 0;
+    background:#2A5449;
+    color: white;
+    border-radius: 8px;
+  }
+}
+
+::ng-deep{
+  .mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register) {
+    padding: 0px !important;
+    border-radius: 20px !important;
+    -webkit-border-radius: 20px !important;
+    -moz-border-radius: 20px !important;
+    -ms-border-radius: 20px !important;
+    -o-border-radius: 20px !important;
+    
+    @media (min-width: 769px) {
+      width: 600px !important;
+      max-width: 600px !important;
+    }
+  }
+} 
