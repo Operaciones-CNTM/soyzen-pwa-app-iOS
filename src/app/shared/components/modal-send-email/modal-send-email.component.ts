@@ -44,5 +44,6 @@ export class ModalSendEmailComponent {
     if (this.dialog.openDialogs.length > 0) {
       this.dialog.closeAll();
     }
+    this.router.navigate(['/recursos']);
   }
 } 

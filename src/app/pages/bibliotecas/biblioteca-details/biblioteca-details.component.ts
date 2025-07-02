@@ -113,6 +113,10 @@ export default class BibliotecaDetailsComponent {
       .receiveMAil(this.form.value, this.resource()?.id || 0, this.authService.userData()?.id || 0)
       .subscribe({
         next: (value) => {
+          // Resetear estado visual del formulario después del envío exitoso
+          this.form.markAsUntouched();
+          this.form.markAsPristine();
+          
           // Mostrar modal de éxito
           this.dialog.open(ModalSendEmailComponent, {
             width: this.isMobile ? '343px' : '600px',
