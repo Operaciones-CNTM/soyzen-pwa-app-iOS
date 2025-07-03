@@ -1,4 +1,4 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { Router } from '@angular/router';
@@ -9,7 +9,8 @@ import { MatIconModule } from '@angular/material/icon';
 // Importaciones para Swiper
 import { register } from 'swiper/element/bundle';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-
+import { PaymentService, StripeProduct } from '@shared/services/payment.service';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 // Registrar Swiper
 register();
 
@@ -25,68 +26,179 @@ register();
 export class PaywallPlansSheetComponent implements AfterViewInit {
   isMobile = true;
   selectedPlan: Plan | null = null;
+  private paymentService = inject(PaymentService);
+  private tryAndBuyService = inject(TryAndBuyService);
   isUserLoggedIn: boolean = false;
-  plans: Plan[] = [
-    {
-      id: 'monthly',
-      type: 'monthly',
-      title: 'Plan Mensual',
-      price: 4.99,
-      trial: {
-        days: 7,
-        isFree: true
-      },
-      isSelected: true
-    },
-    {
-      id: 'quarterly',
-      type: 'quarterly',
-      title: 'Plan Trimestral',
-      price: 10.99,
-      pricePerMonth: 3.66,
-      discount: '26%'
-    },
-    {
-      id: 'annual',
-      type: 'annual',
-      title: 'Plan Anual',
-      price: 29.99,
-      pricePerMonth: 2.50,
-      discount: '49%'
-    }
-  ];
+  tryandbuy: boolean = false;
+  responseTry: any;
+  plans: any[] = [];
+  stripeProducts: StripeProduct[] = [];
+  // plans: Plan[] = [
+  //   {
+  //     id: 'monthly',
+  //     type: 'monthly',
+  //     title: 'Plan Mensual',
+  //     price: 4.99,
+  //     trial: {
+  //       days: 7,
+  //       isFree: true
+  //     }
+  //   },
+  //   {
+  //     id: 'quarterly',
+  //     type: 'quarterly',
+  //     title: 'Plan Trimestral',
+  //     price: 10.99,
+  //     pricePerMonth: 3.66,
+  //     discount: '26%',
+  //     isSelected: true
+  //   },
+  //   {
+  //     id: 'annual',
+  //     type: 'annual',
+  //     title: 'Plan Anual',
+  //     price: 29.99,
+  //     pricePerMonth: 2.50,
+  //     discount: '49%'
+  //   }
+  // ];
   
   constructor(
     private bottomSheetRef: MatBottomSheetRef<PaywallPlansSheetComponent>,
     private router: Router,
+    private cdr: ChangeDetectorRef,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { paymentMethod: PaymentMethod }
   ) {
-    // Establecer el plan mensual como seleccionado por defecto
-    this.selectedPlan = this.plans[0];
-    
     // Verificar si el usuario está logueado
     this.checkLoginStatus();
+    
+    // Suscribirse al observable del servicio try and buy
+    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy: any) => {
+      console.log('tryAndBuy', tryAndBuy);
+      this.responseTry = tryAndBuy;
+      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
+      this.cdr.markForCheck();
+    });
+  }
+  
+  ngOnInit(): void {
+    this.loadStripeProducts();
+  }
+
+  private loadStripeProducts(): void {
+    this.paymentService.getStripeProducts().subscribe({
+      next: (products: any[]) => {
+        // Filtrar solo los productos activos
+        this.plans = products.filter(product => product.active === true);
+        console.log('Productos de Stripe obtenidos (solo activos):', this.plans);
+        
+        // Establecer el plan seleccionado DESPUÉS de cargar los datos
+        if (this.plans.length > 0) {
+          // Seleccionar el segundo plan si existe, o el primero como fallback
+          const defaultIndex = this.plans.length > 1 ? 1 : 0;
+          this.selectPlan(this.plans[defaultIndex]);
+        }
+        
+        // Aquí puedes mapear los productos de Stripe a tus planes si es necesario
+        // this.mapStripeProductsToPlans(products);
+      },
+      error: (error) => {
+        console.error('Error al obtener productos de Stripe:', error);
+        
+        // Fallback con datos de prueba si hay error
+        this.plans = [
+          {
+            id: 'monthly',
+            name: 'Plan Mensual',
+            description: 'Acceso completo mensual',
+            price: { amount: 4.99 },
+            trial: { days: 7, isFree: true },
+            active: true,
+            isSelected: false
+          },
+          {
+            id: 'quarterly',
+            name: 'Plan Trimestral',
+            description: '$3.66 al mes',
+            price: { amount: 10.99 },
+            discount: '26%',
+            active: true,
+            isSelected: false
+          },
+          {
+            id: 'annual',
+            name: 'Plan Anual',
+            description: '$2.50 al mes',
+            price: { amount: 29.99 },
+            discount: '49%',
+            active: true,
+            isSelected: false
+          }
+        ];
+        
+        // Seleccionar el plan trimestral por defecto
+        this.selectPlan(this.plans[1]);
+        
+        console.log('Usando planes de fallback debido al error');
+      }
+    });
   }
   
   ngAfterViewInit() {
+    // ✅ MEJORADO: Esperar a que los planes estén cargados antes de inicializar swiper
+    this.waitForPlansAndInitializeSwiper();
+  }
+  
+  private waitForPlansAndInitializeSwiper(): void {
+    // Verificar si los planes ya están cargados
+    if (this.plans.length > 0) {
+      this.initializeSwiper();
+    } else {
+      // Esperar hasta que los planes estén cargados
+      const checkPlans = setInterval(() => {
+        if (this.plans.length > 0) {
+          clearInterval(checkPlans);
+          this.initializeSwiper();
+        }
+      }, 100);
+      
+      // Timeout de seguridad después de 5 segundos
+      setTimeout(() => {
+        clearInterval(checkPlans);
+        if (this.plans.length === 0) {
+          console.warn('Timeout esperando planes, inicializando swiper sin datos');
+          this.initializeSwiper();
+        }
+      }, 5000);
+    }
+  }
+  
+  private initializeSwiper(): void {
     // Inicializar el swiper con ajustes específicos
     setTimeout(() => {
       const swiperEl = document.querySelector('swiper-container');
       if (swiperEl) {
+        const initialSlideIndex = this.plans.length > 1 ? 1 : 0;
+        
         const swiperParams = {
           slidesPerView: 'auto',
           spaceBetween: 16,
           centeredSlides: true,
-          initialSlide: 0,
-          grabCursor: true,
           centerInsufficientSlides: true,
+          initialSlide: initialSlideIndex,
+          grabCursor: true,
           slideToClickedSlide: true,
           speed: 300,
-          loopFillGroupWithBlank: true, 
-          loopAdditionalSlides: 1,
-          centerPadding: '0px',
-          slidesOffsetBefore: 0,
-          slidesOffsetAfter: 0
+          simulateTouch: true,
+          touchRatio: 1,
+          resistance: true,
+          resistanceRatio: 0.25,
+          preventInteractionOnTransition: false,
+          allowTouchMove: true,
+          watchSlidesProgress: true,
+          watchSlidesVisibility: true,
+          loopedSlides: 0,
+          centeredSlidesBounds: true
         };
         
         // Aplicar la configuración
@@ -95,21 +207,24 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         // Inicializar el swiper
         swiperEl.initialize();
         
+        // Ir al slide inicial después de la inicialización
+        setTimeout(() => {
+          if (swiperEl.swiper && this.plans.length > 0) {
+            swiperEl.swiper.slideTo(initialSlideIndex, 0);
+            // Seleccionar el plan correspondiente al slide inicial
+            if (this.plans[initialSlideIndex]) {
+              this.selectPlan(this.plans[initialSlideIndex]);
+            }
+          }
+        }, 50);
+        
         // Evento cuando cambia el slide
         swiperEl.addEventListener('slidechange', (event) => {
           const [swiper] = event.detail;
-          if (swiper && typeof swiper.activeIndex === 'number') {
+          if (swiper && typeof swiper.activeIndex === 'number' && this.plans[swiper.activeIndex]) {
             this.selectPlan(this.plans[swiper.activeIndex]);
           }
         });
-        
-        // Asegurar que el swiper esté centrado después de inicializarse
-        setTimeout(() => {
-          const wrapper = document.querySelector('.swiper-wrapper');
-          if (wrapper) {
-            wrapper.classList.add('centered-wrapper');
-          }
-        }, 100);
       }
     }, 100);
   }
@@ -125,12 +240,16 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   }
   
   selectPlan(plan: Plan): void {
+    console.log('📋 Seleccionando plan:', plan);
+    
     // Desmarcar todos los planes
     this.plans.forEach(p => p.isSelected = false);
     
     // Marcar el plan seleccionado
     plan.isSelected = true;
     this.selectedPlan = plan;
+    
+    console.log('✅ Plan seleccionado:', this.selectedPlan);
   }
   
   onContinue(): void {
@@ -158,5 +277,10 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   
   onClose(): void {
     this.bottomSheetRef.dismiss();
+  }
+  
+  // ✅ AGREGADO: Método para trackBy en ngFor
+  trackByPlanId(index: number, plan: any): any {
+    return plan.id || index;
   }
 }

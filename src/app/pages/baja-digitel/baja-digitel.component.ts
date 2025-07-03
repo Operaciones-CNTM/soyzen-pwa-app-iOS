@@ -1,6 +1,6 @@
 import { Component, inject, ViewEncapsulation, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { HttpClientModule } from '@angular/common/http';
 import { AuthService } from '../../shared/services/auth.service';
@@ -19,11 +19,12 @@ import { Observable } from 'rxjs';
 export class BajaDigitelComponent implements OnInit {
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
+  private router = inject(Router);
   isLoading = false;
   phone = signal<string | null>(null);
   isDigitel = false;
   isMovistar = false;
-  
+  subscriptionSource: string | null = null;
   constructor() { }
   
   ngOnInit() {
@@ -34,19 +35,8 @@ export class BajaDigitelComponent implements OnInit {
     const phoneFromStorage = localStorage.getItem('phone');
     this.phone.set(phoneFromStorage);
 
-    // Verificar la operadora del teléfono
-    if (this.phone()) {
-      if (this.phone()?.startsWith('58412') || this.phone()?.startsWith('58422')) {
-        this.isDigitel = true;
-      } else if (this.phone()?.startsWith('58414') || this.phone()?.startsWith('58424')) {
-        this.isMovistar = true;
-      } else {
-        // Número no válido para ninguna operadora soportada
-      }
-    } else {
-      // Intentar obtener el teléfono desde la API
-      this.intentarObtenerTelefonoDesdeAPI();
-    }
+    // Intentar obtener el subscription_source y otros datos desde la API
+    this.intentarObtenerDatosDesdeAPI();
   }
   
   // Método simple para inyectar CSS directamente en el head
@@ -88,63 +78,230 @@ export class BajaDigitelComponent implements OnInit {
     document.head.appendChild(style);
   }
 
-  darBaja() {
-    if (this.isLoading) return;
+  async darBaja() {
+    console.log('🚀 Iniciando darBaja()');
+    console.log('📱 Phone:', this.phone());
+    console.log('📡 isDigitel:', this.isDigitel);
+    console.log('📶 isMovistar:', this.isMovistar);
+    console.log('🔗 subscriptionSource:', this.subscriptionSource);
+    console.log('⏳ isLoading:', this.isLoading);
     
-    // Validar que existe un teléfono
-    if (!this.phone()) {
+    if (this.isLoading) {
+      console.log('❌ Ya está en proceso de carga');
       return;
     }
     
-    // Validar que es un teléfono de operadora soportada (Digitel o Movistar)
-    if (!this.isDigitel && !this.isMovistar) {
-      this.mostrarError('Este número no es válido para dar de baja el servicio');
-      return;
+    // Si no tenemos subscription_source, intentar obtenerlo desde la API
+    if (!this.subscriptionSource) {
+      console.log('🔄 No hay subscription_source, intentando obtener desde API...');
+      this.isLoading = true;
+      
+      try {
+        await this.obtenerTelefonoYValidar();
+        console.log('🔗 subscriptionSource obtenido:', this.subscriptionSource);
+      } catch (error) {
+        console.log('❌ Error al obtener información del usuario:', error);
+        this.isLoading = false;
+        this.mostrarError('Error al obtener información del usuario');
+        return;
+      }
     }
     
-    this.isLoading = true;
+    // Validar según subscription_source:
+    if (this.subscriptionSource === 'stripe') {
+      console.log('✅ Subscription source es STRIPE - Saltando validaciones de telefonía');
+      // Para Stripe, no necesitamos validar operador ni teléfono
+    } else if (this.subscriptionSource === 'operadora') {
+      console.log('🔍 Subscription source es OPERADORA - Validando telefonía...');
+      
+      // Para operadora, necesitamos obtener el teléfono si no lo tenemos
+      if (!this.phone()) {
+        console.log('📞 No hay teléfono, intentando obtener desde API...');
+        if (!this.isLoading) {
+          this.isLoading = true;
+        }
+        
+        try {
+          await this.obtenerTelefonoYValidar();
+          console.log('📱 Teléfono obtenido:', this.phone());
+        } catch (error) {
+          console.log('❌ Error al obtener teléfono:', error);
+          this.isLoading = false;
+          this.mostrarError('Error al obtener información del teléfono');
+          return;
+        }
+      }
+      
+      // Validar que es Digitel o Movistar para operadora
+      if (!this.isDigitel && !this.isMovistar) {
+        console.log('❌ No es Digitel ni Movistar para subscription_source operadora');
+        this.isLoading = false;
+        this.mostrarError('Este servicio solo está disponible para Digitel y Movistar');
+        return;
+      }
+      
+      console.log('✅ Operador validado para operadora:', this.isDigitel ? 'Digitel' : 'Movistar');
+    } else {
+      // Sin subscription_source válido, usar lógica legacy
+      console.log('⚠️ Sin subscription_source válido, usando validación legacy...');
+      
+      if (!this.phone()) {
+        console.log('📞 No hay teléfono, intentando obtener desde API...');
+        if (!this.isLoading) {
+          this.isLoading = true;
+        }
+        
+        try {
+          await this.obtenerTelefonoYValidar();
+          console.log('📱 Teléfono obtenido:', this.phone());
+        } catch (error) {
+          console.log('❌ Error al obtener teléfono:', error);
+          this.isLoading = false;
+          this.mostrarError('Error al obtener información del usuario');
+          return;
+        }
+      }
+      
+      // Validar que es Digitel o Movistar
+      if (!this.isDigitel && !this.isMovistar) {
+        console.log('❌ No es Digitel ni Movistar');
+        this.isLoading = false;
+        this.mostrarError('Este servicio solo está disponible para Digitel y Movistar');
+        return;
+      }
+      
+      console.log('✅ Operador validado:', this.isDigitel ? 'Digitel' : 'Movistar');
+    }
+    
+    console.log('✅ Validaciones completadas, iniciando proceso de cancelación...');
+    if (!this.isLoading) {
+      this.isLoading = true;
+    }
     
     // Verificamos si existe un token de autenticación
     const token = localStorage.getItem('token');
     if (!token) {
+      console.log('❌ No hay token de autenticación');
       this.isLoading = false;
-      this.mostrarError('No se encontró token de autenticación');
       return;
     }
     
     // Obtenemos el userId del localStorage
     const userId = localStorage.getItem('userId');
     if (!userId) {
+      console.log('❌ No hay userId');
       this.isLoading = false;
-      this.mostrarError('No se encontró información del usuario');
       return;
     }
 
+    console.log('🔑 Token y userId encontrados');
+    console.log('📞 Llamando al servicio getCancelar()...');
+
     // Utilizamos el método del servicio auth original
     const cancelacion = this.authService.getCancelar();
+    console.log('📋 Respuesta del servicio:', cancelacion);
+    
     if (cancelacion) {
+      console.log('✅ Servicio devolvió observable, suscribiéndose...');
       // Nos suscribimos para saber cuando termina y mostrar mensajes adicionales
       cancelacion.subscribe({
         next: () => {
+          console.log('✅ Cancelación exitosa');
           // Mostrar snackbar de cancelación exitosa
           this.mostrarExito('Tu suscripción ha sido cancelada');
           
-          // Esperamos un momento antes de cambiar el estado de loading
+          // Esperamos un momento antes de cambiar el estado de loading y redirigir
           setTimeout(() => {
             this.isLoading = false;
+            this.router.navigate(['/home']);
           }, 2000);
         },
         error: (error) => {
           console.error('❌ Error en cancelación:', error);
-          this.mostrarError('Error al procesar la cancelación');
+          this.mostrarError('Error al cancelar la suscripción');
           this.isLoading = false;
         }
       });
     } else {
       // Si no hay suscripción, terminamos el loading
-      this.mostrarError('No se pudo procesar la cancelación');
+      console.log('❌ El servicio no devolvió observable');
       this.isLoading = false;
     }
+  }
+
+  // Método para obtener teléfono de manera síncrona usando Promise
+  private obtenerTelefonoYValidar(): Promise<void> {
+    return new Promise((resolve, reject) => {
+      const userId = localStorage.getItem('userId');
+      const token = localStorage.getItem('token');
+      
+      if (!userId || !token) {
+        reject('No hay userId o token');
+        return;
+      }
+
+      console.log('🔄 Obteniendo información del usuario desde la API...');
+      
+      const userObservable = this.authService.getUser();
+      if (userObservable) {
+        userObservable.subscribe({
+          next: (userData) => {
+            console.log('📋 Datos del usuario obtenidos:', userData);
+            
+            // Verificar subscription_source
+            if (userData && userData.subscription_source !== undefined) {
+              this.subscriptionSource = userData.subscription_source;
+              console.log('🔗 subscription_source encontrado:', userData.subscription_source);
+            }
+            
+            if (userData && userData.phone) {
+              console.log('📱 Teléfono encontrado:', userData.phone);
+              
+              // Guardar el teléfono en localStorage y en el signal
+              localStorage.setItem('phone', userData.phone);
+              this.phone.set(userData.phone);
+              
+              // Solo establecer flags de operadora si subscription_source NO es 'stripe'
+              if (this.subscriptionSource !== 'stripe') {
+                console.log('🔍 Validando operador porque subscription_source no es stripe...');
+                // Verificar si es Digitel o Movistar
+                if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
+                  this.isDigitel = true;
+                  this.isMovistar = false;
+                  console.log('✅ Identificado como Digitel');
+                } else if (userData.phone.startsWith('58414') || userData.phone.startsWith('58424')) {
+                  this.isDigitel = false;
+                  this.isMovistar = true;
+                  console.log('✅ Identificado como Movistar');
+                } else {
+                  this.isDigitel = false;
+                  this.isMovistar = false;
+                  console.log('⚠️ Teléfono no es Digitel ni Movistar');
+                }
+              } else {
+                console.log('💳 Subscription source es STRIPE - No se establecen flags de operadora');
+                this.isDigitel = false;
+                this.isMovistar = false;
+              }
+              
+              resolve();
+            } else if (this.subscriptionSource === 'stripe') {
+              console.log('✅ No hay teléfono pero tiene subscriptionSource = stripe');
+              resolve();
+            } else {
+              console.log('❌ No se encontró teléfono y subscriptionSource no es stripe');
+              reject('No se encontró teléfono y subscriptionSource no es stripe');
+            }
+          },
+          error: (error) => {
+            console.error('❌ Error al obtener datos del usuario:', error);
+            reject(error);
+          }
+        });
+      } else {
+        reject('No se pudo obtener observable del servicio');
+      }
+    });
   }
 
   // Métodos para mostrar los snackbars - versión simplificada
@@ -168,8 +325,8 @@ export class BajaDigitelComponent implements OnInit {
     this.snackBar.open(mensaje, '', config);
   }
 
-  // Método para intentar obtener el teléfono desde la API
-  private intentarObtenerTelefonoDesdeAPI() {
+  // Método para intentar obtener el teléfono y subscription_source desde la API
+  private intentarObtenerDatosDesdeAPI() {
     const userId = localStorage.getItem('userId');
     const token = localStorage.getItem('token');
     
@@ -177,28 +334,55 @@ export class BajaDigitelComponent implements OnInit {
       return;
     }
 
-    console.log('🔄 Intentando obtener teléfono desde la API...');
+    console.log('🔄 Intentando obtener teléfono y subscription_source desde la API...');
     
     // Usar el método getUser del servicio de autenticación
     const userObservable = this.authService.getUser();
     if (userObservable) {
       userObservable.subscribe({
         next: (userData) => {
+          console.log('📋 Datos del usuario obtenidos:', userData);
+          
+          // Verificar subscription_source
+          if (userData && userData.subscription_source !== undefined) {
+            this.subscriptionSource = userData.subscription_source;
+            console.log('🔗 subscription_source encontrado:', userData.subscription_source);
+          }
+          
           if (userData && userData.phone) {
             // Guardar el teléfono en localStorage y en el signal
             localStorage.setItem('phone', userData.phone);
             this.phone.set(userData.phone);
             
-            // Verificar la operadora
-            if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
-              this.isDigitel = true;
-            } else if (userData.phone.startsWith('58414') || userData.phone.startsWith('58424')) {
-              this.isMovistar = true;
+            // Solo establecer flags de operadora si subscription_source NO es 'stripe'
+            if (this.subscriptionSource !== 'stripe') {
+              console.log('🔍 Validando operador porque subscription_source no es stripe...');
+              // Verificar si es Digitel o Movistar
+              if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
+                this.isDigitel = true;
+                this.isMovistar = false;
+                console.log('✅ Identificado como Digitel');
+              } else if (userData.phone.startsWith('58414') || userData.phone.startsWith('58424')) {
+                this.isDigitel = false;
+                this.isMovistar = true;
+                console.log('✅ Identificado como Movistar');
+              } else {
+                this.isDigitel = false;
+                this.isMovistar = false;
+                console.log('⚠️ Teléfono no es Digitel ni Movistar');
+              }
             } else {
-              // Número no válido para ninguna operadora soportada
+              console.log('💳 Subscription source es STRIPE - No se establecen flags de operadora');
+              this.isDigitel = false;
+              this.isMovistar = false;
             }
           } else {
-            // No se pudo obtener el teléfono
+            console.log('❌ No se encontró teléfono');
+            // Si no hay teléfono pero es stripe, mantener flags en false
+            if (this.subscriptionSource === 'stripe') {
+              this.isDigitel = false;
+              this.isMovistar = false;
+            }
           }
         },
         error: (error) => {

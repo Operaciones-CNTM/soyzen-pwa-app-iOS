@@ -211,7 +211,7 @@ app-fullscreen-dialog {
     border-top-left-radius: 30px !important;
     border-top-right-radius: 30px !important;
     max-height: 80vh !important;
-    overflow-y: auto !important;
+    overflow-y: hidden !important;
     overflow-x: hidden !important;
   }
 

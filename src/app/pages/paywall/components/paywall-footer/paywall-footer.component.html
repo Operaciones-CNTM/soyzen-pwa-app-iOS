@@ -1,6 +1,7 @@
 <div class="footer-container" [ngClass]="{'mobile': isMobile}">
   <!-- Plan info -->
   <div class="plan-info" *ngIf="showPlanInfo">
+    
     <span class="plan-title">{{ planTitle }}</span>
     <span class="plan-price">${{ planPrice }}</span>
   </div>
@@ -8,7 +9,7 @@
   <div class="terms-container" >
     <a href="javascript:void(0)" (click)="onTermsClick()">Términos y Condiciones</a>
   </div>
-  <div class="button-container">
+  <div class="button-container" *ngIf="showButton">
     <button 
       class="continue-button" 
       [disabled]="isDisabled"

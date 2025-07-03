@@ -114,16 +114,20 @@
   &.mobile {
     background: none;
     padding: 24px 0 0 0;
+    overflow: visible;
     .header,
     .benefits {
       position: relative;
       z-index: 1;
+      overflow: visible;
     }
     .header {
       text-align: left;
+      overflow: visible;
     }
     .benefits {
       margin-top: 32px;
+      overflow: visible;
     }
     
     &::before {
@@ -142,6 +146,7 @@
     .additional-info {
       background-color: #fff;
       margin-top: auto;
+      overflow: visible;
       
       ul li {
         color: #464C55;
@@ -149,6 +154,7 @@
       ul {
         padding-top: 24px;
         padding-bottom: 24px;
+        overflow: visible;
       }
     }
   }

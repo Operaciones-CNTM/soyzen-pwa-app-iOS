@@ -16,6 +16,7 @@ export class PaywallFooterComponent {
   @Input() currentStep: PaywallStep = PaywallStep.PAYMENT;
   @Input() buttonText: string = 'Continuar';
   @Input() showPlanInfo: boolean = false;
+  @Input() showButton: boolean = true;
   @Input() planTitle: string = 'Plan Anual';
   @Input() planPrice: string = '$59.98';
 

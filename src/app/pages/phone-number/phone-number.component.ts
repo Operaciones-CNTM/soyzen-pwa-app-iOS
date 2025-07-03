@@ -46,7 +46,7 @@ export class PhoneNumberComponent implements OnInit {
           //   verticalPosition: 'bottom',
           //   panelClass: 'snack-red'
           // });
-          console.error('Número de teléfono no válido');
+          // console.error('Número de teléfono no válido');
           this.router.navigate(['/home']);
         }
       }

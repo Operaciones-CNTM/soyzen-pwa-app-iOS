@@ -1,11 +1,12 @@
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { Router, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-paywall-header',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule, MatIconModule, RouterModule],
   templateUrl: './paywall-header.component.html',
   styleUrls: ['./paywall-header.component.scss']
 })
@@ -16,7 +17,10 @@ export class PaywallHeaderComponent {
   @Output() close = new EventEmitter<void>();
   @Output() back = new EventEmitter<void>();
 
+  constructor(private router: Router) {}
+
   onClose(): void {
+    this.router.navigate(['/']);
     this.close.emit();
   }
   

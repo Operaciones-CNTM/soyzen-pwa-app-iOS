@@ -1,6 +1,12 @@
 <div class="plans-modal">
   <div class="modal-header">
-    <h1 class="modal-title">Elige un plan</h1>
+    <div class="header-content">
+      <h1 class="modal-title">{{!tryandbuy ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</h1>
+      <!-- Texto adicional que solo aparece cuando try and buy está activo -->
+      <div class="additional-text" *ngIf="tryandbuy">
+        Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
+      </div>
+    </div>
     <button class="close-button" mat-dialog-close="true">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
     </button>

@@ -374,3 +374,10 @@ input[type=radio]:checked {
 .input[readonly] {
   cursor: pointer;
 }
+
+// Forzar snackbar abajo
+::ng-deep .bottom-snackbar {
+  bottom: 20px !important;
+  top: auto !important;
+  transform: none !important;
+}

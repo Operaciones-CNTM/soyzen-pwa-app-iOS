@@ -1,0 +1,90 @@
+/* Main Classes */
+.mat-mdc-standard-chip {
+  --mdc-chip-focus-state-layer-opacity: 0;
+}
+
+h3 {
+  overflow: hidden !important;
+  display: -webkit-box !important;
+  -webkit-box-orient: vertical !important;
+  -webkit-line-clamp: 3 !important;
+  line-clamp: 3;
+}
+
+.bg-shadow-custom {
+  background: linear-gradient(180deg, rgba(191, 200, 202, 0) 0%, rgba(0, 25, 71, 0.8) 100%);
+}
+
+.custom-grid-cols-4 {
+  grid-template-columns: repeat(4, minmax(260px, 1fr));
+}
+
+.custom-grid-cols-2 {
+  grid-template-columns: repeat(2, minmax(160px, 1fr));
+}
+
+/* Checkbox personalizado simple */
+.myinput[type='checkbox'] {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  max-width: 20px !important;
+  max-height: 20px !important;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  border: 2px solid #d1d5db;
+  border-radius: 4px;
+  background-color: transparent;
+  cursor: pointer;
+  position: relative;
+  flex-shrink: 0;
+  flex-grow: 0;
+}
+
+.myinput[type='checkbox']:checked {
+  border-color: #d1d5db;
+  background-color: transparent;
+}
+
+.myinput[type='checkbox']:checked::after {
+  content: '✓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #000;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+/* Clases ya no necesarias - usando checkbox nativo */
+
+/* Large checkboxes - ya no necesario con checkbox nativo */
+
+.bg-white2 {
+  background: linear-gradient(180deg, var(--White, #FFF) 0%, rgba(229, 233, 232, 0.30) 100%), #FFF;
+}
+
+.cardZen {
+  border-radius: 16px;
+  border: 1px solid var(--Tono-Verde-4, #E5E9E8);
+  background: linear-gradient(180deg, var(--White, #FFF) 0%, rgba(229, 233, 232, 0.30) 100%), #FFF;
+}
+
+.recursos-title {
+  color: var(--DarkGrey, #373A40);
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: 'Noto Sans';
+  font-size: 24px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px;
+}
+
+.resource-list-item {
+  border: 1px solid var(--Tono-Verde-4, #E5E9E8) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(229, 233, 232, 0.06) 100%), var(--White, #FFF) !important;
+}

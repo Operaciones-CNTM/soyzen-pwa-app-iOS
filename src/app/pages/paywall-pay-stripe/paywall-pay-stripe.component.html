@@ -1,0 +1,51 @@
+<div class="paywall-register-container">
+  <app-paywall-header 
+    [showBackButton]="true"
+    (backClick)="onBackClick()"
+    (closeClick)="onClose()">
+  </app-paywall-header>
+
+  <div class="main-content">
+    <div class="content-wrapper">
+      <!-- Título y descripción -->
+      <div class="header-section">
+        <h1 class="title">Checkout de Pago</h1>
+        <p class="subtitle">
+          Complete su pago de forma segura con Stripe
+        </p>
+      </div>
+
+
+      <!-- Mensaje de carga separado -->
+      <div id="loading-message" class="loading-container" *ngIf="isLoading">
+        <div class="loading-spinner"></div>
+        <p>Cargando checkout...</p>
+      </div>
+
+      <!-- Contenedor limpio para Stripe (inicialmente oculto) -->
+      <div id="checkout" class="checkout-container" [style.display]="checkoutReady ? 'block' : 'none'">
+        <!-- Stripe Embedded Checkout será insertado aquí -->
+      </div>
+
+      <!-- Contenedor para errores -->
+      <div id="error-container" *ngIf="errorMessage">
+        <div class="error-card">
+          <mat-icon>error</mat-icon>
+          <h3>Error al cargar el checkout</h3>
+          <p>No se pudo inicializar el sistema de pago.</p>
+          <p><strong>Detalles:</strong> {{ errorMessage }}</p>
+          <button class="retry-button" (click)="initializeCheckout()">
+            Reintentar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <app-paywall-footer 
+    [isMobile]="isMobile"
+    [showButton]="false"
+    [showPlanInfo]="false"
+    (termsClick)="onTermsClick()">
+  </app-paywall-footer>
+</div>

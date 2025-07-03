@@ -35,6 +35,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/baja-digitel/baja-digitel.component').then(m => m.BajaDigitelComponent)
   },
   {
+    path:'recursos/:category/:subCategory/:slug',
+    loadComponent: () => import('./pages/bibliotecas/biblioteca-details/biblioteca-details.component')
+  },
+  {
     path:'paywall',
     loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent)
   },
@@ -49,6 +53,14 @@ export const routes: Routes = [
   {
     path:'paywall-register',
     loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent)
+  },
+  {
+    path:'paywall-pay-stripe',
+    loadComponent: () => import('./pages/paywall-pay-stripe/paywall-pay-stripe.component').then(m => m.PaywallPayStripeComponent)
+  },
+  {
+    path:'paywall-payment-return',
+    loadComponent: () => import('./pages/paywall-payment-return/paywall-payment-return.component').then(m => m.PaywallPaymentReturnComponent)
   },
   {
     path:'auth',
@@ -188,6 +200,7 @@ export const routes: Routes = [
     children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
   
+  
  
   {
     path:'',
@@ -217,7 +230,11 @@ export const routes: Routes = [
         path:'landings/2025/cual-es-tu-gema-del-alma',
         loadComponent: () => import('./pages/typeform/typeform.component')
       },
-
+      {
+        path:'recursos',
+        loadComponent: () => import('./pages/bibliotecas/biblioteca/biblioteca.component')
+      },
+     
       {
         path:'profile',
         loadComponent: () => import('./pages/profile/profile.component')

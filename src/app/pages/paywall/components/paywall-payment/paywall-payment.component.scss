@@ -41,7 +41,7 @@
       font-family: Montserrat;
       font-size: 16px;
       font-style: normal;
-      font-weight: 700;
+      font-weight: 600;
       line-height: 135%;
       margin-bottom: 15px;
     }
@@ -68,10 +68,12 @@
         
         &.selected {
           border-radius: 4px;
-          border: 2px solid #04D457;
-          background: linear-gradient(180deg, var(--White, #FFF) 0%, var(--Grey6, #E2E4E5) 100%);
+          border: 2px solid transparent;
+          background: 
+            linear-gradient(180deg, var(--White, #FFF) 0%, var(--Grey6, #E2E4E5) 100%) padding-box,
+            linear-gradient(180deg, #04D457 0%, #026E2D 100%) border-box;
           height: 72px;
-padding: 16px 16px 16px 8px;
+          padding: 16px 16px 16px 8px;
         }
         
         .option-selector {
@@ -127,12 +129,19 @@ padding: 16px 16px 16px 8px;
           }
           
           label {
-            font-size: 16px;
             cursor: pointer;
-            color: #333;
             display: flex;
             align-items: center;
             margin-left: 4px;
+            
+            span {
+              color: #000000;
+              font-family: Montserrat;
+              font-size: 16px;
+              font-style: normal;
+              font-weight: 600;
+              line-height: 135%;
+            }
           }
         }
         

@@ -1,4 +1,4 @@
-import { Component, OnInit, HostListener, ViewChild, TemplateRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, HostListener, ViewChild, TemplateRef, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { PaywallDescriptionComponent } from './components/paywall-description/paywall-description.component';
@@ -14,6 +14,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
 import { LocationService } from '../../shared/services/location.service';
 import { Subscription } from 'rxjs';
+import { PaymentService } from '@shared/services/payment.service';
 
 export enum PaywallStep {
   DESCRIPTION = 'description',
@@ -52,12 +53,32 @@ export class PaywallComponent implements OnInit, OnDestroy {
   private subscriptions: Subscription = new Subscription();
   
   @ViewChild('modalTerminos') modalTerminos!: TemplateRef<any>;
-  
+  private paymentService = inject(PaymentService);
   // Enum para usar en la plantilla
   PaywallStep = PaywallStep;
-  
+  tes: any[] = [];
   // Planes disponibles
   plans: Plan[] = [
+    // 1. Plan Anual (primero)
+    {
+      id: 'annual',
+      type: 'annual',
+      title: 'Plan Anual',
+      price: 29.99,
+      pricePerMonth: 2.50,
+      discount: '49%'
+    },
+    // 2. Plan Trimestral (segundo) - SELECCIONADO POR DEFECTO
+    {
+      id: 'quarterly',
+      type: 'quarterly',
+      title: 'Plan Trimestral',
+      price: 10.99,
+      pricePerMonth: 3.66,
+      discount: '26%',
+      isSelected: true
+    },
+    // 3. Plan Mensual (tercero)
     {
       id: 'monthly',
       type: 'monthly',
@@ -66,17 +87,12 @@ export class PaywallComponent implements OnInit, OnDestroy {
       trial: {
         days: 7,
         isFree: true
-      },
-      isSelected: true
-    },
-    {
-      id: 'quarterly',
-      type: 'quarterly',
-      title: 'Plan Trimestral',
-      price: 10.99,
-      pricePerMonth: 3.66,
-      discount: '26%'
-    },
+      }
+    }
+  ];
+
+  plansInternational: Plan[] = [
+    // 1. Plan Anual (primero)
     {
       id: 'annual',
       type: 'annual',
@@ -84,6 +100,27 @@ export class PaywallComponent implements OnInit, OnDestroy {
       price: 29.99,
       pricePerMonth: 2.50,
       discount: '49%'
+    },
+    // 2. Plan Trimestral (segundo) - SELECCIONADO POR DEFECTO
+    {
+      id: 'quarterly',
+      type: 'quarterly',
+      title: 'Plan Trimestral',
+      price: 10.99,
+      pricePerMonth: 3.66,
+      discount: '26%',
+      isSelected: true
+    },
+    // 3. Plan Mensual (tercero)
+    {
+      id: 'monthly',
+      type: 'monthly',
+      title: 'Plan Mensual',
+      price: 4.99,
+      trial: {
+        days: 7,
+        isFree: true
+      }
     }
   ];
   
@@ -144,7 +181,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
         }
       }, 3000);
     }, 500); // Delay inicial para evitar parpadeos
-    
+    this.loadStripeProducts();
     // Forzar una actualización de la ubicación
     this.locationService.refreshLocation();
   }
@@ -330,7 +367,7 @@ export class PaywallComponent implements OnInit, OnDestroy {
   onTermsClick() {
     // Abrir el componente de términos y condiciones como bottom sheet
     this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
-      panelClass: 'custom-bottom-sheet',
+      panelClass: ['custom-bottom-sheet', 'sin-scroll'],
       hasBackdrop: true,
       disableClose: false
     });
@@ -352,5 +389,19 @@ export class PaywallComponent implements OnInit, OnDestroy {
     // Navegar a la página anterior o a una página específica
     console.log('Cerrando paywall');
     // this.router.navigate(['/home']);
+  }
+
+  private loadStripeProducts(): void {
+    this.paymentService.getStripeProducts().subscribe({
+      next: (products: any[]) => {
+        this.plans = products;
+        console.log('Productos de Stripe obtenidos:', products);
+        // Aquí puedes mapear los productos de Stripe a tus planes si es necesario
+        // this.mapStripeProductsToPlans(products);
+      },
+      error: (error) => {
+        console.error('Error al obtener productos de Stripe:', error);
+      }
+    });
   }
 }

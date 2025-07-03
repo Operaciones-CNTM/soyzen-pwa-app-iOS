@@ -1,43 +1,57 @@
 <div class="plans-sheet-container">
   <div class="line-close-modal"></div>
   <div class="sheet-header">
-    <span class="title">Elige un plan</span>
+    <div class="header-content">
+      <span class="title">{{!tryandbuy ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</span>
+      <!-- Texto adicional que solo aparece cuando try and buy está activo -->
+      <div class="additional-text" *ngIf="tryandbuy">
+        Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
+      </div>
+    </div>
   </div>
   
   <div class="plans-content">
-    <!-- Swiper para planes -->
-    <div class="swiper-container-wrapper">
+  
+    
+    <!-- ✅ MEJORADO: Solo mostrar swiper cuando hay planes -->
+    <div class="swiper-container-wrapper" *ngIf="plans.length > 0">
       <swiper-container 
         class="plans-swiper"
         slides-per-view="auto"
         space-between="16"
         centered-slides="true"
-        initial-slide="0"
-        grab-cursor="true">
+        center-insufficient-slides="true"
+        initial-slide="1"
+        grab-cursor="true"
+        simulate-touch="true"
+        touch-ratio="1"
+        resistance="true"
+        resistance-ratio="0.15">
         
-        <swiper-slide *ngFor="let plan of plans" class="plan-slide">
+        <swiper-slide *ngFor="let plan of plans; trackBy: trackByPlanId" class="plan-slide">
           <div class="plan-card" 
                [ngClass]="{'selected': plan.isSelected}"
                (click)="selectPlan(plan)">
             
             <!-- Etiqueta superior -->
-            <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.discount">
+            <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.metadata?.ahorro">
               <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
-              <span *ngIf="plan.discount">Ahorra {{plan.discount}}</span>
+              <span *ngIf="plan.metadata?.ahorro">{{plan.metadata.ahorro}}</span>
             </div>
             
             <!-- Título del plan -->
-            <h3 class="plan-title">{{plan.title}}</h3>
+            <h3 class="plan-title">{{plan.name}}</h3>
             
             <!-- Precio principal -->
             <div class="plan-price">
               <span class="currency">$</span>
-              <span class="amount">{{plan.price}}</span>
+              <span class="amount">{{plan.price?.amount}}</span>
             </div>
             
             <!-- Información adicional -->
-            <div class="plan-info" *ngIf="plan.pricePerMonth">
-              <span>${{plan.pricePerMonth}} al mes</span>
+            <div class="plan-info" *ngIf="plan.description">
+              <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
+              <span>{{plan.description}}</span>
             </div>
             
             <!-- Información de prueba gratuita -->
