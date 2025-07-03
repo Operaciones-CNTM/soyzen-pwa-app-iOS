@@ -8,6 +8,7 @@ import { BehaviorSubject, filter, interval, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { PwaService } from '@shared/services/pwa.service';
 import { Platform } from '@angular/cdk/platform';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 
 // Definiendo el tipo para la ventana con las propiedades PWA
 declare global {
@@ -55,10 +56,8 @@ declare global {
 })
 export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   title = 'soyZen';
-  private tryAndBuySubject = new BehaviorSubject<any>(null); // Guarda la respuesta
-  public tryAndBuy$ = this.tryAndBuySubject.asObservable();  // Observable al que se pueden suscribir
-  private isLoading = false;
   public servicioAuth = inject(UserServiceService);
+  private tryAndBuyService = inject(TryAndBuyService);
   public width: number = 0;
   
   // Variables para el manejo de la instalación de PWA
@@ -449,6 +448,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const cancelOutline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel-outline.svg');
     const checkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/check-circled-outline-white.svg');
     const arrowBack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/arrow-back.svg');
+    const editPencil = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/edit-pencil.svg');
+    const viewCozy = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_cozy.svg');
+    const viewHeadline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_headline.svg');
     
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
@@ -493,6 +495,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-cancelOutline', cancelOutline);
     this.matIconRegistry.addSvgIcon('my-check-white', checkWhite);
     this.matIconRegistry.addSvgIcon('my-arrowBack', arrowBack);
+    this.matIconRegistry.addSvgIcon('my-icon-square', viewCozy);
+    this.matIconRegistry.addSvgIcon('my-icon-list', viewHeadline);
   }
   
   requestNotificationPermission() {
@@ -596,28 +600,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
   }
   
+  // Getter para exponer el observable del servicio
+  public get tryAndBuy$() {
+    return this.tryAndBuyService.tryAndBuy$;
+  }
+
   // Método para cargar la configuración del try-and-buy
   private loadTryAndBuyConfig() {
-    if (this.isLoading) return; // Evitar múltiples llamadas simultáneas
-    
-    this.isLoading = true;
-    this.servicioAuth.getTryandBuy().subscribe({
-      next: (response) => {
-        // Si el try-and-buy está inactivo, eliminamos la entrada del localStorage
-        // en lugar de almacenar un valor falso
-        const jsonResponse = JSON.parse(JSON.stringify(response));
-        if (jsonResponse.active) {
-          localStorage.setItem('tryandbuy', 'true');
-        } else {
-          localStorage.removeItem('tryandbuy');
-        }
-        this.tryAndBuySubject.next(response); // Actualiza el BehaviorSubject
-        this.isLoading = false;
-      },
-      error: (err) => {
-        console.error('Error en try-and-buy:', err);
-        this.isLoading = false;
-      },
-    });
+    this.tryAndBuyService.loadTryAndBuyConfig();
   }
 }

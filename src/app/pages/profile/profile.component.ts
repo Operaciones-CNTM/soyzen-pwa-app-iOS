@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, ViewChild } from '@angular/core';
 import { ProfileAvatarComponent } from './components/profile-avatar/profile-avatar.component';
 import { AuthService } from '@shared/services/auth.service';
 import { UserServiceService } from '@shared/services/userService.service';
@@ -20,10 +20,13 @@ import { AsyncPipe } from '@angular/common';
   styleUrl: './profile.component.scss',
 })
 export default class ProfileComponent implements OnInit {
+  @ViewChild(ProfileAvatarComponent) profileAvatar!: ProfileAvatarComponent;
+  
   private userService = inject(UserServiceService);
   userId = localStorage.getItem('userId') ?? '0';
   userAuth!: UserAuth;
   user$!: Observable<UserAuth>;
+  selectedAvatarFile: File | null = null;
 
   ngOnInit(): void {
     this.loadProfile();
@@ -31,7 +34,15 @@ export default class ProfileComponent implements OnInit {
 
   loadProfile() {
     this.user$ = this.userService.getUsersById(Number(this.userId));
+    this.selectedAvatarFile = null;
+    
+    if (this.profileAvatar) {
+      this.profileAvatar.resetAvatar();
+    }
   }
-  
-  
+
+  onAvatarFileSelected(file: File | null) {
+    this.selectedAvatarFile = file;
+    console.log('Archivo de avatar seleccionado:', file?.name);
+  }
 }

@@ -14,8 +14,12 @@
 .modal-header {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   padding: 24px 24px 0;
+}
+
+.header-content {
+  flex: 1;
 }
 
 .modal-title {
@@ -26,6 +30,16 @@
   font-weight: 700;
   line-height: 130%;
   margin: 0;
+}
+
+.additional-text {
+  color: var(--Grey3, #464C55);
+  font-family: Montserrat;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  margin-top: 8px;
 }
 
 .close-button {
@@ -53,7 +67,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow-y: auto;
+  overflow: hidden;
   
   ::ng-deep {
     .plans-container {

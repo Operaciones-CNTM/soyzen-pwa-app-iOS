@@ -6,11 +6,32 @@
   </button>
 
   <div class="avatar-content">
-    <img 
-      [src]="getAvatarUrl()" 
-      [alt]="name"
-      class="avatar-image"
-    />
+    <div class="avatar-wrapper">
+      <img 
+        [src]="getDisplayAvatarUrl()" 
+        [alt]="name"
+        class="avatar-image"
+      />
+      
+      <!-- Input file oculto -->
+      <input 
+        #avatarFileInput
+        type="file"
+        [multiple]="false"
+        [accept]="'image/jpeg, image/png, image/webp'"
+        (change)="uploadAvatar(avatarFileInput.files)"
+        style="display: none;"
+      />
+      
+      <!-- Botón lápiz para editar avatar -->
+      <button 
+        class="edit-avatar-btn"
+        (click)="avatarFileInput.click()"
+        type="button"
+      >
+      <mat-icon svgIcon="my-edit-pencil"></mat-icon>
+      </button>
+    </div>
     <h2 class="profile-name">{{ name }}</h2>
   </div>
 </div>

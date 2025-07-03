@@ -230,8 +230,13 @@ export class AuthService {
     const userId = localStorage.getItem('userId')
     if (!userId) return;
 
-    return this.http.get<any>(`${this.urlApi}/users/${userId}`)
-  
+    const token = localStorage.getItem('token');
+    const headers = new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    });
+
+    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers })
   }
 
   resetpass(data:any){
@@ -252,6 +257,20 @@ export class AuthService {
 
   validateEmail(email: string) {
     return this.http.post<{isValid: boolean, isExist: boolean}>(`${this.urlApi}/users/validate-email`, { email });
+  }
+
+  stripeSubscription(data: any) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data).pipe(
+      tap({
+        next: () => {
+          this.#authData.update(value => ({ ...value, loading: false }));
+        },
+        error: () => {
+          this.#authData.update(value => ({ ...value, loading: false }));
+        }
+      })
+    );
   }
 
   getOperatorDetail(operator: string) {
@@ -312,5 +331,29 @@ export class AuthService {
           }
         })
       );
+  }
+
+  // Métodos para compatibilidad con biblioteca-details
+  userData() {
+    return this.authData().userAuth;
+  }
+
+  getProfile() {
+    return this.getUser();
+  }
+
+  receiveMAil(formData: any, resourceId: number, id: number) {
+    const token = localStorage.getItem('token');
+    const headers = token ? new HttpHeaders({
+      'Authorization': `Bearer ${token}`,
+      'Content-Type': 'application/json'
+    }) : undefined;
+
+    const data = {
+      ...formData,
+      id
+    };
+
+    return this.http.post<any>(`${this.urlApi}/posts/shared/${resourceId}`, data, { headers });
   }
 }

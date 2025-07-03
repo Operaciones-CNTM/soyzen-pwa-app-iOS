@@ -1,0 +1,37 @@
+<div class="payment-return-container">
+  <div class="content-wrapper">
+    <!-- Loading State -->
+    <div class="status-card" *ngIf="isLoading">
+      <div class="loading-spinner"></div>
+      <h2>Verificando pago...</h2>
+      <p>Por favor espere mientras verificamos su pago.</p>
+    </div>
+
+    <!-- Success State -->
+    <div class="status-card success" *ngIf="paymentStatus === 'success' && !isLoading">
+      <mat-icon class="status-icon">check_circle</mat-icon>
+      <h2>¡Pago Exitoso!</h2>
+      <p>Su pago ha sido procesado correctamente. Será redirigido en unos momentos.</p>
+      <div class="actions">
+        <button class="btn-primary" (click)="onGoHome()">
+          Ir al Inicio
+        </button>
+      </div>
+    </div>
+
+    <!-- Failed State -->
+    <div class="status-card error" *ngIf="paymentStatus === 'failed' && !isLoading">
+      <mat-icon class="status-icon">error</mat-icon>
+      <h2>Error en el Pago</h2>
+      <p>{{ errorMessage || 'Hubo un problema procesando su pago.' }}</p>
+      <div class="actions">
+        <button class="btn-secondary" (click)="onRetry()">
+          Intentar Nuevamente
+        </button>
+        <button class="btn-primary" (click)="onGoHome()">
+          Ir al Inicio
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

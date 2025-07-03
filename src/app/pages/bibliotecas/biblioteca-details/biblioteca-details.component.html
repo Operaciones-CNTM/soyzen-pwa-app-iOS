@@ -1,0 +1,199 @@
+<!-- Header estilo operator.component -->
+<header class="header">
+  <img src="/assets/images/logozen.svg" alt="SoyZen Logo">
+  <button class="btn-close" [routerLink]="['/recursos']">
+    <mat-icon svgIcon="my-cancelBaja"></mat-icon>
+  </button>
+</header>
+
+<div class="main-container flex min-h-[calc(100vh-80px)] relative flex-col">
+
+  <div *ngIf="isDesktop" class="flex absolute w-full top-0 z-0 h-screen">
+    <div class="block w-1/2" [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
+      <div class=""></div>
+    </div>
+    <div class="block w-1/2" [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
+      <div class="content-resource-desktop text-[#F5FAFB]">
+        <div class="content-text-desktop">
+          <div class="flex gap-3">
+            <div>
+              <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">Guía</span>
+            </div>
+            <div>
+              <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">PDF</span>
+            </div>
+            <div>
+              <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">
+                {{ resource()?.category?.name }}</span
+              >
+            </div>
+          </div>
+          <div>
+            <h1 class="text-[#F5FAFB] font-['cunia'] text-[28px] font-bold">
+              {{ resource()?.title }}
+            </h1>
+          </div>
+
+          <div [innerHTML]="resource()?.description"></div>
+        </div>
+
+        <!-- Formulario dentro del content-resource-desktop -->
+        <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] h-[219px]">
+          <form class="flex flex-col gap-[12px]" [formGroup]="form" autocomplete="off">
+            <!-- Fila: Nombre y Apellido -->
+            <div class="flex gap-[12px]">
+              <div class="w-1/2 form-group">
+                <input
+                  type="text"
+                  maxlength="20"
+                  formControlName="name"
+                  [class.input-error]="getInputError('name')"
+                  placeholder="Nombre"
+                  class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+                />
+                <p class="error-message" *ngIf="getInputError('name')">
+                  {{ getErrorMessage('name') }}
+                </p>
+              </div>
+
+              <div class="w-1/2 form-group">
+                <input
+                  type="text"
+                  maxlength="20"
+                  formControlName="lastname"
+                  [class.input-error]="getInputError('lastname')"
+                  placeholder="Apellido"
+                  class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+                />
+                <p class="error-message" *ngIf="getInputError('lastname')">
+                  {{ getErrorMessage('lastname') }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Fila: Email -->
+            <div class="form-group">
+              <input
+                type="email"
+                formControlName="email"
+                [class.input-error]="getInputError('email')"
+                placeholder="Email"
+                class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+              />
+              <p class="error-message" *ngIf="getInputError('email')">
+                {{ getErrorMessage('email') }}
+              </p>
+            </div>
+
+            <!-- Botón -->
+            <div class="btn-recibir-mail">
+              <button
+                (click)="receiveMail()"
+                type="submit"
+                class="w-full bg-[#2A5449] text-white rounded-[8px] py-3 text-sm font-semibold"
+              >
+                Recibir por mail
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="absolute top-0" *ngIf="isMobile">
+    <div [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
+      <div class="backdrop-blur-xl bg-[#171d1e]/[0.64]">
+        <div [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)" class="h-[300px]"></div>
+        <div>
+          <div class="content-resource text-[#F5FAFB] gap-2 flex flex-col">
+            <div class="flex gap-3">
+              <div>
+                <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">Guía</span>
+              </div>
+              <div>
+                <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">PDF</span>
+              </div>
+              <div>
+                <span class="!text-[#DBE4E6] !font-['Noto_Sans'] !text-sm !font-semibold">{{
+                  resource()?.category?.name
+                }}</span>
+              </div>
+            </div>
+            <div>
+              <h1 class="text-[#F5FAFB] font-['cunia'] text-[18px] font-semibold">
+                {{ resource()?.title }}
+              </h1>
+            </div>
+            <div class="!text-[#F5FAFB] !font-['Noto_Sans'] !text-sm !font-light" [innerHTML]="resource()?.description">
+              <!-- <p class="!text-[#F5FAFB] !font-['Noto_Sans'] !text-sm !font-light">
+                {{ resource()?.description }}
+              </p> -->
+            </div>
+
+            <!-- Formulario dentro del content-resource en móvil -->
+            <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] mb-[72px] h-[219px]">
+              <form class="flex flex-col gap-[12px]" [formGroup]="form" autocomplete="off">
+                <!-- Fila: Nombre y Apellido -->
+                <div class="flex gap-[12px]">
+                  <div class="w-1/2 form-group">
+                    <input
+                      type="text"
+                      maxlength="20"
+                      formControlName="name"
+                      [class.input-error]="getInputError('name')"
+                      placeholder="Nombre"
+                      class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+                    />
+                    <p class="error-message" *ngIf="getInputError('name')">
+                      {{ getErrorMessage('name') }}
+                    </p>
+                  </div>
+
+                  <div class="w-1/2 form-group">
+                    <input
+                      type="text"
+                      maxlength="20"
+                      formControlName="lastname"
+                      [class.input-error]="getInputError('lastname')"
+                      placeholder="Apellido"
+                      class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+                    />
+                    <p class="error-message" *ngIf="getInputError('lastname')">
+                      {{ getErrorMessage('lastname') }}
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Fila: Email -->
+                <div class="form-group">
+                  <input
+                    type="email"
+                    formControlName="email"
+                    [class.input-error]="getInputError('email')"
+                    placeholder="Email"
+                    class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
+                  />
+                  <p class="error-message" *ngIf="getInputError('email')">
+                    {{ getErrorMessage('email') }}
+                  </p>
+                </div>
+
+                <!-- Botón -->
+                <div class="btn-recibir-mail">
+                  <button
+                    (click)="receiveMail()"
+                    type="submit"
+                    class="w-full bg-[#2A5449] text-white rounded-[8px] py-3 text-sm font-semibold"
+                  >
+                    Recibir por mail
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
