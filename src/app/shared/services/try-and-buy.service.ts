@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { UserServiceService } from './userService.service';
+import { BehaviorSubject } from 'rxjs';
+import { ConfigGlobalService } from './config-global.service';
+import { TypeConfigGlobal } from '@shared/interfaces/config-global.interface';
 
 @Injectable({
   providedIn: 'root'
@@ -9,16 +10,14 @@ export class TryAndBuyService {
   private tryAndBuySubject = new BehaviorSubject<any>(null);
   public tryAndBuy$ = this.tryAndBuySubject.asObservable();
   private isLoading = false;
-  private servicioAuth = inject(UserServiceService);
-
-  constructor() { }
+  private configGlobalService = inject(ConfigGlobalService);
 
   // Método para cargar la configuración del try-and-buy
   loadTryAndBuyConfig(): void {
     if (this.isLoading) return; // Evitar múltiples llamadas simultáneas
     
     this.isLoading = true;
-    this.servicioAuth.getTryandBuy().subscribe({
+    this.configGlobalService.getByType(TypeConfigGlobal.TryAndBuy).subscribe({
       next: (response) => {
         // Si el try-and-buy está inactivo, eliminamos la entrada del localStorage
         // en lugar de almacenar un valor falso

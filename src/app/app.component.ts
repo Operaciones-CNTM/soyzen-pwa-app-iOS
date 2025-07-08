@@ -3,8 +3,7 @@ import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { MatIconRegistry } from "@angular/material/icon";
 import { DomSanitizer } from '@angular/platform-browser';
 import { UserServiceService } from '@shared/services/userService.service';
-import { environment } from '../environments/environment';
-import { BehaviorSubject, filter, interval, Subscription } from 'rxjs';
+import { filter, interval, Subscription } from 'rxjs';
 import { CommonModule } from '@angular/common';
 import { PwaService } from '@shared/services/pwa.service';
 import { Platform } from '@angular/cdk/platform';
@@ -74,8 +73,14 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private router: Router,
     private zone: NgZone,
     public pwaService: PwaService,
-    private platform: Platform
+    private platform: Platform,
+    //private autoUpdateService: AutoUpdateService
   ) {
+    /* Voy a hablarlo con el equipo porque hay un service-worker-check.js pero no funciona porque hay
+    ** que borrar caché manualmente (o no está configurado esa parte)
+    */
+    //this.autoUpdateService.initialize();
+
     // Registrar todos los íconos SVG
     this.registerIcons();
     
@@ -128,9 +133,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     window.addEventListener('resize', () => {
       this.width = window.innerWidth;
     });
-    
-    // Realizar la consulta de try-and-buy al iniciar la aplicación
-    this.loadTryAndBuyConfig();
     
     // Escuchar cada vez que se navega a una nueva ruta
     this.router.events
