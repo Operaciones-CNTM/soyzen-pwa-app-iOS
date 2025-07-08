@@ -1,0 +1,28 @@
+<div class="line-close-modal"></div>
+<div class="temp-info" [ngClass]="customClass">
+  <div class="flex justify-between items-center">
+    <span class="text-[18px] leading-[27.24px] font-bold">{{ title }}</span>
+    @if (showCloseButton) {
+      <button (click)="closeSheet()" class="close-btn">
+        <mat-icon>close</mat-icon>
+      </button>
+    }
+  </div>
+  
+  <div class="text-[12px] leading-[24px] font-normal terms-content">
+    @if (loading) {
+      <div class="loading-container">
+        <div class="loading-spinner"></div>
+        <span>Cargando términos y condiciones...</span>
+      </div>
+    } @else {
+      <div [innerHTML]="content"></div>
+    }
+
+    @if (error && !loading) {
+      <div class="error-message">
+        <span>Error al cargar el contenido.</span>
+      </div>
+    }
+  </div>
+</div>

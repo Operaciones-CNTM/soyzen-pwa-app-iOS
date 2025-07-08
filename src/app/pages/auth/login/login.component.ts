@@ -3,6 +3,7 @@ import { AfterViewInit, AfterViewChecked, ChangeDetectionStrategy, Component, in
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import {MatSelectModule} from '@angular/material/select';
@@ -11,8 +12,8 @@ import {MatFormFieldModule} from '@angular/material/form-field';
 import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
 import { tap } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { TermsModalService } from '@shared/services/terms-modal.service';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -27,8 +28,7 @@ enum TypeLogin { email, movistar, digitel};
     MatSelectModule,
     MatInputModule,
     MatFormFieldModule,
-    OnlyNumberDirective,
-    MatBottomSheetModule
+    OnlyNumberDirective
   ],
   templateUrl: './login.component.html',
   styleUrls: ['./login.component.scss','./login-mobile.component.scss'],
@@ -38,14 +38,12 @@ enum TypeLogin { email, movistar, digitel};
 
 export default class LoginComponent implements AfterViewInit, AfterViewChecked {
 
-  @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
-
-
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
   public authData = this.authService.authData;
   private _snackBar = inject(MatSnackBar);
+  private termsModalService = inject(TermsModalService);
   passwordVisible = false;
   public typeLogin= signal<TypeLogin>(TypeLogin.email);
   public typesLogin = TypeLogin;
@@ -99,15 +97,9 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
   }
 
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo, {
-      panelClass: 'custom-terms-modal',
-      hasBackdrop: true,
-      disableClose: false
+    this.termsModalService.openTermsAndConditions({
+      panelClass: 'custom-terms-modal'
     });
-  }
-
-  closeSheet(): void {
-    this._bottomSheet.dismiss();
   }
 
   login(){
