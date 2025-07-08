@@ -48,14 +48,6 @@ export class UserServiceService {
         tap(response => console.log('Usuario actualizado con imagen:', response))
       );
   }
-  
-  getTryandBuy(): Observable<User>{
-    return this.http.get<UserRequest>(`${this.urlApi}/config-global/try-and-buy`)
-    .pipe(
-      map(response => response),
-      tap(console.log),
-    )
-  }
 
   verifySession(sessionId: string): Observable<any> {
     return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
