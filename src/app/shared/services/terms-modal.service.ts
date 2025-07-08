@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetRef } from '@angular/material/bottom-sheet';
-import { TermsModalComponent } from '../components/terms-modal/terms-modal.component';
+import { TermsModalComponent, TermsModalData } from '../components/terms-modal/terms-modal.component';
 import { TypeConfigGlobal } from '../interfaces/config-global.interface';
 
 export interface TermsModalConfig {
@@ -24,27 +24,21 @@ export class TermsModalService {
    * @param config Configuración del modal
    */
   openTermsModal(config: TermsModalConfig): MatBottomSheetRef<TermsModalComponent> {
+    const data: TermsModalData = {
+      type: config.type,
+      title: config.title || this.getDefaultTitle(config.type),
+      showCloseButton: config.showCloseButton || false,
+      customClass: config.customClass || ''
+    };
+
     const bottomSheetConfig: MatBottomSheetConfig = {
       panelClass: config.panelClass || 'custom-terms-modal',
       hasBackdrop: config.hasBackdrop !== undefined ? config.hasBackdrop : true,
       disableClose: config.disableClose !== undefined ? config.disableClose : false,
-      data: {
-        type: config.type,
-        title: config.title || this.getDefaultTitle(config.type),
-        showCloseButton: config.showCloseButton || false,
-        customClass: config.customClass || ''
-      }
+      data
     };
 
     const bottomSheetRef = this._bottomSheet.open(TermsModalComponent, bottomSheetConfig);
-    
-    // Configurar el componente con los datos
-    if (bottomSheetRef.instance) {
-      bottomSheetRef.instance.type = config.type;
-      bottomSheetRef.instance.title = config.title || this.getDefaultTitle(config.type);
-      bottomSheetRef.instance.showCloseButton = config.showCloseButton || false;
-      bottomSheetRef.instance.customClass = config.customClass || '';
-    }
 
     return bottomSheetRef;
   }

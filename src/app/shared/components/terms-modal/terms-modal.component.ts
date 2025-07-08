@@ -1,9 +1,16 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, inject, OnInit, ChangeDetectorRef, ChangeDetectionStrategy } from '@angular/core';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, Inject } from '@angular/core';
+import { MatBottomSheet, MatBottomSheetModule, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { ConfigGlobalService } from '../../services/config-global.service';
 import { TypeConfigGlobal, ConfigGlobalDto } from '../../interfaces/config-global.interface';
+
+export interface TermsModalData {
+  type: TypeConfigGlobal;
+  title: string;
+  showCloseButton: boolean;
+  customClass: string;
+}
 
 @Component({
   selector: 'app-terms-modal',
@@ -17,19 +24,35 @@ import { TypeConfigGlobal, ConfigGlobalDto } from '../../interfaces/config-globa
   styleUrls: ['./terms-modal.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
+
 export class TermsModalComponent implements OnInit {
-  @Input() type: TypeConfigGlobal = TypeConfigGlobal.TermsAndConditions;
-  @Input() title: string = 'Términos y Condiciones';
-  @Input() showCloseButton: boolean = false;
-  @Input() customClass: string = '';
-
-  private configGlobalService = inject(ConfigGlobalService);
-  private cdr = inject(ChangeDetectorRef);
-  private _bottomSheet = inject(MatBottomSheet);
-
   content: string = '';
   loading: boolean = true;
   error: boolean = false;
+
+  constructor(
+    @Inject(MAT_BOTTOM_SHEET_DATA) public data: TermsModalData,
+    private _bottomSheet: MatBottomSheet,
+    private cdr: ChangeDetectorRef,
+    private configGlobalService: ConfigGlobalService,
+  ) {}
+
+  // Getters para acceder a los datos
+  get type(): TypeConfigGlobal {
+    return this.data.type;
+  }
+
+  get title(): string {
+    return this.data.title;
+  }
+
+  get showCloseButton(): boolean {
+    return this.data.showCloseButton;
+  }
+
+  get customClass(): string {
+    return this.data.customClass;
+  }
 
   ngOnInit() {
     this.loadContent();
