@@ -6,7 +6,7 @@ import { environment } from "../../../environments/environment";
     providedIn: 'root'
   })
   export class ClevertapService {
-    public clevertapId = environment.clevertap || '';
+    public clevertapId = (environment as any).clevertap || '';
     sendEvent(name:string,data:any){
       console.log("Event push Desconectado");
       // const token = localStorage.getItem('token');
