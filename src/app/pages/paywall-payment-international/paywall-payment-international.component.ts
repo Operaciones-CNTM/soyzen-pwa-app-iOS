@@ -98,17 +98,10 @@ export class PaywallPaymentInternationalComponent implements OnInit {
     // Simular proceso de pago con retraso para mostrar el spinner
     setTimeout(() => {
       this.isLoading = false;
-      
-      // Verificar si el usuario está logeado
-      if (this.isUserLoggedIn) {
-        // Si está logeado, proceder directamente con el pago
-        this.router.navigate(['/home']); // O la ruta correspondiente para procesar el pago
-        console.log('Usuario logeado, procesando pago directamente');
-      } else {
         // Si no está logeado, navegar a la página de registro
         this.router.navigate(['/paywall-register']);
         console.log('Usuario no logeado, redirigiendo a registro');
-      }
+      
     }, 1000);
   }
   
