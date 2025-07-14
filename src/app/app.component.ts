@@ -487,6 +487,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-arrowBack', arrowBack);
     this.matIconRegistry.addSvgIcon('my-icon-square', viewCozy);
     this.matIconRegistry.addSvgIcon('my-icon-list', viewHeadline);
+    this.matIconRegistry.addSvgIcon('my-edit-pencil', editPencil);
   }
   
   requestNotificationPermission() {
