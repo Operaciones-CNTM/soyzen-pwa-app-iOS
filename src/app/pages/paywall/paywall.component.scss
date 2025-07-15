@@ -8,12 +8,12 @@
   padding: 0;
   background-color: #f5f5f5;
   border-radius: 0;
-  overflow: hidden;
+  overflow: auto;
   box-shadow: none;
-  display: flex;
+  display: flex; 
   flex-direction: column;
-  height: 100vh;
-  min-height: 100vh;
+  height: 100%;
+  //min-height: 100vh;
   font-family: 'Montserrat', sans-serif;
   
   &.mobile {
@@ -37,20 +37,14 @@
   .paywall-web {
     display: flex;
     flex: 1;
-    height: calc(100vh - 80px); // Restar altura del header
-    overflow: hidden;
     
     .description-section {
       flex: 4;
       padding: 0;
-      overflow-y: auto;
-      height: 100%;
       display: flex;
       
       app-paywall-description {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
+        height: 100%;
       }
     }
     
@@ -59,8 +53,6 @@
       display: flex;
       flex-direction: column;
       padding: 0;
-      overflow-y: none;
-      height: 100%;
       background-color: white;
       
       app-paywall-plans {
@@ -69,8 +61,11 @@
       }
       
       app-paywall-payment {
-        flex: 1;
-        overflow-y: auto;
+        height: 100%;
+      }
+
+      app-paywall-plans-international {
+        height: 100%;
       }
       
       app-paywall-footer {
@@ -90,32 +85,12 @@
         }
       }
     }
-    
-    .register-section {
-      flex: 6;
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-      overflow-y: auto;
-      height: 100%;
-      background-color: white;
-      
-      app-paywall-register {
-        flex: 1;
-        overflow-y: auto;
-        display: block;
-        padding: 20px 0;
-      }
-    }
   }
   
   .paywall-mobile {
     flex: 1;
     display: flex;
     flex-direction: column;
-    overflow: visible;
-    height: auto;
-    min-height: calc(100vh - 60px); // Restar altura del header móvil
     position: relative;
     
     .mobile-step {
@@ -124,10 +99,6 @@
       position: relative;
       padding: 15px;
       background-color: white;
-      
-      &:has(app-paywall-description) {
-        overflow-y: visible;
-      }
       
       app-paywall-register {
         display: block;
