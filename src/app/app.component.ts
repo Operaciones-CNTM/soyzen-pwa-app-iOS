@@ -488,10 +488,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     }
     document.addEventListener('contextmenu', event => event.preventDefault());
 
-    this.servicioAuth.getTryandBuy().subscribe((response:any)=>{
-
-    })
-
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
     this.matIconRegistry.addSvgIcon('my-check-try', checkTry);
     this.matIconRegistry.addSvgIcon('my-cancelOutline', cancelOutline);
