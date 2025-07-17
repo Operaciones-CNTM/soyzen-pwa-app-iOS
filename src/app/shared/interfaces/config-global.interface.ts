@@ -1,0 +1,22 @@
+export interface ConfigGlobalDto {
+  id: number;
+  type: TypeConfigGlobal;
+  style: StyleConfigGlobal;
+  value: string;
+  active: boolean;
+  day: number;
+  reminderDay: number;
+  description: string;
+}
+
+export enum TypeConfigGlobal {
+  TryAndBuy = 1,
+  TermsAndConditions = 2,
+  TermsAndConditionsTryAndBuy = 3,
+}
+
+export enum StyleConfigGlobal {
+  days = 1,
+  richTextEditor = 2,
+  simpleText = 3,
+}

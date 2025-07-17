@@ -74,7 +74,7 @@ export class PostService {
    * Carga categorías de posts
    */
   loadCategoryPost(callback?: () => void, device?: string): void {
-    this.http.get(`${this.apiUrl}/categories${device ? `?device=${device}` : ''}`).subscribe({
+    this.http.get(`${this.apiUrl}/posts/resource/categories`).subscribe({
       next: (response: any) => {
         this.categories.set(response);
         if (callback) callback();

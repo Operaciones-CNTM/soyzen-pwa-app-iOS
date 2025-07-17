@@ -5,7 +5,7 @@ import { PaywallHeaderComponent } from '../paywall/components/paywall-header/pay
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
+import { TermsModalService } from '../../shared/services/terms-modal.service';
 import { PaywallStep } from '../paywall/paywall.component';
 import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-sheet.component';
 
@@ -54,7 +54,8 @@ export class PaywallPaymentMobileComponent implements OnInit {
 
   constructor(
     private router: Router,
-    private bottomSheet: MatBottomSheet
+    private bottomSheet: MatBottomSheet,
+    private termsModalService: TermsModalService
   ) {}
 
   ngOnInit(): void {
@@ -113,11 +114,8 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
   
   onTermsClick(): void {
-    // Abrir el componente de términos y condiciones como bottom sheet
-    this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
-      panelClass: 'custom-bottom-sheet',
-      hasBackdrop: true,
-      disableClose: false
+    this.termsModalService.openTermsAndConditions({
+      panelClass: 'custom-bottom-sheet'
     });
   }
 }
