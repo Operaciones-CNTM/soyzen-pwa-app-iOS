@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, inject, signal, TemplateRef, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDividerModule} from '@angular/material/divider';
@@ -7,7 +7,8 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { tap } from 'rxjs';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { TermsModalService } from '../../../shared/services/terms-modal.service';
 import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
@@ -27,7 +28,6 @@ import { ClevertapService } from '@shared/services/clevertap.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SignupComponent implements AfterViewInit{
-  @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
   private clevertapService = inject(ClevertapService);
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
@@ -45,7 +45,8 @@ export default class SignupComponent implements AfterViewInit{
     name: [''],
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
-  private  _bottomSheet = inject(MatBottomSheet);
+
+  private termsModalService = inject(TermsModalService);
 
 
   ngAfterViewInit(){
@@ -58,17 +59,12 @@ export default class SignupComponent implements AfterViewInit{
 
   
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo, {
-      panelClass: 'custom-terms-modal',
-      hasBackdrop: true,
-      disableClose: false,
-      viewContainerRef: undefined
+    this.termsModalService.openTermsAndConditions({
+      panelClass: 'custom-terms-modal'
     });
   }
 
-  closeSheet(): void {
-    this._bottomSheet.dismiss();
-  }
+
 
   signup(){
     if (

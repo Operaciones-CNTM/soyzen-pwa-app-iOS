@@ -1,0 +1,160 @@
+.line-close-modal {
+  width: 82px;
+  height: 6px;
+  background: #EDEEF1;
+  margin: 5px auto;
+  top: 35px;
+  position: relative;
+  border-radius: 11%;
+}
+
+.temp-info {
+  display: grid;
+  margin: auto;
+  gap: 30px;
+  max-width: 90% !important;
+  padding: 40px 20px;
+  height: 80vh;
+  overflow-y: auto;
+
+  /* Scrollbar oculto por defecto */
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    opacity: 0 !important;
+    transition: opacity 0.3s ease !important;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent !important;
+    border-radius: 4px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--green) !important;
+    border-radius: 4px !important;
+    transition: background 0.3s ease !important;
+    opacity: 0.6 !important;
+  }
+
+  /* Aparece al hacer hover sobre el contenedor */
+  &:hover::-webkit-scrollbar {
+    opacity: 1 !important;
+  }
+
+  /* Aparece durante el scroll */
+  &::-webkit-scrollbar-thumb:hover {
+    opacity: 1 !important;
+    background: var(--green) !important;
+  }
+
+  /* Para Firefox - scrollbar delgado que aparece solo al hacer scroll */
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--green) transparent !important;
+}
+
+.close-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  
+  &:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+  }
+  
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+  }
+}
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 40px 20px;
+  
+  .loading-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #3498db;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+  
+  span {
+    color: #666;
+    font-size: 14px;
+  }
+}
+
+.error-message {
+  padding: 16px;
+  background-color: #fff3cd;
+  border: 1px solid #ffeaa7;
+  border-radius: 4px;
+  color: #856404;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.terms-content {
+  line-height: 1.6;
+  overflow-y: auto;
+
+  /* Scrollbar oculto por defecto */
+  &::-webkit-scrollbar {
+    width: 8px !important;
+    opacity: 0 !important;
+    transition: opacity 0.3s ease !important;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent !important;
+    border-radius: 4px !important;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--green) !important;
+    border-radius: 4px !important;
+    transition: background 0.3s ease !important;
+    opacity: 0.6 !important;
+  }
+
+  /* Aparece al hacer hover sobre el contenedor */
+  &:hover::-webkit-scrollbar {
+    opacity: 1 !important;
+  }
+
+  /* Aparece durante el scroll */
+  &::-webkit-scrollbar-thumb:hover {
+    opacity: 1 !important;
+    background: var(--green) !important;
+  }
+
+  /* Para Firefox - scrollbar delgado que aparece solo al hacer scroll */
+  scrollbar-width: thin !important;
+  scrollbar-color: var(--green) transparent !important;
+
+  ::ng-deep {
+    p {
+      margin-bottom: 16px;
+    }
+
+    br {
+      line-height: 1.8;
+    }
+  }
+}

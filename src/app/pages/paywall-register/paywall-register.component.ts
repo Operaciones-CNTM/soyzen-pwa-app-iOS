@@ -8,7 +8,7 @@ import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-s
 import { AuthService } from '@shared/services/auth.service';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
-import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
+import { TermsModalService } from '../../shared/services/terms-modal.service';
 
 // Interfaz para la respuesta de validación de email
 interface EmailCheckResponse {
@@ -27,8 +27,7 @@ interface EmailCheckResponse {
     MatBottomSheetModule,
     RouterModule,
     PaywallHeaderComponent,
-    PaywallFooterComponent,
-    TerminosCondicionesGlobalComponent
+    PaywallFooterComponent
   ],
   templateUrl: './paywall-register.component.html',
   styleUrls: ['./paywall-register.component.scss']
@@ -57,7 +56,8 @@ export class PaywallRegisterComponent implements OnInit {
     private authService: AuthService,
     private _snackBar: MatSnackBar,
     private router: Router,
-    private bottomSheet: MatBottomSheet
+    private bottomSheet: MatBottomSheet,
+    private termsModalService: TermsModalService
   ) {
     this.token = localStorage.getItem('token');
     
@@ -465,21 +465,9 @@ export class PaywallRegisterComponent implements OnInit {
   }
   
   onTermsClick() {
-    try {
-      // Importar el componente TerminosCondicionesGlobalComponent
-      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
-        panelClass: 'custom-bottom-sheet',
-        hasBackdrop: true,
-        disableClose: false
-      });
-      
-      // Verificar si se abrió correctamente
-      if (!sheetRef) {
-        console.error('No se pudo abrir el bottom sheet');
-      }
-    } catch (error) {
-      console.error('Error al abrir el bottom sheet:', error);
-    }
+    this.termsModalService.openTermsAndConditions({
+      panelClass: 'custom-bottom-sheet'
+    });
   }
 
   private redirectToPayment() {

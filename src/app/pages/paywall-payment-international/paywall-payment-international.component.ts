@@ -2,11 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
-import { TerminosCondicionesGlobalComponent } from '../../shared/components/terminos-condiciones-global/terminos-condiciones-global.component';
+import { TermsModalService } from '../../shared/services/terms-modal.service';
 
 @Component({
   selector: 'app-paywall-payment-international',
@@ -14,11 +13,9 @@ import { TerminosCondicionesGlobalComponent } from '../../shared/components/term
   imports: [
     CommonModule,
     MatSnackBarModule,
-    MatBottomSheetModule,
     PaywallHeaderComponent,
     PaywallFooterComponent,
-    PaywallPaymentComponent,
-    TerminosCondicionesGlobalComponent
+    PaywallPaymentComponent
   ],
   templateUrl: './paywall-payment-international.component.html',
   styleUrls: ['./paywall-payment-international.component.scss']
@@ -42,7 +39,7 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   constructor(
     private _snackBar: MatSnackBar,
     private router: Router,
-    private bottomSheet: MatBottomSheet
+    private termsModalService: TermsModalService
   ) {}
   
   ngOnInit() {
@@ -101,17 +98,10 @@ export class PaywallPaymentInternationalComponent implements OnInit {
     // Simular proceso de pago con retraso para mostrar el spinner
     setTimeout(() => {
       this.isLoading = false;
-      
-      // Verificar si el usuario está logeado
-      if (this.isUserLoggedIn) {
-        // Si está logeado, proceder directamente con el pago
-        this.router.navigate(['/home']); // O la ruta correspondiente para procesar el pago
-        console.log('Usuario logeado, procesando pago directamente');
-      } else {
         // Si no está logeado, navegar a la página de registro
         this.router.navigate(['/paywall-register']);
         console.log('Usuario no logeado, redirigiendo a registro');
-      }
+      
     }, 1000);
   }
   
@@ -124,20 +114,8 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   }
   
   onTermsClick() {
-    try {
-      // Abrir el componente de términos y condiciones como bottom sheet
-      const sheetRef = this.bottomSheet.open(TerminosCondicionesGlobalComponent, {
-        panelClass: 'custom-bottom-sheet',
-        hasBackdrop: true,
-        disableClose: false
-      });
-      
-      // Verificar si se abrió correctamente
-      if (!sheetRef) {
-        console.error('No se pudo abrir el bottom sheet');
-      }
-    } catch (error) {
-      console.error('Error al abrir el bottom sheet:', error);
-    }
+    this.termsModalService.openTermsAndConditions({
+      panelClass: 'custom-bottom-sheet'
+    });
   }
 }

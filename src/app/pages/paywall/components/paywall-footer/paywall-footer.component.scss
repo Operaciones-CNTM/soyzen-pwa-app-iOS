@@ -4,9 +4,11 @@
   align-items: center;
   padding: 16px 24px;
   background-color: white;
-  border-top: 1px solid #eaeaea;
+  border-top: 1px solid #E2E4E5;
+  box-shadow: 0px -6px 8px 0px rgba(0, 0, 0, 0.06);
   width: 100%;
   box-sizing: border-box;
+  max-height: 132px;
   
   &.mobile {
     position: relative;
