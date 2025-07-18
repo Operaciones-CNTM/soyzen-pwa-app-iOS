@@ -23,6 +23,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { AppComponent } from '../../../app.component';
 import { OperatorsComponent } from '@shared/components/operators/operators.component';
+import { SearchComponent, SearchItem, SearchConfig } from '@shared/components/search/search.component';
 @Component({
   selector: 'app-header',
   standalone: true,
@@ -41,7 +42,8 @@ import { OperatorsComponent } from '@shared/components/operators/operators.compo
     MatBottomSheetModule,
     ModalSubscribeAlertComponent,
     ModalSubscriptionComponent,
-    OperatorsComponent
+    OperatorsComponent,
+    SearchComponent
   ],
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss','./header-mobile.component.scss'],
@@ -61,8 +63,6 @@ tryandbuy: boolean = false;
   @ViewChild('modalEvent') modalEvent!: TemplateRef<any>;
   @ViewChild('modalSubscribeAlert') modalSubscribeAlert!: TemplateRef<any>;
 
-  @ViewChild('inputSearch') inputSearch: ElementRef | undefined;
-  @ViewChild('searchResults') searchResults: ElementRef | undefined;
   private urlMedia = environment.urlMedia;
   public router = inject(Router);
   private sectionService = inject(SectionService);
@@ -120,6 +120,16 @@ tryandbuy: boolean = false;
   public listSearch = signal<null | [] | any>(null);
   public showSearch = signal<boolean>(false);
   public showNotify = signal<boolean>(false);
+  
+  // Configuración del nuevo componente de búsqueda
+  public searchConfig: SearchConfig = {
+    placeholder: '¿En qué te enfocarás hoy?',
+    debounceTime: 500,
+    minCharacters: 1,
+    hideOnRoutes: ['section', 'programa', 'profile'],
+    maxWidth: '350px',
+  };
+  
   public routeActual = signal<string>('');
   public nombre = signal<string | null>('');
   public email = signal<string | null>('');
@@ -128,8 +138,9 @@ tryandbuy: boolean = false;
   url_img:string = '';
   title:string = '';
   category:string = '';
-test:any
-responseTry:any
+  test:any
+  responseTry:any
+  
   constructor(
     private appComponent: AppComponent,
     private cdr: ChangeDetectorRef
@@ -140,10 +151,6 @@ responseTry:any
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
-    this.renderer.listen('window', 'click',(e:Event)=>{
-      this.showSearch() && e.target !== this.inputSearch!.nativeElement && 
-      (this.searchResults && e.target!==this.searchResults.nativeElement) && this.showSearch.set(false);
-    })
     this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
@@ -383,5 +390,17 @@ ngOnchanges(){
         panelClass: 'operators-modal'
       });
     }
+  }
+
+  // Método para manejar la selección de elementos de búsqueda
+  onSearchItemSelected(item: SearchItem) {
+    // Usar el método existente openDialog que ya maneja toda la lógica
+    this.openDialog(item);
+  }
+
+  // Método para manejar cambios en el estado de búsqueda
+  onSearchStateChange(isActive: boolean) {
+    // Opcionalmente manejar el estado de búsqueda activa/inactiva
+    // Por ejemplo, para ocultar otros elementos cuando está activa la búsqueda
   }
 }
