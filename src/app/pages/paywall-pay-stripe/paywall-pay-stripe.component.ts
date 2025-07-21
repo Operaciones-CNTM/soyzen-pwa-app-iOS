@@ -8,6 +8,7 @@ import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { TermsModalService } from '../../shared/services/terms-modal.service';
+import { environment } from '../../../environments/environment';
 
 declare var Stripe: any;
 
@@ -49,7 +50,7 @@ interface StripeCheckoutData {
 export class PaywallPayStripeComponent implements OnInit, OnDestroy {
   
   // Clave pública de Stripe - Cambiar por la tuya real
-  private readonly STRIPE_PUBLIC_KEY = 'pk_test_HWqz8BZPQLKkhciKQZDfSW7X';
+  private readonly STRIPE_PUBLIC_KEY = environment.STRIPE_PUBLISHABLE_KEY;
   
   isMobile: boolean = false;
   isLoading: boolean = true;
