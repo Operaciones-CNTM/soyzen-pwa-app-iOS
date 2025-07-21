@@ -1,0 +1,39 @@
+@media (width < 768px), (max-device-width: 768px) {
+    .containar-404 {
+        flex-direction: column;
+        height: 611px;
+        justify-content: unset;
+        padding-top: 77px;
+        padding-bottom: 133;
+
+        .container-img-404 {
+            max-height: 250px;
+            max-width: 291px;
+            padding-left: 0.327px;
+
+            img {
+                z-index: 1;
+            }
+        }
+
+        .container-info-404 {
+            gap: 24px;
+
+            .container-text-404 {
+                .title-404 {
+                    position: absolute;
+                    top: 90px;
+                }
+
+                .subtitle-404 {
+                    font-size: 14px;
+                }
+            }
+
+            button {
+                max-width: 343px;
+            }
+        
+        }
+    }
+}

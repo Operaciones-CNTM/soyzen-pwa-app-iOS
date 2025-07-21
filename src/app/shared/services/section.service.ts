@@ -271,14 +271,33 @@ export class SectionService {
     }).subscribe();
   }
 
-  getSectionDetail(slug:any){
+  getSectionDetail(slug:any, redirect404: boolean = false){
+    // Solo redirigir a 404 si se proporciona un slug válido (no null)
+    if (!slug) {
+      this.#sectionData.update(value=> ({...value, sectionDetail:null, nameSection:null, colorSection: null, iconSection:null, postsDetail:[]}));
+      return;
+    }
+
     this.#sectionData.update(value=> ({...value, sectionDetail:null, nameSection:null, colorSection: null, iconSection:null, postsDetail:[]}))
 
-    this.http.get<SectionDetail>(`${this.urlApi}/page-category/slug/category/${slug}`).subscribe(
-      (data)=>{
+    this.http.get<SectionDetail>(`${this.urlApi}/page-category/slug/category/${slug}`).pipe(
+      tap((data) => {
         this.#sectionData.update(value=> ({...value, sectionDetail:data, nameSection:data.name, colorSection: data.color, iconSection:data.icon}))
-      }
-    );
+      }),
+      catchError(error => {
+        console.error('Error al obtener detalles de la sección:', error);
+        // Mantenemos el estado limpio en caso de error
+        this.#sectionData.update(value=> ({...value, sectionDetail:null, nameSection:null, colorSection: null, iconSection:null, postsDetail:[]}));
+        
+        // Solo redirigir si se especifica redirect404 como true
+        if (redirect404 && (error.status === 404 || error.status === 400 || error.status === 500)) {
+          console.warn('Sección no encontrada, redirigiendo a 404');
+          this.router.navigate(['/404']);
+        }
+        
+        return of(null);
+      })
+    ).subscribe();
   }
 
   getPostDetail(id: any) {

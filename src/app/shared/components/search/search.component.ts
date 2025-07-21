@@ -9,7 +9,6 @@ import {
   Renderer2,
   input,
   output,
-  effect,
   OnDestroy,
   HostListener
 } from '@angular/core';
@@ -22,6 +21,8 @@ import { SectionService } from '@services/section.service';
 import { PostMediaType } from '@interfaces/post';
 import { Roles } from '@services/auth.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { ModalService } from '@shared/services/modal.service';
+import { NavigationService } from '@shared/services/navigation.service';
 
 export interface SearchItem {
   id: string;
@@ -37,11 +38,13 @@ export interface SearchItem {
 
 export interface SearchConfig {
   placeholder?: string;
-  showOnRoutes?: string[]; // Rutas donde se debe mostrar el buscador
-  hideOnRoutes?: string[]; // Rutas donde se debe ocultar el buscador
+  showOnRoutes?: string[];
+  hideOnRoutes?: string[];
   debounceTime?: number;
   minCharacters?: number;
   maxWidth?: string;
+  categoryId?: number;  // Para búsqueda por categoría específica
+  showOnMobile?: boolean;  // Para controlar si se muestra en móvil
 }
 
 @Component({
@@ -53,7 +56,7 @@ export interface SearchConfig {
     MatIconModule
   ],
   templateUrl: './search.component.html',
-  styleUrl: './search.component.scss'
+  styleUrls: ['./search.component.scss', './search-mobile.component.scss']
 })
 export class SearchComponent implements OnDestroy {
   // Signal inputs
@@ -64,19 +67,20 @@ export class SearchComponent implements OnDestroy {
   });
   
   // Signal outputs
-  itemSelected = output<SearchItem>();
   searchStateChange = output<boolean>();
 
    // ViewChilds
   inputSearch = viewChild.required<ElementRef>('inputSearch');
+  inputRef = viewChild<ElementRef>('inputRef');
   searchResults = viewChild<ElementRef>('searchResults');
 
   // Servicios
-  private sectionService = inject(SectionService);
-  private renderer = inject(Renderer2);
-  private router = inject(Router);
-  private destroy$ = new Subject<void>();
-  private utilsService = inject(UtilsService);
+  private readonly router = inject(Router);
+  private readonly renderer = inject(Renderer2);
+  private readonly sectionService = inject(SectionService);
+  private readonly utilsService = inject(UtilsService);
+  private readonly modalService = inject(ModalService);
+  private readonly navigationService = inject(NavigationService);
 
   // Signals
   searchText = signal<string>('');
@@ -88,6 +92,7 @@ export class SearchComponent implements OnDestroy {
   isMobile = signal<boolean>(false);
   isTablet = signal<boolean>(false);
   isDesktop = signal<boolean>(false);
+  isEditing = signal<boolean>(false);
 
   shouldShowSearch = computed(() => {
     const config = this.config();
@@ -104,9 +109,15 @@ export class SearchComponent implements OnDestroy {
     return true;
   });
 
+  shouldShowOnMobile = computed(() => {
+    const config = this.config();
+    return config.showOnMobile ?? false;
+  });
+
   sectionData = computed(() => this.sectionService.sectionData());
 
   private inputSubject = new Subject<string>();
+  private destroySubject = new Subject<void>();
   private urlMedia = environment.urlMedia;
   public roles = Roles;
 
@@ -119,7 +130,7 @@ export class SearchComponent implements OnDestroy {
 
     this.inputSubject.pipe(
       debounceTime(this.config().debounceTime || 500),
-      takeUntil(this.destroy$)
+      takeUntil(this.destroySubject)
     ).subscribe((searchValue: string) => {
       this.performSearch(searchValue);
     });
@@ -139,21 +150,12 @@ export class SearchComponent implements OnDestroy {
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
+      takeUntil(this.destroySubject)
     ).subscribe((event) => {
       this.currentRoute.set((event as NavigationEnd).url);
     });
 
-    effect(() => {
-      const text = this.searchText();
-      if (text.length >= (this.config().minCharacters || 1)) {
-        this.inputSubject.next(text);
-      } else {
-        this.listSearch.set(null);
-        this.showSearch.set(false);
-        this.searchStateChange.emit(false);
-      }
-    });
+    // Lógica movida a onInputChange para evitar problemas con effects
   }
 
   @HostListener('window:resize', ['$event'])
@@ -162,13 +164,23 @@ export class SearchComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+    this.destroySubject.next();
+    this.destroySubject.complete();
   }
 
   onInputChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.searchText.set(target.value);
+    const text = target.value;
+    this.searchText.set(text);
+    
+    // Manejar la lógica de búsqueda aquí en lugar de en el effect
+    if (text.length >= (this.config().minCharacters || 1)) {
+      this.inputSubject.next(text);
+    } else {
+      this.listSearch.set(null);
+      this.showSearch.set(false);
+      this.searchStateChange.emit(false);
+    }
   }
 
   onFocus(): void {
@@ -198,9 +210,25 @@ export class SearchComponent implements OnDestroy {
   }
 
   onItemClick(item: SearchItem): void {
-    this.itemSelected.emit(item);
+    // SearchComponent maneja completamente la apertura del contenido usando servicios
+    this.handleContentOpen(item);
+    
     this.showSearch.set(false);
     this.searchStateChange.emit(false);
+  }
+
+  private handleContentOpen(item: SearchItem): void {
+    if (this.isUnLock(item)) {
+      this.navigationService.navigateToContent(item);
+    } else {
+      this.modalService.openSubscriptionModal();
+    }
+  }
+
+  private isUnLock(item: SearchItem): boolean {
+    return item.tier === Roles.GUEST ||
+           (item.tier === Roles.REGISTER && this.userRole() !== Roles.GUEST) ||
+           (item.tier === Roles.SUBSCRIBE && this.userRole() === Roles.SUBSCRIBE);
   }
 
   private detectDevice(): void {
@@ -220,7 +248,14 @@ export class SearchComponent implements OnDestroy {
 
     this.isLoading.set(true);
     
-    this.sectionService.searchPosts(searchValue).subscribe((res: any[]) => {
+    const categoryId = this.config().categoryId;
+    
+    // Determinar si es búsqueda global o por categoría
+    const searchObservable = categoryId 
+      ? this.sectionService.searchPosts(searchValue, categoryId.toString())
+      : this.sectionService.searchPosts(searchValue);
+    
+    searchObservable.subscribe((res: any[]) => {
       const formattedData: SearchItem[] = res.map((item: any) => {
         const searchTerms = [searchValue];
         item.title = item.title.replace(
@@ -235,5 +270,21 @@ export class SearchComponent implements OnDestroy {
       this.isLoading.set(false);
       this.searchStateChange.emit(true);
     });
+  }
+
+  enableEditing(): void {
+    this.isEditing.set(true);
+    setTimeout(() => {
+      const inputElement = this.inputRef()?.nativeElement;
+      if (inputElement) {
+        inputElement.focus();
+      }
+    }, 0);
+  }
+
+  disableEditing(event: any): void {
+    this.isEditing.set(false);
+    const value = event.target.value;
+    this.searchText.set(value);
   }
 }
