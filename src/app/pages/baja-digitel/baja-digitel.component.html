@@ -1,7 +1,9 @@
 <div class="baja-digitel-container">
   <!-- Header estilo operator.component -->
   <header class="header">
-    <img [style.visibility]="(isDigitel || isMovistar) ? 'visible' : 'hidden'" [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}" [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'" [alt]="isDigitel ? 'Digitel' : 'Movistar'">
+    <div class="header-left">
+      <img *ngIf="isDigitel || isMovistar" [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}" [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'" [alt]="isDigitel ? 'Digitel' : 'Movistar'">
+    </div>
     <button class="btn-close" [routerLink]="['/home']">
       <mat-icon svgIcon="my-cancelBaja"></mat-icon>
     </button>
