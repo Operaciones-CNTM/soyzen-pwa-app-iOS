@@ -7,7 +7,7 @@ import { AuthService } from '../../shared/services/auth.service';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { Observable } from 'rxjs';
-
+import { SubscriptionSource } from '../../shared/enums/subscription-source.enum';
 @Component({
   selector: 'app-baja-digitel',
   standalone: true,
@@ -24,10 +24,13 @@ export class BajaDigitelComponent implements OnInit {
   phone = signal<string | null>(null);
   isDigitel = false;
   isMovistar = false;
-  subscriptionSource: string | null = null;
+  subscriptionSource: SubscriptionSource | null = null;
   constructor() { }
   
   ngOnInit() {
+    // Intentar obtener el subscription_source y otros datos desde la API
+    this.intentarObtenerDatosDesdeAPI();
+
     // Insertar estilo CSS para forzar el snackbar a aparecer en la parte inferior
     this.inyectarCSS();
     
@@ -35,8 +38,6 @@ export class BajaDigitelComponent implements OnInit {
     const phoneFromStorage = localStorage.getItem('phone');
     this.phone.set(phoneFromStorage);
 
-    // Intentar obtener el subscription_source y otros datos desde la API
-    this.intentarObtenerDatosDesdeAPI();
   }
   
   // Método simple para inyectar CSS directamente en el head
@@ -108,10 +109,10 @@ export class BajaDigitelComponent implements OnInit {
     }
     
     // Validar según subscription_source:
-    if (this.subscriptionSource === 'stripe') {
+    if (this.subscriptionSource === SubscriptionSource.STRIPE) {
       console.log('✅ Subscription source es STRIPE - Saltando validaciones de telefonía');
       // Para Stripe, no necesitamos validar operador ni teléfono
-    } else if (this.subscriptionSource === 'operadora') {
+    } else if (this.subscriptionSource === SubscriptionSource.OPERADORA) { 
       console.log('🔍 Subscription source es OPERADORA - Validando telefonía...');
       
       // Para operadora, necesitamos obtener el teléfono si no lo tenemos
@@ -198,7 +199,7 @@ export class BajaDigitelComponent implements OnInit {
     console.log('📞 Llamando al servicio getCancelar()...');
 
     // Utilizamos el método del servicio auth original
-    const cancelacion = this.authService.getCancelar();
+    const cancelacion = await this.authService.getCancelar();
     console.log('📋 Respuesta del servicio:', cancelacion);
     
     if (cancelacion) {
@@ -249,7 +250,7 @@ export class BajaDigitelComponent implements OnInit {
             console.log('📋 Datos del usuario obtenidos:', userData);
             
             // Verificar subscription_source
-            if (userData && userData.subscription_source !== undefined) {
+            if (userData && userData.subscription_source) {
               this.subscriptionSource = userData.subscription_source;
               console.log('🔗 subscription_source encontrado:', userData.subscription_source);
             }
@@ -262,7 +263,7 @@ export class BajaDigitelComponent implements OnInit {
               this.phone.set(userData.phone);
               
               // Solo establecer flags de operadora si subscription_source NO es 'stripe'
-              if (this.subscriptionSource !== 'stripe') {
+              if (this.subscriptionSource !== SubscriptionSource.STRIPE) {
                 console.log('🔍 Validando operador porque subscription_source no es stripe...');
                 // Verificar si es Digitel o Movistar
                 if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
@@ -285,7 +286,7 @@ export class BajaDigitelComponent implements OnInit {
               }
               
               resolve();
-            } else if (this.subscriptionSource === 'stripe') {
+            } else if (this.subscriptionSource === SubscriptionSource.STRIPE) {
               console.log('✅ No hay teléfono pero tiene subscriptionSource = stripe');
               resolve();
             } else {
@@ -344,18 +345,20 @@ export class BajaDigitelComponent implements OnInit {
           console.log('📋 Datos del usuario obtenidos:', userData);
           
           // Verificar subscription_source
-          if (userData && userData.subscription_source !== undefined) {
+          if (userData && userData.subscription_source) {
             this.subscriptionSource = userData.subscription_source;
             console.log('🔗 subscription_source encontrado:', userData.subscription_source);
           }
-          
-          if (userData && userData.phone) {
+          if (userData && userData.subscription_source === SubscriptionSource.STRIPE) {
+            this.isDigitel = false;
+            this.isMovistar = false;
+          }else if (userData && userData.phone) {
             // Guardar el teléfono en localStorage y en el signal
             localStorage.setItem('phone', userData.phone);
             this.phone.set(userData.phone);
             
             // Solo establecer flags de operadora si subscription_source NO es 'stripe'
-            if (this.subscriptionSource !== 'stripe') {
+            if (this.subscriptionSource !== SubscriptionSource.STRIPE) {
               console.log('🔍 Validando operador porque subscription_source no es stripe...');
               // Verificar si es Digitel o Movistar
               if (userData.phone.startsWith('58412') || userData.phone.startsWith('58422')) {
@@ -378,11 +381,8 @@ export class BajaDigitelComponent implements OnInit {
             }
           } else {
             console.log('❌ No se encontró teléfono');
-            // Si no hay teléfono pero es stripe, mantener flags en false
-            if (this.subscriptionSource === 'stripe') {
-              this.isDigitel = false;
-              this.isMovistar = false;
-            }
+            this.isDigitel = false;
+            this.isMovistar = false;
           }
         },
         error: (error) => {
