@@ -1,22 +1,61 @@
 import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { PostMediaType } from '@interfaces/post';
-import { ModalService, MediaItem } from './modal.service';
 import { SearchItem } from '@shared/components/search/search.component';
 
 @Injectable({
   providedIn: 'root'
 })
 export class NavigationService {
-  private router = inject(Router);
-  private modalService = inject(ModalService);
+  private readonly router = inject(Router);
+  private readonly GOBACK_KEY = 'goback';
 
-  constructor() { }
+  /**
+   * Guarda la ubicación actual para el retorno posterior usando localStorage mejorado
+   */
+  saveCurrentLocationForReturn(): void {
+    const currentUrl = this.router.url;
+    let goBackLocation: string;
+    
+    // Si estamos en home principal, regresar a home
+    if (currentUrl === '/home' || currentUrl === '/home/') {
+      goBackLocation = '/home';
+    }
+    // Si estamos en una sección específica, regresar a esa sección
+    else if (currentUrl.includes('/home/section/')) {
+      goBackLocation = currentUrl;
+    }
+    // Fallback a home
+    else {
+      goBackLocation = '/home';
+    }
+    
+    localStorage.setItem(this.GOBACK_KEY, goBackLocation);
+  }
+
+  /**
+   * Navega de regreso a la ubicación anterior guardada con lógica mejorada
+   */
+  goBack(): void {
+    const savedLocation = localStorage.getItem(this.GOBACK_KEY);
+    localStorage.removeItem(this.GOBACK_KEY);
+    if (savedLocation === '/home' || savedLocation === 'home') {
+      this.router.navigateByUrl('/home');
+    } else if (savedLocation) {
+      this.router.navigateByUrl(savedLocation);
+    } else {
+      this.router.navigateByUrl('/home');
+    }
+  }
 
   /**
    * Navega al contenido según el tipo de post
+   * Usa la misma lógica que el header.openDialog original
    */
   navigateToContent(item: SearchItem): void {
+    // Guardar la ubicación actual antes de navegar
+    this.saveCurrentLocationForReturn();
+    
     const postType = item.posttype;
     
     if (postType === PostMediaType.ads) {
@@ -24,14 +63,8 @@ export class NavigationService {
       return;
     }
 
-    if (postType === PostMediaType.audio) {
-      this.openAudioContent(item);
-    } else if (postType === PostMediaType.video) {
-      this.openVideoContent(item);
-    } else {
-      // Para blog posts y otros tipos, navegar usando el slug
-      this.navigateBySlug(item.slug);
-    }
+    // Para todos los tipos de contenido (video, audio, blog)
+    this.navigateBySlug(item.slug);
   }
 
   /**
@@ -44,40 +77,6 @@ export class NavigationService {
     } else {
       this.router.navigateByUrl('home');
     }
-  }
-
-  /**
-   * Abre contenido de audio
-   */
-  private openAudioContent(item: SearchItem): void {
-    const mediaItem: MediaItem = {
-      id: item.id,
-      title: item.title,
-      category: item.category,
-      thumbnail: item.thumbnail,
-      audioUrl: item.audioUrl,
-      videoUrl: item.videoUrl,
-      posttype: item.posttype
-    };
-
-    this.modalService.openAudioModal(mediaItem);
-  }
-
-  /**
-   * Abre contenido de video
-   */
-  private openVideoContent(item: SearchItem): void {
-    const mediaItem: MediaItem = {
-      id: item.id,
-      title: item.title,
-      category: item.category,
-      thumbnail: item.thumbnail,
-      audioUrl: item.audioUrl,
-      videoUrl: item.videoUrl,
-      posttype: item.posttype
-    };
-
-    this.modalService.openVideoModal(mediaItem);
   }
 
   /**
