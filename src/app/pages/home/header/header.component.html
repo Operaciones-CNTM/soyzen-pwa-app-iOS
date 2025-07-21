@@ -1,53 +1,11 @@
 <div class="temp-header">
   <img class="btn-boton-logo" id="logo" srcset="/assets/images/logozen.svg" alt="Logo soyzen" routerLink="/home">
-  <div class="content-search" *ngIf="showInput()">
-
-    <div class="input-icon-right search">
-      <input
-
-        type="text"
-        [(ngModel)]="searchText"
-        #inputSearch
-        (focus)=" searchText != '' && showSearch.set(true)"
-        (input)="onInputChange($event)"
-        class="input-rounded !text-[#686D76] !placeholder-[#686D76]"
-        placeholder="¿En qué te enfocarás hoy?">
-
-      @if(sectionData().loadingSearch){
-        <mat-icon class="input-icon material-symbols-rounded animate-spin" >progress_activity</mat-icon>
-      }@else {
-        <mat-icon class="input-icon material-symbols-rounded" >search</mat-icon>
-      }
-
-    </div>
-
-    <div class="content-result" #searchResults *ngIf="showSearch()">
-
-      @for (item of listSearch(); track $index) {
-        <div class="item-result" (click)="openDialog(item)" >
-          <div class="img">
-            <img [src]="getImage(item.thumbnail)" alt="{{item.title}}">
-          </div>
-
-          <div class="grid">
-            <span class="text-[14px] leading-[19.07px]" [innerHtml]="item.title">  </span>
-            <span class="text-[10px] leading-[13.62px] font-medium" > {{item.category}} </span>
-          </div>
-        </div>
-      }
-
-      @if(listSearch().length == 0){
-        <div class="p-4 grid gap-1 justify-items-center">
-          <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" routerLink="/home">
-          <div class="flex">
-            <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
-            <span class="font-medium">No se encontraron resultados</span>
-          </div>
-        </div>
-      }
-
-    </div>
-  </div>
+  
+  <app-search 
+    [config]="searchConfig"
+    (itemSelected)="onSearchItemSelected($event)"
+    (searchStateChange)="onSearchStateChange($event)"
+  />
 
   <div class="options-group">
     @switch (role()) {
