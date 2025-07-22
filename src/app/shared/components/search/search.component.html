@@ -59,13 +59,7 @@
                   </div>
                 </div>
               } @empty {
-                <div class="p-4 grid gap-1 justify-items-center">
-                  <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
-                  <div class="flex">
-                    <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
-                    <span class="font-medium">No se encontraron resultados</span>
-                  </div>
-                </div>
+                <ng-container *ngTemplateOutlet="noResult"></ng-container>
               }
             }
           </div>
@@ -85,13 +79,7 @@
                 </div>
               </div>
             } @empty {
-              <div class="no-result p-4 grid gap-1 justify-items-center">
-                <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
-                <div class="flex">
-                  <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
-                  <span class="font-medium">No se encontraron resultados</span>
-                </div>
-              </div>
+              <ng-container *ngTemplateOutlet="noResult"></ng-container>
             }
           }
         </div>
@@ -99,3 +87,13 @@
     }
   </div>
 }
+
+<ng-template #noResult>
+  <div class="no-result p-4 grid gap-1 justify-items-center">
+    <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
+    <div class="flex">
+      <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
+      <span class="font-medium">No se encontraron resultados</span>
+    </div>
+  </div>
+</ng-template>
