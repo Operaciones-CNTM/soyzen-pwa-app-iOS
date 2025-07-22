@@ -1,7 +1,9 @@
 <div class="baja-digitel-container">
   <!-- Header estilo operator.component -->
   <header class="header">
-    <img [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}" [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'" alt="Operadora">
+    <div class="header-left">
+      <img *ngIf="isDigitel || isMovistar" [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}" [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'" [alt]="isDigitel ? 'Digitel' : 'Movistar'">
+    </div>
     <button class="btn-close" [routerLink]="['/home']">
       <mat-icon svgIcon="my-cancelBaja"></mat-icon>
     </button>
@@ -21,7 +23,7 @@
   <div class="confirmation-modal">
     <h2 class="modal-title">Cancelación de Soy Zen</h2>
     <p class="modal-text">¿Estás seguro que deseas darte de <br>baja del servicio?</p>
-    <button class="modal-button accept" (click)="darBaja()" [disabled]="isLoading || (!isDigitel && !isMovistar)">
+    <button class="modal-button accept" (click)="darBaja()" [disabled]="isLoading">
       <mat-spinner *ngIf="isLoading" diameter="20" color="primary" class="spinner-button spinner-white"></mat-spinner>
       <span *ngIf="!isLoading" class="butonwei">Aceptar</span>
       <span *ngIf="isLoading" class="butonwei">Procesando...</span>
