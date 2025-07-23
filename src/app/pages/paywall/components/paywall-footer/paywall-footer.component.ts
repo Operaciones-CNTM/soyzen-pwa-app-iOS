@@ -1,6 +1,7 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, OnInit, inject, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { UtilsService } from '@shared/utils/utils.service';
 import { PaywallStep } from '../../paywall.component';
 
 @Component({
@@ -10,23 +11,39 @@ import { PaywallStep } from '../../paywall.component';
   templateUrl: './paywall-footer.component.html',
   styleUrls: ['./paywall-footer.component.scss']
 })
-export class PaywallFooterComponent {
-  @Input() isMobile: boolean = false;
-  @Input() isDisabled: boolean = true;
-  @Input() currentStep: PaywallStep = PaywallStep.PAYMENT;
-  @Input() buttonText: string = 'Continuar';
-  @Input() showPlanInfo: boolean = false;
-  @Input() showButton: boolean = true;
-  @Input() planTitle: string = 'Plan Anual';
-  @Input() planPrice: string = '$59.98';
+export class PaywallFooterComponent implements OnInit {
+  private utilsService = inject(UtilsService);
+  
+  isMobile = signal(false);
+  isDisabled = input<boolean>(true);
+  currentStep = input<PaywallStep>(PaywallStep.PAYMENT);
+  buttonText = input<string>('Continuar');
+  showPlanInfo = input<boolean>(false);
+  showButton = input<boolean>(true);
+  planTitle = input<string>('Plan Anual');
+  planPrice = input<string>('$59.98');
 
-  @Output() continue = new EventEmitter<void>();
-  @Output() termsClick = new EventEmitter<void>();
+  continue = output<void>();
+  termsClick = output<void>();
 
   paywallStep = PaywallStep;
   
+  ngOnInit() {
+    this.updateDeviceInfo();
+  }
+  
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.updateDeviceInfo();
+  }
+  
+  private updateDeviceInfo() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+  
   onContinue(): void {
-    if (!this.isDisabled) {
+    if (!this.isDisabled()) {
       this.continue.emit();
     }
   }
@@ -37,12 +54,12 @@ export class PaywallFooterComponent {
   
   getButtonText(): string {
     // Si se proporciona un texto personalizado, usarlo
-    if (this.buttonText !== 'Continuar') {
-      return this.buttonText;
+    if (this.buttonText() !== 'Continuar') {
+      return this.buttonText();
     }
     
     // De lo contrario, usar el texto según el paso
-    switch (this.currentStep) {
+    switch (this.currentStep()) {
       case PaywallStep.DESCRIPTION:
         return 'Continuar';
       case PaywallStep.PLANS:

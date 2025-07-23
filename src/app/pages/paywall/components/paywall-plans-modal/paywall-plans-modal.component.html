@@ -1,11 +1,13 @@
 <div class="plans-modal">
   <div class="modal-header">
     <div class="header-content">
-      <h1 class="modal-title">{{!tryandbuy ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</h1>
+      <h1 class="modal-title">{{!tryandbuy() ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry()?.days || 0) + ' días'}}</h1>
       <!-- Texto adicional que solo aparece cuando try and buy está activo -->
-      <div class="additional-text" *ngIf="tryandbuy">
-        Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
-      </div>
+      @if (tryandbuy()) {
+        <div class="additional-text">
+          Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
+        </div>
+      }
     </div>
     <button class="close-button" mat-dialog-close="true">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
@@ -14,14 +16,13 @@
   
   <div class="modal-content">
     <app-paywall-plans 
-      [isMobile]="isMobile"
       (planSelected)="onPlanSelected($event)">
     </app-paywall-plans>
   </div>
   
   <div class="modal-footer">
-    <button class="continue-button" [disabled]="!selectedPlan" (click)="close()">
+    <button class="continue-button" [disabled]="!selectedPlan()" (click)="close()">
       Continuar
     </button>
   </div>
-</div> 
+</div>
