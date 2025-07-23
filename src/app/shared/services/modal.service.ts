@@ -307,7 +307,7 @@ export class ModalService {
   openTermsAndConditions(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
     return this.openTermsModal({
       type: TypeConfigGlobal.TermsAndConditions,
-      title: 'Términos y Condiciones',
+      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions),
       ...customConfig
     });
   }
@@ -321,7 +321,7 @@ export class ModalService {
   openTermsAndConditionsTryAndBuy(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
     return this.openTermsModal({
       type: TypeConfigGlobal.TermsAndConditionsTryAndBuy,
-      title: 'Términos y Condiciones del Período de Prueba Gratuita',
+      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy),
       ...customConfig
     });
   }
