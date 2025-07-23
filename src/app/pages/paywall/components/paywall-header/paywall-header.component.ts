@@ -1,30 +1,50 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import { Router, RouterModule } from '@angular/router';
+import { UtilsService } from "@shared/utils/utils.service";
+import {
+  Component,
+  input,
+  output,
+  signal,
+  HostListener,
+  OnInit,
+  inject
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { MatIconModule } from "@angular/material/icon";
+import { Router, RouterModule } from "@angular/router";
 
 @Component({
-  selector: 'app-paywall-header',
+  selector: "app-paywall-header",
   standalone: true,
   imports: [CommonModule, MatIconModule, RouterModule],
-  templateUrl: './paywall-header.component.html',
-  styleUrls: ['./paywall-header.component.scss']
+  templateUrl: "./paywall-header.component.html",
+  styleUrls: ["./paywall-header.component.scss"],
 })
-export class PaywallHeaderComponent {
-  @Input() isMobile: boolean = false;
-  @Input() showBackButton: boolean = false;
-  @Input() isPaywall: boolean = true;
-  @Output() close = new EventEmitter<void>();
-  @Output() back = new EventEmitter<void>();
+export class PaywallHeaderComponent implements OnInit {
+  isPaywall = input<boolean>(true);
+  close = output<void>();
+  back = output<void>();
 
-  constructor(private router: Router) {}
+  isMobile = signal(false);
+
+  private router = inject(Router);
+  private utilsService = inject(UtilsService);
+
+  ngOnInit(): void {
+    this.onResize();
+  }
+
+  @HostListener("window:resize", ["$event"])
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
 
   onClose(): void {
-    this.router.navigate(['/']);
+    this.router.navigate(["/"]);
     this.close.emit();
   }
-  
+
   onBack(): void {
     this.back.emit();
   }
-} 
+}

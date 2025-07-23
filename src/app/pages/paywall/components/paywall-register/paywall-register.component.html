@@ -55,37 +55,49 @@
       <input 
         [class.input-error]="getInputError('password')" 
         (input)="limitPasswordInput($event)"  
-        type="{{ passwordVisible ? 'text' : 'password' }}" 
+        type="{{ passwordVisible() ? 'text' : 'password' }}"
         class="input" 
         formControlName="password" 
         placeholder="Contraseña"
       />
       <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
-        <mat-icon>{{ passwordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <mat-icon>{{ passwordVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
       </div>
     </div>
     
-    <div class="error-container" *ngIf="getInputError('name') || getInputError('lastname') || getInputError('email') || getInputError('password')">
-      <span class="text-error" *ngIf="getTypeError('name', 'required') || getTypeError('lastname', 'required') || getTypeError('email', 'required') || getTypeError('password', 'required')">
-        Campo requerido.
-      </span>
-      <span class="text-error" *ngIf="getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')">
-        Formato de email inválido.
-      </span>
-      <span class="text-error" *ngIf="getTypeError('password', 'minlength')">
-        La contraseña debe ser mínimo 6 caracteres.
-      </span>
-      <span class="text-error" *ngIf="getTypeError('password', 'maxlength')">
-        La contraseña debe ser máximo 10 caracteres.
-      </span>
-    </div>
+    @if (getInputError('name') || getInputError('lastname') || getInputError('email') || getInputError('password')) {
+      <div class="error-container">
+        @if (getTypeError('name', 'required') || getTypeError('lastname', 'required') || getTypeError('email', 'required') || getTypeError('password', 'required')) {
+          <span class="text-error">
+            Campo requerido.
+          </span>
+        }
+        @if (getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')) {
+          <span class="text-error">
+            Formato de email inválido.
+          </span>
+        }
+        @if (getTypeError('password', 'minlength')) {
+          <span class="text-error">
+            La contraseña debe ser mínimo 6 caracteres.
+          </span>
+        }
+        @if (getTypeError('password', 'maxlength')) {
+          <span class="text-error">
+            La contraseña debe ser máximo 10 caracteres.
+          </span>
+        }
+      </div>
+    }
   </div>
   
-  <div class="plan-info" *ngIf="selectedPlan">
-    <div class="plan-details">
-      <p>Plan Anual $59.98</p>
+  @if (selectedPlan()) {
+    <div class="plan-info">
+      <div class="plan-details">
+        <p>Plan Anual $59.98</p>
+      </div>
     </div>
-  </div>
+  }
   
   <div class="terms-container">
     <a href="javascript:void(0)" class="terms-link">Términos y Condiciones</a>
@@ -94,10 +106,13 @@
   <div class="button-container">
     <button 
       class="submit-button" 
-      [disabled]="registerForm.invalid || isLoading || emailExists"
+      [disabled]="registerForm.invalid || isLoading() || emailExists()"
       (click)="onSubmit()">
-      <span *ngIf="!isLoading">Continuar</span>
-      <span *ngIf="isLoading">Procesando...</span>
+      @if (isLoading()) {
+        <span>Procesando...</span>
+      } @else {
+        <span>Continuar</span>
+      }
     </button>
   </div>
 </div> 

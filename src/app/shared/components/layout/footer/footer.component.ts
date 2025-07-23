@@ -2,7 +2,7 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, ChangeDetectorRef } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { AppComponent } from '../../../../app.component';
-import { TermsModalService } from '../../../services/terms-modal.service';
+import { ModalService } from '../../../services/modal.service';
 
 @Component({
   selector: 'app-footer',
@@ -16,7 +16,7 @@ import { TermsModalService } from '../../../services/terms-modal.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent {
-  private termsModalService = inject(TermsModalService);
+  private modalService = inject(ModalService);
   tryandbuy: boolean = false;
   responseTry: any;
 
@@ -33,13 +33,13 @@ export class FooterComponent {
   }
 
   openTermsAndConditions() {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
     });
   }
 
   openTermsAndConditionsTryAndBuy() {
-    this.termsModalService.openTermsAndConditionsTryAndBuy({
+    this.modalService.openTermsAndConditionsTryAndBuy({
       panelClass: 'custom-bottom-sheet'
     });
   }

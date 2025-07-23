@@ -1,11 +1,11 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, signal, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { AuthService } from '@shared/services/auth.service';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { TermsModalService } from '../../../../shared/services/terms-modal.service';
+import { ModalService } from '@shared/services/modal.service';
+import { UtilsService } from '@shared/utils/utils.service';
 // Interfaz para la respuesta de validación de email
 interface EmailCheckResponse {
   isValid: boolean;
@@ -24,23 +24,25 @@ interface EmailCheckResponse {
   templateUrl: './paywall-register.component.html',
   styleUrls: ['./paywall-register.component.scss']
 })
-export class PaywallRegisterComponent {
-  @Input() isMobile: boolean = false;
-  @Input() selectedPlan: any;
-  @Output() registerComplete = new EventEmitter<any>();
+export class PaywallRegisterComponent implements OnInit {
+  private utilsService = inject(UtilsService);
+  
+  selectedPlan = input<any>();
+  registerComplete = output<any>();
   
   registerForm: FormGroup;
-  passwordVisible = false;
-  emailExists: boolean = false;
-  isLoading = false;
+  passwordVisible = signal(false);
+  emailExists = signal(false);
+  isLoading = signal(false);
+  isMobile = signal(false);
   
-  constructor(
-    private fb: FormBuilder,
-    private authService: AuthService,
-    private _snackBar: MatSnackBar,
-    private bottomSheet: MatBottomSheet,
-    private termsModalService: TermsModalService
-  ) {
+  // Servicios inyectados
+  private fb = inject(FormBuilder);
+  private authService = inject(AuthService);
+  private _snackBar = inject(MatSnackBar);
+  private modalService = inject(ModalService);
+
+  constructor() {
     this.registerForm = this.fb.group({
       name: [null, [Validators.required, Validators.maxLength(40)]],
       lastname: [null, [Validators.required, Validators.maxLength(40)]],
@@ -49,8 +51,22 @@ export class PaywallRegisterComponent {
     });
   }
   
+  ngOnInit() {
+    this.updateDeviceInfo();
+  }
+  
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.updateDeviceInfo();
+  }
+  
+  private updateDeviceInfo() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+  
   togglePasswordVisibility() {
-    this.passwordVisible = !this.passwordVisible;
+    this.passwordVisible.set(!this.passwordVisible());
   }
   
   getInputError(field: string): boolean {
@@ -106,11 +122,9 @@ export class PaywallRegisterComponent {
     
     this.authService.validateEmail(email).subscribe({
       next: (response: EmailCheckResponse) => {
+        this.emailExists.set(response.isExist);
         if (response.isExist) {
-          this.emailExists = true;
           this.showSnackBar('Este email ya está registrado. Por favor inicia sesión.', 'snack-red snack-bottom');
-        } else {
-          this.emailExists = false;
         }
       },
       error: (err: any) => {
@@ -134,32 +148,32 @@ export class PaywallRegisterComponent {
       return;
     }
     
-    if (this.emailExists) {
+    if (this.emailExists()) {
       this.showSnackBar('Este email ya está registrado. Por favor inicia sesión.', 'snack-red snack-bottom');
       return;
     }
     
-    this.isLoading = true;
+    this.isLoading.set(true);
     
     const userData = {
       firstname: this.registerForm.get('name')?.value,
       lastname: this.registerForm.get('lastname')?.value,
       email: this.registerForm.get('email')?.value,
       password: this.registerForm.get('password')?.value,
-      plan: this.selectedPlan
+      plan: this.selectedPlan()
     };
     
     // Emitir el evento con los datos del usuario registrado
     this.registerComplete.emit(userData);
-    this.isLoading = false;
+    this.isLoading.set(false);
   }
   onTermsClick() {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
     });
   }
   
   closeSheet() {
-    this.bottomSheet.dismiss();
+    this.modalService.closeBottomSheets();
   }
 } 

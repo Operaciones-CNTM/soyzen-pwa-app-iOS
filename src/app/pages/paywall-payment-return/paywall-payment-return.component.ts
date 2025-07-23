@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -17,16 +17,14 @@ import { AuthService } from '@shared/services/auth.service';
   styleUrls: ['./paywall-payment-return.component.scss']
 })
 export class PaywallPaymentReturnComponent implements OnInit {
-  isLoading: boolean = true;
-  paymentStatus: 'success' | 'failed' | 'processing' | null = null;
-  errorMessage: string = '';
+  isLoading = signal(true);
+  paymentStatus = signal<'success' | 'failed' | 'processing' | null>(null);
+  errorMessage = signal('');
 
-  constructor(
-    private route: ActivatedRoute,
-    private router: Router,
-    private authService: AuthService,
-    private _snackBar: MatSnackBar
-  ) {}
+  private route = inject(ActivatedRoute);
+  private router = inject(Router);
+  private authService = inject(AuthService);
+  private _snackBar = inject(MatSnackBar);
 
   async ngOnInit() {
     const sessionId = this.route.snapshot.queryParams['session_id'];
@@ -42,12 +40,11 @@ export class PaywallPaymentReturnComponent implements OnInit {
     try {
       // Aquí podrías agregar un método en AuthService para verificar el pago
       // Por ahora simulamos la verificación
-      console.log('Verificando pago con session ID:', sessionId);
       
       // Simular verificación exitosa
       setTimeout(() => {
-        this.paymentStatus = 'success';
-        this.isLoading = false;
+        this.paymentStatus.set('success');
+        this.isLoading.set(false);
         
         // Limpiar datos de checkout
         localStorage.removeItem('stripeCheckoutData');
@@ -68,9 +65,9 @@ export class PaywallPaymentReturnComponent implements OnInit {
   }
 
   private handleError(message: string) {
-    this.errorMessage = message;
-    this.paymentStatus = 'failed';
-    this.isLoading = false;
+    this.errorMessage.set(message);
+    this.paymentStatus.set('failed');
+    this.isLoading.set(false);
     this.showSnackBar(message, 'snack-red');
   }
 

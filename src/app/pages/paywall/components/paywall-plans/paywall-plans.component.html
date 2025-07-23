@@ -1,35 +1,46 @@
-<div class="plans-container" [ngClass]="{'mobile': isMobile}">
+<div class="plans-container" [ngClass]="{'mobile': isMobile()}">
   <div class="plans-grid">
-    <div *ngFor="let plan of plans" 
-         class="plan-card" 
-         [ngClass]="{'selected': plan.isSelected}"
-         (click)="selectPlan(plan)">
-      
-      <!-- Etiqueta superior -->
-      <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.metadata?.ahorro">
-        <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
-        <span *ngIf="plan.metadata?.ahorro">{{plan.metadata.ahorro}}</span>
+    @for (plan of plans(); track plan.id) {
+      <div class="plan-card" 
+           [ngClass]="{'selected': plan.isSelected}"
+           (click)="selectPlan(plan)">
+        
+        <!-- Etiqueta superior -->
+        @if (plan.trial?.isFree || plan.metadata?.ahorro) {
+          <div class="plan-tag">
+            @if (plan.trial?.isFree) {
+              <span>Prueba Hoy</span>
+            }
+            @if (plan.metadata?.ahorro) {
+              <span>{{plan.metadata.ahorro}}</span>
+            }
+          </div>
+        }
+        
+        <!-- Título del plan -->
+        <h3 class="plan-title">{{plan.name}}</h3>
+        
+        <!-- Precio principal -->
+        <div class="plan-price">
+          <span class="currency">$</span>
+          <span class="amount">{{plan.price?.amount}}</span>
+        </div>
+        
+        <!-- Información adicional -->
+        @if (plan.description) {
+          <div class="plan-info">
+            <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
+            <span>{{plan.description}}</span>
+          </div>
+        }
+        
+        <!-- Información de prueba gratuita -->
+        @if (plan.trial?.days) {
+          <div class="trial-info">
+            <span>Primeros <br>{{plan.trial?.days}} días gratis</span>
+          </div>
+        }
       </div>
-      
-      <!-- Título del plan -->
-      <h3 class="plan-title">{{plan.name}}</h3>
-      
-      <!-- Precio principal -->
-      <div class="plan-price">
-        <span class="currency">$</span>
-        <span class="amount">{{plan.price?.amount}}</span>
-      </div>
-      
-      <!-- Información adicional -->
-      <div class="plan-info" *ngIf="plan.description">
-        <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
-        <span>{{plan.description}}</span>
-      </div>
-      
-      <!-- Información de prueba gratuita -->
-      <div class="trial-info" *ngIf="plan.trial?.days">
-        <span>Primeros <br>{{plan.trial?.days}} días gratis</span>
-      </div>
-    </div>
+    }
   </div>
-</div> 
+</div>

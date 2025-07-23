@@ -449,7 +449,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const checkTry = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/CheckTry.svg');
     const cancelOutline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/cancel-outline.svg');
     const checkWhite = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/check-circled-outline-white.svg');
-    const arrowBack = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/arrow-back.svg');
     const editPencil = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/edit-pencil.svg');
     const viewCozy = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_cozy.svg');
     const viewHeadline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_headline.svg');
@@ -484,7 +483,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-check-try', checkTry);
     this.matIconRegistry.addSvgIcon('my-cancelOutline', cancelOutline);
     this.matIconRegistry.addSvgIcon('my-check-white', checkWhite);
-    this.matIconRegistry.addSvgIcon('my-arrowBack', arrowBack);
     this.matIconRegistry.addSvgIcon('my-icon-square', viewCozy);
     this.matIconRegistry.addSvgIcon('my-icon-list', viewHeadline);
     this.matIconRegistry.addSvgIcon('my-edit-pencil', editPencil);

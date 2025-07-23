@@ -1,13 +1,16 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
-import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
-import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { TermsModalService } from '../../shared/services/terms-modal.service';
-import { PaywallStep } from '../paywall/paywall.component';
+import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-sheet.component';
+import { PaywallStep } from '../paywall/paywall.component';
+import { UtilsService } from '@shared/utils/utils.service';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
+import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
+import { ModalService } from '@shared/services/modal.service';
 
 @Component({
   selector: 'app-paywall-payment-mobile',
@@ -23,15 +26,16 @@ import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-
   styleUrls: ['./paywall-payment-mobile.component.scss']
 })
 export class PaywallPaymentMobileComponent implements OnInit {
-  isMobile: boolean = true;
-  selectedPaymentMethod: PaymentMethod | null = null;
-  selectedPlan: any = null;
+  isMobile = signal(true);
+  selectedPaymentMethod = signal<PaymentMethod | null>(null);
+  selectedPlan = signal<any>(null);
+  tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
   
   // Enum para usar en la plantilla
   PaywallStep = PaywallStep;
-  currentStep: PaywallStep = PaywallStep.PAYMENT;
+  currentStep = signal<PaywallStep>(PaywallStep.PAYMENT);
   
-  paymentMethods: PaymentMethod[] = [
+  paymentMethods = signal<PaymentMethod[]>([
     {
       id: 'movistar',
       name: 'Movistar',
@@ -50,36 +54,53 @@ export class PaywallPaymentMobileComponent implements OnInit {
       type: 'card',
       logo: 'assets/images/logos-tdc.svg'
     }
-  ];
+  ]);
 
-  constructor(
-    private router: Router,
-    private bottomSheet: MatBottomSheet,
-    private termsModalService: TermsModalService
-  ) {}
+  // Servicios inyectados
+  private router = inject(Router);
+  private modalService = inject(ModalService);
+  private utilsService = inject(UtilsService);
+  private tryAndBuyService = inject(TryAndBuyService);
+
+  constructor() {
+    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy) => {
+      this.tryAndBuy.set(tryAndBuy);
+    });
+  }
+
+   @HostListener("window:resize", ["$event"])
+    onResize() {
+      const [isMobile] = this.utilsService.detectDevice();
+      this.isMobile.set(isMobile);
+  
+      if (!this.isMobile()) {
+        this.router.navigate(['/paywall']);
+      }
+    }
 
   ngOnInit(): void {
     // Recuperar el plan seleccionado del localStorage
     const planData = localStorage.getItem('selectedPlan');
     if (planData) {
-      this.selectedPlan = JSON.parse(planData);
+      this.selectedPlan.set(JSON.parse(planData));
     }
   }
 
   onPaymentMethodSelected(method: PaymentMethod): void {
-    this.selectedPaymentMethod = method;
+    this.selectedPaymentMethod.set(method);
   }
 
   onContinue(): void {
-    if (this.selectedPaymentMethod) {
+    const selectedPaymentMethod = this.selectedPaymentMethod();
+    if (selectedPaymentMethod) {
       // Redirección según el operador móvil seleccionado
-      if (this.selectedPaymentMethod.type === 'mobile') {
-        if (this.selectedPaymentMethod.id === 'digitel') {
+      if (selectedPaymentMethod.type === 'mobile') {
+        if (selectedPaymentMethod.id === 'digitel') {
           this.router.navigate(['/premium/operator/digitel']);
-        } else if (this.selectedPaymentMethod.id === 'movistar') {
+        } else if (selectedPaymentMethod.id === 'movistar') {
           this.router.navigate(['/premium/operator/movistar']);
         }
-      } else if (this.selectedPaymentMethod.id === 'card') {
+      } else if (selectedPaymentMethod.id === 'card') {
         // Abrir el bottom sheet para seleccionar plan
         this.openPlansSheet();
       }
@@ -87,25 +108,28 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
 
   openPlansSheet(): void {
-    const bottomSheetRef = this.bottomSheet.open(PaywallPlansSheetComponent, {
-      data: { paymentMethod: this.selectedPaymentMethod },
+    const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
+      data: { paymentMethod: this.selectedPaymentMethod() },
       panelClass: 'custom-bottom-sheet',
       hasBackdrop: true,
-      disableClose: false,
-      autoFocus: false
+      disableClose: false
     });
     
-    bottomSheetRef.afterDismissed().subscribe(result => {
+    bottomSheetRef.afterDismissed().subscribe((result: any) => {
       if (result) {
         // El usuario seleccionó un plan y continuó
-        this.selectedPlan = result;
+        this.selectedPlan.set(result);
       }
     });
   }
 
   onBackClick(): void {
-    // Volver a la página anterior (planes)
-    this.router.navigate(['/paywall']);
+    if(this.tryAndBuy()){
+      this.router.navigate(['/auth/free-trial']);
+    } else {
+      // Volver a la página anterior (planes)
+      this.router.navigate(['/paywall']);
+    }
   }
 
   onClose(): void {
@@ -114,7 +138,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
   
   onTermsClick(): void {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
     });
   }
