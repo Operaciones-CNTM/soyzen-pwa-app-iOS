@@ -178,7 +178,9 @@ export default class AudioPlayerComponent  {
   }
 
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'audio-player-bottom-sheet'
+    });
   }
 
   openFeelModal(){
