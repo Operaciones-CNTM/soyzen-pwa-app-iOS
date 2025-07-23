@@ -8,9 +8,7 @@
 }
 
 ::ng-deep{
-
   .mat-mdc-standard-chip{
-
     background: white !important;
     outline: 1px solid var(--violet);
 
@@ -20,34 +18,37 @@
     -ms-border-radius: 6px !important;
     -o-border-radius: 6px !important;
   }
+
   .mat-mdc-chip-action-label{
     font-size: 16px !important;
     font-weight: 600 !important;
     color: var(--violet);
   }
+
   .mdc-evolution-chip__text-label{
     --mdc-chip-label-text-color:var(--violet)
   }
+
   .selected.mat-mdc-standard-chip{
     background-color: var(--violet) !important;
   }
+
   .selected .mat-mdc-chip-action-label{
     color: white !important;
     font-weight: 500 !important;
   }
+
   .selected mat-icon{
     color: white !important;
   }
+
   .mat-mdc-chip-focus-overlay{
     background-color: transparent !important;
   }
+
   .mat-mdc-chip-remove{
     opacity: 1 !important;
   }
-
-  // .filter-select.mat-mdc-standard-chip{
-  //   background-color: var(--green) !important;
-  // }
 }
 
 ::ng-deep{
@@ -58,7 +59,6 @@
     width: auto !important;
   }
 }
-
 
 .section-recent{
   padding: 20px;
@@ -88,7 +88,6 @@
   display: grid;
   align-content: center;
   text-align: center;
-
 }
 
 .text-magistral{
@@ -116,7 +115,6 @@
 .section-info-init{
   display: grid;
   grid-template-columns: auto 40%;
-  // background: url('/assets/images/sections/bg_yoga_init.webp');
   background-repeat: no-repeat !important;
   background-size:  100% 100% !important;
   background-position: center !important;
@@ -152,66 +150,6 @@
   }
 }
 
-.content-search{
-  position: relative;
-  width: 100%;
-  max-width: 350px;
-
-  .content-result{
-    width: 100%;
-    max-width: 400px;
-    max-height: 270px;
-    overflow-y: auto;
-    z-index: 99;
-    position: absolute;
-    display: grid;
-    gap: 10px;
-    width: 100%;
-    background: white;
-    outline: 1.5px solid #E0E2E7;
-    border-radius: 10px;
-    -webkit-border-radius: 10px;
-    -moz-border-radius: 10px;
-    -ms-border-radius: 10px;
-    -o-border-radius: 10px;
-  }
-
-  .item-result{
-    cursor: pointer;
-    display: flex;
-    gap: 10px;
-    padding: 10px;
-
-    .img{
-      width: 40px;
-      height: 40px;
-      min-width: 40px;
-      overflow: hidden;
-
-      img{
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      border-radius: 10px;
-      -webkit-border-radius: 10px;
-      -moz-border-radius: 10px;
-      -ms-border-radius: 10px;
-      -o-border-radius: 10px;
-    }
-
-    &:hover{
-      background: rgb(247, 244, 244);
-    }
-    transition: all 0.2s ease-in-out;
-    -webkit-transition: all 0.2s ease-in-out;
-    -moz-transition: all 0.2s ease-in-out;
-    -ms-transition: all 0.2s ease-in-out;
-    -o-transition: all 0.2s ease-in-out;
-  }
-
-
-}
 .mt{
   margin-top: 100px;
 }
@@ -219,6 +157,7 @@
 .mb{
   margin-bottom: 100px;
 }
+
 .mtb{
   margin-top: 15px;
   margin-bottom: 15px;
@@ -229,8 +168,6 @@
   text-align: justify;
 }
 
-
-
 ::ng-deep{
   swiper-slide{
     margin: 0px;
@@ -240,7 +177,6 @@
   }
 
   .mat-mdc-standard-chip{
-
     background: white ;
     outline: 1px solid var(--violet);
 
@@ -250,26 +186,23 @@
     -ms-border-radius: 6px !important;
     -o-border-radius: 6px !important;
   }
+
   .mat-mdc-chip-action-label{
     font-size: 16px !important;
     font-weight: 600 !important;
     color: var(--violet) !important;
-  }
-  .selected.mat-mdc-standard-chip{
-    // background-color: var(--violet) !important;
   }
 
   .selected .mat-mdc-chip-action-label{
     color: white !important;
     font-weight: 500 !important;
   }
+
   .selected mat-icon{
     color: white !important;
   }
+
   .subccategory{
-    .selected.mat-mdc-standard-chip{
-      // background-color: var(--violet) !important;
-    }
     .selected .mat-mdc-chip-action-label{
       color: var(--violet) !important;
     }
@@ -277,15 +210,19 @@
       color: var(--violet) !important;
     }
   }
+
   .mat-mdc-chip-focus-overlay{
     background-color: transparent !important;
   }
+
   .mat-mdc-chip-remove{
     opacity: 1 !important;
   }
+
   .mdc-evolution-chip-set .mdc-evolution-chip {
     margin-left: 16.5px !important;
   }
+
   .mdc-evolution-chip-set__chips:last-child{
     margin-right: 15.6px !important;
   }
@@ -293,6 +230,7 @@
   .mdc-evolution-chip-set__chips{
     margin-left: 0px !important;
   }
+
   .mat-mdc-dialog-container, .mdc-dialog__surface{
     border-radius: 0px !important;
     -webkit-border-radius: 0px !important;
@@ -300,22 +238,16 @@
     -ms-border-radius: 0px !important;
     -o-border-radius: 0px !important;
   }
-  // .filter-select.mat-mdc-standard-chip{
-  //   background-color: var(--green) !important;
-  // }
+
   .bg-fill{
     object-fit: fill;
   }
 }
 
 .content-list-cards{
-  // display: grid;
   display: flex;
   gap: 32px 24px;
   flex-wrap: wrap;
-
-  // justify-content: center;
-  // grid-template-columns: repeat(auto-fit, minmax(202px, 202px));
 }
 
 ::ng-deep{
@@ -327,5 +259,4 @@
     -ms-border-radius: 20px !important;
     -o-border-radius: 20px !important;
   }
-
 }

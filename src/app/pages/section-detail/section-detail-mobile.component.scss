@@ -93,23 +93,6 @@
   gap: 32px 22px;
 }
 
-.input-style {
- 
-  border: none;
-  outline: none;
-  font-weight: normal;
-  /* Adicionales para ocultar los bordes */
-  background: none; /* Asegura que no haya un fondo por defecto */
-  padding: 0; /* Elimina cualquier padding por defecto */
-  margin: 0; /* Elimina cualquier margin por defecto */
-  color: inherit; /* Asegura que el color del texto sea el mismo */
-}
-
-.input-style:focus {
-  border: none;
-  outline: none;
-}
-
 .grid-content-scroll {
   max-height: 100vh; /* Ajusta la altura máxima según sea necesario */
   overflow-y: scroll; /* Permite el scroll vertical */

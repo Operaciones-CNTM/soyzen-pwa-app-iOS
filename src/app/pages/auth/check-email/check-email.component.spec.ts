@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CheckEmailComponent } from './check-email.component';
+import CheckEmailComponent from './check-email.component';
 
 describe('CheckEmailComponent', () => {
   let component: CheckEmailComponent;
