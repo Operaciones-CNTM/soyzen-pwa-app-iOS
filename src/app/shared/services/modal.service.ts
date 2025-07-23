@@ -5,6 +5,7 @@ import { ModalSubscriptionComponent } from '@shared/components/modal-subscriptio
 import VideoplayerComponent from '../../pages/videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../../pages/audio-player/audio-player.component';
 import { UtilsService } from '@shared/utils/utils.service';
+import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
 
 export interface ModalConfig {
   width?: string;
@@ -29,29 +30,48 @@ export interface MediaItem {
   providedIn: 'root'
 })
 export class ModalService {
-  private dialog = inject(MatDialog);
-  private utilsService = inject(UtilsService);
-
-  constructor() { }
+  private readonly dialog = inject(MatDialog);
+  private readonly utilsService = inject(UtilsService);
 
   /**
    * Abre modal de suscripción con configuración responsive
    */
-  openSubscriptionModal(): MatDialogRef<ModalSubscriptionComponent> {
+  openSubscriptionModal(config: ModalConfig = {}): MatDialogRef<ModalSubscriptionComponent> {
     const [isMobile] = this.utilsService.detectDevice();
-    
-    return this.dialog.open(ModalSubscriptionComponent, {
+    const defaultConfig: ModalConfig = {
       width: isMobile ? '343px' : '505px',
       height: isMobile ? '251px' : '320px',
-      panelClass: 'full-screen-modal'
+      panelClass: 'panel-suscription',
+    };
+
+    return this.openCustomModal(ModalSubscriptionComponent, {
+       ...defaultConfig,
+      ...config
+    });
+  }
+
+  /**
+   * Abre modal para manejar la suscripción con configuración responsive
+   */
+  openManageSubscriptionModal(config: ModalConfig = {}): MatDialogRef<ModalSubscribeAlertComponent> {
+    const [isMobile] = this.utilsService.detectDevice();
+    const defaultConfig: ModalConfig = {
+      width: "100%",
+      maxWidth: isMobile ? "343px" : "505px",
+      panelClass: "panel-suscription",
+    };
+
+    return this.openCustomModal(ModalSubscribeAlertComponent, {
+       ...defaultConfig,
+      ...config
     });
   }
 
   /**
    * Abre modal de video con configuración fullscreen
    */
-  openVideoModal(item: MediaItem): MatDialogRef<VideoplayerComponent> {
-    return this.dialog.open(VideoplayerComponent, {
+  openVideoModal(item: MediaItem, config: ModalConfig = {}): MatDialogRef<VideoplayerComponent> {
+    const defaultConfig: ModalConfig = {
       width: '100%',
       height: '100%',
       maxWidth: '100%',
@@ -60,14 +80,19 @@ export class ModalService {
         urlPlayer: item.videoUrl,
         setItem: item
       }
+    };
+
+    return this.openCustomModal(VideoplayerComponent, {
+       ...defaultConfig,
+      ...config
     });
   }
 
   /**
    * Abre modal de audio con configuración fullscreen
    */
-  openAudioModal(item: MediaItem): MatDialogRef<AudioPlayerComponent> {
-    return this.dialog.open(AudioPlayerComponent, {
+  openAudioModal(item: MediaItem, config: ModalConfig = {}): MatDialogRef<AudioPlayerComponent> {
+    const defaultConfig: ModalConfig = {
       width: '100%',
       height: '100%',
       maxWidth: '100%',
@@ -79,6 +104,11 @@ export class ModalService {
         title: item.title,
         category: item.category
       }
+    }
+
+    return this.openCustomModal(AudioPlayerComponent, {
+       ...defaultConfig,
+      ...config
     });
   }
 

@@ -9,7 +9,6 @@ import {
   Renderer2,
   input,
   output,
-  effect,
   OnDestroy,
   HostListener
 } from '@angular/core';
@@ -22,7 +21,13 @@ import { SectionService } from '@services/section.service';
 import { PostMediaType } from '@interfaces/post';
 import { Roles } from '@services/auth.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { ModalService } from '@shared/services/modal.service';
+import { NavigationService } from '@shared/services/navigation.service';
 
+/**
+ * Representa un elemento de resultado de búsqueda
+ * @interface SearchItem
+ */
 export interface SearchItem {
   id: string;
   title: string;
@@ -35,50 +40,80 @@ export interface SearchItem {
   videoUrl?: string;
 }
 
+/**
+ * Configuración para personalizar el comportamiento del componente de búsqueda
+ * @interface SearchConfig
+ */
 export interface SearchConfig {
   placeholder?: string;
-  showOnRoutes?: string[]; // Rutas donde se debe mostrar el buscador
-  hideOnRoutes?: string[]; // Rutas donde se debe ocultar el buscador
+  showOnRoutes?: string[];
+  hideOnRoutes?: string[];
+  /** Tiempo en milisegundos */
   debounceTime?: number;
   minCharacters?: number;
   maxWidth?: string;
+  categoryId?: number;
+  showOnMobile?: boolean;
 }
 
+/**
+ * Componente de búsqueda reutilizable con soporte para debounce, filtrado por rutas y detección de dispositivos
+ * 
+ * @class SearchComponent
+ * @implements {OnDestroy}
+ * 
+ * @description Este componente proporciona funcionalidad de búsqueda con las siguientes características:
+ * - Búsqueda con debounce configurable
+ * - Filtrado por rutas para mostrar/ocultar el componente
+ * - Detección automática de dispositivos (móvil, tablet, escritorio)
+ * - Control de acceso basado en roles
+ * - Búsqueda global o por categoría específica
+ * 
+ * @example
+ * ```html
+ * <app-search 
+ *   [config]="{
+ *     placeholder: 'Buscar contenido...',
+ *     debounceTime: 300,
+ *     minCharacters: 2,
+ *     showOnMobile: true
+ *   }"
+ *   (searchStateChange)="onSearchStateChange($event)">
+ * </app-search>
+ * ```
+ */
 @Component({
   selector: 'app-search',
   standalone: true,
   imports: [
     CommonModule,
     FormsModule,
-    MatIconModule
+    MatIconModule,
   ],
   templateUrl: './search.component.html',
-  styleUrl: './search.component.scss'
+  styleUrls: ['./search.component.scss', './search-mobile.component.scss']
 })
 export class SearchComponent implements OnDestroy {
-  // Signal inputs
   config = input<SearchConfig>({
     placeholder: '¿En qué te enfocarás hoy?',
     debounceTime: 500,
     minCharacters: 1
   });
   
-  // Signal outputs
-  itemSelected = output<SearchItem>();
+  /** Emite true cuando se abre el panel, false cuando se cierra */
   searchStateChange = output<boolean>();
 
-   // ViewChilds
   inputSearch = viewChild.required<ElementRef>('inputSearch');
+  inputRef = viewChild<ElementRef>('inputRef');
   searchResults = viewChild<ElementRef>('searchResults');
 
-  // Servicios
-  private sectionService = inject(SectionService);
-  private renderer = inject(Renderer2);
-  private router = inject(Router);
-  private destroy$ = new Subject<void>();
-  private utilsService = inject(UtilsService);
+  private readonly router = inject(Router);
+  private readonly renderer = inject(Renderer2);
+  private readonly sectionService = inject(SectionService);
+  private readonly utilsService = inject(UtilsService);
+  private readonly modalService = inject(ModalService);
+  private readonly navigationService = inject(NavigationService);
 
-  // Signals
   searchText = signal<string>('');
   listSearch = signal<SearchItem[] | null>(null);
   showSearch = signal<boolean>(false);
@@ -88,6 +123,7 @@ export class SearchComponent implements OnDestroy {
   isMobile = signal<boolean>(false);
   isTablet = signal<boolean>(false);
   isDesktop = signal<boolean>(false);
+  isEditing = signal<boolean>(false);
 
   shouldShowSearch = computed(() => {
     const config = this.config();
@@ -104,22 +140,28 @@ export class SearchComponent implements OnDestroy {
     return true;
   });
 
+  shouldShowOnMobile = computed(() => {
+    const config = this.config();
+    return config.showOnMobile ?? false;
+  });
+
   sectionData = computed(() => this.sectionService.sectionData());
 
   private inputSubject = new Subject<string>();
+  private destroySubject = new Subject<void>();
   private urlMedia = environment.urlMedia;
   public roles = Roles;
 
-  get maxWidth(): string {
-    return this.config().maxWidth || 'auto';
-  }
-
+  /**
+   * Constructor del componente SearchComponent
+   * Inicializa los servicios, configura los listeners y suscripciones
+   */
   constructor() {
     this.detectDevice();
 
     this.inputSubject.pipe(
       debounceTime(this.config().debounceTime || 500),
-      takeUntil(this.destroy$)
+      takeUntil(this.destroySubject)
     ).subscribe((searchValue: string) => {
       this.performSearch(searchValue);
     });
@@ -139,38 +181,63 @@ export class SearchComponent implements OnDestroy {
 
     this.router.events.pipe(
       filter(event => event instanceof NavigationEnd),
-      takeUntil(this.destroy$)
+      takeUntil(this.destroySubject)
     ).subscribe((event) => {
       this.currentRoute.set((event as NavigationEnd).url);
     });
-
-    effect(() => {
-      const text = this.searchText();
-      if (text.length >= (this.config().minCharacters || 1)) {
-        this.inputSubject.next(text);
-      } else {
-        this.listSearch.set(null);
-        this.showSearch.set(false);
-        this.searchStateChange.emit(false);
-      }
-    });
   }
 
+  /**
+   * Getter que retorna el ancho máximo configurado para el componente
+   * @returns {string} El ancho máximo o 'auto' por defecto
+   */
+  get maxWidth(): string {
+    return this.config().maxWidth || 'auto';
+  }
+
+  /**
+   * Maneja el evento de redimensionamiento de ventana
+   * Actualiza la detección de dispositivo
+   * @param {Event} event - Evento de redimensionamiento (no utilizado)
+   */
   @HostListener('window:resize', ['$event'])
   onResize(): void {
     this.detectDevice();
   }
 
+  /**
+   * Método del ciclo de vida OnDestroy
+   * Limpia las suscripciones para evitar memory leaks
+   */
   ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
+    this.destroySubject.next();
+    this.destroySubject.complete();
   }
 
+  /**
+   * Maneja los cambios en el input de búsqueda
+   * Actualiza el texto de búsqueda y dispara la búsqueda si cumple los criterios
+   * @param {Event} event - Evento del input
+   */
   onInputChange(event: Event): void {
     const target = event.target as HTMLInputElement;
-    this.searchText.set(target.value);
+    const text = target.value;
+    this.searchText.set(text);
+    
+    // Manejar la lógica de búsqueda aquí en lugar de en el effect
+    if (text.length >= (this.config().minCharacters || 1)) {
+      this.inputSubject.next(text);
+    } else {
+      this.listSearch.set(null);
+      this.showSearch.set(false);
+      this.searchStateChange.emit(false);
+    }
   }
 
+  /**
+   * Maneja el evento de foco en el input
+   * Muestra los resultados de búsqueda si hay texto y resultados disponibles
+   */
   onFocus(): void {
     if (this.searchText() !== '' && this.listSearch()) {
       this.showSearch.set(true);
@@ -178,10 +245,19 @@ export class SearchComponent implements OnDestroy {
     }
   }
 
+  /**
+   * Construye la URL completa de una imagen
+   * @param {string} img - Ruta relativa de la imagen
+   * @returns {string} URL completa de la imagen
+   */
   getImage(img: string): string {
     return `${this.urlMedia}${img}`;
   }
 
+  /**
+   * Limpia completamente el estado de búsqueda
+   * Resetea texto, resultados y oculta el panel de búsqueda
+   */
   clearSearch(): void {
     this.searchText.set('');
     this.listSearch.set(null);
@@ -189,20 +265,62 @@ export class SearchComponent implements OnDestroy {
     this.searchStateChange.emit(false);
   }
 
+  /**
+   * Actualiza la ruta actual del componente
+   * @param {string} route - Nueva ruta a establecer
+   */
   updateCurrentRoute(route: string): void {
     this.currentRoute.set(route);
   }
 
+  /**
+   * Actualiza el rol del usuario
+   * @param {string} role - Nuevo rol del usuario
+   */
   updateUserRole(role: string): void {
     this.userRole.set(role);
   }
 
+  /**
+   * Maneja el click en un elemento de los resultados de búsqueda
+   * @param {SearchItem} item - Elemento seleccionado de la búsqueda
+   */
   onItemClick(item: SearchItem): void {
-    this.itemSelected.emit(item);
+    this.handleContentOpen(item);
+    
     this.showSearch.set(false);
     this.searchStateChange.emit(false);
   }
 
+  /**
+   * Maneja la apertura de contenido verificando permisos de acceso
+   * @private
+   * @param {SearchItem} item - Elemento a abrir
+   */
+  private handleContentOpen(item: SearchItem): void {
+    if (this.isUnLock(item)) {
+      this.navigationService.navigateToContent(item);
+    } else {
+      this.modalService.openSubscriptionModal();
+    }
+  }
+
+  /**
+   * Verifica si el usuario tiene acceso al contenido según su rol
+   * @private
+   * @param {SearchItem} item - Elemento a verificar
+   * @returns {boolean} True si el usuario puede acceder al contenido
+   */
+  private isUnLock(item: SearchItem): boolean {
+    return item.tier === Roles.GUEST ||
+           (item.tier === Roles.REGISTER && this.userRole() !== Roles.GUEST) ||
+           (item.tier === Roles.SUBSCRIBE && this.userRole() === Roles.SUBSCRIBE);
+  }
+
+  /**
+   * Detecta el tipo de dispositivo y actualiza los signals correspondientes
+   * @private
+   */
   private detectDevice(): void {
     const [isMobile, isTablet, isDesktop] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile);
@@ -210,6 +328,11 @@ export class SearchComponent implements OnDestroy {
     this.isDesktop.set(isDesktop);
   }
 
+  /**
+   * Ejecuta la búsqueda en el servicio y procesa los resultados
+   * @private
+   * @param {string} searchValue - Valor a buscar
+   */
   private performSearch(searchValue: string): void {
     if (searchValue === '') {
       this.listSearch.set(null);
@@ -220,7 +343,14 @@ export class SearchComponent implements OnDestroy {
 
     this.isLoading.set(true);
     
-    this.sectionService.searchPosts(searchValue).subscribe((res: any[]) => {
+    const categoryId = this.config().categoryId;
+    
+    // Determinar si es búsqueda global o por categoría
+    const searchObservable = categoryId 
+      ? this.sectionService.searchPosts(searchValue, categoryId.toString())
+      : this.sectionService.searchPosts(searchValue);
+    
+    searchObservable.subscribe((res: any[]) => {
       const formattedData: SearchItem[] = res.map((item: any) => {
         const searchTerms = [searchValue];
         item.title = item.title.replace(
@@ -235,5 +365,28 @@ export class SearchComponent implements OnDestroy {
       this.isLoading.set(false);
       this.searchStateChange.emit(true);
     });
+  }
+
+  /**
+   * Habilita el modo de edición y enfoca el input
+   */
+  enableEditing(): void {
+    this.isEditing.set(true);
+    setTimeout(() => {
+      const inputElement = this.inputRef()?.nativeElement;
+      if (inputElement) {
+        inputElement.focus();
+      }
+    }, 0);
+  }
+
+  /**
+   * Deshabilita el modo de edición y actualiza el texto de búsqueda
+   * @param {any} event - Evento del input
+   */
+  disableEditing(event: any): void {
+    this.isEditing.set(false);
+    const value = event.target.value;
+    this.searchText.set(value);
   }
 }

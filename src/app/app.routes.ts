@@ -5,6 +5,7 @@ import { PhoneNumberComponent } from './pages/phone-number/phone-number.componen
 import { PlayerComponent } from './pages/player/player.component';
 import { BannerComponent } from './pages/home/banner/banner.component';
 import { SocialRedirectGuard } from './shared/guards/social-redirect.guard';
+import { errorRoutes } from './pages/error/error.routes';
 
 export const routes: Routes = [
 
@@ -109,9 +110,7 @@ export const routes: Routes = [
   },
   {
     path:'auth',
-  
     children:[
-  
       {
         path:'free-trial',
         loadComponent: () => import('./pages/auth/signup/free-trial/free-trial.component')
@@ -191,17 +190,12 @@ export const routes: Routes = [
         path:'videoplayer',
         loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
-      
-
     ]
   },
   {
     path:'home',
     children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
-  
-  
- 
   {
     path:'',
     loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
@@ -239,6 +233,7 @@ export const routes: Routes = [
         path:'profile',
         loadComponent: () => import('./pages/profile/profile.component')
       },
+      ...errorRoutes,
     ]
   },
   {
@@ -254,5 +249,10 @@ export const routes: Routes = [
   {
     path: ':encodedPhoneNumber',
     component: PhoneNumberComponent
+  },
+  {
+    path: '**',
+    redirectTo: '404',
+    pathMatch: 'full'
   }
 ];

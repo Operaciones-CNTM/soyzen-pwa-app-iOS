@@ -1,5 +1,5 @@
-@if (shouldShowSearch()) {
-  <div class="content-search" [style.max-width]="maxWidth">
+@if (shouldShowSearch() && (isDesktop() || shouldShowOnMobile())) {
+  <div class="content-search" [style.max-width]="maxWidth" [class.show-on-mobile]="shouldShowOnMobile()">
     <div class="input-icon-right search">
       <input
         type="text"
@@ -20,32 +20,80 @@
     </div>
 
     @if (showSearch()) {
-      <div class="content-result" #searchResults>
-        @if (listSearch(); as searchResults) {
-          @for (item of searchResults; track item.id) {
-            <!-- No tiene sentido agregarle keyup, keydown o keypress, por eso se deshabilita el eslint en este caso -->
-            <!-- eslint-disable-next-line -->
-            <div class="item-result" (click)="onItemClick(item)">
-              <div class="img">
-                <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
-              </div>
-
-              <div class="grid">
-                <span class="text-[14px] leading-[19.07px]" [innerHTML]="item.title"></span>
-                <span class="text-[10px] leading-[13.62px] font-medium">{{ item.category }}</span>
-              </div>
+      <!-- Modal para móviles -->
+      @if (isMobile()) {
+        <div class="modal-filter" #searchResults>
+          <div class="p-3 py-4 flex items-center justify-between w-full modal-filter-header">
+            <div class="flex items-center">
+              <button class="btn" (click)="clearSearch()">
+                <mat-icon class="material-symbols-rounded font-light">arrow_back</mat-icon>
+              </button>
+              @if (isEditing()) {
+                <input 
+                  #inputRef
+                  [value]="searchText()" 
+                  (blur)="disableEditing($event)"
+                  (keydown.enter)="disableEditing($event)" 
+                  (input)="onInputChange($event)"
+                  class="input-style"/>
+              } @else {
+                <div style="width: 250px;" (click)="enableEditing()">
+                  <span style="width: 250px;">{{ searchText() }}</span>
+                </div>
+              }
             </div>
-          } @empty {
-            <div class="no-result p-4 grid gap-1 justify-items-center">
-              <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
-              <div class="flex">
-                <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
-                <span class="font-medium">No se encontraron resultados</span>
+            <button class="btn" (click)="clearSearch()">
+              <mat-icon class="material-symbols-rounded font-light">close</mat-icon>
+            </button>
+          </div>
+          <div class="body-filter grid-content-scroll">
+            @if (listSearch(); as searchResults) {
+              @for (item of searchResults; track item.id) {
+                <div class="item-result" (click)="onItemClick(item)">
+                  <div class="img">
+                    <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
+                  </div>
+                  <div class="grid">
+                    <span class="text-[14px] leading-[19.07px]" [innerHTML]="item.title"></span>
+                    <span class="text-[10px] leading-[13.62px] font-medium">{{ item.category }}</span>
+                  </div>
+                </div>
+              } @empty {
+                <ng-container *ngTemplateOutlet="noResult"></ng-container>
+              }
+            }
+          </div>
+        </div>
+      } @else {
+        <!-- Dropdown para escritorio -->
+        <div class="content-result" #searchResults>
+          @if (listSearch(); as searchResults) {
+            @for (item of searchResults; track item.id) {
+              <div class="item-result" (click)="onItemClick(item)">
+                <div class="img">
+                  <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
+                </div>
+                <div class="grid">
+                  <span class="text-[14px] leading-[19.07px]" [innerHTML]="item.title"></span>
+                  <span class="text-[10px] leading-[13.62px] font-medium">{{ item.category }}</span>
+                </div>
               </div>
-            </div>
+            } @empty {
+              <ng-container *ngTemplateOutlet="noResult"></ng-container>
+            }
           }
-        }
-      </div>
+        </div>
+      }
     }
   </div>
 }
+
+<ng-template #noResult>
+  <div class="no-result p-4 grid gap-1 justify-items-center">
+    <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
+    <div class="flex">
+      <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
+      <span class="font-medium">No se encontraron resultados</span>
+    </div>
+  </div>
+</ng-template>
