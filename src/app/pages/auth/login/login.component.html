@@ -22,14 +22,14 @@
     @if(typeLogin() == typesLogin.email){
       <form class="form" [formGroup]="form" >
 
-        <div class="form-group input-icon-right">
+        <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
           <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() == 1" formControlName="email" placeholder="Email">
           <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email" [class.colorIcon]="getInputError('email') ||  errorType() == 1" ></mat-icon>
 
 
         </div>
 
-        <div class="form-group input-icon-right">
+        <div class="form-group input-icon-right mb-[16px] md:mb-[32px]">
           <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"  [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password" placeholder="Contraseña">
           <mat-icon (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'" [class.colorIcon]="getInputError('password') || errorType() == 2" ></mat-icon>
           <div>
@@ -74,7 +74,7 @@
     @else {
       <form class="form" [formGroup]="formNumber" >
 
-        <div class="flex">
+        <div class="flex mb-[24px] md:mb-[32px]">
           <mat-form-field floatLabel="always">
             <mat-label>Código</mat-label>
             <mat-select formControlName="code">

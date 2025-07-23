@@ -35,7 +35,7 @@
       
   
       <form class="form" [formGroup]="passwordForm">
-        <div class="form-group input-icon-right">
+        <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
           <input type="{{ passwordVisible ? 'text' : 'password' }}" [class]="isPasswordValid() ? 'greenBorder' : '' " class="input" formControlName="password"
             placeholder="Contraseña">
           <mat-icon (click)="togglePasswordVisibility()"
