@@ -13,7 +13,7 @@ import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
 import { tap } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClevertapService } from '@shared/services/clevertap.service';
-import { TermsModalService } from '@shared/services/terms-modal.service';
+import { ModalService } from '@shared/services/modal.service';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -43,7 +43,7 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
   private authService = inject(AuthService);
   public authData = this.authService.authData;
   private _snackBar = inject(MatSnackBar);
-  private termsModalService = inject(TermsModalService);
+  private modalService = inject(ModalService);
   passwordVisible = false;
   public typeLogin= signal<TypeLogin>(TypeLogin.email);
   public typesLogin = TypeLogin;
@@ -97,7 +97,7 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
   }
 
   openBottomSheet(): void {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-terms-modal'
     });
   }

@@ -1,8 +1,6 @@
-<div class="paywall-register-container" [ngClass]="{'mobile': isMobile}">
+<div class="paywall-register-container" [ngClass]="{'mobile': isMobile()}">
   <!-- Header común -->
   <app-paywall-header 
-    [isMobile]="isMobile" 
-    [showBackButton]="true" 
     [isPaywall]="false"
     (close)="onClose()" 
     (back)="onBackClick()">
@@ -33,9 +31,11 @@
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('name')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
           </div>
-          <div class="error-message" *ngIf="getTypeError('name', 'required')">
-            <span class="text-error">Campo requerido.</span>
-          </div>
+          @if (getTypeError('name', 'required')) {
+            <div class="error-message">
+              <span class="text-error">Campo requerido.</span>
+            </div>
+          }
         </div>
         
         <div class="form-group">
@@ -56,77 +56,94 @@
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('lastname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
           </div>
-          <div class="error-message" *ngIf="getTypeError('lastname', 'required')">
-            <span class="text-error">Campo requerido.</span>
-          </div>
+          @if (getTypeError('lastname', 'required')) {
+            <div class="error-message">
+              <span class="text-error">Campo requerido.</span>
+            </div>
+          }
         </div>
         
-        <div class="form-group" *ngIf="!token || hasGuestEmail()">
-          <input 
-            type="email" 
-            [class.input-error]="getInputError('email')" 
-            class="input" 
-            placeholder="Email" 
-            formControlName="email" 
-            (blur)="validateUserEmail()" 
-            (input)="validateEmailFormat($event)" 
-          />
-          <div class="icon-container">
-            <mat-icon [class.colorIcon]="getInputError('email')" class="material-symbols-rounded" svgIcon="my-email"></mat-icon>
+        @if (!token() || hasGuestEmail()) {
+          <div class="form-group">
+            <input 
+              type="email" 
+              [class.input-error]="getInputError('email')" 
+              class="input" 
+              placeholder="Email" 
+              formControlName="email" 
+              (blur)="validateUserEmail()" 
+              (input)="validateEmailFormat($event)" 
+            />
+            <div class="icon-container">
+              <mat-icon [class.colorIcon]="getInputError('email')" class="material-symbols-rounded" svgIcon="my-email"></mat-icon>
+            </div>
+            @if (getTypeError('email', 'required')) {
+              <div class="error-message">
+                <span class="text-error">Campo requerido.</span>
+              </div>
+            }
+            @if (getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')) {
+              <div class="error-message">
+                <span class="text-error">Formato de email inválido.</span>
+              </div>
+            }
+            @if (getTypeError('email', 'guestEmail')) {
+              <div class="error-message">
+                <span class="text-error">Email inválido.</span>
+              </div>
+            }
           </div>
-          <div class="error-message" *ngIf="getTypeError('email', 'required')">
-            <span class="text-error">Campo requerido.</span>
-          </div>
-          <div class="error-message" *ngIf="getTypeError('email', 'email') || getTypeError('email', 'invalidFormat')">
-            <span class="text-error">Formato de email inválido.</span>
-          </div>
-          <div class="error-message" *ngIf="getTypeError('email', 'guestEmail')">
-            <span class="text-error">Email inválido.</span>
-          </div>
-        </div>
+        }
         
-        <div class="form-group" *ngIf="!token || hasGuestEmail()">
-          <input 
-            [class.input-error]="getInputError('password')" 
-            (input)="limitPasswordInput($event)"  
-            type="{{ passwordVisible ? 'text' : 'password' }}" 
-            class="input" 
-            formControlName="password" 
-            placeholder="Contraseña"
-          />
-          <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
-            <mat-icon [class.colorIcon]="getInputError('password')" class="material-symbols-rounded" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
+        @if (!token() || hasGuestEmail()) {
+          <div class="form-group">
+            <input 
+              [class.input-error]="getInputError('password')" 
+              (input)="limitPasswordInput($event)"  
+              type="{{ passwordVisible() ? 'text' : 'password' }}" 
+              class="input" 
+              formControlName="password" 
+              placeholder="Contraseña"
+            />
+            <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
+              <mat-icon [class.colorIcon]="getInputError('password')" class="material-symbols-rounded" [svgIcon]="passwordVisible() ? 'my-eyeoff' : 'my-eye'"></mat-icon>
+            </div>
+            @if (getTypeError('password', 'required')) {
+              <div class="error-message">
+                <span class="text-error">Campo requerido.</span>
+              </div>
+            }
+            @if (getTypeError('password', 'minlength')) {
+              <div class="error-message">
+                <span class="text-error">La contraseña debe ser mínimo 6 caracteres.</span>
+              </div>
+            }
+            @if (getTypeError('password', 'maxlength')) {
+              <div class="error-message">
+                <span class="text-error">La contraseña debe ser máximo 10 caracteres.</span>
+              </div>
+            }
           </div>
-          <div class="error-message" *ngIf="getTypeError('password', 'required')">
-            <span class="text-error">Campo requerido.</span>
-          </div>
-          <div class="error-message" *ngIf="getTypeError('password', 'minlength')">
-            <span class="text-error">La contraseña debe ser mínimo 6 caracteres.</span>
-          </div>
-          <div class="error-message" *ngIf="getTypeError('password', 'maxlength')">
-            <span class="text-error">La contraseña debe ser máximo 10 caracteres.</span>
-          </div>
-        </div>
+        }
 
-        <!-- Mostrar "¿Olvidaste tu contraseña?" solo si no está logueado y el email existe -->
-        <div *ngIf="!token && emailExists" class="form-group">
-          <div class="forgot-container">
-            <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
+        @if (!token() && emailExists()) {
+          <div class="form-group">
+            <div class="forgot-container">
+              <span class="forgot-text">¿Olvidaste tu contraseña?</span> <span class="click-aqui" [routerLink]="['/auth/recovery']">CLICK AQUÍ</span>
+            </div>
           </div>
-        </div>
+        }
       </div>
     </div>
   </div>
   
   <!-- Footer común -->
   <app-paywall-footer 
-    [isMobile]="isMobile"
-    [isDisabled]="registerForm.invalid || isLoading"
+    [isDisabled]="registerForm.invalid || isLoading()"
     [buttonText]="'Continuar'"
     [showPlanInfo]="true"
-    [planTitle]="selectedPlan?.name || 'Plan'"
-    [planPrice]="selectedPlan?.price?.amount || '0.00'"
+    [planTitle]="selectedPlan()?.name || 'Plan'"
+    [planPrice]="selectedPlan()?.price?.amount || '0.00'"
     (continue)="onContinue()"
-    (termsClick)="onTermsClick()">
-  </app-paywall-footer>
-</div> 
+    (termsClick)="onTermsClick()"></app-paywall-footer>
+</div>

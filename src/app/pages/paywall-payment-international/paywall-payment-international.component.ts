@@ -1,11 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
-import { TermsModalService } from '../../shared/services/terms-modal.service';
+import { ModalService } from '@shared/services/modal.service';
+import { UtilsService } from '@shared/utils/utils.service';
 
 @Component({
   selector: 'app-paywall-payment-international',
@@ -21,53 +22,57 @@ import { TermsModalService } from '../../shared/services/terms-modal.service';
   styleUrls: ['./paywall-payment-international.component.scss']
 })
 export class PaywallPaymentInternationalComponent implements OnInit {
-  isMobile: boolean = false;
-  selectedPlan: any = null;
-  selectedPaymentMethod: PaymentMethod | null = null;
-  isLoading = false;
-  isUserLoggedIn = false;
+  isMobile = signal(false);
+  selectedPlan = signal<any>(null);
+  selectedPaymentMethod = signal<PaymentMethod | null>(null);
+  isLoading = signal(false);
+  isUserLoggedIn = signal(false);
   
-  paymentMethods: PaymentMethod[] = [
+  paymentMethods = signal<PaymentMethod[]>([
     {
       id: 'card',
       name: 'Tarjeta',
       type: 'card',
       logo: 'assets/images/logos-tdc.svg'
     }
-  ];
+  ]);
   
-  constructor(
-    private _snackBar: MatSnackBar,
-    private router: Router,
-    private termsModalService: TermsModalService
-  ) {}
+  private _snackBar = inject(MatSnackBar);
+  private router = inject(Router);
+  private modalService = inject(ModalService);
+  private utilsService = inject(UtilsService);
   
   ngOnInit() {
-    this.checkScreenSize();
+    this.updateDeviceInfo();
     this.loadSavedData();
     this.checkLoginStatus();
   }
   
-  checkScreenSize() {
-    this.isMobile = window.innerWidth < 768;
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.updateDeviceInfo();
+  }
+  
+  private updateDeviceInfo() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
   }
   
   loadSavedData() {
     const planData = localStorage.getItem('selectedPlan');
     
     if (planData) {
-      this.selectedPlan = JSON.parse(planData);
+      this.selectedPlan.set(JSON.parse(planData));
     }
   }
   
   checkLoginStatus() {
-    // Verificar si existe un token en localStorage
     const token = localStorage.getItem('token');
-    this.isUserLoggedIn = !!token;
+    this.isUserLoggedIn.set(!!token);
   }
   
   onPaymentMethodSelected(method: PaymentMethod) {
-    this.selectedPaymentMethod = method;
+    this.selectedPaymentMethod.set(method);
   }
   
   showSnackBar(message: string, panelClass: string) {
@@ -80,28 +85,23 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   }
   
   onContinue() {
-    if (!this.selectedPaymentMethod) {
+    if (!this.selectedPaymentMethod()) {
       this.showSnackBar('Por favor selecciona un método de pago', 'snack-red snack-bottom');
       return;
     }
     
-    if (!this.selectedPlan) {
+    if (!this.selectedPlan()) {
       this.showSnackBar('No se ha seleccionado un plan', 'snack-red snack-bottom');
       return;
     }
     
-    this.isLoading = true;
+    this.isLoading.set(true);
     
-    // Guardar el método de pago seleccionado
-    localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.selectedPaymentMethod));
+    localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.selectedPaymentMethod()));
     
-    // Simular proceso de pago con retraso para mostrar el spinner
     setTimeout(() => {
-      this.isLoading = false;
-        // Si no está logeado, navegar a la página de registro
-        this.router.navigate(['/paywall-register']);
-        console.log('Usuario no logeado, redirigiendo a registro');
-      
+      this.isLoading.set(false);
+      this.router.navigate(['/paywall-register']);
     }, 1000);
   }
   
@@ -114,7 +114,7 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   }
   
   onTermsClick() {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
     });
   }
