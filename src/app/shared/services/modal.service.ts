@@ -1,12 +1,18 @@
 import { Injectable, inject, TemplateRef } from '@angular/core';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { MatBottomSheet, MatBottomSheetRef, MatBottomSheetConfig } from '@angular/material/bottom-sheet';
 import { PostMediaType } from '@interfaces/post';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import VideoplayerComponent from '../../pages/videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../../pages/audio-player/audio-player.component';
 import { UtilsService } from '@shared/utils/utils.service';
 import { ModalSubscribeAlertComponent } from '@shared/components/modal-subscribe-alert/modal-subscribe-alert.component';
+import { TermsModalComponent, TermsModalData } from '../components/terms-modal/terms-modal.component';
+import { TypeConfigGlobal } from '../interfaces/config-global.interface';
 
+/**
+ * Configuración para modales de dialog
+ */
 export interface ModalConfig {
   width?: string;
   height?: string;
@@ -16,6 +22,32 @@ export interface ModalConfig {
   data?: any;
 }
 
+/**
+ * Configuración para bottom sheets
+ */
+export interface BottomSheetConfig {
+  panelClass?: string | string[];
+  hasBackdrop?: boolean;
+  disableClose?: boolean;
+  data?: any;
+}
+
+/**
+ * Configuración para modales de términos y condiciones
+ */
+export interface TermsModalConfig {
+  type: TypeConfigGlobal;
+  title?: string;
+  showCloseButton?: boolean;
+  customClass?: string;
+  panelClass?: string;
+  hasBackdrop?: boolean;
+  disableClose?: boolean;
+}
+
+/**
+ * Información de un elemento multimedia
+ */
 export interface MediaItem {
   id: string;
   title: string;
@@ -26,15 +58,146 @@ export interface MediaItem {
   posttype: PostMediaType;
 }
 
+/**
+ * Servicio centralizado para manejo de modales y bottom sheets.
+ * 
+ * @example
+ * ```typescript
+ * // Abrir modal personalizado
+ * const modalRef = modalService.openCustomModal(MyComponent, { width: '400px' });
+ * 
+ * // Abrir modal de términos
+ * modalService.openTermsAndConditions({ panelClass: 'custom-terms' });
+ * ```
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class ModalService {
   private readonly dialog = inject(MatDialog);
+  private readonly bottomSheet = inject(MatBottomSheet);
   private readonly utilsService = inject(UtilsService);
 
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+  // MÉTODOS GENERALES
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+
   /**
-   * Abre modal de suscripción con configuración responsive
+   * Abre un modal personalizado con configuración específica.
+   * 
+   * @param component - Componente a mostrar en el modal
+   * @param config - Configuración del modal
+   * @returns Referencia al modal abierto
+   */
+  openCustomModal(component: any, config: ModalConfig): MatDialogRef<any> {
+    const [isMobile] = this.utilsService.detectDevice();
+    
+    const defaultConfig: ModalConfig = {
+      width: isMobile ? '90vw' : '600px',
+      maxWidth: '90vw',
+      panelClass: 'custom-modal'
+    };
+
+    return this.dialog.open(component, { ...defaultConfig, ...config });
+  }
+
+  /**
+   * Abre modal desde template con configuración responsive.
+   * 
+   * @param template - Template de Angular a mostrar
+   * @param config - Configuración opcional del modal
+   * @returns Referencia al modal abierto
+   */
+  openTemplateModal(template: TemplateRef<any>, config: ModalConfig = {}): MatDialogRef<any> {
+    const [isMobile] = this.utilsService.detectDevice();
+    
+    const defaultConfig: ModalConfig = {
+      width: isMobile ? '90vw' : '600px',
+      maxWidth: '90vw',
+      panelClass: 'template-modal'
+    };
+
+    return this.dialog.open(template, { ...defaultConfig, ...config });
+  }
+
+  /**
+   * Abre un bottom sheet con configuración específica.
+   * 
+   * @param component - Componente a mostrar en el bottom sheet
+   * @param config - Configuración opcional del bottom sheet
+   * @returns Referencia al bottom sheet abierto
+   */
+  openBottomSheet(component: any, config: BottomSheetConfig = {}): MatBottomSheetRef<any> {
+    const defaultConfig: MatBottomSheetConfig = {
+      panelClass: 'custom-bottom-sheet',
+      hasBackdrop: true,
+      disableClose: false
+    };
+
+    return this.bottomSheet.open(component, { ...defaultConfig, ...config });
+  }
+
+  /**
+   * Cierra todos los modales y bottom sheets abiertos.
+   */
+  closeAll(): void {
+    this.dialog.closeAll();
+    this.bottomSheet.dismiss();
+  }
+
+  /**
+   * Cierra solo los bottom sheets.
+   */
+  closeBottomSheets(): void {
+    this.bottomSheet.dismiss();
+  }
+
+  /**
+   * Verifica si hay modales o bottom sheets abiertos.
+   * 
+   * @returns true si hay algún modal o bottom sheet abierto
+   */
+  hasOpenModals(): boolean {
+    return this.dialog.openDialogs.length > 0 || this.hasOpenBottomSheets();
+  }
+
+  /**
+   * Verifica si hay bottom sheets abiertos.
+   * 
+   * @returns true si hay algún bottom sheet abierto
+   */
+  hasOpenBottomSheets(): boolean {
+    return this.bottomSheet._openedBottomSheetRef !== null;
+  }
+
+  /**
+   * Obtiene referencia al último modal abierto.
+   * 
+   * @returns Referencia al último modal o null si no hay ninguno
+   */
+  getLastOpenModal(): MatDialogRef<any> | null {
+    const openDialogs = this.dialog.openDialogs;
+    return openDialogs.length > 0 ? openDialogs[openDialogs.length - 1] : null;
+  }
+
+  /**
+   * Obtiene referencia al bottom sheet actualmente abierto.
+   * 
+   * @returns Referencia al bottom sheet abierto o null si no hay ninguno
+   */
+  getOpenBottomSheet(): MatBottomSheetRef<any> | null {
+    return this.bottomSheet._openedBottomSheetRef;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+  // MÉTODOS ESPECÍFICOS
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Abre modal de suscripción con configuración responsive.
+   * 
+   * @param config - Configuración opcional del modal
+   * @returns Referencia al modal de suscripción
    */
   openSubscriptionModal(config: ModalConfig = {}): MatDialogRef<ModalSubscriptionComponent> {
     const [isMobile] = this.utilsService.detectDevice();
@@ -44,14 +207,14 @@ export class ModalService {
       panelClass: 'panel-suscription',
     };
 
-    return this.openCustomModal(ModalSubscriptionComponent, {
-       ...defaultConfig,
-      ...config
-    });
+    return this.openCustomModal(ModalSubscriptionComponent, { ...defaultConfig, ...config });
   }
 
   /**
-   * Abre modal para manejar la suscripción con configuración responsive
+   * Abre modal para manejar la suscripción con configuración responsive.
+   * 
+   * @param config - Configuración opcional del modal
+   * @returns Referencia al modal de gestión de suscripción
    */
   openManageSubscriptionModal(config: ModalConfig = {}): MatDialogRef<ModalSubscribeAlertComponent> {
     const [isMobile] = this.utilsService.detectDevice();
@@ -61,14 +224,15 @@ export class ModalService {
       panelClass: "panel-suscription",
     };
 
-    return this.openCustomModal(ModalSubscribeAlertComponent, {
-       ...defaultConfig,
-      ...config
-    });
+    return this.openCustomModal(ModalSubscribeAlertComponent, { ...defaultConfig, ...config });
   }
 
   /**
-   * Abre modal de video con configuración fullscreen
+   * Abre modal de video con configuración fullscreen.
+   * 
+   * @param item - Información del elemento multimedia de video
+   * @param config - Configuración opcional del modal
+   * @returns Referencia al modal de video
    */
   openVideoModal(item: MediaItem, config: ModalConfig = {}): MatDialogRef<VideoplayerComponent> {
     const defaultConfig: ModalConfig = {
@@ -82,14 +246,15 @@ export class ModalService {
       }
     };
 
-    return this.openCustomModal(VideoplayerComponent, {
-       ...defaultConfig,
-      ...config
-    });
+    return this.openCustomModal(VideoplayerComponent, { ...defaultConfig, ...config });
   }
 
   /**
-   * Abre modal de audio con configuración fullscreen
+   * Abre modal de audio con configuración fullscreen.
+   * 
+   * @param item - Información del elemento multimedia de audio
+   * @param config - Configuración opcional del modal
+   * @returns Referencia al modal de audio
    */
   openAudioModal(item: MediaItem, config: ModalConfig = {}): MatDialogRef<AudioPlayerComponent> {
     const defaultConfig: ModalConfig = {
@@ -104,69 +269,81 @@ export class ModalService {
         title: item.title,
         category: item.category
       }
+    };
+
+    return this.openCustomModal(AudioPlayerComponent, { ...defaultConfig, ...config });
+  }
+
+  /**
+   * Abre un modal de términos y condiciones.
+   * 
+   * @param config - Configuración del modal de términos
+   * @returns Referencia al bottom sheet de términos
+   */
+  openTermsModal(config: TermsModalConfig): MatBottomSheetRef<TermsModalComponent> {
+    const data: TermsModalData = {
+      type: config.type,
+      title: config.title || this.getDefaultTermsTitle(config.type),
+      showCloseButton: config.showCloseButton || false,
+      customClass: config.customClass || ''
+    };
+
+    const bottomSheetConfig: MatBottomSheetConfig = {
+      panelClass: config.panelClass || 'custom-terms-modal',
+      hasBackdrop: config.hasBackdrop !== undefined ? config.hasBackdrop : true,
+      disableClose: config.disableClose !== undefined ? config.disableClose : false,
+      data
+    };
+
+    return this.bottomSheet.open(TermsModalComponent, bottomSheetConfig);
+  }
+
+  /**
+   * Abre el modal de términos y condiciones generales.
+   * 
+   * @param customConfig - Configuración opcional personalizada
+   * @returns Referencia al bottom sheet de términos generales
+   */
+  openTermsAndConditions(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
+    return this.openTermsModal({
+      type: TypeConfigGlobal.TermsAndConditions,
+      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions),
+      ...customConfig
+    });
+  }
+
+  /**
+   * Abre el modal de términos y condiciones del período de prueba.
+   * 
+   * @param customConfig - Configuración opcional personalizada
+   * @returns Referencia al bottom sheet de términos de prueba
+   */
+  openTermsAndConditionsTryAndBuy(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
+    return this.openTermsModal({
+      type: TypeConfigGlobal.TermsAndConditionsTryAndBuy,
+      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy),
+      ...customConfig
+    });
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+  // MÉTODOS PRIVADOS
+  // ═══════════════════════════════════════════════════════════════════════════════════════════
+
+  /**
+   * Obtiene el título por defecto según el tipo de términos.
+   * 
+   * @param type - Tipo de configuración global
+   * @returns Título por defecto para el tipo especificado
+   */
+  private getDefaultTermsTitle(type: TypeConfigGlobal): string {
+    switch (type) {
+      case TypeConfigGlobal.TermsAndConditions:
+        return 'Términos y Condiciones';
+      case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
+        return 'Términos y Condiciones del Período de Prueba Gratuita';
+      default:
+        return 'Términos y Condiciones';
     }
-
-    return this.openCustomModal(AudioPlayerComponent, {
-       ...defaultConfig,
-      ...config
-    });
-  }
-
-  /**
-   * Abre modal personalizado con configuración específica
-   */
-  openCustomModal(component: any, config: ModalConfig): MatDialogRef<any> {
-    const [isMobile] = this.utilsService.detectDevice();
-    
-    const defaultConfig: ModalConfig = {
-      width: isMobile ? '90vw' : '600px',
-      maxWidth: '90vw',
-      panelClass: 'custom-modal'
-    };
-
-    return this.dialog.open(component, {
-      ...defaultConfig,
-      ...config
-    });
-  }
-
-  /**
-   * Abre modal desde template con configuración responsive
-   */
-  openTemplateModal(template: TemplateRef<any>, config: ModalConfig = {}): MatDialogRef<any> {
-    const [isMobile] = this.utilsService.detectDevice();
-    
-    const defaultConfig: ModalConfig = {
-      width: isMobile ? '90vw' : '600px',
-      maxWidth: '90vw',
-      panelClass: 'template-modal'
-    };
-
-    return this.dialog.open(template, {
-      ...defaultConfig,
-      ...config
-    });
-  }
-
-  /**
-   * Cierra todos los modales abiertos
-   */
-  closeAll(): void {
-    this.dialog.closeAll();
-  }
-
-  /**
-   * Verifica si hay modales abiertos
-   */
-  hasOpenModals(): boolean {
-    return this.dialog.openDialogs.length > 0;
-  }
-
-  /**
-   * Obtiene referencia al último modal abierto
-   */
-  getLastOpenModal(): MatDialogRef<any> | null {
-    const openDialogs = this.dialog.openDialogs;
-    return openDialogs.length > 0 ? openDialogs[openDialogs.length - 1] : null;
   }
 }

@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, signal, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { UtilsService } from '@shared/utils/utils.service';
 
 export interface PaymentMethod {
   id: string;
@@ -17,25 +18,40 @@ export interface PaymentMethod {
   templateUrl: './paywall-payment.component.html',
   styleUrls: ['./paywall-payment.component.scss']
 })
-export class PaywallPaymentComponent {
-  @Input() isMobile: boolean = false;
-  @Input() paymentMethods: PaymentMethod[] = [];
-  @Input() useGrayBackground: boolean = false;
-  @Input() customSectionWidth: boolean = false;
-  @Output() methodSelected = new EventEmitter<PaymentMethod>();
+export class PaywallPaymentComponent implements OnInit {
+  private utilsService = inject(UtilsService);
+  private router = inject(Router);
   
-  selectedMethodId: string = '';
+  paymentMethods = input<PaymentMethod[]>([]);
+  useGrayBackground = input<boolean>(false);
+  customSectionWidth = input<boolean>(false);
+  methodSelected = output<PaymentMethod>();
   
-  constructor(private router: Router) {}
+  selectedMethodId = signal('');
+  isMobile = signal(false);
+  
+  ngOnInit() {
+    this.updateDeviceInfo();
+  }
+  
+  @HostListener('window:resize', ['$event'])
+  onResize() {
+    this.updateDeviceInfo();
+  }
+  
+  private updateDeviceInfo() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
   
   get containerStyle() {
     return {
-      'background-color': this.useGrayBackground ? '#f3f4f5' : 'white'
+      'background-color': this.useGrayBackground() ? '#f3f4f5' : 'white'
     };
   }
   
   get paymentSectionStyle() {
-    if (this.customSectionWidth) {
+    if (this.customSectionWidth()) {
       return {
         'width': '560px',
         'max-width': '100%',
@@ -47,15 +63,15 @@ export class PaywallPaymentComponent {
   }
   
   get mobileOperators(): PaymentMethod[] {
-    return this.paymentMethods.filter(method => method.type === 'mobile');
+    return this.paymentMethods().filter(method => method.type === 'mobile');
   }
   
   get cardMethods(): PaymentMethod[] {
-    return this.paymentMethods.filter(method => method.type === 'card');
+    return this.paymentMethods().filter(method => method.type === 'card');
   }
   
   selectMethod(method: PaymentMethod): void {
-    this.selectedMethodId = method.id;
+    this.selectedMethodId.set(method.id);
     this.methodSelected.emit(method);
   }
 } 

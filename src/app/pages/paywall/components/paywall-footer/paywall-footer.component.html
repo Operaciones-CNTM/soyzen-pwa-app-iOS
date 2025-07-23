@@ -1,21 +1,25 @@
-<div class="footer-container" [ngClass]="{'mobile': isMobile}">
+<div class="footer-container" [ngClass]="{'mobile': isMobile()}">
   <!-- Plan info -->
-  <div class="plan-info" *ngIf="showPlanInfo">
-    
-    <span class="plan-title">{{ planTitle }}</span>
-    <span class="plan-price">${{ planPrice }}</span>
-  </div>
+  @if (showPlanInfo()) {
+    <div class="plan-info">
+      
+      <span class="plan-title">{{ planTitle() }}</span>
+      <span class="plan-price">${{ planPrice() }}</span>
+    </div>
+  }
   
   <div class="terms-container" >
     <a href="javascript:void(0)" (click)="onTermsClick()">Términos y Condiciones</a>
   </div>
-  <div class="button-container" *ngIf="showButton">
-    <button 
-      class="continue-button" 
-      [disabled]="isDisabled"
-      [ngClass]="{'disabled': isDisabled}"
-      (click)="onContinue()">
-      {{ getButtonText() }}
-    </button>
-  </div>
-</div> 
+  @if (showButton()) {
+    <div class="button-container">
+      <button 
+        class="continue-button" 
+        [disabled]="isDisabled()"
+        [ngClass]="{'disabled': isDisabled()}"
+        (click)="onContinue()">
+        {{ getButtonText() }}
+      </button>
+    </div>
+  }
+</div>
