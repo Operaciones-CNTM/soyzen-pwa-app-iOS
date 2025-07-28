@@ -1,4 +1,4 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { ModalService } from '@shared/services/modal.service';
@@ -24,7 +24,7 @@ register();
   encapsulation: ViewEncapsulation.None,
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class PaywallPlansSheetComponent implements AfterViewInit {
+export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   isMobile = true;
   selectedPlan: Plan | null = null;
   private paymentService = inject(PaymentService);
@@ -225,12 +225,11 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       // Guardar el método de pago
       localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.data.paymentMethod));
       
-      // Cerrar el bottom sheet usando ModalService
-      this.modalService.closeBottomSheets();
+      // Cerrar el bottom sheet pasando el resultado
+      this.modalService.closeBottomSheets(this.selectedPlan);
       
       // Solo navegar al registro si el usuario no está logueado
-      this.router.navigate(['/paywall-register']);
-      
+      // this.router.navigate(['/paywall-register']);
     }
   }
   

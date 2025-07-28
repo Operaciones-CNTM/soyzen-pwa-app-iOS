@@ -6,6 +6,7 @@ import { PlayerComponent } from './pages/player/player.component';
 import { BannerComponent } from './pages/home/banner/banner.component';
 import { SocialRedirectGuard } from './shared/guards/social-redirect.guard';
 import { errorRoutes } from './pages/error/error.routes';
+import { paywallResolver } from './pages/paywall/resolvers/paywall.resolver';
 
 export const routes: Routes = [
 
@@ -41,7 +42,10 @@ export const routes: Routes = [
   },
   {
     path:'paywall',
-    loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent)
+    loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent),
+    resolve: {
+      data: paywallResolver
+    }
   },
   {
     path:'paywall-payment-mobile',
