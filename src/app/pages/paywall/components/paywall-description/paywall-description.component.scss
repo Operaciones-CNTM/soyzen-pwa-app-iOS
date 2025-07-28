@@ -1,5 +1,5 @@
 .description-container {
-  color: white;
+  color: var(--white);
   padding: 20% 40px;
   justify-content: center;
   border-radius: 0;
@@ -19,12 +19,11 @@
   .header {
     margin-bottom: 0;
     text-align: center;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-inline: 16px;
     h1 {
       line-height: 1.3;
       margin: 0;
-      color: var(--White, #fff);
+      color: var(--white);
       font-feature-settings: "liga" off, "clig" off;
       font-family: "Montserrat";
       font-size: 30px;
@@ -44,8 +43,7 @@
   .benefits {
     margin-top: 40px;
     margin-bottom: 40px;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-inline: 16px;
     .benefit-item {
       display: flex;
       align-items: flex-start;
@@ -77,8 +75,7 @@
 
   .additional-info {
     margin-top: 0;
-    padding-left: 16px;
-    padding-right: 16px;
+    padding-inline: 16px;
     display: flex;
     flex-direction: column;
     background-color: transparent;
@@ -87,7 +84,6 @@
 
     ul {
       list-style-type: none;
-      padding-left: 0;
       padding: 0;
 
       li {
@@ -95,7 +91,7 @@
         padding-left: 15px;
         margin-bottom: 10px;
         line-height: 1.4;
-        color: white;
+        color: var(--white);
         font-feature-settings: "liga" off, "clig" off;
         font-family: "Montserrat";
         font-size: 16px;
@@ -115,6 +111,8 @@
   &.mobile {
     background: transparent;
     padding: 24px 0 0 0;
+    justify-content: space-between;
+    min-height: calc(100vh - 192px);
     .header,
     .benefits {
       position: relative;
@@ -145,7 +143,8 @@
     }
 
     .additional-info {
-      background-color: #fff;
+      background: linear-gradient(180deg, var(--white) 0%, var(--Grey7, #F3F4F5) 50%);
+      padding-top: 24px;
 
       ul li {
         color: #464c55;

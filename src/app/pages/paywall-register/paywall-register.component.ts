@@ -74,7 +74,7 @@ export class PaywallRegisterComponent implements OnInit {
       const userId = localStorage.getItem('userId');
       
       if (userId) {
-        this.loadUserData(userId);
+        this.loadUserData();
       }
       
       // Quitar validaciones de email y password si está logueado
@@ -101,7 +101,7 @@ export class PaywallRegisterComponent implements OnInit {
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(event: any) {
+  onResize() {
     this.checkScreenSize();
   }
   
@@ -132,7 +132,7 @@ export class PaywallRegisterComponent implements OnInit {
     }
   }
 
-  loadUserData(userId: string) {
+  loadUserData() {
     this.authService.getUser()?.subscribe({
       next: (userData) => {
         this.userData.set(userData);
@@ -465,33 +465,22 @@ export class PaywallRegisterComponent implements OnInit {
   }
 
   private redirectToPayment() {
-    console.log('🚀 Ejecutando redirectToPayment()');
-    
     // Verificar que los datos estén guardados
     const stripeData = localStorage.getItem('stripeCheckoutData');
     if (!stripeData) {
-      console.error('❌ No hay datos de Stripe en localStorage');
+      console.error('No hay datos de Stripe en localStorage');
       this.showSnackBar('Error: No se encontraron datos de pago.', 'snack-red snack-bottom');
       return;
     }
     
-    console.log('✅ Datos de Stripe confirmados en localStorage');
-    
     // Intentar navegación
     this.router.navigate(['/paywall-pay-stripe']).then((navigationResult) => {
-      console.log('✅ Resultado de navegación:', navigationResult);
-      if (navigationResult) {
-        console.log('🎉 Redirección exitosa a paywall-pay-stripe');
-      } else {
-        console.error('❌ Falló la redirección a paywall-pay-stripe');
-        // Método de respaldo usando window.location
-        console.log('🔄 Intentando redirección con window.location...');
+      if (!navigationResult) {
+        console.error('Falló la redirección a paywall-pay-stripe');
         window.location.href = '/paywall-pay-stripe';
       }
     }).catch((error) => {
-      console.error('❌ Error durante la navegación:', error);
-      // Método de respaldo usando window.location
-      console.log('🔄 Usando método de respaldo window.location...');
+      console.error('Error durante la navegación:', error);
       window.location.href = '/paywall-pay-stripe';
     });
   }

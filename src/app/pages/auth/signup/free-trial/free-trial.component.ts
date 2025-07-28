@@ -137,10 +137,10 @@ export default class FreeTrialComponent implements OnInit {
   }
 
   startFreeTrial(): void {
-    if (this.isMobile) {
+    /*if (this.isMobile) {
       this.router.navigate(['/paywall-payment-mobile'])
-    } else {
+    } else {*/
       this.router.navigate(['/paywall'])
-    }
+    //}
   }
 }
