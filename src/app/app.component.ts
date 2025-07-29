@@ -452,6 +452,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const editPencil = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/edit-pencil.svg');
     const viewCozy = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_cozy.svg');
     const viewHeadline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_headline.svg');
+    const conectium = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/conectium.svg');
     
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
@@ -486,6 +487,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-icon-square', viewCozy);
     this.matIconRegistry.addSvgIcon('my-icon-list', viewHeadline);
     this.matIconRegistry.addSvgIcon('my-edit-pencil', editPencil);
+    this.matIconRegistry.addSvgIcon('conectium', conectium);
   }
   
   requestNotificationPermission() {
