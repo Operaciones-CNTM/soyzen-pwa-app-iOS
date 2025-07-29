@@ -241,7 +241,7 @@ export class UtilsService {
       case TypeConfigGlobal.TermsAndConditions:
         return 'Términos y Condiciones';
       case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
-        return 'Términos y Condiciones del Período de Prueba Gratuita';
+        return 'T&C período de prueba gratuito';
       case TypeConfigGlobal.CookiePolicy:
         return 'Política de Cookies';
       case TypeConfigGlobal.PrivacyPolicy:

@@ -43,6 +43,22 @@ export class FooterComponent implements OnDestroy {
     this.destroy$.complete();
   }
 
+  get termsAndConditionsTitle(): string {
+    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions);
+  }
+
+  get cookiePolicyTitle(): string {
+    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.CookiePolicy);
+  }
+
+  get privacyPolicyTitle(): string {
+    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.PrivacyPolicy);
+  }
+
+  get termsAndConditionsTryAndBuyTitle(): string {
+    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy);
+  }
+
   openTermsAndConditions() {
     this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
@@ -85,23 +101,6 @@ export class FooterComponent implements OnDestroy {
       top: 0,
       behavior: 'smooth'
     });
-  }
-
-  // Métodos getter para los títulos - se usan en el template
-  get termsAndConditionsTitle(): string {
-    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions);
-  }
-
-  get cookiePolicyTitle(): string {
-    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.CookiePolicy);
-  }
-
-  get privacyPolicyTitle(): string {
-    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.PrivacyPolicy);
-  }
-
-  get termsAndConditionsTryAndBuyTitle(): string {
-    return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy);
   }
 }
 
