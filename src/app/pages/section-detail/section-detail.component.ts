@@ -9,6 +9,7 @@ import {
   OnInit,
 } from "@angular/core";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
+import { Title, Meta } from "@angular/platform-browser";
 import { FilterOption } from "@interfaces/filter_option.interface";
 import { filter_options_data } from "../home/data/filter_options_data";
 import { MatChipsModule } from "@angular/material/chips";
@@ -66,6 +67,8 @@ export default class SectionDetailComponent implements OnInit {
   private authSevice = inject(AuthService);
   private router = inject(Router);
   private readonly utilsService = inject(UtilsService);
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
 
   filter_options = signal<FilterOption[]>([]);
   public subscribe = localStorage.getItem("role") == Roles.SUBSCRIBE;
@@ -99,6 +102,9 @@ export default class SectionDetailComponent implements OnInit {
     this.routeActive.params.subscribe(({ slug }) => {
       localStorage.setItem("goback", "home/section/" + slug);
       this.id = slug;
+      
+      // Establecer SEO específico para la sección
+      this.setSectionSEO(slug);
       
       // Usar redirect404 = true para redirigir automáticamente en caso de error
       this.sectionService.getSectionDetail(slug, true);
@@ -330,5 +336,46 @@ export default class SectionDetailComponent implements OnInit {
     return (
       posts.postsDetail?.length > 0 && posts.postsDetail.length < posts.total
     );
+  }
+
+  /**
+   * Establece el SEO específico para cada sección basado en el slug
+   */
+  private setSectionSEO(slug: string): void {
+    const seoData = this.getSEODataBySlug(slug);
+    
+    if (seoData) {
+      this.titleService.setTitle(seoData.title);
+      this.metaService.updateTag({
+        name: 'description',
+        content: seoData.description
+      });
+    }
+  }
+
+  /**
+   * Obtiene los datos de SEO basado en el slug de la sección
+   */
+  private getSEODataBySlug(slug: string): { title: string; description: string } | null {
+    const seoMap: { [key: string]: { title: string; description: string } } = {
+      'astrologia': {
+        title: 'Taroscopo semanal | SoyZen',
+        description: 'Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.'
+      },
+      'yoga': {
+        title: 'Clases de yoga online | SoyZen',
+        description: 'Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.'
+      },
+      'meditacion': {
+        title: 'Meditación guiada online | SoyZen',
+        description: 'Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.'
+      },
+      'paz-mental': {
+        title: 'Ejercicios para la paz mental | SoyZen',
+        description: 'Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.'
+      }
+    };
+
+    return seoMap[slug] || null;
   }
 }
