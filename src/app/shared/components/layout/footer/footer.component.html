@@ -1,12 +1,10 @@
 <div class="temp-footer">
-  <!-- Logo SoyZen -->
   <div class="logo-soyzen">
     <button (click)="scrollToTop()">
       <img srcset="/assets/images/logo.webp" width="180" alt="SoyZen">
     </button>
   </div>
 
-  <!-- Redes Sociales -->
   <div class="social-networks">
     <button (click)="goToExternalLink(ExternalLinks.FACEBOOK)">
       <mat-icon svgIcon="my-facebook-white"></mat-icon>
@@ -19,7 +17,6 @@
     </button>
   </div>
 
-  <!-- Logo Conectium -->
   <div class="logo-conectium">
     <p>Powered by</p>
     <button (click)="goToExternalLink(ExternalLinks.CONECTIUM)">
@@ -27,14 +24,11 @@
     </button>
   </div>
 
-  <!-- Terms -->
   <div class="terms">
-    <!-- Fila 1: Copyright -->
     <div class="terms-row copyright-row">
       <span class="conditions text-center">©SoyZen 2024</span>
     </div>
     
-    <!-- Fila 2: Términos y Cookies -->
     <div class="terms-row main-terms-row">
       <button class="conditions" (click)="openTermsAndConditions()">
         {{ termsAndConditionsTitle }}
@@ -43,8 +37,7 @@
         {{ cookiePolicyTitle }}
       </button>
     </div>
-    
-    <!-- Fila 3: Try&Buy y Privacidad -->
+
     <div class="terms-row secondary-terms-row">
       @if (isActiveTryAndBuy()) {
         <button class="conditions" (click)="openTermsAndConditionsTryAndBuy()">
