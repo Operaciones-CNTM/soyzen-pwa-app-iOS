@@ -1,28 +1,49 @@
 <div class="temp-footer">
-  <img srcset="/assets/images/logo.webp" width="180" >
-
-  <div class="flex gap-7">
-    <button (click)="irweb('facebook')">
-      <mat-icon svgIcon="my-facebook-white"></mat-icon>
+  <div class="soyzen-social-media">
+    <button (click)="scrollToTop()">
+      <img srcset="/assets/images/logo.webp" width="180" alt="SoyZen">
     </button>
 
-    <button (click)="irweb('instagram')">
-      <mat-icon svgIcon="my-instagram-white"></mat-icon>
-    </button>
+    <div class="flex gap-7">
+      <button (click)="goToExternalLink(ExternalLinks.FACEBOOK)">
+        <mat-icon svgIcon="my-facebook-white"></mat-icon>
+      </button>
 
-    <button (click)="irweb('tiktok')">
-      <mat-icon svgIcon="my-tiktok-white"></mat-icon>
-    </button>
+      <button (click)="goToExternalLink(ExternalLinks.INSTAGRAM)">
+        <mat-icon svgIcon="my-instagram-white"></mat-icon>
+      </button>
+
+      <button (click)="goToExternalLink(ExternalLinks.TIKTOK)">
+        <mat-icon svgIcon="my-tiktok-white"></mat-icon>
+      </button>
+    </div>
   </div>
 
-  <img alt="Conectium" srcset="/assets/images/conectium.svg">
+  <div class="conectium-terms">
+      <div class="poweredby">
+        <p>Powered by</p>
+        <button (click)="goToExternalLink(ExternalLinks.CONECTIUM)">
+          <mat-icon svgIcon="conectium"></mat-icon>
+        </button>
+      </div>
 
-  <div class="grid">
-    <span class="conditions text-center cursor-pointer" (click)="openTermsAndConditions()" >Términos y Condiciones</span>
-    @if (tryandbuy) {
-      <span class="conditions text-center cursor-pointer" (click)="openTermsAndConditionsTryAndBuy()" >Términos y Condiciones del<br> Período de Prueba Gratuito</span>
-    }
-    <span class="conditions text-center">©SoyZen 2024</span>
+    <div class="terms">
+      <span class="conditions text-center">©SoyZen 2024</span>
+      <button class="conditions" (click)="openTermsAndConditions()">
+        {{ termsAndConditionsTitle }}
+      </button>
+      <button class="conditions" (click)="openCookiePolicy()">
+        {{ cookiePolicyTitle }}
+      </button>
+      @if (isActiveTryAndBuy()) {
+        <button class="conditions" (click)="openTermsAndConditionsTryAndBuy()">
+          {{ termsAndConditionsTryAndBuyTitle }}
+        </button>
+      }
+      <button class="conditions" (click)="openPrivacyPolicy()">
+        {{ privacyPolicyTitle }}
+      </button>
+    </div>
   </div>
 </div>
 

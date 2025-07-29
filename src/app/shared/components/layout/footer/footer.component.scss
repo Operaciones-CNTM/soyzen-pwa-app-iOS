@@ -3,12 +3,60 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
-  background-color: #005245;
-  padding: 40px;
-  display: grid;
-  justify-items: center;
-  gap: 75px;
-  padding-top: 120px;
+  background-color: lightgray;
+  padding: 40px 100px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 125px;
+
+  .soyzen-social-media {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+    width: 100%;
+  }
+
+  .conectium-terms {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-content: center;
+    width: 100%;
+
+    .poweredby {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+
+      p {
+        color: var(--white);
+        text-align: center;
+        font-feature-settings: 'liga' off, 'clig' off;
+        font-size: 10px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: normal;
+      }
+
+      button {
+        mat-icon {
+          width: 118.962px;
+          height: auto;
+        }
+      }
+    }
+
+    .terms {
+      display: flex;
+      flex-direction: row;
+      gap: 20px;
+      align-items: center;
+    }
+  }
 
   .conditions{
     font-size: 12px;

@@ -10,19 +10,19 @@
   </div>
   
   <div class="text-[12px] leading-[24px] font-normal terms-content">
-    @if (loading) {
+    @if (loading()) {
       <div class="loading-container">
         <div class="loading-spinner"></div>
         <span>Cargando términos y condiciones...</span>
       </div>
     } @else {
-      <div [innerHTML]="content"></div>
-    }
-
-    @if (error && !loading) {
-      <div class="error-message">
-        <span>Error al cargar el contenido.</span>
-      </div>
+      <div [innerHTML]="content()"></div>
+      
+      @if (error()) {
+        <div class="error-message">
+          <span>Ha ocurrido un error al cargar el contenido.</span>
+        </div>
+      }
     }
   </div>
 </div>
