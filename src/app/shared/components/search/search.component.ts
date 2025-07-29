@@ -18,8 +18,8 @@ import { Subject, debounceTime, takeUntil, filter } from 'rxjs';
 import { Router, NavigationEnd } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { SectionService } from '@services/section.service';
-import { PostMediaType } from '@interfaces/post';
-import { Roles } from '@services/auth.service';
+import { PostMediaType, Post } from '@interfaces/post';
+import { AuthService, Roles } from '@services/auth.service';
 import { UtilsService } from '@shared/utils/utils.service';
 import { ModalService } from '@shared/services/modal.service';
 import { NavigationService } from '@shared/services/navigation.service';
@@ -54,6 +54,7 @@ export interface SearchConfig {
   maxWidth?: string;
   categoryId?: number;
   showOnMobile?: boolean;
+  showOnDesktop?: boolean;
 }
 
 /**
@@ -113,6 +114,7 @@ export class SearchComponent implements OnDestroy {
   private readonly utilsService = inject(UtilsService);
   private readonly modalService = inject(ModalService);
   private readonly navigationService = inject(NavigationService);
+  private authService = inject(AuthService);
 
   searchText = signal<string>('');
   listSearch = signal<SearchItem[] | null>(null);
@@ -143,6 +145,11 @@ export class SearchComponent implements OnDestroy {
   shouldShowOnMobile = computed(() => {
     const config = this.config();
     return config.showOnMobile ?? false;
+  });
+
+  shouldShowOnDesktop = computed(() => {
+    const config = this.config();
+    return config.showOnDesktop ?? true;
   });
 
   sectionData = computed(() => this.sectionService.sectionData());
@@ -298,23 +305,14 @@ export class SearchComponent implements OnDestroy {
    * @param {SearchItem} item - Elemento a abrir
    */
   private handleContentOpen(item: SearchItem): void {
-    if (this.isUnLock(item)) {
+    // Crear objeto mínimo compatible con AuthService.isUnLock
+    const mockPost = { tier: { name: item.tier } } as Post;
+    
+    if (this.authService.isUnLock(mockPost)) {
       this.navigationService.navigateToContent(item);
     } else {
       this.modalService.openSubscriptionModal();
     }
-  }
-
-  /**
-   * Verifica si el usuario tiene acceso al contenido según su rol
-   * @private
-   * @param {SearchItem} item - Elemento a verificar
-   * @returns {boolean} True si el usuario puede acceder al contenido
-   */
-  private isUnLock(item: SearchItem): boolean {
-    return item.tier === Roles.GUEST ||
-           (item.tier === Roles.REGISTER && this.userRole() !== Roles.GUEST) ||
-           (item.tier === Roles.SUBSCRIBE && this.userRole() === Roles.SUBSCRIBE);
   }
 
   /**
