@@ -78,6 +78,10 @@ export class ModalService {
   private readonly bottomSheet = inject(MatBottomSheet);
   private readonly utilsService = inject(UtilsService);
 
+  // Referencias a los últimos modales/bottom sheets abiertos
+  lastOpenedModal: MatDialogRef<any> | null = null;
+  lastOpenedBottomSheet: MatBottomSheetRef<any> | null = null;
+
   // ═══════════════════════════════════════════════════════════════════════════════════════════
   // MÉTODOS GENERALES
   // ═══════════════════════════════════════════════════════════════════════════════════════════
@@ -98,7 +102,9 @@ export class ModalService {
       panelClass: 'custom-modal'
     };
 
-    return this.dialog.open(component, { ...defaultConfig, ...config });
+    const modalRef = this.dialog.open(component, { ...defaultConfig, ...config });
+    this.lastOpenedModal = modalRef;
+    return modalRef;
   }
 
   /**
@@ -134,7 +140,86 @@ export class ModalService {
       disableClose: false
     };
 
-    return this.bottomSheet.open(component, { ...defaultConfig, ...config });
+    this.lastOpenedBottomSheet = this.bottomSheet.open(component, { ...defaultConfig, ...config });
+    return this.lastOpenedBottomSheet;
+  }
+
+  /**
+   * Cierra todos los modales abiertos.
+   */
+  closeModal(): void {
+    this.dialog.closeAll();
+  }
+
+  /**
+   * Cierra todos los bottom sheets abiertos.
+   * 
+   * @param result - Resultado opcional a pasar al cerrar el bottom sheet
+   */
+  closeBottomSheets(result?: any): void {
+    this.bottomSheet.dismiss(result);
+  }
+
+  /**
+   * Cierra el último modal abierto.
+   */
+  closeLastModal(): void {
+    if (this.lastOpenedModal) {
+      this.lastOpenedModal.close();
+      this.lastOpenedModal = null;
+    }
+  }
+
+  /**
+   * Cierra el último modal abierto con un resultado específico.
+   * 
+   * @param result - Resultado a pasar al cerrar el modal
+   */
+  closeLastModalWithResult(result?: any): void {
+    if (this.lastOpenedModal) {
+      this.lastOpenedModal.close(result);
+      this.lastOpenedModal = null;
+    }
+  }
+
+  /**
+   * Cierra el último bottom sheet abierto.
+   */
+  closeLastBottomSheet(): void {
+    if (this.lastOpenedBottomSheet) {
+      this.lastOpenedBottomSheet.dismiss();
+      this.lastOpenedBottomSheet = null;
+    }
+  }
+
+  /**
+   * Cierra el último bottom sheet abierto con un resultado específico.
+   * 
+   * @param result - Resultado a pasar al cerrar el bottom sheet
+   */
+  closeLastBottomSheetWithResult(result?: any): void {
+    if (this.lastOpenedBottomSheet) {
+      this.lastOpenedBottomSheet.dismiss(result);
+      this.lastOpenedBottomSheet = null;
+    }
+  }
+
+  /**
+   * Obtiene la referencia del último modal abierto.
+   * 
+   * @returns Referencia al último modal abierto o null
+   */
+  getLastOpenedModal(): MatDialogRef<any> | null {
+    return this.lastOpenedModal;
+  }
+
+  /**
+   * Obtiene la referencia del último bottom sheet abierto.
+   * 
+   * @returns Referencia al último bottom sheet abierto o null
+   */
+  getLastOpenedBottomSheet(): MatBottomSheetRef<any> | null {
+    return this.lastOpenedBottomSheet;
   }
 
   /**
@@ -143,13 +228,8 @@ export class ModalService {
   closeAll(): void {
     this.dialog.closeAll();
     this.bottomSheet.dismiss();
-  }
-
-  /**
-   * Cierra solo los bottom sheets.
-   */
-  closeBottomSheets(): void {
-    this.bottomSheet.dismiss();
+    this.lastOpenedModal = null;
+    this.lastOpenedBottomSheet = null;
   }
 
   /**

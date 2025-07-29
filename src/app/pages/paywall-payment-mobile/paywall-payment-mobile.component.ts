@@ -124,7 +124,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
 
   onBackClick(): void {
-    if(this.tryAndBuy()){
+    if(this.tryAndBuy()?.active){
       this.router.navigate(['/auth/free-trial']);
     } else {
       // Volver a la página anterior (planes)
