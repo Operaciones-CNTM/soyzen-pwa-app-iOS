@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { Post } from '@interfaces/post';
+import { TypeConfigGlobal } from '../interfaces/config-global.interface';
 
 type PostType = 'audio' | 'video' | 'blog';
 
@@ -226,5 +227,27 @@ export class UtilsService {
       hasMoreToShow: visiblePosts.length < posts.length,
       totalRows: rowCount,
     };
+  }
+
+  /**
+   * Obtiene el título por defecto según el tipo de configuración global.
+   * Centraliza los títulos para mantener consistencia en toda la aplicación.
+   * 
+   * @param type - Tipo de configuración global
+   * @returns Título por defecto para el tipo especificado
+   */
+  getDefaultTermsTitle(type: TypeConfigGlobal): string {
+    switch (type) {
+      case TypeConfigGlobal.TermsAndConditions:
+        return 'Términos y Condiciones';
+      case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
+        return 'T&C período de prueba gratuito';
+      case TypeConfigGlobal.CookiePolicy:
+        return 'Política de Cookies';
+      case TypeConfigGlobal.PrivacyPolicy:
+        return 'Política de Privacidad';
+      default:
+        return 'Términos y Condiciones';
+    }
   }
 }
