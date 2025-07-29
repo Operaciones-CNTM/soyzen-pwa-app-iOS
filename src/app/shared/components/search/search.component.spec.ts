@@ -8,7 +8,7 @@ import { SectionService } from '@services/section.service';
 import { UtilsService } from '@shared/utils/utils.service';
 import { ModalService } from '@shared/services/modal.service';
 import { NavigationService } from '@shared/services/navigation.service';
-import { Roles } from '@services/auth.service';
+import { AuthService, Roles } from '@services/auth.service';
 import { PostMediaType } from '@interfaces/post';
 
 describe('SearchComponent', () => {
@@ -18,6 +18,7 @@ describe('SearchComponent', () => {
   let mockUtilsService: jasmine.SpyObj<UtilsService>;
   let mockModalService: jasmine.SpyObj<ModalService>;
   let mockNavigationService: jasmine.SpyObj<NavigationService>;
+  let mockAuthService: jasmine.SpyObj<AuthService>;
   let mockRouter: jasmine.SpyObj<Router>;
   let routerEventsSubject: Subject<any>;
 
@@ -56,6 +57,7 @@ describe('SearchComponent', () => {
     
     const modalServiceSpy = jasmine.createSpyObj('ModalService', ['openSubscriptionModal']);
     const navigationServiceSpy = jasmine.createSpyObj('NavigationService', ['navigateToContent']);
+    const authServiceSpy = jasmine.createSpyObj('AuthService', ['isUnLock']);
     const routerSpy = jasmine.createSpyObj('Router', [], {
       url: '/test-route',
       events: routerEventsSubject.asObservable()
@@ -74,6 +76,7 @@ describe('SearchComponent', () => {
         { provide: UtilsService, useValue: utilsServiceSpy },
         { provide: ModalService, useValue: modalServiceSpy },
         { provide: NavigationService, useValue: navigationServiceSpy },
+        { provide: AuthService, useValue: authServiceSpy },
         { provide: Router, useValue: routerSpy }
       ]
     }).compileComponents();
@@ -85,6 +88,7 @@ describe('SearchComponent', () => {
     mockUtilsService = TestBed.inject(UtilsService) as jasmine.SpyObj<UtilsService>;
     mockModalService = TestBed.inject(ModalService) as jasmine.SpyObj<ModalService>;
     mockNavigationService = TestBed.inject(NavigationService) as jasmine.SpyObj<NavigationService>;
+    mockAuthService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
     mockRouter = TestBed.inject(Router) as jasmine.SpyObj<Router>;
 
     // Setup default mocks
@@ -197,9 +201,11 @@ describe('SearchComponent', () => {
 
     it('should handle item click for unlocked content', () => {
       spyOn(component.searchStateChange, 'emit');
+      mockAuthService.isUnLock.and.returnValue(true);
       
       component.onItemClick(mockSearchItems[0]); // GUEST tier item
       
+      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(mockSearchItems[0]);
       expect(mockNavigationService.navigateToContent).toHaveBeenCalledWith(mockSearchItems[0]);
       expect(component.showSearch()).toBe(false);
       expect(component.searchStateChange.emit).toHaveBeenCalledWith(false);
@@ -207,10 +213,11 @@ describe('SearchComponent', () => {
 
     it('should open subscription modal for locked content', () => {
       spyOn(component.searchStateChange, 'emit');
-      component.userRole.set(Roles.GUEST);
+      mockAuthService.isUnLock.and.returnValue(false);
       
       component.onItemClick(mockSearchItems[1]); // SUBSCRIBE tier item
       
+      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(mockSearchItems[1]);
       expect(mockModalService.openSubscriptionModal).toHaveBeenCalled();
       expect(component.showSearch()).toBe(false);
     });
@@ -387,44 +394,4 @@ describe('SearchComponent', () => {
     });
   });
 
-  describe('Access Control', () => {
-    it('should allow guest access to guest content', () => {
-      component.userRole.set(Roles.GUEST);
-      const guestItem: SearchItem = { ...mockSearchItems[0], tier: Roles.GUEST };
-      
-      const result = component['isUnLock'](guestItem);
-      
-      expect(result).toBe(true);
-    });
-
-    it('should deny guest access to premium content', () => {
-      component.userRole.set(Roles.GUEST);
-      const premiumItem: SearchItem = { ...mockSearchItems[1], tier: Roles.SUBSCRIBE };
-      
-      const result = component['isUnLock'](premiumItem);
-      
-      expect(result).toBe(false);
-    });
-
-    it('should allow registered user access to registered content', () => {
-      component.userRole.set(Roles.REGISTER);
-      const registeredItem: SearchItem = { ...mockSearchItems[0], tier: Roles.REGISTER };
-      
-      const result = component['isUnLock'](registeredItem);
-      
-      expect(result).toBe(true);
-    });
-
-    it('should allow subscriber access to all content', () => {
-      component.userRole.set(Roles.SUBSCRIBE);
-      
-      const guestResult = component['isUnLock']({ ...mockSearchItems[0], tier: Roles.GUEST });
-      const registerResult = component['isUnLock']({ ...mockSearchItems[0], tier: Roles.REGISTER });
-      const subscribeResult = component['isUnLock']({ ...mockSearchItems[1], tier: Roles.SUBSCRIBE });
-      
-      expect(guestResult).toBe(true);
-      expect(registerResult).toBe(true);
-      expect(subscribeResult).toBe(true);
-    });
-  });
 });

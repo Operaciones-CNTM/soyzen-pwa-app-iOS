@@ -1,4 +1,4 @@
-@if (shouldShowSearch() && (isDesktop() || shouldShowOnMobile())) {
+@if (shouldShowSearch() && ((isDesktop() && shouldShowOnDesktop()) || (isMobile() && shouldShowOnMobile()))) {
   <div class="content-search" [style.max-width]="maxWidth" [class.show-on-mobile]="shouldShowOnMobile()">
     <div class="input-icon-right search">
       <input
