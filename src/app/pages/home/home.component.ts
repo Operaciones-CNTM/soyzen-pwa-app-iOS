@@ -1,158 +1,132 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, signal, CUSTOM_ELEMENTS_SCHEMA, inject, computed, AfterViewInit, Renderer2, ViewChild, TemplateRef, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
-import { Router, RouterModule } from '@angular/router';
-import { Title, Meta } from '@angular/platform-browser';
+import { 
+  ChangeDetectionStrategy, 
+  Component, 
+  signal, 
+  CUSTOM_ELEMENTS_SCHEMA, 
+  inject, 
+  computed, 
+  AfterViewInit, 
+  Renderer2, 
+  viewChild, 
+  HostListener, 
+  OnInit,
+  ElementRef
+} from '@angular/core';
 import {MatChipsModule} from '@angular/material/chips';
+import { Title, Meta } from '@angular/platform-browser';
 import { MatIconModule } from '@angular/material/icon';
-import { filter_options_data } from './data/filter_options_data';
-import { FilterOption } from '@interfaces/filter_option.interface';
-import { ZenTodayListComponent } from './components/zen_today_list/zen_today_list.component';
 import { SkeletonSectionComponent } from '@shared/components/skeleton_section/skeleton_section.component';
 import { CollaboratorsComponent } from './components/collaborators/collaborators.component';
-import { TaroscopeComponent } from './components/taroscope/taroscope.component';
-import { YoguiLifeComponent } from './components/yogui_life/yogui_life.component';
-import MeditationComponent from './components/meditation/meditation.component';
-import { PeaceMindComponent } from './components/peace_mind/peace_mind.component';
-import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
-import { FooterComponent } from '@shared/components/layout/footer/footer.component';
 import { BannerComponent } from './banner/banner.component';
 import { SectionService, SectionServiceData } from '@services/section.service';
 import { SectionHomeComponent } from './components/section_home/section_home.component';
 import { environment } from '../../../environments/environment';
 import { FormsModule } from '@angular/forms';
 import { notifyItem } from '@interfaces/notify-item';
-import { Subject, debounceTime } from 'rxjs';
-import { MatDialog } from '@angular/material/dialog';
-import { AuthService, Roles } from '@services/auth.service';
-import VideoplayerComponent from '../../pages/videoplayer/videoplayer.component';
-import AudioPlayerComponent from '../../pages/audio-player/audio-player.component';
+import { AuthService } from '@services/auth.service';
+import { ModalService } from '@shared/services/modal.service';
+import { UtilsService } from '@shared/utils/utils.service';
 import { CardComponent } from '@shared/components/card/card.component';
 import { CardArticleComponent } from '@shared/components/card_article/card_article.component';
-import { Post, PostMediaType } from '@interfaces/post';
-import { ReelService } from '@services/reel.service';
-import { ReelComponent } from '@shared/components/reel/reel.component';
-import SwiperCore, { Swiper } from 'swiper';
-import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { Swiper } from 'swiper';
 import { LocationService } from '../../shared/services/location.service';
+import { SearchComponent, SearchConfig } from '@shared/components/search/search.component';
 
 @Component({
   selector: 'app-home',
   standalone: true,
   imports: [
-    ZenTodayListComponent,
     CommonModule,
-    RouterModule,
     FormsModule,
     MatChipsModule,
     MatIconModule,
     SkeletonSectionComponent,
     CollaboratorsComponent,
-    TaroscopeComponent,
-    YoguiLifeComponent,
-    MeditationComponent,
-    PeaceMindComponent,
-    DigitalLibraryComponent,
-    FooterComponent,
     BannerComponent,
     SectionHomeComponent,
-    VideoplayerComponent,
-    AudioPlayerComponent,
     CardComponent,
     CardArticleComponent,
-    ReelComponent,
-    ModalSubscriptionComponent
+    SearchComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss','./home-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.Default,
   schemas:[CUSTOM_ELEMENTS_SCHEMA]
 })
-export default class HomeComponent implements AfterViewInit {
+export default class HomeComponent implements OnInit, AfterViewInit {
 
-  deviceInfo:any = null;
-  isMobile: boolean = false;
-  isTablet: boolean = false;
-  isDesktop: boolean = false;
-  loading: boolean = false
+  // Signals para estado reactivo
+  isMobile = signal<boolean>(false);
+  isTablet = signal<boolean>(false);
+  isDesktop = signal<boolean>(false);
+  taboolaScriptLoaded = signal<boolean>(false);
+  scriptLoaded = signal<boolean>(false);
+  isVenezuela = signal<boolean>(true);
+  countryName = signal<string>('');
 
-  @ViewChild('inputRef') inputElement!: ElementRef;
-  @ViewChild('modalVideo') modalVideo!: TemplateRef<any>;
-  @ViewChild('modalAudio') modalAudio!: TemplateRef<any>;
-  @ViewChild('modalEvent') modalEvent!: TemplateRef<any>;
-  @ViewChild('inputSearchHome') inputSearch: ElementRef | undefined;
-  @ViewChild('menuHome') menu: ElementRef | undefined;
-  @ViewChild('selectedChip', { static: false }) selectedChip!: ElementRef;
-  @ViewChild('swiper', { static: false }) swiperRef: ElementRef | undefined;
+  // ViewChild moderno
+  selectedChip = viewChild<ElementRef>('selectedChip');
+  swiperRef = viewChild<ElementRef>('swiper');
   swiperComponent: Swiper | undefined;
-  // filter_options = signal<FilterOption[]>([]);
+  
+  // Servicios inyectados
   sectionService = inject(SectionService);
-  private router = inject(Router);
   private urlMedia = environment.urlMedia;
   private renderer = inject(Renderer2);
   public role = localStorage.getItem('role');
-  private authservice = inject(AuthService);
   private authService = inject(AuthService);
   public authData = computed(() => this.authService.authData());
 
   public notifications = signal<notifyItem[]>([]);
-  private inputSubject = new Subject<string>();
-  public sectionData = computed<SectionServiceData>(()=> this.sectionService.sectionData());
+  public sectionData = computed<SectionServiceData>(() => this.sectionService.sectionData());
 
-  public searchText:string = '';
-  public listSearch = signal<null | [] | any>(null);
-  public showSearch = signal<boolean>(false);
-  private dialog = inject(MatDialog);
-  private reelService = inject(ReelService);
-  isEditing: boolean = false;
-  urlPlayer:string = '';
-  url_img:string = '';
-  title:string = '';
-  category:string = '';
-  clickco=0
-  postsForTwoColumns:any=[]
-  taboolaScriptLoaded = false;
-  public epomScriptLoaded = false;
-  scriptLoaded = false;
-
-  isVenezuela: boolean = true; // Valor predeterminado
-  countryName: string = '';
+  // Configuración del nuevo componente de búsqueda
+  public searchConfig: SearchConfig = {
+    placeholder: "¿En qué te enfocarás hoy?",
+    debounceTime: 500,
+    minCharacters: 1,
+    hideOnRoutes: ["section", "programa", "profile"],
+    maxWidth: "361px",
+    showOnMobile: true,
+    showOnDesktop: false, // Solo mostrar en móvil, ya que en desktop aparece en el header
+  };
   private titleService = inject(Title);
   private metaService = inject(Meta);
   
-  constructor(private cdr: ChangeDetectorRef, private locationService: LocationService){
-    // this.filter_options.set(filter_options_data);
-    
+  constructor(
+    private readonly locationService: LocationService,
+    private readonly modalService: ModalService,
+    private readonly utilsService: UtilsService
+  ){
     // Usar los valores del servicio centralizado
-    this.isVenezuela = this.locationService.isInVenezuela;
-    this.countryName = this.locationService.countryName;
+    this.isVenezuela.set(this.locationService.isInVenezuela);
+    this.countryName.set(this.locationService.countryName);
     
     // Suscribirse a cambios en el estado de Venezuela
     this.locationService.isVenezuela$.subscribe(isVE => {
-      this.isVenezuela = isVE;
-      this.cdr.markForCheck();
+      this.isVenezuela.set(isVE);
     });
     
     // Suscribirse a cambios en el nombre del país
     this.locationService.countryName$.subscribe(name => {
-      this.countryName = name;
-      this.cdr.markForCheck();
+      this.countryName.set(name);
     });
   }
 
   detectDevice() {
-    const userAgent = navigator.userAgent;
-
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
-    this.isTablet = /iPad|Tablet/i.test(userAgent);
-    this.isDesktop = !this.isMobile && !this.isTablet;
+    const [isMobile, isTablet, isDesktop] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+    this.isTablet.set(isTablet);
+    this.isDesktop.set(isDesktop);
   }
+
   ngOnInit(){
     this.detectDevice();
     this.loadSectionData();
     this.setHomeSEO();
-    this.cdr.markForCheck(); 
     /** Taboola Start */ 
-    if(this.taboolaScriptLoaded){
+    if(this.taboolaScriptLoaded()){
       this.loadTaboolaScriptHead();
       this.loadTaboolaScript();
       this.loadTaboolaScriptFlush();
@@ -180,91 +154,12 @@ export default class HomeComponent implements AfterViewInit {
   }
 
   @HostListener('window:resize', ['$event'])
-  onResize(event: Event) {
-    this.calculateRows();
+  onResize() {
+    this.detectDevice();
   }
-
-  calculateRows() {
-    const windowWidth = window.innerWidth;
-    let containerWidth
-    if (this.isMobile) {
-       containerWidth = (windowWidth ) - 27;
-    }else{
-       containerWidth = (windowWidth * 0.9) - 24;
-
-    }
-    let totalWidth = 0;
-    let rowCount = 1;
-    const marginBetweenPosts = 1;
-
-    const posts = this.sectionData();
-    const postsForTwoColumns: any[] = []; // Arreglo para almacenar los posts de las dos primeras columnas
-
-    for (let post of posts?.posts) {
-      let postWidth = 0;
-      switch (post.postType.name) {
-        case 'audio':
-          const pixelsAudio = (44 / 100) * windowWidth
-          postWidth = this.isMobile ? pixelsAudio : 202;
-          break;
-        case 'video':
-          const pixelsVideo = (68 / 100) * windowWidth
-          postWidth = this.isMobile ? pixelsVideo : 310;
-          break;
-        case 'blog':
-          const pixelsBlog = (68 / 100) * windowWidth
-          postWidth = this.isMobile ? pixelsBlog : 372;
-          break;
-        default:
-          postWidth =this.isMobile ? 190 : 202;
-      }
-
-
-
-      if (totalWidth + postWidth + marginBetweenPosts > containerWidth) {
-        rowCount++;
-        totalWidth = 0;
-      }
-
-      totalWidth += postWidth + marginBetweenPosts;
-
-      // Si el post está en las dos primeras columnas, agregarlo al arreglo
-
-     if (this.isMobile) {
-        if (rowCount <= 4) postsForTwoColumns.push(post);
-      }else{
-        if (rowCount <= 2) postsForTwoColumns.push(post);
-      }
-
-      // //console.log('postWidth', postWidth);
-      // //console.log('post name', post.title);
-    }
-
-    this.postsForTwoColumns=postsForTwoColumns
-    // //console.log('totalWidth', totalWidth);
-
-
-
-    if(posts.posts.length>20 || ( posts.posts.length < 20 && !posts.page && posts.posts.length > this.postsForTwoColumns.length && this.clickco==1) &&  (posts.page! >2 ||  !posts.page   )  ){
-      // //console.log('entramos')
-      this.postsForTwoColumns=[]
-          this.postsForTwoColumns=posts.posts
-    }
-
-    // if(posts.postsDetail.length>20 &&  posts.pageDetail! >2 ||  !posts.pageDetail   ){
-    //   this.postsForTwoColumns=[]
-    //   // this.postsForTwoColumns=this.sectionData().postsDetail
-    // }
-
-    // Aquí puedes hacer lo que necesites con postsForTwoColumns, como asignarlo a una propiedad de tu clase
-    // this.postsForTwoColumns = postsForTwoColumns;
-
-  }
-
-
 
   ngAfterViewInit(): void {
-    const swiperEl = this.swiperRef?.nativeElement;
+    const swiperEl = this.swiperRef()?.nativeElement;
     if (swiperEl) {
       Object.assign(swiperEl, {
         injectStyles: [
@@ -273,20 +168,15 @@ export default class HomeComponent implements AfterViewInit {
       });
       swiperEl.initialize();
     }
-
-    this.inputSubject.pipe(debounceTime(500)).subscribe((e:any) => {
-      this.searchInvestigator(e)
-    });
-    this.cdr.detectChanges();
-    //console.log('entramos 232')
   }
+  
   scrollToChip(elementId: string, isCategory: boolean = false) {
     setTimeout(() => {
       const selectedChip = document.getElementById(elementId);
       if (selectedChip) {
         if (isCategory) {
           // Para Swiper en Angular 17
-          const swiperEl = this.swiperRef?.nativeElement;
+          const swiperEl = this.swiperRef()?.nativeElement;
           if (swiperEl) {
             swiperEl.swiper.slideTo(0);
           }
@@ -301,40 +191,6 @@ export default class HomeComponent implements AfterViewInit {
     }, 0);
   }
 
-  searchInvestigator(data:any) {
-    if(data == ''){
-      this.listSearch.set(null);
-      this.showSearch.set(false);
-      return;
-    }
-
-
-    this.sectionService.searchPosts(data).subscribe((res) => {
-      const formattedData = res.map((item:any) => {
-        // Assuming 'searchTerms' is an array of words to make bold
-        const searchTerms = [data]; // Replace with actual search terms
-
-        // Replace words in item.title with bold tags
-        item.title = item.title.replace(new RegExp(searchTerms.join('|'), 'gi'), (match:any) => `<b class="text-[14px] leading-[19.07px]">${match}</b>`);
-
-        return item;
-      });
-      this.listSearch.set(formattedData);
-      this.showSearch.set(true);
-    })
-
-  }
-
-  onInputChange(value: any) {
-
-    if(value?.target?.value){
-      this.inputSubject.next(value.target.value);
-    }else{
-      this.inputSubject.next(value);
-    }
-
-  }
-
   getImg(url:string){
     return `${this.urlMedia}${url}`;
   }
@@ -342,7 +198,11 @@ export default class HomeComponent implements AfterViewInit {
   selectSection(id:number | null){
     this.sectionService.setIdCategoryHomeFilter(id);
     this.sectionService.clearIdSubCategoryHomeFilter();
-    id ?  this.sectionService.filterSections(id) : this.sectionService.getSections();
+    if (id) {
+      this.sectionService.filterSections(id);
+    } else {
+      this.sectionService.getSections();
+    }
     this.scrollToChip('chip-category-' + id);
   }
 
@@ -382,126 +242,14 @@ export default class HomeComponent implements AfterViewInit {
     this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter)
   }
 
-
-  openPost(item:any){
-
-    if(this.isUnLock(item)){
-      this.urlPlayer = item.posttype=='video'? item.videoUrl : item.audioUrl
-      this.url_img = item.thumbnail
-      this.title = item.title
-      this.category = item.category
-
-      if(item.posttype == PostMediaType.audio){
-        this.dialog.open(this.modalAudio, {
-          width: '100%',
-          height: '100%',
-          maxWidth:'100%',
-          // data:
-          panelClass: 'full-screen-modal-player'
-        });
-      }
-
-      else if(item.posttype == PostMediaType.video){
-        this.urlPlayer = item.videoUrl
-
-        this.dialog.open(this.modalVideo, {
-          width: '100%',
-          height: '100%',
-          maxWidth:'100%',
-          panelClass: 'full-screen-modal-player'
-        });
-      } else{
-        this.router.navigateByUrl(`home/post/${item.id}`);
-      }
-    }else{
-      this.dialog.open(this.modalEvent, {
-        width: this.isMobile ? '343px' : '505px',
-        height: this.isMobile ? '251px' : '320px',
-        panelClass: 'full-screen-modal'
-      });
-    }
-  }
-
-  openReel(index:number, item:Post){
-    if(!this.isUnLock(item)) return;
-
-    // if(this.section()?.name == 'Mood Zen del día'){
-      this.reelService.setSectionPost(this.sectionData().posts, index);
-      this.dialog.open(ReelComponent, {
-        width: '100%',
-        height:'100%',
-        maxWidth:'100%',
-        panelClass: 'full-screen-modal'
-      });
-    // }
-  }
-
-  isUnLock(item:any){
+  isUnLock(item: any){
     return this.authService.isUnLock(item);
   }
-  close(){
-    this.dialog.closeAll()
+  
+  close() {
+    this.modalService.closeAll();
   }
 
-  closeFilterModal(){
-    this.showSearch.set(false);
-  }
-  // enableEditing() {
-  //   //console.log('holaa')
-  //   this.isEditing = true;
-  // }
-  enableEditing() {
-    this.isEditing = true;
-    setTimeout(() => {
-      this.inputElement.nativeElement.focus();
-    }, 0);
-  }
-
-  disableEditing(event: any) {
-    this.isEditing = false;
-    this.searchText = event.target.value;
-    this.onInputChange(event.target.value)
-  }
-
-  openDialog(item:any): void {
-    //console.log('eeent')
-
-    if(this.isUnLock(item)){
-      const postTypeName = item.posttype;  // Usa el operador opcional
-
-
-      if (postTypeName !== PostMediaType.ads) {
-        
-        //console.log('tipo',item)
-        // this.router.navigate(['home/postModal', this.post()!.id,  postTypeName]);
-        if(postTypeName==PostMediaType.video){
-          const slug = item.slug; // Obtén el slug completo
-          const slugParts = slug.split('/'); // Divide el slug en partes
-          const category = slugParts[0]; // 'yoga'
-          const subCategory = slugParts[1]; // 'vinyasa'
-          const itemSlug = slugParts[2]; 
-          this.router.navigate(['/home', slugParts[0], slugParts[1], slugParts[2]]);
-        }else if(postTypeName==PostMediaType.audio || postTypeName == PostMediaType.blog){
-          //console.log('menu');
-          const slug = item.slug; // Obtén el slug completo
-          const slugParts = slug.split('/'); // Divide el slug en partes
-          const category = slugParts[0]; // 'yoga'
-          const subCategory = slugParts[1]; // 'vinyasa'
-          const itemSlug = slugParts[2]; 
-          this.router.navigate(['/home',slugParts[0], slugParts[1], slugParts[2]]);
-        }
-        // this.openVideoModal(this.post()!.id);
-      } else {
-        this.router.navigateByUrl('home');
-      }
-    } else {
-      this.dialog.open(this.modalEvent, {
-        width: this.isMobile ? '343px' : '505px',
-        height: this.isMobile ? '251px' : '320px',
-        panelClass: 'full-screen-modal'
-      });
-    }
-  }
   loadTaboolaScript(): void {
     const script = this.renderer.createElement('script');
     script.type = 'text/javascript';
@@ -564,17 +312,13 @@ export default class HomeComponent implements AfterViewInit {
     script.async = true;
     document.body.appendChild(script);
   }
-  
-  private checkLocation(): void {
-    // Esta función ya no es necesaria, se gestiona desde el servicio
-  }
 
   shouldShowSection(section: any): boolean {
     // Verificamos si la sección tiene una categoría con id 8 (Astrología)
     if (section?.category?.id === 8 || 
         section?.category?.name?.toLowerCase() === 'astrología' ||
         section?.category?.slug?.includes('astrologia')) {
-      return this.isVenezuela;
+      return this.isVenezuela();
     }
     return true;
   }
