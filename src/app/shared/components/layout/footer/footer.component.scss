@@ -59,8 +59,20 @@
   }
 
   .conditions{
+    color: #FFF;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
     font-size: 12px;
-    color: white;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 18px; /* 150% */
+    transition: color 0.2s ease-in-out;
+
+    @media (hover: hover) {
+      &:hover {
+        color: #9AC26B;
+      }
+    }
   }
 }
 
