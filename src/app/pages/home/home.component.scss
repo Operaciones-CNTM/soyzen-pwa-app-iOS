@@ -3,6 +3,9 @@
   display: grid;
   grid-template-rows: max-content auto;
 
+  app-search {
+    padding-top: 31px;
+  }
 
   ::ng-deep{
     .mat-mdc-dialog-container .mdc-dialog__surface{

@@ -28,15 +28,8 @@ import {
   SearchComponent,
   SearchConfig,
 } from "@shared/components/search/search.component";
-import { UtilsService } from "@shared/utils/utils.service";
+import { UtilsService, PostsLayoutConfig, PostsLayoutResult } from "@shared/utils/utils.service";
 
-// Interfaz para los resultados del cálculo
-interface CalculationResult {
-  visiblePosts: Post[];
-  showLoadMoreButton: boolean;
-  hasMoreToShow: boolean;
-  totalRows: number;
-}
 @Component({
   selector: "app-section-detail",
   standalone: true,
@@ -151,46 +144,27 @@ export default class SectionDetailComponent implements OnInit {
   }
 
   /**
-   * Calcula la distribución del layout de posts y determina cuáles mostrar inicialmente.
-   * Optimizado con memoización y manejo adecuado de errores.
+   * Calcula la distribución del layout de posts utilizando el método centralizado del UtilsService.
    */
   calculateRows(): void {
     const postsData = this.sectionData();
+    const windowWidth = window.innerWidth;
 
-    if (!this.validateCalculationInputs(postsData)) {
+    if (!postsData?.postsDetail?.length || windowWidth <= 0) {
       this.resetLayoutState();
       return;
     }
 
-    const { postsDetail, pageDetail } = postsData;
-    const windowWidth = window.innerWidth;
+    const layoutResult: PostsLayoutResult = this.utilsService.calculatePostsLayout({
+      posts: postsData.postsDetail,
+      windowWidth: windowWidth,
+      isMobile: this.isMobile,
+      marginBetweenPosts: 10, // Margen específico para section-detail
+      pageInfo: postsData.pageDetail
+      // No incluimos clickCount porque section-detail no lo usa
+    });
 
-    // Verificar si debemos mostrar todos los posts (escenario de override)
-    const showAllPostsOverride = this.shouldShowAllPosts(
-      postsDetail.length,
-      pageDetail ?? undefined
-    );
-
-    if (showAllPostsOverride) {
-      this.applyCalculationResult({
-        visiblePosts: postsDetail,
-        showLoadMoreButton: false,
-        hasMoreToShow: false,
-        totalRows: 0,
-      });
-      return;
-    }
-
-    // Calcular layout de filas limitadas
-    const result = this.calculateLimitedRowsResult(postsDetail, windowWidth);
-    this.applyCalculationResult(result);
-  }
-
-  /**
-   * Valida las entradas para el cálculo del layout
-   */
-  private validateCalculationInputs(postsData: SectionServiceData): boolean {
-    return !!(postsData?.postsDetail?.length && window?.innerWidth > 0);
+    this.applyCalculationResult(layoutResult);
   }
 
   /**
@@ -203,76 +177,9 @@ export default class SectionDetailComponent implements OnInit {
   }
 
   /**
-   * Determina si debemos mostrar todos los posts basado en reglas de negocio
-   */
-  private shouldShowAllPosts(postsCount: number, pageDetail?: number): boolean {
-    return (postsCount > 20 && (pageDetail ?? 0) > 2) || !pageDetail;
-  }
-
-  /**
-   * Calcula el ancho del contenedor con memoización para optimizar performance
-   */
-  private getContainerWidth(windowWidth: number): number {
-    if (this.containerWidthCache?.windowWidth === windowWidth) {
-      return this.containerWidthCache.width;
-    }
-
-    const width = this.utilsService.calculateContainerWidth(
-      windowWidth,
-      this.isMobile
-    );
-    this.containerWidthCache = { windowWidth, width };
-    return width;
-  }
-
-  /**
-   * Calcula el layout para el escenario de filas limitadas
-   */
-  private calculateLimitedRowsResult(
-    postsDetail: Post[],
-    windowWidth: number
-  ): CalculationResult {
-    const containerWidth = this.getContainerWidth(windowWidth);
-    const rowLimit = this.isMobile ? 4 : 2;
-    const marginBetweenPosts = 10;
-
-    const initialVisiblePosts: Post[] = [];
-    let totalWidth = 0;
-    let rowCount = 1;
-
-    for (const post of postsDetail) {
-      const postWidth = this.utilsService.getPostWidth(
-        post.postType.name,
-        windowWidth,
-        this.isMobile
-      );
-
-      // Verificar si necesitamos movernos a la siguiente fila
-      if (totalWidth + postWidth + marginBetweenPosts > containerWidth) {
-        rowCount++;
-        totalWidth = 0;
-      }
-
-      totalWidth += postWidth + marginBetweenPosts;
-
-      // Agregar post a la lista visible si está dentro del límite de filas
-      if (rowCount <= rowLimit) {
-        initialVisiblePosts.push(post);
-      }
-    }
-
-    return {
-      visiblePosts: initialVisiblePosts,
-      showLoadMoreButton: rowCount > rowLimit,
-      hasMoreToShow: initialVisiblePosts.length < postsDetail.length,
-      totalRows: rowCount,
-    };
-  }
-
-  /**
    * Aplica el resultado del cálculo a las propiedades del componente
    */
-  private applyCalculationResult(result: CalculationResult): void {
+  private applyCalculationResult(result: PostsLayoutResult): void {
     this.postsForTwoColumns = result.visiblePosts;
     this.showLoadMoreButton = result.showLoadMoreButton;
     this.isShow = result.hasMoreToShow;
@@ -308,7 +215,6 @@ export default class SectionDetailComponent implements OnInit {
   }
 
   selectSubCategory(id: number | null) {
-    console.log("Selecting subcategory:", id);
     this.subcategorySelect.set(id);
     this.sectionService.clearPostDetail();
 
