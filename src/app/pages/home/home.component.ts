@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, signal, CUSTOM_ELEMENTS_SCHEMA, inject, computed, AfterViewInit, Renderer2, ViewChild, TemplateRef, ElementRef, HostListener, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
+import { Title, Meta } from '@angular/platform-browser';
 import {MatChipsModule} from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { filter_options_data } from './data/filter_options_data';
@@ -115,6 +116,8 @@ export default class HomeComponent implements AfterViewInit {
 
   isVenezuela: boolean = true; // Valor predeterminado
   countryName: string = '';
+  private titleService = inject(Title);
+  private metaService = inject(Meta);
   
   constructor(private cdr: ChangeDetectorRef, private locationService: LocationService){
     // this.filter_options.set(filter_options_data);
@@ -146,6 +149,7 @@ export default class HomeComponent implements AfterViewInit {
   ngOnInit(){
     this.detectDevice();
     this.loadSectionData();
+    this.setHomeSEO();
     this.cdr.markForCheck(); 
     /** Taboola Start */ 
     if(this.taboolaScriptLoaded){
@@ -157,7 +161,19 @@ export default class HomeComponent implements AfterViewInit {
     localStorage.setItem('goback','home')
   }
 
-  
+  /**
+   * Establece el SEO específico para la página de home
+   */
+  private setHomeSEO(): void {
+    // Establecer el title tag
+    this.titleService.setTitle('Ejercicios para el bienestar cuerpo y mente | SoyZen');
+    
+    // Establecer el meta description
+    this.metaService.updateTag({
+      name: 'description',
+      content: 'Conéctate con tu bienestar en cuerpo y mente. Encuentra paz, equilibrio y claridad en tu vida. Suscríbete y comienza tu viaje hacia una vida más plena.'
+    });
+  }
 
   loadSectionData() {
     this.sectionService.getSections(); // Método que obtiene las secciones
