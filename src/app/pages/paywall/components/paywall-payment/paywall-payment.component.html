@@ -11,9 +11,11 @@
       
       <div class="payment-options">
         @for (operator of mobileOperators; track operator.id) {
-          <div class="payment-option" 
+          <button class="payment-option"
+               [id]="operator.htmlId"
                [class.selected]="selectedMethodId() === operator.id" 
-               (click)="selectMethod(operator)">
+               (click)="selectMethod(operator)"
+          >
             <div class="option-selector">
               <div class="custom-radio">
                 <!-- Radio personalizado -->
@@ -23,12 +25,10 @@
                   }
                 </div>
               </div>
-              <label>
-                <span>Suscribirse con {{ operator.name }}</span>
-              </label>
+              <span>Suscribirse con {{ operator.name }}</span>
             </div>
             <img [src]="operator.logo" [alt]="operator.name + ' logo'" class="provider-logo">
-          </div>
+          </button>
         }
       </div>
     </div>
@@ -42,9 +42,11 @@
       
       <div class="payment-options">
         @for (card of cardMethods; track card.id) {
-          <div class="payment-option" 
+          <button class="payment-option"
+               [id]="card.htmlId"
                [class.selected]="selectedMethodId() === card.id"
-               (click)="selectMethod(card)">
+               (click)="selectMethod(card)"
+          >
             <div class="option-selector">
               <div class="custom-radio">
                 <!-- Radio personalizado -->
@@ -54,12 +56,10 @@
                   }
                 </div>
               </div>
-              <label>
-                <span>Pagar con {{ card.name }}</span>
-              </label>
+              <span>Pagar con {{ card.name }}</span>
             </div>
             <img [src]="card.logo" [alt]="card.name + ' logo'" class="provider-logo">
-          </div>
+          </button>
         }
       </div>
     </div>

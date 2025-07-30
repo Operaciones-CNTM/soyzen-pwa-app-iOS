@@ -1,14 +1,16 @@
 import { Component, input, output, signal, inject, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import { UtilsService } from '@shared/utils/utils.service';
+
+type HtmlIdPaymentMethod = 'suscripcion-movistar' | 'suscripcion-digitel' | 'suscripcion-tarjeta';
 
 export interface PaymentMethod {
   id: string;
   name: string;
   type: 'mobile' | 'card';
   logo: string;
+  htmlId: HtmlIdPaymentMethod;
 }
 
 @Component({
@@ -20,7 +22,6 @@ export interface PaymentMethod {
 })
 export class PaywallPaymentComponent implements OnInit {
   private utilsService = inject(UtilsService);
-  private router = inject(Router);
   
   paymentMethods = input<PaymentMethod[]>([]);
   useGrayBackground = input<boolean>(false);

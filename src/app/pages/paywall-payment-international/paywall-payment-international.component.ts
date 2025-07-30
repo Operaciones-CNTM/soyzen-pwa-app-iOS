@@ -7,6 +7,7 @@ import { PaywallFooterComponent } from '../paywall/components/paywall-footer/pay
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { ModalService } from '@shared/services/modal.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { PAYMENT_CARD } from '@shared/constants/paywall.const';
 
 @Component({
   selector: 'app-paywall-payment-international',
@@ -28,14 +29,7 @@ export class PaywallPaymentInternationalComponent implements OnInit {
   isLoading = signal(false);
   isUserLoggedIn = signal(false);
   
-  paymentMethods = signal<PaymentMethod[]>([
-    {
-      id: 'card',
-      name: 'Tarjeta',
-      type: 'card',
-      logo: 'assets/images/logos-tdc.svg'
-    }
-  ]);
+  paymentMethods = signal<PaymentMethod[]>([PAYMENT_CARD]);
   
   private _snackBar = inject(MatSnackBar);
   private router = inject(Router);
