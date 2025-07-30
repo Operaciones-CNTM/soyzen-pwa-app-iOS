@@ -243,9 +243,9 @@ export class UtilsService {
       case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
         return 'T&C período de prueba gratuito';
       case TypeConfigGlobal.CookiePolicy:
-        return 'Política de Cookies';
+        return 'Políticas de Cookies';
       case TypeConfigGlobal.PrivacyPolicy:
-        return 'Política de Privacidad';
+        return 'Políticas de Privacidad';
       default:
         return 'Términos y Condiciones';
     }
