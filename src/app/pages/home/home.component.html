@@ -27,18 +27,23 @@
         <swiper-slide>
           <mat-chip-listbox #chipListTop>
             @for (filter_option of sectionData().categorias; track $index) {
-              <mat-chip-row
-                [id]="'chip-category-' + filter_option.id"
-                [class.selected]="sectionData().idCategoryHomeFilter === filter_option.id"
-                (click)="selectSection(filter_option.id)">
-                @if (sectionData().idCategoryHomeFilter === filter_option.id && !filter_option.id) {
-                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
-                }
-                {{ filter_option.name }} 
-                @if(sectionData().idCategoryHomeFilter === filter_option.id && filter_option.id){
-                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
-                }
-              </mat-chip-row>
+              @if (!sectionData().idCategoryHomeFilter || sectionData().idCategoryHomeFilter === filter_option.id) {
+                <mat-chip-row
+                  [id]="'chip-category-' + filter_option.id"
+                  [class.selected]="sectionData().idCategoryHomeFilter === filter_option.id"
+                  (click)="selectSection(filter_option.id)"
+                >
+                  @if (sectionData().idCategoryHomeFilter === filter_option.id && filter_option.id === null) {
+                    <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
+                  }
+
+                  {{ filter_option.name }}
+
+                  @if(sectionData().idCategoryHomeFilter === filter_option.id && filter_option.id !== null){
+                    <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
+                  }
+                </mat-chip-row>
+              }
             }
           </mat-chip-listbox>
         </swiper-slide>
