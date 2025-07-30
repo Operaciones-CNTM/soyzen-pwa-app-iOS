@@ -363,7 +363,7 @@ export class ModalService {
   openTermsModal(config: TermsModalConfig): MatBottomSheetRef<TermsModalComponent> {
     const data: TermsModalData = {
       type: config.type,
-      title: config.title || this.getDefaultTermsTitle(config.type),
+      title: config.title || this.utilsService.getDefaultTermsTitle(config.type),
       showCloseButton: config.showCloseButton || false,
       customClass: config.customClass || ''
     };
@@ -387,7 +387,7 @@ export class ModalService {
   openTermsAndConditions(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
     return this.openTermsModal({
       type: TypeConfigGlobal.TermsAndConditions,
-      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions),
+      title: this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditions),
       ...customConfig
     });
   }
@@ -401,29 +401,37 @@ export class ModalService {
   openTermsAndConditionsTryAndBuy(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
     return this.openTermsModal({
       type: TypeConfigGlobal.TermsAndConditionsTryAndBuy,
-      title: this.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy),
+      title: this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy),
       ...customConfig
     });
   }
 
-  // ═══════════════════════════════════════════════════════════════════════════════════════════
-  // MÉTODOS PRIVADOS
-  // ═══════════════════════════════════════════════════════════════════════════════════════════
+  /**
+   * Abre el modal de política de cookies.
+   * 
+   * @param customConfig - Configuración opcional personalizada
+   * @returns Referencia al bottom sheet de política de cookies
+   */
+  openCookiePolicy(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
+    return this.openTermsModal({
+      type: TypeConfigGlobal.CookiePolicy,
+      title: this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.CookiePolicy),
+      ...customConfig
+    });
+  }
 
   /**
-   * Obtiene el título por defecto según el tipo de términos.
+   * Abre el modal de política de privacidad.
    * 
-   * @param type - Tipo de configuración global
-   * @returns Título por defecto para el tipo especificado
+   * @param customConfig - Configuración opcional personalizada
+   * @returns Referencia al bottom sheet de política de privacidad
    */
-  private getDefaultTermsTitle(type: TypeConfigGlobal): string {
-    switch (type) {
-      case TypeConfigGlobal.TermsAndConditions:
-        return 'Términos y Condiciones';
-      case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
-        return 'Términos y Condiciones del Período de Prueba Gratuita';
-      default:
-        return 'Términos y Condiciones';
-    }
+  openPrivacyPolicy(customConfig?: Partial<TermsModalConfig>): MatBottomSheetRef<TermsModalComponent> {
+    return this.openTermsModal({
+      type: TypeConfigGlobal.PrivacyPolicy,
+      title: this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.PrivacyPolicy),
+      ...customConfig
+    });
   }
+
 }
