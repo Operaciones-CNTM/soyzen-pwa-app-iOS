@@ -46,6 +46,7 @@ export class LocationService {
   // Método público para forzar una nueva verificación de ubicación
   public refreshLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
     if (this.GEOLOCATION_ENABLED) {
+      this.locationChecked = false;
       return this.checkLocation();
     }
     // Si la geolocalización está deshabilitada, retornar valores por defecto
