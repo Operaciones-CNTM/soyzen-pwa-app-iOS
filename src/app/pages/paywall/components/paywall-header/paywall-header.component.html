@@ -1,4 +1,4 @@
-<div class="paywall-header" [ngClass]="{'mobile': isMobile()}">
+<div class="paywall-header" [ngClass]="{'mobile': isMobile(), 'paywall-common-header': paywallCommonHeader()}">
   @if(isMobile()){
     <!-- Header para versión móvil -->
     <div class="header-mobile">

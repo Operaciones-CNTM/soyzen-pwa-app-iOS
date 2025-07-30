@@ -1,0 +1,71 @@
+@if (showInstallPrompt()) {
+  <!-- Prompt de instalación PWA estilo nativo -->
+  <div class="pwa-native-container">
+    @if (isIOS()) {
+      <!-- Diseño para iOS -->
+      <div class="pwa-ios-prompt">
+        <div class="pwa-ios-content">
+          <div class="pwa-ios-header">
+            <div class="pwa-ios-icon">
+              <img 
+                srcset="assets/images/Icon_40px.svg" 
+                alt="SoyZen" 
+                class="pwa-app-icon"
+              >
+            </div>
+            <h2 class="pwa-ios-title">Agregar a pantalla de inicio</h2>
+          </div>
+          <p class="pwa-ios-instructions">
+            Para agregar SoyZen en iOS, haga clic en el ícono de "Compartir" y luego "Agregar a la pantalla de inicio"
+          </p>
+          <div class="pwa-ios-buttons">
+            <button 
+              class="pwa-ios-btn-cancel" 
+              (click)="hideInstallPrompt()"
+            >
+              Ahora no
+            </button>
+            <button 
+              class="pwa-ios-btn-accept" 
+              (click)="markAsInstalled()"
+            >
+              Ya instalé
+            </button>
+          </div>
+        </div>
+      </div>
+    } @else {
+      <!-- Diseño original para otras plataformas -->
+      <div class="pwa-native-prompt">
+        <div class="pwa-prompt-header">
+          <span class="pwa-android-title">Instalar aplicación</span>
+        </div>
+        <div class="pwa-prompt-content">
+          <img 
+            srcset="assets/icons/icon-192x192.png" 
+            alt="Soy Zen" 
+            class="pwa-native-icon"
+          >
+          <div class="pwa-app-info">
+            <div class="pwa-app-name">Soy Zen</div>
+            <div class="pwa-app-url">soyzen.com</div>
+          </div>
+        </div>
+        <div class="pwa-prompt-buttons">
+          <button 
+            class="pwa-btn-cancel" 
+            (click)="hideInstallPrompt()"
+          >
+            Cancelar
+          </button>
+          <button 
+            class="pwa-btn-install" 
+            (click)="installPwa()"
+          >
+            Instalar
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+}
