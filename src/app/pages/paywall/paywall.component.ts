@@ -29,6 +29,7 @@ import { UtilsService } from "@shared/utils/utils.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
+import { PAYMENT_CARD, PAYMENT_METHODS } from "@shared/constants/paywall.const";
 
 export enum PaywallStep {
   DESCRIPTION = "description",
@@ -71,26 +72,7 @@ export class PaywallComponent implements OnInit {
 
   plansInternational = signal<Plan[]>([]);
 
-  paymentMethods = signal<PaymentMethod[]>([
-    {
-      id: "movistar",
-      name: "Movistar",
-      type: "mobile",
-      logo: "assets/images/logo-movistarPaywall.svg",
-    },
-    {
-      id: "digitel",
-      name: "Digitel",
-      type: "mobile",
-      logo: "assets/images/logo-digitelPaywall.svg",
-    },
-    {
-      id: "card",
-      name: "Tarjeta",
-      type: "card",
-      logo: "assets/images/logos-tdc.svg",
-    },
-  ]);
+  paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
 
   // Servicios inyectados
   private router = inject(Router);
@@ -265,17 +247,9 @@ export class PaywallComponent implements OnInit {
   }
 
   openPlansSheet() {
-    // Crear un método de pago ficticio para tarjeta internacional
-    const paymentMethod: PaymentMethod = {
-      id: "card",
-      name: "Tarjeta",
-      type: "card",
-      logo: "assets/images/logos-tdc.svg",
-    };
-
     // Abrir el bottom sheet y obtener la referencia directa
     const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
-      data: { paymentMethod: paymentMethod },
+      data: { paymentMethod: PAYMENT_CARD },
       panelClass: "custom-bottom-sheet",
       hasBackdrop: true,
       disableClose: false,

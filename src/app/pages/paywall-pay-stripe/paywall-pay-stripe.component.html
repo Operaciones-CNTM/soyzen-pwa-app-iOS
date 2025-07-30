@@ -1,5 +1,7 @@
 <div class="paywall-register-container">
   <app-paywall-header 
+    [isPaywall]="false"
+    [paywallCommonHeader]="true"
     (backClick)="onBackClick()"
     (closeClick)="onClose()">
   </app-paywall-header>

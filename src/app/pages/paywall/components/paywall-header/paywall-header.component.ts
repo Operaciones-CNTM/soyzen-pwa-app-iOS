@@ -21,6 +21,7 @@ import { Router, RouterModule } from "@angular/router";
 })
 export class PaywallHeaderComponent implements OnInit {
   isPaywall = input<boolean>(true);
+  paywallCommonHeader = input<boolean>(false); // Para activar estilos comunes de paywall
   close = output<void>();
   back = output<void>();
 

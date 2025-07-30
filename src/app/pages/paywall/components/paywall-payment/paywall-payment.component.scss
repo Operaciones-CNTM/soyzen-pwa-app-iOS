@@ -49,17 +49,18 @@
     .payment-options {
       padding: 0 40px;
       
+      
       .payment-option {
         display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 16px 16px 16px 8px;
-            border: 1px solid #e0e0e0;
-            border-radius: 4px;
-            margin-bottom: 15px;
-            cursor: pointer;
-            height: 72px;
-            transition: all 0.2s ease;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        padding: 16px 16px 16px 8px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        margin-bottom: 15px;
+        height: 72px;
+        transition: all 0.2s ease;
         
         &:hover {
           border-color: #c0c0c0;
@@ -128,20 +129,17 @@
             }
           }
           
-          label {
+          span {
             cursor: pointer;
             display: flex;
             align-items: center;
             margin-left: 4px;
-            
-            span {
-              color: #000000;
-              font-family: Montserrat;
-              font-size: 16px;
-              font-style: normal;
-              font-weight: 600;
-              line-height: 135%;
-            }
+            color: #000000;
+            font-family: Montserrat;
+            font-size: 16px;
+            font-style: normal;
+            font-weight: 600;
+            line-height: 135%;
           }
         }
         

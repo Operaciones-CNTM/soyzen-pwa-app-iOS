@@ -17,41 +17,6 @@
   min-height: 100vh;
   font-family: 'Montserrat', sans-serif;
   
-  // Estilos específicos para el header dentro de este componente
-  ::ng-deep app-paywall-header {
-    .paywall-header {
-      .header-web, .header-mobile {
-        border-bottom: 1px solid var(--Grey5, #E0E2E7);
-      }
-      
-      .header-mobile {
-        padding: 16px !important;
-        display: grid !important;
-        grid-template-columns: 24px 1fr 48px !important;
-        align-items: center !important;
-        
-        .back-button {
-          grid-column: 1 !important;
-        }
-        
-        .logo-container {
-          grid-column: 2 !important;
-          text-align: left !important;
-          display: flex !important;
-          justify-content: flex-start !important;
-          
-          .logo {
-            height: 35px;
-          }
-        }
-        
-        .close-button {
-          grid-column: 3 !important;
-          margin-left: auto !important;
-        }
-      }
-    }
-  }
   
   &.mobile {
     height: 100vh;
