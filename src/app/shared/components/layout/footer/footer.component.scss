@@ -6,9 +6,9 @@
   background-color: lightgray;
   padding: 40px 100px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: auto 1fr;
   grid-template-rows: 1fr 1fr;
-  gap: 125px 0;
+  gap: 125px 40px;
   align-items: center;
   grid-template-areas: 
     "logo-soyzen social-networks"
@@ -63,11 +63,14 @@
     justify-self: end;
     display: flex;
     flex-direction: row;
-    gap: 20px;
+    gap: 15px;
     align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+    justify-content: flex-end;
     
     .terms-row {
-      display: contents; // Hace que los hijos se comporten como si fueran hijos directos del padre
+      display: contents;
     }
   }
 
@@ -80,15 +83,20 @@
     font-weight: 600;
     line-height: 18px; /* 150% */
     transition: color 0.2s ease-in-out;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 8px; 
 
-    @media (hover: hover) {
-      &:hover {
+    &.hover-effect {
+      @media (hover: hover) {
+        &:hover {
+          color: #9AC26B;
+        }
+      }
+
+      &:active {
         color: #9AC26B;
       }
-    }
-
-    &:active {
-      color: #9AC26B;
     }
   }
 }

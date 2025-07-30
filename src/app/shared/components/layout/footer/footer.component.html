@@ -30,25 +30,23 @@
     </div>
     
     <div class="terms-row main-terms-row">
-      <button class="conditions" (click)="openTermsAndConditions()">
+      <button class="conditions hover-effect" (click)="openTermsAndConditions()">
         {{ termsAndConditionsTitle }}
       </button>
-      <button class="conditions" (click)="openCookiePolicy()">
+      <button class="conditions hover-effect" (click)="openCookiePolicy()">
         {{ cookiePolicyTitle }}
       </button>
     </div>
 
     <div class="terms-row secondary-terms-row">
       @if (isActiveTryAndBuy()) {
-        <button class="conditions" (click)="openTermsAndConditionsTryAndBuy()">
+        <button class="conditions hover-effect" (click)="openTermsAndConditionsTryAndBuy()">
           {{ termsAndConditionsTryAndBuyTitle }}
         </button>
       }
-      <button class="conditions" (click)="openPrivacyPolicy()">
+      <button class="conditions hover-effect" (click)="openPrivacyPolicy()">
         {{ privacyPolicyTitle }}
       </button>
     </div>
   </div>
 </div>
-
-
