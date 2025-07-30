@@ -29,7 +29,7 @@
 
         </div>
 
-        <div class="form-group input-icon-right mb-[16px] md:mb-[32px]">
+        <div class="form-group input-icon-right mb-[30px] md:mb-[32px]">
           <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"  [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password" placeholder="Contraseña">
           <mat-icon (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'" [class.colorIcon]="getInputError('password') || errorType() == 2" ></mat-icon>
           <div>
@@ -74,7 +74,7 @@
     @else {
       <form class="form" [formGroup]="formNumber" >
 
-        <div class="flex mb-[24px] md:mb-[32px]">
+        <div class="flex mb-[28px] md:mb-[32px]">
           <mat-form-field floatLabel="always">
             <mat-label>Código</mat-label>
             <mat-select formControlName="code">
