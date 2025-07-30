@@ -4,8 +4,6 @@
     padding: 30px 20px;
     padding-top: 50px !important;
     background-size: cover !important;
-    background-position: center;
-    background-color: #005245;
     display: flex !important;
     flex-direction: column !important;
     grid-template-areas: none !important;
@@ -32,16 +30,6 @@
       gap: 6px;
       align-items: center;
       margin-bottom: 24px;
-
-      p {
-        color: var(--white);
-        text-align: center;
-        font-feature-settings: 'liga' off, 'clig' off;
-        font-size: 10px;
-        font-style: normal;
-        font-weight: 600;
-        line-height: normal;
-      }
 
       button {
         mat-icon {
@@ -73,7 +61,6 @@
       .terms-row {
         display: flex;
         flex-direction: row;
-        gap: 20px;
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
@@ -96,22 +83,32 @@
     }
 
     .conditions{
-      color: #FFF;
-      text-align: center;
-      font-feature-settings: 'liga' off, 'clig' off;
       font-size: 12px;
-      font-style: normal;
-      font-weight: 600;
-      line-height: 18px; /* 150% */
-      transition: color 0.2s ease-in-out;
-
-      @media (hover: hover) {
-        &:hover {
-          color: #9AC26B;
+    }
+  }
+  
+  @media (max-width: 375px) {
+    .temp-footer {
+      .terms {
+        .terms-row {
+          gap: 15px;
+          
+          &.main-terms-row,
+          &.secondary-terms-row {
+            flex-direction: column; 
+            gap: 8px;
+          }
         }
+      }
+      
+      .conditions {
+        font-size: 11px;
+        padding: 3px 6px;
+        line-height: 16px;
       }
     }
   }
+  
   ::ng-deep {
     .custom-terms-modal {
       .mat-bottom-sheet-container {
