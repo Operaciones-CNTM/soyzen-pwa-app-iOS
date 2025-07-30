@@ -32,6 +32,7 @@ import { CardArticleComponent } from '@shared/components/card_article/card_artic
 import { Swiper } from 'swiper';
 import { LocationService } from '../../shared/services/location.service';
 import { SearchComponent, SearchConfig } from '@shared/components/search/search.component';
+import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
 
 @Component({
   selector: 'app-home',
@@ -47,7 +48,8 @@ import { SearchComponent, SearchConfig } from '@shared/components/search/search.
     SectionHomeComponent,
     CardComponent,
     CardArticleComponent,
-    SearchComponent
+    SearchComponent,
+    DigitalLibraryComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss','./home-mobile.component.scss'],

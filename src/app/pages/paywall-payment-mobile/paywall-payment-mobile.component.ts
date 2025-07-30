@@ -11,6 +11,7 @@ import { UtilsService } from '@shared/utils/utils.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
 import { ModalService } from '@shared/services/modal.service';
+import { PAYMENT_METHODS } from '@shared/constants/paywall.const';
 
 @Component({
   selector: 'app-paywall-payment-mobile',
@@ -35,26 +36,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   PaywallStep = PaywallStep;
   currentStep = signal<PaywallStep>(PaywallStep.PAYMENT);
   
-  paymentMethods = signal<PaymentMethod[]>([
-    {
-      id: 'movistar',
-      name: 'Movistar',
-      type: 'mobile',
-      logo: 'assets/images/logo-movistarPaywall.svg'
-    },
-    {
-      id: 'digitel',
-      name: 'Digitel',
-      type: 'mobile',
-      logo: 'assets/images/logo-digitelPaywall.svg'
-    },
-    {
-      id: 'card',
-      name: 'Tarjeta',
-      type: 'card',
-      logo: 'assets/images/logos-tdc.svg'
-    }
-  ]);
+  paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
 
   // Servicios inyectados
   private router = inject(Router);
