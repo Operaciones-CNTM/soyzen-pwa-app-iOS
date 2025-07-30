@@ -38,7 +38,7 @@
 
 
 
-      <div class="form-group input-icon-right mb-[26px] md:mb-[32px]">
+      <div class="form-group input-icon-right mb-[28px] md:mb-[32px]">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"  class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
         <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
         <div>
