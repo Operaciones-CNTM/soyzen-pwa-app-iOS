@@ -228,16 +228,14 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
       // Cerrar el bottom sheet pasando el resultado
       this.modalService.closeBottomSheets(this.selectedPlan);
       
-      // Solo navegar al registro si el usuario no está logueado
-      // this.router.navigate(['/paywall-register']);
+      this.router.navigate(['/paywall-register']);
     }
   }
   
   onClose(): void {
     this.modalService.closeBottomSheets();
   }
-  
-  // ✅ AGREGADO: Método para trackBy en ngFor
+
   trackByPlanId(index: number, plan: any): any {
     return plan.id || index;
   }
