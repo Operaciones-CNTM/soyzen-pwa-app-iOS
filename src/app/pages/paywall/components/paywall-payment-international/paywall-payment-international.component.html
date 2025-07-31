@@ -9,22 +9,26 @@
     <h3>Pago Internacional</h3>
     
     <div class="payment-options">
-      <div class="payment-option" *ngFor="let method of paymentMethods" 
-           [class.selected]="selectedMethodId === method.id"
-           (click)="selectMethod(method)">
-        <div class="option-selector">
-          <div class="custom-radio">
-            <!-- Radio personalizado -->
-            <div class="radio-outer" [class.checked]="selectedMethodId === method.id">
-              <img *ngIf="selectedMethodId === method.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+      @for (method of paymentMethods(); track method.id) {
+        <div class="payment-option" 
+             [class.selected]="selectedMethodId() === method.id"
+             (click)="selectMethod(method)">
+          <div class="option-selector">
+            <div class="custom-radio">
+              <!-- Radio personalizado -->
+              <div class="radio-outer" [class.checked]="selectedMethodId() === method.id">
+                @if (selectedMethodId() === method.id) {
+                  <img src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+                }
+              </div>
             </div>
+            <label>
+              <span>Pagar con {{ method.name }}</span>
+            </label>
           </div>
-          <label>
-            <span>Pagar con {{ method.name }}</span>
-          </label>
+          <img [src]="method.logo" [alt]="method.name + ' logo'" class="provider-logo">
         </div>
-        <img [src]="method.logo" [alt]="method.name + ' logo'" class="provider-logo">
-      </div>
+      }
     </div>
   </div>
 </div>

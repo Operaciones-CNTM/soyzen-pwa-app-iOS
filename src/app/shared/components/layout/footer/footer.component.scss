@@ -3,16 +3,99 @@
   background-repeat: no-repeat;
   background-position: center;
   background-size: 100% 100%;
-  background-color: #005245;
-  padding: 40px;
+  background-color: lightgray;
+  padding: 40px 100px;
   display: grid;
-  justify-items: center;
-  gap: 75px;
-  padding-top: 120px;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 125px 40px;
+  align-items: center;
+  grid-template-areas: 
+    "logo-soyzen social-networks"
+    "logo-conectium terms";
+
+  .logo-soyzen {
+    grid-area: logo-soyzen;
+    justify-self: start;
+    
+    button {
+      display: flex;
+      justify-content: center;
+    }
+  }
+
+  .social-networks {
+    grid-area: social-networks;
+    justify-self: end;
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+
+  .logo-conectium {
+    grid-area: logo-conectium;
+    justify-self: start;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+
+    p {
+      color: var(--white);
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-size: 10px;
+      font-style: normal;
+      line-height: normal;
+    }
+
+    button {
+      mat-icon {
+        width: 118.962px;
+        height: auto;
+      }
+    }
+  }
+
+  .terms {
+    grid-area: terms;
+    justify-self: end;
+    display: flex;
+    flex-direction: row;
+    gap: 15px;
+    align-items: center;
+    flex-wrap: wrap;
+    max-width: 100%;
+    justify-content: flex-end;
+    
+    .terms-row {
+      display: contents;
+    }
+  }
 
   .conditions{
+    color: #FFF;
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
     font-size: 12px;
-    color: white;
+    font-style: normal;
+    line-height: 18px; /* 150% */
+    transition: color 0.2s ease-in-out;
+    white-space: nowrap;
+    flex-shrink: 0;
+    padding: 4px 8px; 
+
+    &.hover-effect {
+      @media (hover: hover) {
+        &:hover {
+          color: #9AC26B;
+        }
+      }
+
+      &:active {
+        color: #9AC26B;
+      }
+    }
   }
 }
 

@@ -23,7 +23,6 @@
     display: flex;
     justify-content: center;
     align-items: center;
-    margin-bottom: 12px;
     
     .plan-title {
       color: var(--Black, #191F2B);
@@ -83,7 +82,7 @@
     justify-content: center;
     
     .continue-button {
-      padding: 10px 135px;
+      height: 40px;
       justify-content: center;
       align-items: center;
       gap: 10px;

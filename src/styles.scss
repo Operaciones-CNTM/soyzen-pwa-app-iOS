@@ -87,11 +87,56 @@ vg-player {
   overflow: hidden !important;
 }
 
+// Centrado por defecto para diálogos modales
 .cdk-global-overlay-wrapper {
   overflow: hidden !important;
-  display: flex !important;
+  display: flex;
   align-items: center !important;
   justify-content: center !important;
+}
+
+// Forzar posición correcta para bottom sheets con máxima especificidad
+.cdk-overlay-container .cdk-overlay-pane .mat-bottom-sheet-container {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+  z-index: 1000 !important;
+}
+
+// Anular el flex específicamente para overlays que contengan bottom sheets
+.cdk-overlay-container .cdk-overlay-pane .cdk-global-overlay-wrapper .mat-bottom-sheet-container {
+  position: fixed !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  transform: none !important;
+}
+
+// Clase específica para bottom sheets que no deben ser centrados
+.audio-player-bottom-sheet {
+  .cdk-global-overlay-wrapper {
+    display: block !important;
+    align-items: unset !important;
+    justify-content: unset !important;
+  }
+  
+  .mat-bottom-sheet-container {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
 }
 
 .cdk-overlay-container {

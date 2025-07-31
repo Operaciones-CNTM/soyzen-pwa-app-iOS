@@ -14,6 +14,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { NavigationService } from '@shared/services/navigation.service';
 
 @Component({
   selector: 'app-videoplayer',
@@ -64,6 +65,8 @@ export default class VideoplayerComponent {
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   clevertapService = inject(ClevertapService);
+  private navigationService = inject(NavigationService);
+  
   constructor(private location: Location, private router: Router){
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
@@ -121,32 +124,8 @@ export default class VideoplayerComponent {
   // }
 
   goBack() {
-    // this.router.events.subscribe((event) => {
-    //   if (event instanceof NavigationEnd) {
-        // this.previousUrl = this.currentUrl;
-        // this.currentUrl = event.url;
-      
-       const goba=localStorage.getItem('goback')
-       //console.log('holsssssss',goba)
-       if (goba === 'home') {
-        //console.log('entro1', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      } else if (goba) {
-        //console.log('entro2', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate([goba]);
-      } else {
-        //console.log('entro3', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      }
-        
-      // }
-    // });
-
-      // this.router.navigate(['/home']);
-   
+    // Usar el NavigationService unificado para la navegación de retorno
+    this.navigationService.goBack();
   }
 
   onPlayerReady(api: VgApiService) {

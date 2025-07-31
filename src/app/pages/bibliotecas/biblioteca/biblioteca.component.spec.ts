@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { BibliotecaComponent } from './biblioteca.component';
+import BibliotecaComponent from './biblioteca.component';
 
 describe('BibliotecaComponent', () => {
   let component: BibliotecaComponent;

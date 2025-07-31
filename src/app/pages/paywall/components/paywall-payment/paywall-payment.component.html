@@ -5,51 +5,63 @@
   </div>
   
   <!-- Operadores móviles -->
-  <div class="payment-section" *ngIf="mobileOperators.length > 0" [ngStyle]="paymentSectionStyle">
-    <h3>Suscríbete con tu Operadora Móvil</h3>
-    
-    <div class="payment-options">
-      <div class="payment-option" *ngFor="let operator of mobileOperators" 
-           [class.selected]="selectedMethodId === operator.id" 
-           (click)="selectMethod(operator)">
-        <div class="option-selector">
-          <div class="custom-radio">
-            <!-- Radio personalizado -->
-            <div class="radio-outer" [class.checked]="selectedMethodId === operator.id">
-              <img *ngIf="selectedMethodId === operator.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+  @if (mobileOperators.length > 0) {
+    <div class="payment-section" [ngStyle]="paymentSectionStyle">
+      <h3>Suscríbete con tu Operadora Móvil</h3>
+      
+      <div class="payment-options">
+        @for (operator of mobileOperators; track operator.id) {
+          <button class="payment-option"
+               [id]="operator.htmlId"
+               [class.selected]="selectedMethodId() === operator.id" 
+               (click)="selectMethod(operator)"
+          >
+            <div class="option-selector">
+              <div class="custom-radio">
+                <!-- Radio personalizado -->
+                <div class="radio-outer" [class.checked]="selectedMethodId() === operator.id">
+                  @if (selectedMethodId() === operator.id) {
+                    <img src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+                  }
+                </div>
+              </div>
+              <span>Suscribirse con {{ operator.name }}</span>
             </div>
-          </div>
-          <label>
-            <span>Suscribirse con {{ operator.name }}</span>
-          </label>
-        </div>
-        <img [src]="operator.logo" [alt]="operator.name + ' logo'" class="provider-logo">
+            <img [src]="operator.logo" [alt]="operator.name + ' logo'" class="provider-logo">
+          </button>
+        }
       </div>
     </div>
-  </div>
+  }
   
   
   <!-- Tarjetas -->
-  <div class="payment-section" *ngIf="cardMethods.length > 0" [ngStyle]="paymentSectionStyle">
-    <h3>Suscríbete con Tarjeta</h3>
-    
-    <div class="payment-options">
-      <div class="payment-option" *ngFor="let card of cardMethods" 
-           [class.selected]="selectedMethodId === card.id"
-           (click)="selectMethod(card)">
-        <div class="option-selector">
-          <div class="custom-radio">
-            <!-- Radio personalizado -->
-            <div class="radio-outer" [class.checked]="selectedMethodId === card.id">
-              <img *ngIf="selectedMethodId === card.id" src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+  @if (cardMethods.length > 0) {
+    <div class="payment-section" [ngStyle]="paymentSectionStyle">
+      <h3>Suscríbete con Tarjeta</h3>
+      
+      <div class="payment-options">
+        @for (card of cardMethods; track card.id) {
+          <button class="payment-option"
+               [id]="card.htmlId"
+               [class.selected]="selectedMethodId() === card.id"
+               (click)="selectMethod(card)"
+          >
+            <div class="option-selector">
+              <div class="custom-radio">
+                <!-- Radio personalizado -->
+                <div class="radio-outer" [class.checked]="selectedMethodId() === card.id">
+                  @if (selectedMethodId() === card.id) {
+                    <img src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
+                  }
+                </div>
+              </div>
+              <span>Pagar con {{ card.name }}</span>
             </div>
-          </div>
-          <label>
-            <span>Pagar con {{ card.name }}</span>
-          </label>
-        </div>
-        <img [src]="card.logo" [alt]="card.name + ' logo'" class="provider-logo">
+            <img [src]="card.logo" [alt]="card.name + ' logo'" class="provider-logo">
+          </button>
+        }
       </div>
     </div>
-  </div>
+  }
 </div> 

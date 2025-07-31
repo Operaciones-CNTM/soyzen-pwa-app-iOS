@@ -1,31 +1,26 @@
-<div class="paywall-payment-international-container" [ngClass]="{'mobile': isMobile}">
+<div class="paywall-payment-international-container">
   <!-- Header común -->
   <app-paywall-header 
-    [isMobile]="isMobile" 
-    [showBackButton]="true" 
     [isPaywall]="false"
+    [paywallCommonHeader]="true"
     (close)="onClose()" 
     (back)="onBackClick()">
   </app-paywall-header>
   
   <!-- Componente de métodos de pago -->
   <app-paywall-payment 
-    [isMobile]="isMobile"
-    [paymentMethods]="paymentMethods"
+    [paymentMethods]="paymentMethods()"
     [useGrayBackground]="true"
     [customSectionWidth]="true"
-    (methodSelected)="onPaymentMethodSelected($event)">
-  </app-paywall-payment>
+    (methodSelected)="onPaymentMethodSelected($event)"></app-paywall-payment>
   
   <!-- Footer común -->
   <app-paywall-footer 
-    [isMobile]="isMobile"
-    [isDisabled]="!selectedPaymentMethod || isLoading"
+    [isDisabled]="!selectedPaymentMethod() || isLoading()"
     [buttonText]="'Continuar'"
     [showPlanInfo]="true"
-    [planTitle]="selectedPlan?.name || 'Plan'"
-    [planPrice]="selectedPlan?.price?.amount || '0.00'"
+    [planTitle]="selectedPlan()?.name || 'Plan'"
+    [planPrice]="selectedPlan()?.price?.amount || '0.00'"
     (continue)="onContinue()"
-    (termsClick)="onTermsClick()">
-  </app-paywall-footer>
+    (termsClick)="onTermsClick()"></app-paywall-footer>
 </div>

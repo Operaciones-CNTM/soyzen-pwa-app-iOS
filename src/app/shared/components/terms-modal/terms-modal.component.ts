@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ChangeDetectorRef, ChangeDetectionStrategy, Inject } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy, Inject, signal } from '@angular/core';
 import { MatBottomSheet, MatBottomSheetModule, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
 import { ConfigGlobalService } from '../../services/config-global.service';
@@ -26,18 +26,16 @@ export interface TermsModalData {
 })
 
 export class TermsModalComponent implements OnInit {
-  content: string = '';
-  loading: boolean = true;
-  error: boolean = false;
+  content = signal<string>('');
+  loading = signal<boolean>(true);
+  error = signal<boolean>(false);
 
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: TermsModalData,
     private _bottomSheet: MatBottomSheet,
-    private cdr: ChangeDetectorRef,
     private configGlobalService: ConfigGlobalService,
   ) {}
 
-  // Getters para acceder a los datos
   get type(): TypeConfigGlobal {
     return this.data.type;
   }
@@ -59,22 +57,34 @@ export class TermsModalComponent implements OnInit {
   }
 
   private loadContent() {
-    this.loading = true;
+    this.loading.set(true);
     this.configGlobalService.getByType(this.type).subscribe({
       next: (config: ConfigGlobalDto) => {
-        this.content = config.value;
-        this.loading = false;
-        this.error = false;
-        this.cdr.markForCheck();
+        const content = config?.value;
+        if (this.isValidContent(content)) {
+          this.content.set(content);
+          this.error.set(false);
+        } else {
+          this.content.set(this.getDefaultMessage());
+          this.error.set(false);
+        }
+        this.loading.set(false);
       },
       error: (error) => {
         console.error('Error loading terms content:', error);
-        this.content = '';
-        this.loading = false;
-        this.error = true;
-        this.cdr.markForCheck();
+        this.content.set(this.getDefaultMessage());
+        this.loading.set(false);
+        this.error.set(true);
       }
     });
+  }
+
+  private isValidContent(content: string | null | undefined): boolean {
+    return typeof content === 'string' && content.trim() !== '';
+  }
+
+  private getDefaultMessage(): string {
+    return '<p>El contenido no está disponible en este momento.</p><p>Por favor, inténtelo de nuevo más tarde.</p>';
   }
 
   closeSheet(): void {

@@ -1,6 +1,7 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { ModalService } from '@shared/services/modal.service';
 import { Router } from '@angular/router';
 import { PaywallPlansComponent, Plan } from '../../paywall/components/paywall-plans/paywall-plans.component';
 import { PaymentMethod } from '../../paywall/components/paywall-payment/paywall-payment.component';
@@ -23,7 +24,7 @@ register();
   encapsulation: ViewEncapsulation.None,
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
-export class PaywallPlansSheetComponent implements AfterViewInit {
+export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   isMobile = true;
   selectedPlan: Plan | null = null;
   private paymentService = inject(PaymentService);
@@ -33,38 +34,10 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   responseTry: any;
   plans: any[] = [];
   stripeProducts: StripeProduct[] = [];
-  // plans: Plan[] = [
-  //   {
-  //     id: 'monthly',
-  //     type: 'monthly',
-  //     title: 'Plan Mensual',
-  //     price: 4.99,
-  //     trial: {
-  //       days: 7,
-  //       isFree: true
-  //     }
-  //   },
-  //   {
-  //     id: 'quarterly',
-  //     type: 'quarterly',
-  //     title: 'Plan Trimestral',
-  //     price: 10.99,
-  //     pricePerMonth: 3.66,
-  //     discount: '26%',
-  //     isSelected: true
-  //   },
-  //   {
-  //     id: 'annual',
-  //     type: 'annual',
-  //     title: 'Plan Anual',
-  //     price: 29.99,
-  //     pricePerMonth: 2.50,
-  //     discount: '49%'
-  //   }
-  // ];
+  
+  private modalService = inject(ModalService);
   
   constructor(
-    private bottomSheetRef: MatBottomSheetRef<PaywallPlansSheetComponent>,
     private router: Router,
     private cdr: ChangeDetectorRef,
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: { paymentMethod: PaymentMethod }
@@ -74,7 +47,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
     
     // Suscribirse al observable del servicio try and buy
     this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy: any) => {
-      console.log('tryAndBuy', tryAndBuy);
       this.responseTry = tryAndBuy;
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
@@ -90,7 +62,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       next: (products: any[]) => {
         // Filtrar solo los productos activos
         this.plans = products.filter(product => product.active === true);
-        console.log('Productos de Stripe obtenidos (solo activos):', this.plans);
         
         // Establecer el plan seleccionado DESPUÉS de cargar los datos
         if (this.plans.length > 0) {
@@ -138,8 +109,6 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
         
         // Seleccionar el plan trimestral por defecto
         this.selectPlan(this.plans[1]);
-        
-        console.log('Usando planes de fallback debido al error');
       }
     });
   }
@@ -240,16 +209,12 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
   }
   
   selectPlan(plan: Plan): void {
-    console.log('📋 Seleccionando plan:', plan);
-    
     // Desmarcar todos los planes
     this.plans.forEach(p => p.isSelected = false);
     
     // Marcar el plan seleccionado
     plan.isSelected = true;
     this.selectedPlan = plan;
-    
-    console.log('✅ Plan seleccionado:', this.selectedPlan);
   }
   
   onContinue(): void {
@@ -260,21 +225,17 @@ export class PaywallPlansSheetComponent implements AfterViewInit {
       // Guardar el método de pago
       localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.data.paymentMethod));
       
-      // Cerrar el bottom sheet
-      this.bottomSheetRef.dismiss(this.selectedPlan);
+      // Cerrar el bottom sheet pasando el resultado
+      this.modalService.closeBottomSheets(this.selectedPlan);
       
-      // Solo navegar al registro si el usuario no está logueado
       this.router.navigate(['/paywall-register']);
-      console.log('Redirigiendo a registro');
-      
     }
   }
   
   onClose(): void {
-    this.bottomSheetRef.dismiss();
+    this.modalService.closeBottomSheets();
   }
-  
-  // ✅ AGREGADO: Método para trackBy en ngFor
+
   trackByPlanId(index: number, plan: any): any {
     return plan.id || index;
   }

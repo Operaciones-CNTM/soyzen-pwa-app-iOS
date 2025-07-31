@@ -8,7 +8,7 @@ import { AuthService } from '@services/auth.service';
 import { tap } from 'rxjs';
 import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { TermsModalService } from '../../../shared/services/terms-modal.service';
+import { ModalService } from '../../../shared/services/modal.service';
 import { ClevertapService } from '@shared/services/clevertap.service';
 
 @Component({
@@ -46,7 +46,7 @@ export default class SignupComponent implements AfterViewInit{
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
 
-  private termsModalService = inject(TermsModalService);
+  private modalService = inject(ModalService);
 
 
   ngAfterViewInit(){
@@ -59,7 +59,7 @@ export default class SignupComponent implements AfterViewInit{
 
   
   openBottomSheet(): void {
-    this.termsModalService.openTermsAndConditions({
+    this.modalService.openTermsAndConditions({
       panelClass: 'custom-terms-modal'
     });
   }

@@ -1,13 +1,11 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal, ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectionStrategy, Component, Input, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
-import { environment } from '../../../../environments/environment';
-import { AppComponent } from '../../../app.component';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { ClevertapService } from '@shared/services/clevertap.service';
-import { MatBottomSheet, MatBottomSheetConfig, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { OperatorsComponent } from '@shared/components/operators/operators.component';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 
 @Component({
   selector: 'app-modal-subscription',
@@ -17,8 +15,7 @@ import { OperatorsComponent } from '@shared/components/operators/operators.compo
     MatIconModule,
     MatDialogModule,
     RouterModule,
-    MatBottomSheetModule,
-    OperatorsComponent
+    MatBottomSheetModule
   ],
   templateUrl: './modal-subscription.component.html',
   styleUrl: './modal-subscription.component.scss',
@@ -34,17 +31,13 @@ export class ModalSubscriptionComponent {
   public role = signal<string | null>('');
   private dialog = inject(MatDialog);
   private router = inject(Router);
-  private bottomSheet = inject(MatBottomSheet);
+  private tryAndBuyService = inject(TryAndBuyService);
   clevertapService = inject(ClevertapService);
-  isMobile: boolean = false;
-  isTablet: boolean = false;
-  isDesktop: boolean = false;
   
   constructor(
-    private appComponent: AppComponent,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
   ){
-    this.appComponent.tryAndBuy$.subscribe((tryAndBuy) => {
+    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy) => {
       this.responseTry = tryAndBuy;
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
@@ -53,18 +46,6 @@ export class ModalSubscriptionComponent {
     this.email.set(localStorage.getItem('email'));
     this.role.set(localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
-  }
-
-  detectDevice() {
-    const userAgent = navigator.userAgent;
-
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
-    this.isTablet = /iPad|Tablet/i.test(userAgent);
-    this.isDesktop = !this.isMobile && !this.isTablet;
-  }
-  
-  ngOnInit(){
-    this.detectDevice()
   }
   
   goSubscription(){
