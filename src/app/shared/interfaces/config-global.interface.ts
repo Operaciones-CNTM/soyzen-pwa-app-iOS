@@ -13,6 +13,8 @@ export enum TypeConfigGlobal {
   TryAndBuy = 1,
   TermsAndConditions = 2,
   TermsAndConditionsTryAndBuy = 3,
+  CookiePolicy = 4,
+  PrivacyPolicy = 5,
 }
 
 export enum StyleConfigGlobal {

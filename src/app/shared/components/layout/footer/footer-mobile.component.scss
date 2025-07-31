@@ -4,9 +4,111 @@
     padding: 30px 20px;
     padding-top: 50px !important;
     background-size: cover !important;
-    background-position: center;
-    background-color: #005245;
+    display: flex !important;
+    flex-direction: column !important;
+    grid-template-areas: none !important;
+    grid-template-columns: none !important;
+    grid-template-rows: none !important;
+    gap: 0 !important;
+
+    .logo-soyzen {
+      order: 1;
+      justify-self: center;
+      margin-bottom: 60px;
+      
+      button {
+        display: flex;
+        justify-content: center;
+      }
+    }
+    
+    .logo-conectium {
+      order: 2;
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 24px;
+
+      button {
+        mat-icon {
+          width: 118.962px;
+          height: auto;
+        }
+      }
+    }
+
+    .social-networks {
+      order: 3;
+      justify-self: center;
+      display: flex;
+      gap: 28px;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+
+    .terms {
+      order: 4;
+      justify-self: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      align-items: center;
+      justify-content: center;
+      
+      .terms-row {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        flex-wrap: wrap;
+        
+        &.copyright-row {
+          width: 100%;
+          justify-content: center;
+        }
+        
+        &.main-terms-row {
+          width: 100%;
+          justify-content: center;
+        }
+        
+        &.secondary-terms-row {
+          width: 100%;
+          justify-content: center;
+        }
+      }
+    }
+
+    .conditions{
+      font-size: 12px;
+    }
   }
+  
+  @media (max-width: 375px) {
+    .temp-footer {
+      .terms {
+        .terms-row {
+          gap: 15px;
+          
+          &.main-terms-row,
+          &.secondary-terms-row {
+            flex-direction: column; 
+            gap: 8px;
+          }
+        }
+      }
+      
+      .conditions {
+        font-size: 11px;
+        padding: 3px 6px;
+        line-height: 16px;
+      }
+    }
+  }
+  
   ::ng-deep {
     .custom-terms-modal {
       .mat-bottom-sheet-container {
@@ -15,7 +117,7 @@
         padding: 0 !important;
       }
     }
-    .custom-bottom-sheet .mat-bottom-sheet-container{
+    .custom-bottom-sheet .mat-bottom-sheet-container {
       padding: 0 !important;
     }
     .temp-info {

@@ -3,6 +3,9 @@
   display: grid;
   grid-template-rows: max-content auto;
 
+  app-search {
+    padding-top: 31px;
+  }
 
   ::ng-deep{
     .mat-mdc-dialog-container .mdc-dialog__surface{
@@ -86,13 +89,6 @@
 
     .filter-option{
       padding: 30px 0px;
-    }
-
-    .content-search{
-      display: none;
-      padding: 0px 20px;
-      padding-top: 20px;
-
     }
   }
 

@@ -20,6 +20,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 import { StripHtmlPipe } from '@shared/pipe/stripHtml.pipe';
 import { MatDialogModule, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { NavigationService } from '@shared/services/navigation.service';
 
 
 @Component({
@@ -98,6 +99,7 @@ export default class PostComponent  implements OnInit, AfterViewInit{
   public hasAccess = true;
   // Variable para controlar si ya se mostró la modal
   private modalShown = false;
+  private navigationService = inject(NavigationService);
 
   constructor(
     private sanitizer: DomSanitizer,
@@ -542,29 +544,9 @@ transform(html: string): any {
   return this.sanitizer.bypassSecurityTrustHtml(html);
 }
 
-goBack() {
-  // this.router.events.subscribe((event) => {
-  //   if (event instanceof NavigationEnd) {
-        // this.previousUrl = this.currentUrl;
-        // this.currentUrl = event.url;
-       const goba=localStorage.getItem('goback')
-
-       if (goba === 'home') {
-        //console.log('entro1', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      } else if (goba) {
-        //console.log('entro2', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate([goba]);
-      } else {
-        //console.log('entro3', goba);
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      }
-       
-
-   
+  goBack() {
+    // Usar el NavigationService unificado para la navegación de retorno
+    this.navigationService.goBack();
   }
   sendEventClevertap(){
       const userId= this.phone() ?? this.email()

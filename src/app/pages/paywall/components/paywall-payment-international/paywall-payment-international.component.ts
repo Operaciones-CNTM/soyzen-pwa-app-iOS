@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, input, output, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
@@ -18,8 +18,7 @@ export interface PaymentMethod {
   styleUrls: ['./paywall-payment-international.component.scss']
 })
 export class PaywallPaymentInternationalComponent {
-  @Input() isMobile: boolean = false;
-  @Input() paymentMethods: PaymentMethod[] = [
+  paymentMethods = input<PaymentMethod[]>([
     {
       id: 'card',
       name: 'Tarjeta Internacional',
@@ -32,15 +31,15 @@ export class PaywallPaymentInternationalComponent {
       type: 'card',
       logo: 'assets/images/logo-paypal.svg'
     }
-  ];
-  @Output() methodSelected = new EventEmitter<PaymentMethod>();
+  ]);
+  methodSelected = output<PaymentMethod>();
   
-  selectedMethodId: string = '';
+  selectedMethodId = signal('');
   
   constructor(private router: Router) {}
   
   selectMethod(method: PaymentMethod): void {
-    this.selectedMethodId = method.id;
+    this.selectedMethodId.set(method.id);
     this.methodSelected.emit(method);
   }
 }

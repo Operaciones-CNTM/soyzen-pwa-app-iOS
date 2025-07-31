@@ -33,12 +33,7 @@
   }
 
   .body-home{
-    .content-search{
-      display: grid !important;
-    }
-
     .filter-option{
-
       padding: 30px 0px !important;
     }
   }
@@ -91,16 +86,6 @@
 
 }
 @media (width < 820px) , (max-device-width: 820px) {
-
-  .body-home{
-    .content-search{
-      width: 100%;
-      margin: auto;
-      max-width: 450px;
-      display: grid !important;
-    }
-  }
-
   .modal-filter{
     z-index: 99;
     position: fixed;
@@ -181,13 +166,6 @@
 
     .filter-option{
       padding: 30px;
-    }
-
-    .content-search{
-      display: none;
-      padding: 30px 16.5px 0px !important;
-
-
     }
   }
 .paddinEspace{

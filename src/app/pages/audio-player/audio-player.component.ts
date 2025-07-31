@@ -14,6 +14,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { NavigationService } from '@shared/services/navigation.service';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -47,6 +48,7 @@ export default class AudioPlayerComponent  {
   private location= inject(Location)
   private router= inject(Router)
   private authService = inject(AuthService);
+  private navigationService = inject(NavigationService);
   @Input() urlPlayer:string = '';
   @Input() url_img:string = '';
   @Input({required: true}) title!:string;
@@ -176,7 +178,9 @@ export default class AudioPlayerComponent  {
   }
 
   openBottomSheet(): void {
-    this._bottomSheet.open(this.modalInfo);
+    this._bottomSheet.open(this.modalInfo, {
+      panelClass: 'audio-player-bottom-sheet'
+    });
   }
 
   openFeelModal(){
@@ -238,28 +242,8 @@ export default class AudioPlayerComponent  {
     }
   }
   goBack() {
-    // this.router.events.subscribe((event) => {
-    //   if (event instanceof NavigationEnd) {
-        // this.previousUrl = this.currentUrl;
-        // this.currentUrl = event.url;
-       const goba=localStorage.getItem('goback')
-
-       if (goba === 'home') {
-     
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      } else if (goba) {
-        
-        localStorage.removeItem('goback');
-        this.router.navigate([goba]);
-      } else {
-      
-        localStorage.removeItem('goback');
-        this.router.navigate(['/home']);
-      }
-       
-
-   
+    // Usar el NavigationService unificado para la navegación de retorno
+    this.navigationService.goBack();
   }
   isLock2(item: Post) {
     return !this.authService.isUnLock(item);

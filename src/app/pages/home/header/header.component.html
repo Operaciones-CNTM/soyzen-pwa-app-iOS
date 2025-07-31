@@ -1,280 +1,332 @@
 <div class="temp-header">
-  <img class="btn-boton-logo" id="logo" srcset="/assets/images/logozen.svg" alt="Logo soyzen" routerLink="/home">
-  <div class="content-search" *ngIf="showInput()">
+  <img
+    class="btn-boton-logo"
+    id="logo"
+    srcset="/assets/images/logozen.svg"
+    alt="Logo soyzen"
+    routerLink="/home"
+  />
 
-    <div class="input-icon-right search">
-      <input
-
-        type="text"
-        [(ngModel)]="searchText"
-        #inputSearch
-        (focus)=" searchText != '' && showSearch.set(true)"
-        (input)="onInputChange($event)"
-        class="input-rounded !text-[#686D76] !placeholder-[#686D76]"
-        placeholder="¿En qué te enfocarás hoy?">
-
-      @if(sectionData().loadingSearch){
-        <mat-icon class="input-icon material-symbols-rounded animate-spin" >progress_activity</mat-icon>
-      }@else {
-        <mat-icon class="input-icon material-symbols-rounded" >search</mat-icon>
-      }
-
-    </div>
-
-    <div class="content-result" #searchResults *ngIf="showSearch()">
-
-      @for (item of listSearch(); track $index) {
-        <div class="item-result" (click)="openDialog(item)" >
-          <div class="img">
-            <img [src]="getImage(item.thumbnail)" alt="{{item.title}}">
-          </div>
-
-          <div class="grid">
-            <span class="text-[14px] leading-[19.07px]" [innerHtml]="item.title">  </span>
-            <span class="text-[10px] leading-[13.62px] font-medium" > {{item.category}} </span>
-          </div>
-        </div>
-      }
-
-      @if(listSearch().length == 0){
-        <div class="p-4 grid gap-1 justify-items-center">
-          <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" routerLink="/home">
-          <div class="flex">
-            <mat-icon class="material-symbols-rounded font-light" >info</mat-icon>
-            <span class="font-medium">No se encontraron resultados</span>
-          </div>
-        </div>
-      }
-
-    </div>
-  </div>
+  <app-search [config]="searchConfig" />
 
   <div class="options-group">
     @switch (role()) {
       @case (roles.GUEST){
         <div class="flex gap-3 gap-0-5">
-          <button class="btn !font-semibold" id="btn-login" [routerLink]="['/auth/login']" >
+          <button
+            class="btn !font-semibold"
+            id="btn-login"
+            [routerLink]="['/auth/login']"
+          >
             Iniciar sesión
           </button>
-          <button class="btn-beige movile" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : '' " [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
-            {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
-          </button>
+          @if (!tryandbuy || (tryandbuy && !isMobile)) {
+            <button
+              class="btn-beige movile"
+              (click)="tryandbuy ? sendEventClevertapTryAndBuy() : ''"
+              [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']"
+            >
+              {{ tryandbuy ? "Prueba Gratis" : "Suscríbete" }}
+            </button>
+          }
 
           <button class="btn-user-menu" [matMenuTriggerFor]="guestMenu">
-            <mat-icon class="material-symbols-rounded text-gold iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
+            <mat-icon class="material-symbols-rounded text-gold iconoUser"
+              >account_circle</mat-icon
+            >
+            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu" />
           </button>
 
           <mat-menu #guestMenu="matMenu" class="mtp14">
-            <!-- <div  routerLink="/premium/subscribe_operator" class="flex items-center gap-2 p-[15px]"> -->
-              <button *ngIf="!tryandbuy" mat-menu-item class="!min-h-[40px]" [routerLink]="['/paywall']">
-              <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
-                <span class="text-[16px] leading-[21.79px] font-bold" >Suscríbete a Soy Zen </span>
+            @if (!tryandbuy) {
+              <button mat-menu-item class="!min-h-[40px]" [routerLink]="['/paywall']">
+                <mat-icon class="material-symbols-rounded font-light"
+                  >verified</mat-icon
+                >
+                <span class="text-[16px] leading-[21.79px] font-bold"
+                  >Suscríbete a Soy Zen
+                </span>
               </button>
-            <!-- </div> -->
 
-            <mat-divider *ngIf="!tryandbuy" class="mat-divider"  />
+              <mat-divider class="mat-divider" />
+            }
 
-            <button mat-menu-item class="!min-h-[40px]" [routerLink]="['/auth/signup']">
-              <span class="text-[16px] leading-[21.79px] font-bold" >Regístrate </span>
+            <button
+              mat-menu-item
+              class="!min-h-[40px]"
+              [routerLink]="['/auth/signup']"
+            >
+              <span class="text-[16px] leading-[21.79px] font-bold"
+                >Regístrate
+              </span>
             </button>
 
-            <button mat-menu-item class="!min-h-[40px]" [routerLink]="['/auth/login']" >
-              <span class="text-[16px] leading-[21.79px] font-bold" >Iniciar Sesión </span>
+            <button
+              mat-menu-item
+              class="!min-h-[40px]"
+              [routerLink]="['/auth/login']"
+            >
+              <span class="text-[16px] leading-[21.79px] font-bold"
+                >Iniciar Sesión
+              </span>
             </button>
 
-            <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
+            @if (tryandbuy) {
+              <mat-divider class="mat-divider" />
 
-            <button *ngIf="tryandbuy" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
-              Prueba Gratis {{responseTry?.days}} días
-            </button>
-
+              <button
+                class="btn-greens movile"
+                [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']"
+              >
+                Prueba Gratis {{ responseTry?.days }} días
+              </button>
+            }
           </mat-menu>
         </div>
-      }
-      @case (roles.REGISTER) {
-        <div class="flex gap-3">
-          <button class="btn-beige" *ngIf="!tryandbuy || (tryandbuy && !isMobile)" (click)="tryandbuy ? sendEventClevertapTryAndBuy() : '' " [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
-            {{tryandbuy ? 'Prueba Gratis' :'Suscríbete'}}
+    } @case (roles.REGISTER) {
+      <div class="flex gap-3">
+        @if (!tryandbuy || (tryandbuy && !isMobile)) {
+          <button
+            class="btn-beige"
+            (click)="tryandbuy ? sendEventClevertapTryAndBuy() : ''"
+            [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']"
+          >
+            {{ tryandbuy ? "Prueba Gratis" : "Suscríbete" }}
           </button>
+        }
 
-          <button class="btn-user-menu" [matMenuTriggerFor]="registerMenu">
-            <mat-icon class="material-symbols-rounded text-gold  iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
+        <button class="btn-user-menu" [matMenuTriggerFor]="registerMenu">
+          <mat-icon class="material-symbols-rounded text-gold iconoUser"
+            >account_circle</mat-icon
+          >
+          <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu" />
+        </button>
+
+        <mat-menu #registerMenu="matMenu" class="mtp14">
+          <div class="menu-data-user">
+            @if (nombre() && nombre()!=='null') {
+              <span class="font-bold text-[16px] leading-[21.79px]">
+                {{ nombre() }}
+              </span>
+            }
+            <span
+              class="text-[12px] font-normal leading-[16.34px] text-[#9FA4AE]"
+              >{{ email() }}</span
+            >
+          </div>
+          <mat-divider />
+          <button mat-menu-item [routerLink]="['/profile']">
+            <mat-icon class="material-symbols-rounded font-normal"
+              >account_circle</mat-icon
+            >
+            <span class="text-[16px] leading-[21.79px] font-bold"
+              >Mi Perfil
+            </span>
           </button>
-
-          <mat-menu #registerMenu="matMenu" class="mtp14">
-            <div class="menu-data-user ">
-              <span class="font-bold text-[16px] leading-[21.79px]" *ngIf="nombre() && nombre()!='null'"> {{nombre()}} </span>
-              <span class="text-[12px] font-normal leading-[16.34px] text-[#9FA4AE]" >{{email()}}</span>
-            </div>
-            <mat-divider />
-            <button mat-menu-item [routerLink]="['/profile']">
-              <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
+          @if (!tryandbuy) {
+            <button mat-menu-item [routerLink]="['/paywall']">
+              <mat-icon class="material-symbols-rounded font-light"
+                >verified</mat-icon
+              >
+              <span class="text-[16px] leading-[21.79px] font-bold"
+                >Suscribirme
+              </span>
             </button>
-            <!-- <button mat-menu-item>
-              <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
-            </button> -->
-            <button *ngIf="!tryandbuy" mat-menu-item [routerLink]="['/paywall']">
-              <mat-icon class="material-symbols-rounded font-light" >verified</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Suscribirme </span>
+          }
+
+          <mat-divider />
+
+          <button mat-menu-item class="!min-h-[40px]" (click)="logout()">
+            <span class="text-[16px] leading-[21.79px] font-bold"
+              >Cerrar Sesión
+            </span>
+          </button>
+          @if (tryandbuy) {
+            <mat-divider class="mat-divider" />
+          } @if (tryandbuy && responseTry) {
+            <button
+              class="btn-greens movile"
+              [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']"
+            >
+              Prueba Gratis {{ responseTry.days }} días
             </button>
-
-            <mat-divider />
-
-            <!-- <button mat-menu-item class="!min-h-[40px]">
-              <span class="text-[16px] leading-[21.79px] font-bold" >Soporte </span>
-            </button> -->
-
-            <button mat-menu-item class="!min-h-[40px]" (click)="logout()" >
-              <span class="text-[16px] leading-[21.79px] font-bold" >Cerrar Sesión </span>
-            </button>
-            <mat-divider *ngIf="tryandbuy" class="mat-divider"  />
-
-            <button *ngIf="tryandbuy && responseTry" class="btn-greens movile" [routerLink]="tryandbuy ? ['/auth/free-trial'] : ['/paywall']">
-              Prueba Gratis {{responseTry.days}} días
-            </button>
-          </mat-menu>
-        </div>
-      }
-
-      @case (roles.SUBSCRIBE){
-        <div class="flex items-center gap-3 ">
-          <button *ngIf="!isMobile" class="grid place-content-center" [matMenuTriggerFor]="notify">
+          }
+        </mat-menu>
+      </div>
+    } @case (roles.SUBSCRIBE) {
+      <div class="flex items-center gap-3">
+        @if (!isMobile) {
+          <button class="grid place-content-center" [matMenuTriggerFor]="notify">
             @if(authData().notifications.length > 0){
-              <mat-icon svgIcon="my-bell-notification" ></mat-icon>
-            }@else{
+              <mat-icon svgIcon="my-bell-notification"></mat-icon>
+            } @else{
               <mat-icon svgIcon="my-bell-empty" class="!h-[20px]"></mat-icon>
             }
             <mat-menu #notify="matMenu" class="menu-notify">
               <div class="body-notify">
                 <div class="flex items-center justify-between">
-                  <button class="justify-self-end" ><mat-icon class="material-symbols-rounded !font-extralight notify-back-arrrow" >arrow_back</mat-icon></button>
-                  <button class="justify-self-end" ><mat-icon class="material-symbols-rounded !font-extralight" svgIcon="my-settings" ></mat-icon></button>
+                  <button class="justify-self-end">
+                    <mat-icon
+                      class="material-symbols-rounded !font-extralight notify-back-arrrow"
+                      >arrow_back</mat-icon
+                    >
+                  </button>
+                  <button class="justify-self-end">
+                    <mat-icon
+                      class="material-symbols-rounded !font-extralight"
+                      svgIcon="my-settings"
+                    ></mat-icon>
+                  </button>
                 </div>
-
                 <div class="flex items-end justify-between mb-6">
-                  <span class="text-[24px] leading-[38px] font-normal" >Notificaciones</span>
-
-                  <button class="text-[14px] leading-[24px] font-semibold  "  [class]="authData().notifications.length > 0 ? 'text-blue' : 'text-disable' " (click)="clearNotify($event)" >Borrar todo</button>
+                  <span class="text-[24px] leading-[38px] font-normal"
+                    >Notificaciones</span
+                  >
+                  <button
+                    class="text-[14px] leading-[24px] font-semibold"
+                    [class]="
+                      authData().notifications.length > 0
+                        ? 'text-blue'
+                        : 'text-disable'
+                    "
+                    (click)="clearNotify($event)"
+                  >
+                    Borrar todo
+                  </button>
                 </div>
                 @for (item of authData().notifications; track $index) {
-                  <app-nofity-item [notify]="item" />
-                }
-
-                @if(authData().notifications.length == 0){
-                  <div class="grid justify-items-center content-center centrar content-notification">
-                    <img src="/assets/images/notify/logo_notify.png" alt="notificación">
-                    <span class="text-[14px] leading-[19.07px] font-semibold" >Aún no tienes <br/>
-                      notificaciones</span>
-                  </div>
+                <app-nofity-item [notify]="item" />
+                } @empty {
+                <div
+                  class="grid justify-items-center content-center centrar content-notification"
+                >
+                  <img
+                    src="/assets/images/notify/logo_notify.png"
+                    alt="notificación"
+                  />
+                  <span class="text-[14px] leading-[19.07px] font-semibold"
+                    >Aún no tienes <br />
+                    notificaciones</span
+                  >
+                </div>
                 }
               </div>
-              <!-- <button mat-menu-item [routerLink]="['/profile']">
-                <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
-                <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
-              </button> -->
             </mat-menu>
           </button>
-
-          <button *ngIf="isMobile" (click)="openNotify()" class="grid place-content-center">
+        } @if (isMobile) {
+          <button (click)="openNotify()" class="grid place-content-center">
             @if(authData().notifications.length > 0){
-              <mat-icon svgIcon="my-bell-notification" ></mat-icon>
+              <mat-icon svgIcon="my-bell-notification"></mat-icon>
             }@else{
               <mat-icon svgIcon="my-bell-empty" class="!h-[20px]"></mat-icon>
             }
           </button>
-
-          <div class="modal-filter" *ngIf="showNotify()">
+        } @if (showNotify()) {
+          <div class="modal-filter">
             <div class="body-notify">
               <div class="flex items-center justify-between">
-                <button class="justify-self-end" (click)="closeNotify()" ><mat-icon class="material-symbols-rounded !font-extralight notify-back-arrrow" >arrow_back</mat-icon></button>
-                <button class="justify-self-end" ><mat-icon class="material-symbols-rounded !font-extralight" svgIcon="my-settings" ></mat-icon></button>
+                <button class="justify-self-end" (click)="closeNotify()">
+                  <mat-icon
+                    class="material-symbols-rounded !font-extralight notify-back-arrrow"
+                    >arrow_back</mat-icon
+                  >
+                </button>
+                <button class="justify-self-end">
+                  <mat-icon
+                    class="material-symbols-rounded !font-extralight"
+                    svgIcon="my-settings"
+                  ></mat-icon>
+                </button>
               </div>
-
               <div class="flex items-end justify-between mb-6">
-                <span class="text-[24px] leading-[38px] font-normal" >Notificaciones</span>
-
-                <button class="text-[14px] leading-[24px] font-semibold  "  [class]="authData().notifications.length > 0 ? 'text-blue' : 'text-disable' " (click)="clearNotify($event)" >Borrar todo</button>
+                <span class="text-[24px] leading-[38px] font-normal"
+                  >Notificaciones</span
+                >
+                <button
+                  class="text-[14px] leading-[24px] font-semibold"
+                  [class]="
+                    authData().notifications.length > 0
+                      ? 'text-blue'
+                      : 'text-disable'
+                  "
+                  (click)="clearNotify($event)"
+                >
+                  Borrar todo
+                </button>
               </div>
-
-              @if(authData().notifications.length == 0){
-                <div class="grid justify-items-center content-center centrar content-notification">
-                  <img src="/assets/images/notify/logo_notify.png" alt="notificación">
-                  <span class="text-[14px] leading-[19.07px] font-semibold" >Aún no tienes <br/>
-                    notificaciones</span>
-                </div>
+              @if(authData().notifications.length === 0){
+              <div
+                class="grid justify-items-center content-center centrar content-notification"
+              >
+                <img
+                  src="/assets/images/notify/logo_notify.png"
+                  alt="notificación"
+                />
+                <span class="text-[14px] leading-[19.07px] font-semibold"
+                  >Aún no tienes <br />
+                  notificaciones</span
+                >
+              </div>
               }@else {
-                <div class="grid content-start grid-content-scroll ">
-                  @for (item of authData().notifications; track $index) {
-                    <app-nofity-item [notify]="item" />
-                  }
-                </div>
+              <div class="grid content-start grid-content-scroll">
+                @for (item of authData().notifications; track $index) {
+                <app-nofity-item [notify]="item" />
+                }
+              </div>
               }
             </div>
           </div>
+        }
 
-          <button class="btn-user-menu" [matMenuTriggerFor]="subscribeMenu">
-            <mat-icon class="material-symbols-rounded text-gold iconoUser" >account_circle</mat-icon>
-            <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu">
+        <button class="btn-user-menu" [matMenuTriggerFor]="subscribeMenu">
+          <mat-icon class="material-symbols-rounded text-gold iconoUser"
+            >account_circle</mat-icon
+          >
+          <img srcset="/assets/images/menu-scale.svg" class="imgBar" alt="menu" />
+        </button>
+        <mat-menu #subscribeMenu="matMenu" class="mtp14">
+          <div class="menu-data-user">
+            @if(nombre() && nombre() !== 'null'){
+            <span class="font-bold text-[16px] leading-[21.79px]">
+              {{ nombre() }}
+            </span>
+            }
+
+            <span
+              class="text-[12px] font-normal leading-[16.34px] text-[#9FA4AE]"
+              >{{ email() }}</span
+            >
+          </div>
+
+          <mat-divider />
+
+          <button mat-menu-item [routerLink]="['/profile']">
+            <mat-icon class="material-symbols-rounded font-normal"
+              >account_circle</mat-icon
+            >
+            <span class="text-[16px] leading-[21.79px] font-bold"
+              >Mi Perfil
+            </span>
           </button>
-          <mat-menu #subscribeMenu="matMenu" class="mtp14">
-            <div class="menu-data-user">
-              <span class="font-bold text-[16px] leading-[21.79px]" *ngIf="nombre() && nombre()!='null'"> {{nombre()}} </span>
-              <span class="text-[12px] font-normal leading-[16.34px] text-[#9FA4AE]" >{{email()}}</span>
-            </div>
-            <mat-divider />
-            <!-- <button mat-menu-item>
-              <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
-            </button> -->
-            <!-- <button mat-menu-item>
-              <mat-icon class="material-symbols-rounded font-light" >settings</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Configuración  </span>
-            </button> -->
-            <button mat-menu-item [routerLink]="['/profile']">
-              <mat-icon class="material-symbols-rounded font-normal" >account_circle</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Mi Perfil </span>
-            </button>
-            <button mat-menu-item (click)="openAlertSubscribe()">
-              <mat-icon class="material-symbols-rounded font-light" >check_circle</mat-icon>
-              <span class="text-[16px] leading-[21.79px] font-bold" >Manejar Suscripción </span>
-            </button>
+          <button mat-menu-item (click)="openAlertSubscribe()">
+            <mat-icon class="material-symbols-rounded font-light"
+              >check_circle</mat-icon
+            >
+            <span class="text-[16px] leading-[21.79px] font-bold"
+              >Manejar Suscripción
+            </span>
+          </button>
 
-            <mat-divider />
+          <mat-divider />
 
-            <!-- <button mat-menu-item class="!min-h-[40px]">
-              <span class="text-[16px] leading-[21.79px] font-bold" >Soporte </span>
-            </button> -->
-
-            <button mat-menu-item class="!min-h-[40px]" (click)="logout()" >
-              <span class="text-[16px] leading-[21.79px] font-bold" >Cerrar Sesión </span>
-            </button>
-
-          </mat-menu>
-        </div>
+          <button mat-menu-item class="!min-h-[40px]" (click)="logout()">
+            <span class="text-[16px] leading-[21.79px] font-bold"
+              >Cerrar Sesión
+            </span>
+          </button>
+        </mat-menu>
+      </div>
       }
     }
-
   </div>
 </div>
-
-
-
-<ng-template #modalEvent>
-  <app-modal-subscription></app-modal-subscription>
-</ng-template>
-
-<ng-template #modalVideo>
-  <app-videoplayer [urlPlayer]="urlPlayer" [setItem]="test"  />
-</ng-template>
-
-<ng-template #modalAudio>
-  <app-audio-player [urlPlayer]="urlPlayer " [setItem]="test" [url_img]="url_img" [title]="title" [category]="category"/>
-</ng-template>
-
-<ng-template #modalSubscribeAlert>
-  <app-modal-subscribe-alert />
-</ng-template>

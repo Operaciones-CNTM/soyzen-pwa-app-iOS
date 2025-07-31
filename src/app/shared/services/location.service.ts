@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
-import { catchError, tap, timeout } from 'rxjs/operators';
+import { catchError, timeout, map } from 'rxjs/operators';
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +24,7 @@ export class LocationService {
   constructor(private http: HttpClient) {
     // Inicializar la ubicación inmediatamente al crear el servicio
     if (this.GEOLOCATION_ENABLED) {
-      this.checkLocation();
+      this.refreshLocation().subscribe();
     }
   }
 
@@ -44,46 +44,53 @@ export class LocationService {
   }
   
   // Método público para forzar una nueva verificación de ubicación
-  public refreshLocation(): void {
+  public refreshLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
     if (this.GEOLOCATION_ENABLED) {
-      this.checkLocation();
+      this.locationChecked = false;
+      return this.checkLocation();
     }
+    // Si la geolocalización está deshabilitada, retornar valores por defecto
+    return of({isVenezuela: true, countryName: 'Venezuela'});
   }
 
-  private checkLocation(): void {
-    // Si ya se verificó la ubicación, no es necesario hacerlo de nuevo
+  private checkLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
+    // Si ya se verificó la ubicación, retornar los valores actuales
     if (this.locationChecked) {
-      return;
+      return of({
+        isVenezuela: this._isVenezuela.getValue(),
+        countryName: this._countryName.getValue()
+      });
     }
     
-    console.log('Verificando ubicación del usuario...');
-    
-    this.getIpInfo()
+    return this.getIpInfo()
       .pipe(
         timeout(5000), // Timeout después de 5 segundos
-        tap(response => {
-          console.log('Información de ubicación recibida:', response);
+        map(response => {
+          let isVE = true; // Valor por defecto
+          let countryName = 'Venezuela'; // Valor por defecto
+          
+          if (response) {
+            isVE = response.country_code === 'VE';
+            countryName = response.country_name || 'Desconocido';
+            
+            // Actualizar los BehaviorSubjects para otros componentes
+            this._isVenezuela.next(isVE);
+            this._countryName.next(countryName);
+            this.locationChecked = true;
+          }
+          
+          return { isVenezuela: isVE, countryName };
         }),
         catchError(error => {
           console.error('Error al obtener la ubicación:', error);
           // En caso de error, asumimos que NO está en Venezuela
-          this._isVenezuela.next(false);
-          this._countryName.next('No detectado');
+          const errorValues = { isVenezuela: false, countryName: 'No detectado' };
+          this._isVenezuela.next(errorValues.isVenezuela);
+          this._countryName.next(errorValues.countryName);
           this.locationChecked = true;
-          return of(null);
+          return of(errorValues);
         })
-      )
-      .subscribe({
-        next: (response) => {
-          if (response) {
-            const isVE = response.country_code === 'VE';
-            console.log('¿Usuario en Venezuela?', isVE, 'Código de país:', response.country_code);
-            this._isVenezuela.next(isVE);
-            this._countryName.next(response.country_name || 'Desconocido');
-            this.locationChecked = true;
-          }
-        }
-      });
+      );
   }
 
   getIpInfo(): Observable<any> {
