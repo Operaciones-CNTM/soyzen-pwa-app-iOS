@@ -152,7 +152,15 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   }
 
   loadSectionData() {
-    this.sectionService.getSections(); // Método que obtiene las secciones
+    if(!this.sectionData().idCategoryHomeFilter){
+      this.sectionService.getSections(); // Método que obtiene las secciones
+    }
+    if(this.sectionData().idCategoryHomeFilter && !this.sectionData().idSubCategoryHomeFilter){
+      this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter);
+    }
+    if(this.sectionData().idCategoryHomeFilter && this.sectionData().idSubCategoryHomeFilter){
+      this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter, this.sectionData().idSubCategoryHomeFilter);
+    }
   }
 
   @HostListener('window:resize', ['$event'])
