@@ -2,7 +2,8 @@ import { Component, input, output, OnInit, inject, HostListener, signal } from '
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { UtilsService } from '@shared/utils/utils.service';
-import { PaywallStep } from '../../paywall.component';
+
+const BUTTON_TEXT_DEFAULT = 'Continuar';
 
 @Component({
   selector: 'app-paywall-footer',
@@ -16,8 +17,7 @@ export class PaywallFooterComponent implements OnInit {
   
   isMobile = signal(false);
   isDisabled = input<boolean>(true);
-  currentStep = input<PaywallStep>(PaywallStep.PAYMENT);
-  buttonText = input<string>('Continuar');
+  buttonText = input<string>(BUTTON_TEXT_DEFAULT);
   showPlanInfo = input<boolean>(false);
   showButton = input<boolean>(true);
   planTitle = input<string>('Plan Anual');
@@ -25,8 +25,6 @@ export class PaywallFooterComponent implements OnInit {
 
   continue = output<void>();
   termsClick = output<void>();
-
-  paywallStep = PaywallStep;
   
   ngOnInit() {
     this.updateDeviceInfo();
@@ -53,21 +51,6 @@ export class PaywallFooterComponent implements OnInit {
   }
   
   getButtonText(): string {
-    // Si se proporciona un texto personalizado, usarlo
-    if (this.buttonText() !== 'Continuar') {
-      return this.buttonText();
-    }
-    
-    // De lo contrario, usar el texto según el paso
-    switch (this.currentStep()) {
-      case PaywallStep.DESCRIPTION:
-        return 'Continuar';
-      case PaywallStep.PLANS:
-        return 'Continuar';
-      case PaywallStep.PAYMENT:
-        return 'Continuar';
-      default:
-        return 'Continuar';
-    }
+    return this.buttonText();
   }
 } 
