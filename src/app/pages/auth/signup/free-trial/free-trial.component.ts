@@ -2,26 +2,19 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  TemplateRef,
-  ViewChild,
   inject,
   signal,
-  ChangeDetectorRef,
   OnInit,
   HostListener,
 } from "@angular/core";
-import {
-  MatBottomSheet,
-  MatBottomSheetConfig,
-  MatBottomSheetModule,
-} from "@angular/material/bottom-sheet";
-import { MatDialog } from "@angular/material/dialog";
 import { MatIconModule } from "@angular/material/icon";
-import { Router, RouterModule } from "@angular/router";
-import { OperatorsComponent } from "@shared/components/operators/operators.component";
-import { ClevertapService } from "@shared/services/clevertap.service";
-import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { UtilsService } from "@shared/utils/utils.service";
+import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
+import { PaywallResolverData } from "../../../paywall/resolvers/paywall.resolver";
+import { PaywallPlansSheetComponent } from "../../../paywall-payment-mobile/paywall-plans-sheet/paywall-plans-sheet.component";
+import { PAYMENT_CARD } from "@shared/constants/paywall.const";
+import { ModalService } from "@shared/services/modal.service";
 
 @Component({
   selector: "app-free-trial",
@@ -30,8 +23,6 @@ import { UtilsService } from "@shared/utils/utils.service";
     CommonModule,
     MatIconModule,
     RouterModule,
-    OperatorsComponent,
-    MatBottomSheetModule,
   ],
   templateUrl: "./free-trial.component.html",
   styleUrls: [
@@ -41,32 +32,31 @@ import { UtilsService } from "@shared/utils/utils.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class FreeTrialComponent implements OnInit {
-  @ViewChild("modalOperator") modalInfo!: TemplateRef<any>;
-  private bottomSheet = inject(MatBottomSheet);
-  clevertapService = inject(ClevertapService);
-  isMobile: boolean = false;
-  isTablet: boolean = false;
-  isDesktop: boolean = false;
-  responseTry: any;
-  public email = signal<string | null>("");
-  public phone = signal<string | null>("");
-  public role = signal<string | null>("");
-  private dialog = inject(MatDialog);
 
-  constructor(
-    private readonly router: Router,
-    private readonly cdr: ChangeDetectorRef,
-    private readonly utilsService: UtilsService,
-    private readonly tryAndBuyService: TryAndBuyService,
-  ) {
-    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy) => {
-      this.responseTry = tryAndBuy;
-      // Forzar la detección de cambios después de actualizar el estado
-      this.cdr.markForCheck();
-    });
-    this.email.set(localStorage.getItem("email"));
-    this.role.set(localStorage.getItem("role"));
-    this.phone.set(localStorage.getItem("phone"));
+  isMobile = signal<boolean>(false);
+  isTablet = signal<boolean>(false);
+  isDesktop = signal<boolean>(false);
+  responseTry = signal<any>(null);
+  email = signal<string | null>(localStorage.getItem("email"));
+  phone = signal<string | null>(localStorage.getItem("phone"));
+  role = signal<string | null>(localStorage.getItem("role"));
+  tryAndBuy = signal<ConfigGlobalDto | null | undefined>(null);
+  plans = signal<any[]>([]);
+  isVenezuela = signal(true);
+
+  private readonly utilsService = inject(UtilsService);
+  private modalService = inject(ModalService);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+
+  ngOnInit() {
+    const resolverData: PaywallResolverData = this.activatedRoute.snapshot.data["data"];
+    console.log('resolverData', resolverData);
+    this.tryAndBuy.set(resolverData.tryAndBuy);
+    this.isVenezuela.set(resolverData.isVenezuela);
+    this.plans.set(resolverData.stripeProducts);
+
+    this.detectDevice();
   }
 
   @HostListener("window:resize", ["$event"])
@@ -74,31 +64,16 @@ export default class FreeTrialComponent implements OnInit {
     this.detectDevice();
   }
 
-  ngOnInit() {
-    this.detectDevice();
-  }
-
-  openBottomSheet(): void {
-    if (this.isMobile) {
-      this.bottomSheet.open(this.modalInfo);
-    } else {
-      this.dialog.open(this.modalInfo, {
-        width: "606px",
-        panelClass: "full-screen-modal",
-      });
-    }
-  }
-
   detectDevice() {
     const [isMobile, isTable, isDesktop] = this.utilsService.detectDevice();
 
-    this.isMobile = isMobile;
-    this.isTablet = isTable;
-    this.isDesktop = isDesktop;
+    this.isMobile.set(isMobile);
+    this.isTablet.set(isTable);
+    this.isDesktop.set(isDesktop);
   }
 
-  closeSheet(): void {
-    this.bottomSheet.dismiss();
+  /*closeSheet(): void {
+    this.modalService.closeBottomSheets();
   }
 
   sendEventClevertapTryAndBuy() {
@@ -115,17 +90,16 @@ export default class FreeTrialComponent implements OnInit {
   }
 
   openOperatorsModal() {
-    console.log("isMobile", this.isMobile);
-    if (this.isMobile) {
-      const config: MatBottomSheetConfig = {
+    console.log("isMobile", this.isMobile());
+    if (this.isMobile()) {
+      const config = {
         panelClass: ["custom-bottom-sheet", "free-trial-bottom-sheet"],
         disableClose: false,
         hasBackdrop: true,
-        backdropClass: "bottom-sheet-backdrop",
       };
-      this.bottomSheet.open(OperatorsComponent, config);
+      this.modalService.openBottomSheet(OperatorsComponent, config);
     } else {
-      this.dialog.open(OperatorsComponent, {
+      this.modalService.openCustomModal(OperatorsComponent, {
         width: "770px",
         maxWidth: "770px",
         panelClass: "operators-modal",
@@ -134,13 +108,46 @@ export default class FreeTrialComponent implements OnInit {
       });
     }
     this.sendEventClevertapTryAndBuy();
-  }
+  }*/
+
+    openPlansSheet(): void {
+        const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
+          data: { 
+            paymentMethod: PAYMENT_CARD,
+            resolverData: {
+              stripeProducts: this.plans(),
+              tryAndBuy: this.tryAndBuy(),
+              selectedPlan: this.plans()[1] || null,
+            }
+          },
+          panelClass: 'custom-bottom-sheet',
+          hasBackdrop: true,
+          disableClose: false
+        });
+        
+        bottomSheetRef.afterDismissed().subscribe((result: any) => {
+          if (result) {
+            this.router.navigate(['/paywall-payment-international']);
+          }
+        });
+      }
 
   startFreeTrial(): void {
-    /*if (this.isMobile) {
-      this.router.navigate(['/paywall-payment-mobile'])
-    } else {*/
-      this.router.navigate(['/paywall'])
-    //}
+    console.log('startFreeTrial');
+    console.log(this.isMobile());
+    console.log(this.tryAndBuy()?.active);
+     console.log(this.isVenezuela());
+
+    if (!this.isMobile() || !this.tryAndBuy()?.active) {
+      this.router.navigate(['/paywall']);
+      return;
+    }
+
+    if (this.isVenezuela()) {
+      this.router.navigate(["/paywall-payment-mobile"]);
+      return;
+    }
+
+    this.openPlansSheet();
   }
 }

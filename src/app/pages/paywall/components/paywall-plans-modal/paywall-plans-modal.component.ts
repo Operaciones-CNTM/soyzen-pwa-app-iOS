@@ -67,8 +67,12 @@ export class PaywallPlansModalComponent implements OnInit {
     const token = localStorage.getItem('token');
     this.isUserLoggedIn.set(!!token);
   }
+
+  close(): void {
+    this.modalService.closeAll();
+  }
   
-  close() {
+  continue(): void {
     const selectedPlan = this.selectedPlan();
     if (selectedPlan) {
       // Guardar el plan seleccionado en localStorage

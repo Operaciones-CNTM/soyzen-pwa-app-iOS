@@ -22,7 +22,6 @@ export class LocationService {
   private locationChecked = false;
   
   constructor(private http: HttpClient) {
-    // Inicializar la ubicación inmediatamente al crear el servicio
     if (this.GEOLOCATION_ENABLED) {
       this.refreshLocation().subscribe();
     }
@@ -49,12 +48,11 @@ export class LocationService {
       this.locationChecked = false;
       return this.checkLocation();
     }
-    // Si la geolocalización está deshabilitada, retornar valores por defecto
+
     return of({isVenezuela: true, countryName: 'Venezuela'});
   }
 
-  private checkLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
-    // Si ya se verificó la ubicación, retornar los valores actuales
+  checkLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
     if (this.locationChecked) {
       return of({
         isVenezuela: this._isVenezuela.getValue(),
@@ -64,16 +62,15 @@ export class LocationService {
     
     return this.getIpInfo()
       .pipe(
-        timeout(5000), // Timeout después de 5 segundos
+        timeout(5000),
         map(response => {
-          let isVE = true; // Valor por defecto
-          let countryName = 'Venezuela'; // Valor por defecto
+          let isVE = true;
+          let countryName = 'Venezuela';
           
           if (response) {
             isVE = response.country_code === 'VE';
             countryName = response.country_name || 'Desconocido';
             
-            // Actualizar los BehaviorSubjects para otros componentes
             this._isVenezuela.next(isVE);
             this._countryName.next(countryName);
             this.locationChecked = true;
@@ -83,8 +80,7 @@ export class LocationService {
         }),
         catchError(error => {
           console.error('Error al obtener la ubicación:', error);
-          // En caso de error, asumimos que NO está en Venezuela
-          const errorValues = { isVenezuela: false, countryName: 'No detectado' };
+          const errorValues = { isVenezuela: true, countryName: 'No detectado' };
           this._isVenezuela.next(errorValues.isVenezuela);
           this._countryName.next(errorValues.countryName);
           this.locationChecked = true;
