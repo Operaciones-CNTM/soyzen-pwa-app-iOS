@@ -9,7 +9,7 @@
         </div>
       }
     </div>
-    <button class="close-button" mat-dialog-close="true">
+    <button class="close-button" mat-dialog-close="true" (click)="close()">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </div>
@@ -21,7 +21,7 @@
   </div>
   
   <div class="modal-footer">
-    <button class="continue-button" [disabled]="!selectedPlan()" (click)="close()">
+    <button class="continue-button" [disabled]="!selectedPlan()" (click)="continue()">
       Continuar
     </button>
   </div>

@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@shared/services/auth.service';
+import { SubscriptionProcessorService } from '@shared/services/subscription-processor.service';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { ModalService } from '@shared/services/modal.service';
@@ -53,6 +54,7 @@ export class PaywallRegisterComponent implements OnInit {
   // Servicios inyectados
   private fb = inject(FormBuilder);
   private authService = inject(AuthService);
+  private subscriptionProcessor = inject(SubscriptionProcessorService);
   private _snackBar = inject(MatSnackBar);
   private router = inject(Router);
   private modalService = inject(ModalService);
@@ -90,9 +92,6 @@ export class PaywallRegisterComponent implements OnInit {
   ngOnInit() {
     this.checkScreenSize();
     this.loadSavedData();
-    
-    // Validar que exista un plan seleccionado
-    this.validateSelectedPlan();
   }
   
   checkScreenSize() {
@@ -117,58 +116,49 @@ export class PaywallRegisterComponent implements OnInit {
       this.selectedPaymentMethod.set(JSON.parse(paymentData));
     }
     
-    // Validar plan después de cargar los datos
-    this.validateSelectedPlan();
-  }
-
-  /**
-   * Valida si hay un plan seleccionado, si no lo hay redirije a /paywall
-   */
-  private validateSelectedPlan() {
-    const plan = this.selectedPlan();
-    if (!plan || !plan.id) {
-      this.router.navigate(['/paywall']);
-      return;
-    }
   }
 
   loadUserData() {
+    const user = this.authService.user;
+    if (user) {
+      // Para usar lo que ya se consultó en el Guard
+      this.setUserData(user);
+      return;
+    }
+
     this.authService.getUser()?.subscribe({
       next: (userData) => {
-        this.userData.set(userData);
-        
-        // Cargar datos en el formulario
-        if (userData) {
-          // Cargar nombre y apellido
-          const firstname = userData.firstname || '';
-          const lastname = userData.lastname || '';
-          
-          this.registerForm.get('name')?.setValue(firstname);
-          this.registerForm.get('lastname')?.setValue(lastname);
-          
-          // Establecer si los campos están precargados
-          this.isNamePrecargado.set(firstname.trim() !== '');
-          this.isLastnamePrecargado.set(lastname.trim() !== '');
-          
-          // Solo cargar email si no es de @soyzenguest.com
-          const userEmail = userData.email || '';
-          if (!userEmail.includes('@soyzenguest.com')) {
-            this.registerForm.get('email')?.setValue(userEmail);
-          }
-          if (userEmail.includes('@soyzenguest.com')) {
-            // Agregar validador de email y contraseña si no es de @soyzenguest.com
-            this.registerForm.get('email')?.addValidators([Validators.required, Validators.email, this.noGuestEmailValidator]);
-            this.registerForm.get('email')?.updateValueAndValidity();
-            this.registerForm.get('password')?.addValidators([Validators.required, Validators.minLength(6), Validators.maxLength(10)]);
-            this.registerForm.get('password')?.updateValueAndValidity();
-          }
-        }
+        this.setUserData(userData)
       },
       error: (err) => {
         console.error('Error al obtener datos del usuario:', err);
         this.showSnackBar('No se pudieron cargar los datos del usuario.', 'snack-red snack-bottom');
       }
     });
+  }
+
+  setUserData(userData: any): void {
+    this.userData.set(userData);
+    if (userData) {
+      const firstname = userData.firstname || '';
+      const lastname = userData.lastname || '';
+          
+      this.registerForm.get('name')?.setValue(firstname);
+      this.registerForm.get('lastname')?.setValue(lastname);
+          
+      this.isNamePrecargado.set(firstname.trim() !== '');
+      this.isLastnamePrecargado.set(lastname.trim() !== '');
+          
+      const userEmail = userData.email || '';
+      if (userEmail.includes('@soyzenguest.com')) {
+        this.registerForm.get('email')?.addValidators([Validators.required, Validators.email, this.noGuestEmailValidator]);
+        this.registerForm.get('email')?.updateValueAndValidity();
+        this.registerForm.get('password')?.addValidators([Validators.required, Validators.minLength(6), Validators.maxLength(10)]);
+        this.registerForm.get('password')?.updateValueAndValidity();
+      } else {
+        this.registerForm.get('email')?.setValue(userEmail);
+      }
+    }
   }
   
   togglePasswordVisibility() {
@@ -369,74 +359,38 @@ export class PaywallRegisterComponent implements OnInit {
     
     this.isLoading.set(true);
     
-    let subscriptionData: any;
+    const context = this.subscriptionProcessor.buildSubscriptionContext(this.userData());
     
-    const selectedPlan = this.selectedPlan();
+    const config = {
+      successRedirectUrl: '/paywall-pay-stripe'
+    };
     
-    if (this.token()) {
-      // Si el usuario está logueado, incluir también el email del localStorage
-      const email = localStorage.getItem('email');
-      subscriptionData = {
-        firstname: this.registerForm.get('name')?.value,
-        lastname: this.registerForm.get('lastname')?.value,
-        email: this.registerForm.get('email')?.value || '',  // Incluir el email del localStorage o string vacío si no existe
-        productIdStripe: selectedPlan?.productIdStripe || selectedPlan?.id
-      };
-      // agregar password si el localStorage email es de soyzenguest
-      if (email && email.includes('@soyzenguest.com')) {
-        subscriptionData.password = this.registerForm.get('password')?.value;
-      }
-    } else {
-      subscriptionData = {
-        firstname: this.registerForm.get('name')?.value,
-        lastname: this.registerForm.get('lastname')?.value,
-        email: this.registerForm.get('email')?.value,
-        password: this.registerForm.get('password')?.value,
-        productIdStripe: selectedPlan?.productIdStripe || selectedPlan?.id
-      };
-    }
-    
-    this.authService.stripeSubscription(subscriptionData).subscribe({
-      next: (response) => {
+    this.subscriptionProcessor.processSubscription(context, this.registerForm, config).subscribe({
+      next: (result) => {
         this.isLoading.set(false);
         
-        // Verificar si la respuesta tiene responseStripe
-        if (!response.responseStripe) {
-          console.error('No se recibió responseStripe en la respuesta');
-          this.showSnackBar('Error: No se recibieron datos de pago.', 'snack-red snack-bottom');
-          return;
+        if (result.success && result.shouldRedirect) {
+          if (result.redirectUrl) {
+            this.subscriptionProcessor.executeRedirection(result.redirectUrl);
+          } else {
+            this.redirectToPayment();
+          }
+        } else if (result.error) {
+          const errorMessage = result.data?.message || 'Error al procesar la suscripción. Intenta nuevamente.';
+          
+          if (result.data?.status === 401) {
+            this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+            this.errMessage.set(errorMessage);
+          } else {
+            this.showSnackBar(errorMessage, 'snack-red snack-bottom');
+            this.errMessage.set(errorMessage);
+          }
         }
-        
-        // Guardar datos del usuario en localStorage similar al operator.component.ts
-        localStorage.setItem('name', response.firstname);
-        localStorage.setItem('email', response.email);
-        localStorage.setItem('role', response?.tier?.name);
-        localStorage.setItem('userId', response.id.toString());
-        if (!this.token()) {
-          localStorage.setItem('token', response.token);
-        }
-        
-        // Guardar datos de Stripe para el checkout
-        localStorage.setItem('stripeCheckoutData', JSON.stringify(response.responseStripe));
-        
-        // Método de respaldo para redirección
-        this.redirectToPayment();
       },
       error: (error) => {
-        console.error('Error en la suscripción:', error);
+        console.error('Error inesperado:', error);
         this.isLoading.set(false);
-        
-        // Manejo de errores igual que en operator component
-        // Verificar si es un error 401 y mostrar el mensaje específico
-        if (error.status === 401 && error.error && error.error.message) {
-          this.showSnackBar(error.error.message, 'snack-red snack-bottom');
-          this.errMessage.set(error.error.message);
-        } else {
-          // Otro tipo de error
-          const errorMessage = error?.error?.message || 'Error al procesar la suscripción. Intenta nuevamente.';
-          this.showSnackBar(errorMessage, 'snack-red snack-bottom');
-          this.errMessage.set(errorMessage);
-        }
+        this.showSnackBar('Error inesperado. Intenta nuevamente.', 'snack-red snack-bottom');
       }
     });
   }

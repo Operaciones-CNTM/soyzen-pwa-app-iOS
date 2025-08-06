@@ -1,131 +1,99 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, ChangeDetectorRef, OnInit } from '@angular/core';
+import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { ModalService } from '@shared/services/modal.service';
-import { Router } from '@angular/router';
-import { PaywallPlansComponent, Plan } from '../../paywall/components/paywall-plans/paywall-plans.component';
+import { Plan } from '../../paywall/components/paywall-plans/paywall-plans.component';
 import { PaymentMethod } from '../../paywall/components/paywall-payment/paywall-payment.component';
 import { MatIconModule } from '@angular/material/icon';
 
 // Importaciones para Swiper
 import { register } from 'swiper/element/bundle';
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { PaymentService, StripeProduct } from '@shared/services/payment.service';
-import { TryAndBuyService } from '@shared/services/try-and-buy.service';
+import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
+import { StripeProduct } from '@shared/services/payment.service';
 // Registrar Swiper
 register();
+
+interface PaywallPlansData {
+  stripeProducts: StripeProduct[];
+  tryAndBuy: ConfigGlobalDto;
+  selectedPlan: StripeProduct | null;
+}
 
 @Component({
   selector: 'app-paywall-plans-sheet',
   standalone: true,
-  imports: [CommonModule, PaywallPlansComponent, MatIconModule],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './paywall-plans-sheet.component.html',
   styleUrls: ['./paywall-plans-sheet.component.scss'],
   encapsulation: ViewEncapsulation.None,
-  schemas: [CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
-  isMobile = true;
-  selectedPlan: Plan | null = null;
-  private paymentService = inject(PaymentService);
-  private tryAndBuyService = inject(TryAndBuyService);
-  isUserLoggedIn: boolean = false;
-  tryandbuy: boolean = false;
-  responseTry: any;
-  plans: any[] = [];
-  stripeProducts: StripeProduct[] = [];
+  isMobile = signal(true);
+  selectedPlan = signal<any>(null);
+  isUserLoggedIn = signal(false);
+  tryAndBuy = signal<any>(null);
+  plans = signal<any[]>([]);
   
   private modalService = inject(ModalService);
   
   constructor(
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { paymentMethod: PaymentMethod }
+    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { 
+      paymentMethod: PaymentMethod;
+      resolverData: PaywallPlansData;
+    }
   ) {
-    // Verificar si el usuario está logueado
     this.checkLoginStatus();
-    
-    // Suscribirse al observable del servicio try and buy
-    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy: any) => {
-      this.responseTry = tryAndBuy;
-      this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
-      this.cdr.markForCheck();
-    });
+  }
+
+  get isActiveTryAndBuy(): boolean {
+    return this.tryAndBuy()?.active;
+  }
+
+  get daysTryAndBuy(): number {
+    return this.tryAndBuy()?.days || 0;
   }
   
   ngOnInit(): void {
-    this.loadStripeProducts();
+    this.loadDataFromResolver();
   }
 
-  private loadStripeProducts(): void {
-    this.paymentService.getStripeProducts().subscribe({
-      next: (products: any[]) => {
-        // Filtrar solo los productos activos
-        this.plans = products.filter(product => product.active === true);
-        
-        // Establecer el plan seleccionado DESPUÉS de cargar los datos
-        if (this.plans.length > 0) {
-          // Seleccionar el segundo plan si existe, o el primero como fallback
-          const defaultIndex = this.plans.length > 1 ? 1 : 0;
-          this.selectPlan(this.plans[defaultIndex]);
-        }
-        
-        // Aquí puedes mapear los productos de Stripe a tus planes si es necesario
-        // this.mapStripeProductsToPlans(products);
-      },
-      error: (error) => {
-        console.error('Error al obtener productos de Stripe:', error);
-        
-        // Fallback con datos de prueba si hay error
-        this.plans = [
-          {
-            id: 'monthly',
-            name: 'Plan Mensual',
-            description: 'Acceso completo mensual',
-            price: { amount: 4.99 },
-            trial: { days: 7, isFree: true },
-            active: true,
-            isSelected: false
-          },
-          {
-            id: 'quarterly',
-            name: 'Plan Trimestral',
-            description: '$3.66 al mes',
-            price: { amount: 10.99 },
-            discount: '26%',
-            active: true,
-            isSelected: false
-          },
-          {
-            id: 'annual',
-            name: 'Plan Anual',
-            description: '$2.50 al mes',
-            price: { amount: 29.99 },
-            discount: '49%',
-            active: true,
-            isSelected: false
-          }
-        ];
-        
-        // Seleccionar el plan trimestral por defecto
-        this.selectPlan(this.plans[1]);
+  private loadDataFromResolver(): void {
+    // Obtener datos del resolver pasados por el bottomSheet
+    const resolverData = this.data.resolverData;
+
+    console.log('loadDataFromResolver', resolverData);
+    
+    if (resolverData) {
+      // Cargar datos desde el resolver
+      this.plans.set(resolverData.stripeProducts);
+      console.log(this.plans());
+      console.log(resolverData.stripeProducts);
+      this.tryAndBuy.set(resolverData.tryAndBuy);
+      
+      if (resolverData.selectedPlan) {
+        this.selectedPlan.set(resolverData.selectedPlan);
       }
-    });
+    } else {
+      this.plans.set([]);
+      this.tryAndBuy.set(null);
+      this.selectedPlan.set(null);
+    }
   }
   
   ngAfterViewInit() {
-    // ✅ MEJORADO: Esperar a que los planes estén cargados antes de inicializar swiper
     this.waitForPlansAndInitializeSwiper();
   }
   
   private waitForPlansAndInitializeSwiper(): void {
     // Verificar si los planes ya están cargados
-    if (this.plans.length > 0) {
+    if (this.plans()?.length > 0) {
       this.initializeSwiper();
     } else {
       // Esperar hasta que los planes estén cargados
       const checkPlans = setInterval(() => {
-        if (this.plans.length > 0) {
+        if (this.plans().length > 0) {
           clearInterval(checkPlans);
           this.initializeSwiper();
         }
@@ -134,7 +102,7 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
       // Timeout de seguridad después de 5 segundos
       setTimeout(() => {
         clearInterval(checkPlans);
-        if (this.plans.length === 0) {
+        if (this.plans().length === 0) {
           console.warn('Timeout esperando planes, inicializando swiper sin datos');
           this.initializeSwiper();
         }
@@ -147,7 +115,7 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
     setTimeout(() => {
       const swiperEl = document.querySelector('swiper-container');
       if (swiperEl) {
-        const initialSlideIndex = this.plans.length > 1 ? 1 : 0;
+        const initialSlideIndex = this.plans().length > 1 ? 1 : 0;
         
         const swiperParams = {
           slidesPerView: 'auto',
@@ -178,11 +146,11 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
         
         // Ir al slide inicial después de la inicialización
         setTimeout(() => {
-          if (swiperEl.swiper && this.plans.length > 0) {
+          if (swiperEl.swiper && this.plans().length > 0) {
             swiperEl.swiper.slideTo(initialSlideIndex, 0);
             // Seleccionar el plan correspondiente al slide inicial
-            if (this.plans[initialSlideIndex]) {
-              this.selectPlan(this.plans[initialSlideIndex]);
+            if (this.plans()[initialSlideIndex]) {
+              this.selectPlan(this.plans()[initialSlideIndex]);
             }
           }
         }, 50);
@@ -190,8 +158,8 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
         // Evento cuando cambia el slide
         swiperEl.addEventListener('slidechange', (event) => {
           const [swiper] = event.detail;
-          if (swiper && typeof swiper.activeIndex === 'number' && this.plans[swiper.activeIndex]) {
-            this.selectPlan(this.plans[swiper.activeIndex]);
+          if (swiper && typeof swiper.activeIndex === 'number' && this.plans()[swiper.activeIndex]) {
+            this.selectPlan(this.plans()[swiper.activeIndex]);
           }
         });
       }
@@ -201,42 +169,39 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   checkLoginStatus() {
     // Verificar si existe un token en localStorage
     const token = localStorage.getItem('token');
-    this.isUserLoggedIn = !!token;
+    this.isUserLoggedIn.set(!!token);
   }
   
   onPlanSelected(plan: Plan): void {
-    this.selectedPlan = plan;
+    this.selectedPlan.set(plan);
   }
   
   selectPlan(plan: Plan): void {
     // Desmarcar todos los planes
-    this.plans.forEach(p => p.isSelected = false);
+    const currentPlans = this.plans();
+    currentPlans.forEach(p => p.isSelected = false);
     
     // Marcar el plan seleccionado
     plan.isSelected = true;
-    this.selectedPlan = plan;
+    this.plans.set([...currentPlans]); // Actualizar el signal
+    this.selectedPlan.set(plan);
   }
   
   onContinue(): void {
-    if (this.selectedPlan) {
+    const selectedPlan = this.selectedPlan();
+    if (selectedPlan) {
       // Guardar el plan seleccionado
-      localStorage.setItem('selectedPlan', JSON.stringify(this.selectedPlan));
+      localStorage.setItem('selectedPlan', JSON.stringify(selectedPlan));
       
       // Guardar el método de pago
       localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.data.paymentMethod));
       
       // Cerrar el bottom sheet pasando el resultado
-      this.modalService.closeBottomSheets(this.selectedPlan);
-      
-      this.router.navigate(['/paywall-register']);
+      this.modalService.closeBottomSheets(selectedPlan);
     }
   }
   
   onClose(): void {
     this.modalService.closeBottomSheets();
-  }
-
-  trackByPlanId(index: number, plan: any): any {
-    return plan.id || index;
   }
 }

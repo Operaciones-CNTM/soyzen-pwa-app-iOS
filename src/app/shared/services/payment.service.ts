@@ -1,6 +1,6 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { catchError, Observable, of, tap, throwError } from 'rxjs';
 import { environment } from '../../../environments/environment';
 
 export interface StripeProduct {
@@ -28,10 +28,24 @@ export interface StripeProduct {
 export class PaymentService {
   private http = inject(HttpClient);
   private urlApi = environment.apiUrl;
+  private _stripeProducts = signal<StripeProduct[] | null>(null);
 
-  constructor() {}
+  get stripeProducts(): StripeProduct[] | null {
+    return this._stripeProducts();
+  }
 
-  getStripeProducts(): Observable<StripeProduct[]> {
-    return this.http.get<StripeProduct[]>(`${this.urlApi}/payments/products-stripe`);
+  getStripeProducts(refreshInfo = false): Observable<StripeProduct[]> {
+    if (refreshInfo && this.stripeProducts) {
+      return of(this.stripeProducts);
+    }
+
+    return this.http.get<StripeProduct[]>(`${this.urlApi}/payments/products-stripe`).pipe(
+      tap((stripeProducts: StripeProduct[]) => this._stripeProducts.set(stripeProducts)),
+      catchError((error) => {
+        console.error('Error al refrescar ubicación:', error);
+        this._stripeProducts.set(null);
+        return throwError(() => error);
+      }),
+    );
   }
 } 
