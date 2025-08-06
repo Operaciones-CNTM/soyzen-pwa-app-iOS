@@ -1,13 +1,15 @@
 import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { ConfigGlobalService } from './config-global.service';
-import { TypeConfigGlobal } from '@shared/interfaces/config-global.interface';
+import { ConfigGlobalDto, TypeConfigGlobal } from '@shared/interfaces/config-global.interface';
+
+type tryAndBuyType = ConfigGlobalDto | null;
 
 @Injectable({
   providedIn: 'root'
 })
 export class TryAndBuyService {
-  private tryAndBuySubject = new BehaviorSubject<any>(null);
+  private tryAndBuySubject = new BehaviorSubject<tryAndBuyType>(null);
   public tryAndBuy$ = this.tryAndBuySubject.asObservable();
   private isLoading = false;
   private configGlobalService = inject(ConfigGlobalService);
@@ -38,12 +40,12 @@ export class TryAndBuyService {
   }
 
   // Método para obtener el estado actual
-  getCurrentState(): any {
+  getCurrentState(): tryAndBuyType {
     return this.tryAndBuySubject.value;
   }
 
   // Método para actualizar el estado manualmente si es necesario
-  updateState(state: any): void {
+  updateState(state: tryAndBuyType): void {
     this.tryAndBuySubject.next(state);
   }
 } 

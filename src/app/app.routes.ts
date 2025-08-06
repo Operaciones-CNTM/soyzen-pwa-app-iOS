@@ -1,12 +1,13 @@
 import { Routes } from '@angular/router';
-import { LandingComponent } from './pages/landing/landing.component';
-import { authGuard, unauthGuard } from '@shared/guards/auth.guard';
+import { unauthGuard } from '@shared/guards/auth.guard';
 import { PhoneNumberComponent } from './pages/phone-number/phone-number.component';
 import { PlayerComponent } from './pages/player/player.component';
 import { BannerComponent } from './pages/home/banner/banner.component';
 import { SocialRedirectGuard } from './shared/guards/social-redirect.guard';
 import { errorRoutes } from './pages/error/error.routes';
 import { paywallResolver } from './pages/paywall/resolvers/paywall.resolver';
+import { userDataGuard } from '@shared/guards/user-data.guard';
+import { selectedPlanGuard } from './pages/paywall/guards/selected-plan.guard';
 
 export const routes: Routes = [
 
@@ -15,11 +16,11 @@ export const routes: Routes = [
     redirectTo: '/home',
     pathMatch: 'full'
   },
-  {
+  /*{
     path:'landing',
     canActivate:[unauthGuard],
     component: LandingComponent
-  },
+  },*/
   {
     path:'test',
     loadComponent: () => import('./pages/test/test.component')
@@ -44,24 +45,33 @@ export const routes: Routes = [
     path:'paywall',
     loadComponent: () => import('./pages/paywall/paywall.component').then(m => m.PaywallComponent),
     resolve: {
-      data: paywallResolver
+      data: paywallResolver,
+    },
+    data: {
+      refreshStripeProducts: true,
     }
   },
   {
     path:'paywall-payment-mobile',
-    loadComponent: () => import('./pages/paywall-payment-mobile/paywall-payment-mobile.component').then(m => m.PaywallPaymentMobileComponent)
+    loadComponent: () => import('./pages/paywall-payment-mobile/paywall-payment-mobile.component').then(m => m.PaywallPaymentMobileComponent),
+    resolve: {
+      data: paywallResolver,
+    }
   },
   {
     path:'paywall-payment-international',
-    loadComponent: () => import('./pages/paywall-payment-international/paywall-payment-international.component').then(m => m.PaywallPaymentInternationalComponent)
+    loadComponent: () => import('./pages/paywall-payment-international/paywall-payment-international.component').then(m => m.PaywallPaymentInternationalComponent),
+    canActivate: [selectedPlanGuard],
   },
   {
     path:'paywall-register',
-    loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent)
+    loadComponent: () => import('./pages/paywall-register/paywall-register.component').then(m => m.PaywallRegisterComponent),
+    canActivate: [selectedPlanGuard, userDataGuard],
   },
   {
     path:'paywall-pay-stripe',
-    loadComponent: () => import('./pages/paywall-pay-stripe/paywall-pay-stripe.component').then(m => m.PaywallPayStripeComponent)
+    loadComponent: () => import('./pages/paywall-pay-stripe/paywall-pay-stripe.component').then(m => m.PaywallPayStripeComponent),
+    canActivate: [selectedPlanGuard],
   },
   {
     path:'paywall-payment-return',
@@ -117,25 +127,16 @@ export const routes: Routes = [
     children:[
       {
         path:'free-trial',
-        loadComponent: () => import('./pages/auth/signup/free-trial/free-trial.component')
+        loadComponent: () => import('./pages/auth/signup/free-trial/free-trial.component'),
+        resolve: {
+          data: paywallResolver,
+        },
       }
     ]
   },
   {
     path:"premium",
     children:[
-      {
-        path:"",
-        loadComponent: () => import('./pages/premium/enter_premium/enter_premium.component')
-      },
-      {
-        path:"subscribe_card",
-        loadComponent: () => import('./pages/premium/subscribe_card/subscribe_card.component')
-      },
-      {
-        path:"subscribe_operator",
-        loadComponent: () => import('./pages/premium/subscribe_operator/subscribe_operator.component')
-      },
       {
         path:"operator/:operator",
         loadComponent: () => import('./pages/premium/operator/operator.component')
@@ -156,14 +157,6 @@ export const routes: Routes = [
        
       },
       {
-        path:'yoga',
-        loadComponent: () => import('./pages/yoga/yoga.component')
-      },
-      // {
-      //   path:'section/:id',
-      //   loadComponent: () => import('./pages/section-detail/section-detail.component')
-      // },
-      {
         path:'section/:slug',
         loadComponent: () => import('./pages/section-detail/section-detail.component')
       },
@@ -171,11 +164,6 @@ export const routes: Routes = [
         path:'filter-category',
         loadComponent: () => import('./pages/filter-category/filter-category.component')
       },
-
-      // {
-      //   path:'post/:idPost/:idSection',
-      //   loadComponent: () => import('./pages/post/post.component')
-      // },
       {
         path:'post/:slug/:idSection',
         loadComponent: () => import('./pages/post/post.component')
@@ -184,15 +172,6 @@ export const routes: Routes = [
       {
         path:'post/:idPost',
         loadComponent: () => import('./pages/post/post.component')
-      },
-
-      {
-        path:'audioplayer',
-        loadComponent: () => import('./pages/audio-player/audio-player.component')
-      },
-      {
-        path:'videoplayer',
-        loadComponent: () => import('./pages/videoplayer/videoplayer.component')
       },
     ]
   },

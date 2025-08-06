@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { tap } from 'rxjs';
+import { catchError, tap, throwError } from 'rxjs';
 import { UserAuth } from '@interfaces/user-request.interface';
 import { Router } from '@angular/router';
 import { Post } from '@interfaces/post';
@@ -35,6 +35,7 @@ export class AuthService {
   private urlApi = environment.apiUrl;
   private _snackBar = inject(MatSnackBar);
   private token = localStorage.getItem('token');
+  private _user = signal<any>(null);
 
   #authData = signal<AuthServiceData>({
     loading: false,
@@ -226,6 +227,11 @@ export class AuthService {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))
   }
+
+  get user(): any {
+    return this._user();
+  }
+
   getUser() {
     const userId = localStorage.getItem('userId')
     if (!userId) return;
@@ -236,7 +242,14 @@ export class AuthService {
       'Content-Type': 'application/json'
     });
 
-    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers })
+    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers }).pipe(
+      tap((user) => this._user.set(user)),
+      catchError((error) => {
+        console.error('Error al consultar al usuario:', error);
+        this._user.set(null);
+        return throwError(() => error);
+      }),
+    )
   }
 
   resetpass(data:any){

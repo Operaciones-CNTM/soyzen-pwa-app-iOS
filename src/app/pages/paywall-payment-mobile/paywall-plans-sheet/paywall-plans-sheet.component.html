@@ -2,73 +2,90 @@
   <div class="line-close-modal"></div>
   <div class="sheet-header">
     <div class="header-content">
-      <span class="title">{{!tryandbuy ? 'Elige un plan' : 'Inicia tu Prueba Gratis de ' + (responseTry?.days || 0) + ' días'}}</span>
+      <span class="title">{{isActiveTryAndBuy? 'Inicia tu Prueba Gratis de ' + daysTryAndBuy + ' días' : 'Elige un plan'}}</span>
       <!-- Texto adicional que solo aparece cuando try and buy está activo -->
-      <div class="additional-text" *ngIf="tryandbuy">
-        Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
-      </div>
+      @if (isActiveTryAndBuy) {
+        <div class="additional-text">
+          Selecciona el plan que mejor se adapte a ti al finalizar la prueba.
+        </div>
+      }
     </div>
   </div>
   
   <div class="plans-content">
-  
-    
-    <!-- ✅ MEJORADO: Solo mostrar swiper cuando hay planes -->
-    <div class="swiper-container-wrapper" *ngIf="plans.length > 0">
-      <swiper-container 
-        class="plans-swiper"
-        slides-per-view="auto"
-        space-between="16"
-        centered-slides="true"
-        center-insufficient-slides="true"
-        initial-slide="1"
-        grab-cursor="true"
-        simulate-touch="true"
-        touch-ratio="1"
-        resistance="true"
-        resistance-ratio="0.15">
-        
-        <swiper-slide *ngFor="let plan of plans; trackBy: trackByPlanId" class="plan-slide">
-          <div class="plan-card" 
-               [ngClass]="{'selected': plan.isSelected}"
-               (click)="selectPlan(plan)">
-            
-            <!-- Etiqueta superior -->
-            <div class="plan-tag" *ngIf="plan.trial?.isFree || plan.metadata?.ahorro">
-              <span *ngIf="plan.trial?.isFree">Prueba Hoy</span>
-              <span *ngIf="plan.metadata?.ahorro">{{plan.metadata.ahorro}}</span>
-            </div>
-            
-            <!-- Título del plan -->
-            <h3 class="plan-title">{{plan.name}}</h3>
-            
-            <!-- Precio principal -->
-            <div class="plan-price">
-              <span class="currency">$</span>
-              <span class="amount">{{plan.price?.amount}}</span>
-            </div>
-            
-            <!-- Información adicional -->
-            <div class="plan-info" *ngIf="plan.description">
-              <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
-              <span>{{plan.description}}</span>
-            </div>
-            
-            <!-- Información de prueba gratuita -->
-            <div class="trial-info" *ngIf="plan.trial?.days">
-              <span>Primeros {{plan.trial?.days}} días gratis</span>
-            </div>
-          </div>
-        </swiper-slide>
-        
-      </swiper-container>
-    </div>
+    @if (plans() && plans().length > 0) {
+      <div class="swiper-container-wrapper">
+        <swiper-container 
+          class="plans-swiper"
+          slides-per-view="auto"
+          space-between="16"
+          centered-slides="true"
+          center-insufficient-slides="true"
+          initial-slide="1"
+          grab-cursor="true"
+          simulate-touch="true"
+          touch-ratio="1"
+          resistance="true"
+          resistance-ratio="0.15">
+          
+          @for (plan of plans(); track plan) {
+            <swiper-slide class="plan-slide">
+            <button class="plan-card" 
+                [ngClass]="{'selected': plan.isSelected}"
+                (click)="selectPlan(plan)">
+              
+              <!-- Etiqueta superior -->
+              @if (plan.trial?.isFree || plan.metadata?.ahorro) {
+                <div class="plan-tag">
+                  @if (plan.trial?.isFree) {
+                    <span>Prueba Hoy</span>
+                  }
+                  @if (plan.metadata?.ahorro) {
+                    <span>{{plan.metadata.ahorro}}</span>
+                  }
+                </div>
+              }
+              
+              <!-- Título del plan -->
+              <h3 class="plan-title">{{plan.name}}</h3>
+              
+              <!-- Precio principal -->
+              <div class="plan-price">
+                <span class="currency">$</span>
+                <span class="amount">{{plan.price?.amount}}</span>
+              </div>
+              
+              <!-- Información adicional -->
+              @if (plan.description) {
+                <div class="plan-info">
+                  <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
+                  <span>{{plan.description}}</span>
+                </div>
+              }
+              
+              <!-- Información de prueba gratuita -->
+              @if (plan.trial?.days) {
+                <div class="trial-info">
+                  <span>Primeros {{plan.trial?.days}} días gratis</span>
+                </div>
+              }
+            </button>
+            </swiper-slide>
+          }
+          
+        </swiper-container>
+      </div>
+    } @else {
+      <div class="sheet-header">
+        <p class="additional-text text-red">Ocurrió un error obteniendo los planes, por favor intente más tarde.</p>
+      </div>
+    }
   </div>
   
   <div class="sheet-footer">
     <button 
       class="continue-button" 
-      [disabled]="!selectedPlan" 
+      [disabled]="!selectedPlan()"
       (click)="onContinue()">
       Continuar
     </button>
