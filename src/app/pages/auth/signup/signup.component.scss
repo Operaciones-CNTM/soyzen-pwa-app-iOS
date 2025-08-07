@@ -109,24 +109,57 @@
 
   .btn-group-media{
     width: 100%;
-    justify-content: center;
-    display: flex;
-    gap: 10px;
 
     .btn{
       background-color: #EDEEF1;
-      width: max-content;
-      padding: 15px 40px;
+      width: -webkit-fill-available;
+      padding: 15px 20px;
       display: flex;
-      img{
-        width: 30px;
-        height: 30px;
-      }
+      align-items: center;
       border-radius: 10px;
-      -webkit-border-radius: 10px;
-      -moz-border-radius: 10px;
-      -ms-border-radius: 10px;
-      -o-border-radius: 10px;
+      position: relative;
+      min-height: 50px;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #373A40;
+      
+      // Asegurar que el contenido completo esté centrado
+      justify-content: center;
+      gap: 12px;
+      
+      mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+        flex-shrink: 0; // Evitar que el icono se comprima
+      }
+      
+      img{
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+      
+      // Asegurar transición suave al hover
+      transition: all 0.2s ease-in-out;
+      
+      &:hover:not(:disabled) {
+        background-color: #E1E3E6;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        
+        &:hover {
+          transform: none;
+          box-shadow: none;
+          background-color: #EDEEF1;
+        }
+      }
     }
 
   }

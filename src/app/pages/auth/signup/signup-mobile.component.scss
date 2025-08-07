@@ -79,14 +79,47 @@
   width: 100%;
   justify-content: center;
   display: flex;
+  flex-direction: column;
   gap: 10px;
 
   .btn{
     background-color: #EDEEF1;
-    width: max-content;
-    padding: 19px 10.9vw !important;
+    width: 100% !important;
+    padding: 15px 20px !important;
     display: flex;
-   
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    min-height: 50px;
+    font-size: 12px;
+    font-weight: 500;
+    color: #373A40;
+    
+    mat-icon {
+      width: 18px;
+      height: 18px;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+    
+    img{
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+    
+    &:hover:not(:disabled) {
+      background-color: #E1E3E6;
+    }
+    
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      
+      &:hover {
+        background-color: #EDEEF1;
+      }
+    }
   }
 
 }

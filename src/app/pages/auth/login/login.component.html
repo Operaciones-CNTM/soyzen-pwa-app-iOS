@@ -119,18 +119,22 @@
     <div class="grid gap-5">
       <h4 class="text-center font-semibold txt-init colorText">O inicia sesión con:</h4>
 
-      <div class="btn-group-media" style="display:none">
-        <button class="btn" >
-          <img srcset="/assets/images/google_icon.svg" alt="google">
+      <div class="btn-group-media" >
+        <button class="btn" (click)="signInWithGoogle()" [disabled]="googleLoading">
+          <mat-icon svgIcon="google-icon" *ngIf="!googleLoading"></mat-icon>
+          <mat-icon class="material-symbols-rounded animate-spin" *ngIf="googleLoading">progress_activity</mat-icon>
+          <span *ngIf="!googleLoading">Continuar con Google</span>
+          <span *ngIf="googleLoading">Cargando...</span>
         </button>
 
-        <button class="btn" >
-          <img srcset="/assets/images/facebook_icon.svg" alt="facebook">
+        <button class="btn" (click)="signInWithFacebook()" [disabled]="facebookLoading">
+          <mat-icon svgIcon="facebook-icon" *ngIf="!facebookLoading"></mat-icon>
+          <mat-icon class="material-symbols-rounded animate-spin" *ngIf="facebookLoading">progress_activity</mat-icon>
+          <span *ngIf="!facebookLoading">Continuar con Facebook</span>
+          <span *ngIf="facebookLoading">Cargando...</span>
         </button>
 
-        <button class="btn" >
-          <img srcset="/assets/images/apple_icon.svg" alt="apple">
-        </button>
+        
       </div>
       <div class="flex  gap-3 justify-center">
         <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center" [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)" >
