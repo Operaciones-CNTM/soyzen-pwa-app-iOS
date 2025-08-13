@@ -1,19 +1,41 @@
 <div class="temp-section-home animate__animated animate__fadeIn">
-  <img [srcset]="getImg()" class="bg-img" alt="{{section()?.name}}">
+  <img [srcset]="getBackground()" class="bg-img" alt="{{ section().name }}" />
   <div class="grid spacing-title-sections">
     <div class="flex w-full justify-between">
-      <span class=" text-[20px] leading-[28px] font-semibold sm:text-[24px] sm:font-medium" [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colortitlegray' : 'colorwhite' "> {{section()?.name}} </span>
+      <span
+        class="text-[20px] leading-[28px] font-semibold sm:text-[24px] sm:font-medium"
+        [ngClass]="isTextColorGray ? 'colortitlegray' : 'colorwhite'"
+      >
+        {{ section().name }}
+      </span>
 
-      <button class="btn flex btn-seemore  items-center !text-[14px] !leading-[19.07px]  !font-semibold" *ngIf="section()?.name!='Mood Zen del día' " [ngClass]="section()?.textColor=='#373A40' || section()?.textColor=='#373a40'  ? 'colorgray' : 'colorwhite' " [routerLink]="['/home/section',section()?.category?.slug]">
-        VER TODO
-        <mat-icon class="material-symbols-rounded">keyboard_arrow_right</mat-icon>
-      </button>
+      @if (!isMoodZenDelDia){
+        <button
+          class="btn flex btn-seemore items-center !text-[14px] !leading-[19.07px] !font-semibold"
+          [ngClass]="isTextColorGray ? 'colorgray' : 'colorwhite'"
+          [routerLink]="['/home/section', section().category?.slug]"
+        >
+          VER TODO
+          <mat-icon class="material-symbols-rounded"
+            >keyboard_arrow_right</mat-icon
+          >
+        </button>
+      }
     </div>
-    <mat-divider class="mat-divider" *ngIf="section()?.name==='Taróscopo' "/>
 
-      <h4 class="text-[14px] leading-[22px] sm:text-[16px] {{ section()?.textColor === '#373A40' || section()?.textColor=='#373a40'  ? 'colorgray' : 'colorwhite' }} {{ section()?.hasAds ? 'marginSectionwithAds' : '' }}" *ngIf="section()?.name!='Mood Zen del día' ">{{section()?.description}}</h4>
-
-
+    @if(isTaroscopo) {
+      <mat-divider class="mat-divider" />
+    }
+    
+    @if (!isMoodZenDelDia){
+      <h4
+        class="text-[14px] leading-[22px] sm:text-[16px] {{
+          isTextColorGray ? 'colorgray' : 'colorwhite'
+        }} {{ section().hasAds ? 'marginSectionwithAds' : '' }}"
+      >
+        {{ section().description }}
+      </h4>
+    }
   </div>
 
   <swiper-container
@@ -23,63 +45,83 @@
     freemode="true"
     class="overflow-auto"
     #swiper
-
   >
-
-    <swiper-slide
-    *ngFor="let item of section()?.posts; let  i = index" [ngClass]="{
-      'swiper-slide-first': i === 0,
-
-      'swiper-slide-active': i === activeSlideIndex
-    }" >
-      <app-card
-        *ngIf="item.postType?.name!='blog'"
-        [setPost]="item"
-        [index]="getIndexByItem(item)!"
-        [setPosts]="section()?.posts!"
-        [titleSection]="section()?.name"
-        [textColor]="section()?.textColor"
-      />
-
-      <app-card-article
-        [setPost]="item"
-      *ngIf="item.postType?.name==='blog' "
-      [category]="item.category.name!"
-      [idSection]="section()?.id"
-      [slug]="item.slug"
-      [idPost]="item.id"
-      [time]="item.duration!"
-      [title]="item.title!"
-      [isLock]="!isUnLock(item)"
-      [url_img]="item.postDetail!.thumbnail"
-      [textColor]="section()?.textColor"
-      [user]="item.user!"
-      [type]="item.postType.name!"
-    />
-    </swiper-slide>
-
+    @for(item of section().posts; track item.id; let i = $index) {
+      <swiper-slide
+        [ngClass]="{
+          'swiper-slide-first': i === 0,
+          'swiper-slide-active': i === activeSlideIndex()
+        }"
+      >
+        @if(itemIsBlog(item)) {
+          <app-card-article
+            [setPost]="item"
+            [category]="item.category.name!"
+            [idSection]="section().id"
+            [slug]="item.slug"
+            [idPost]="item.id"
+            [time]="item.duration!"
+            [title]="item.title!"
+            [isLock]="!isUnLock(item)"
+            [url_img]="item.postDetail!.thumbnail"
+            [textColor]="section().textColor"
+            [user]="item.user!"
+            [type]="item.postType.name!"
+          />
+        } @else {
+          <app-card
+            [setPost]="item"
+            [index]="getIndexByItem(item)!"
+            [setPosts]="section().posts!"
+            [titleSection]="section().name"
+            [textColor]="section().textColor"
+          />
+        }
+      </swiper-slide>
+    }
   </swiper-container>
 
-  <div class="section-ad" *ngIf="section()?.hasAds && !isAcustico(section()?.url_ads)">
-    <div [ngClass]="screenWidth < '600' ?'grid' : 'm-auto  max-w-[900px]' ">
-      <div class="content-ads">
-        <a [href]="section()?.hasAds && section()?.url_ads ? section()?.url_ads :'#'" target="_blank">
-        <img class="imgAds" [srcset]="screenWidth < '600' ? getImg2( section()?.adsMobile  ): getImg2( section()?.ads  )" alt="publicidad">
-      </a>
-      </div>
-      <span class="text-end text-[12px] adsDisplay">Publicidad</span>
-    </div>
-    
-  </div>
-  @if(!isMobile && epomScriptLoaded && section()?.hasAds && isAcustico(section()?.url_ads)){
-    <div class="epom-ad-container">
-      <ins class="d48e3ad3" data-key="56f95cc913a3de6661f07e7701e9a529"></ins>
-    </div>
-  }
-  @if(isMobile && epomScriptLoaded && section()?.hasAds && isAcustico(section()?.url_ads)){
-    <div class="epom-ad-container">
-      <ins class="d48e3ad3" data-key="465e384326be9a2a1f787fbf15b94756"></ins>
-    </div>
+  @if(section().hasAds && ads()) {
+    <ng-container *ngTemplateOutlet="advertisement"></ng-container>
   }
 </div>
 
+<ng-template #advertisement>
+  @if(isAcustico(ads()?.url)) {
+    <ng-container *ngTemplateOutlet="acusticoEpom"></ng-container>
+  } @else {
+    <div class="section-ad">
+      <div [ngClass]="isMobile() ? 'grid' : 'm-auto  max-w-[900px]'">
+        <div class="content-ads">
+          <a
+            [href]="ads()?.url"
+            target="_blank"
+          >
+            <img
+              class="imgAds"
+              [srcset]="
+                isMobile()
+                  ? getCompleteUrl(ads()?.image_mobile)
+                  : getCompleteUrl(ads()?.image_web)
+              "
+              alt="publicidad"
+            />
+          </a>
+        </div>
+        <span class="text-end text-[12px] adsDisplay">Publicidad</span>
+      </div>
+    </div>
+  }
+</ng-template>
+
+<ng-template #acusticoEpom>
+  @if(epomScriptLoaded()) {
+    <div class="epom-ad-container">
+      @if(isMobile()) {
+        <ins class="d48e3ad3" data-key="465e384326be9a2a1f787fbf15b94756"></ins>
+      } @else {
+        <ins class="d48e3ad3" data-key="56f95cc913a3de6661f07e7701e9a529"></ins>
+      }
+    </div>
+  }
+</ng-template>

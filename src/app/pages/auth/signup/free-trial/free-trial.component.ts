@@ -36,7 +36,6 @@ export default class FreeTrialComponent implements OnInit {
   isMobile = signal<boolean>(false);
   isTablet = signal<boolean>(false);
   isDesktop = signal<boolean>(false);
-  responseTry = signal<any>(null);
   email = signal<string | null>(localStorage.getItem("email"));
   phone = signal<string | null>(localStorage.getItem("phone"));
   role = signal<string | null>(localStorage.getItem("role"));
@@ -125,7 +124,7 @@ export default class FreeTrialComponent implements OnInit {
           disableClose: false
         });
         
-        bottomSheetRef.afterDismissed().subscribe((result: any) => {
+        bottomSheetRef.afterDismissed().subscribe((result) => {
           if (result) {
             this.router.navigate(['/paywall-payment-international']);
           }
