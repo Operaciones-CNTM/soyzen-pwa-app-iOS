@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
@@ -30,6 +30,13 @@ export interface SectionServiceData {
   total: number;
 }
 
+export interface Advertisement {
+    id: number;
+    name: string;
+    url: string;
+    image_web: string | null;
+    image_mobile: string | null;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -98,6 +105,11 @@ export class SectionService {
         value => this.#sectionData.update(data=> ({...data, sections:value.sections, categorias:[this.optAll,...value.categories]}))
       )
     ).subscribe();
+  }
+
+  getAdvertisementBySectionAndCountry(sectionId: number, countryCode: string): Observable<Advertisement> {
+    const params = new HttpParams().append('country', countryCode);
+    return this.http.get<Advertisement>(`${this.urlApi}/advertisements/section/${sectionId}`, {params});
   }
 
   getSubCategories(id:string, isDetail:boolean = false){
