@@ -3,64 +3,78 @@
   <header class="header">
     <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn close" routerLink="/" >
+    <button class="btn close" routerLink="/">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </header>
 
   <div class="content">
-    <h1 class=" text-xl sm:text-3xl font-medium txt-reg" >Registro con Email</h1>
+    <h1 class=" text-xl sm:text-3xl font-medium txt-reg">Registro con Email</h1>
 
-    <h3 class="text-gray-dark" >Tendrás acceso Freemium en nuestra web</h3>
+    <h3 class="text-gray-dark">Tendrás acceso Freemium en nuestra web</h3>
 
 
-    <form class="form" [formGroup]="form" >
+    <form class="form" [formGroup]="form">
 
       <div class="form-group input-icon-right">
-        <input type="text" class="input" [class.input-error]="getInputError('firstname') " formControlName="firstname" (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)" placeholder="Nombre">
-        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('firstname') " svgIcon="my-user" ></mat-icon>
+        <input type="text" class="input" [class.input-error]="getInputError('firstname') " formControlName="firstname"
+          (keypress)="allowOnlyLetters($event)" (input)="limitInputLength($event)" placeholder="Nombre">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('firstname') "
+          svgIcon="my-user"></mat-icon>
         <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
       </div>
 
       <div class="form-group input-icon-right">
-        <input type="text" class="input" [class.input-error]="getInputError('lastname') " (keypress)="allowOnlyLetters($event)"  (input)="limitInputLength($event)" formControlName="lastname" placeholder="Apellido">
-        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('lastname') " svgIcon="my-user" ></mat-icon>
+        <input type="text" class="input" [class.input-error]="getInputError('lastname') "
+          (keypress)="allowOnlyLetters($event)" (input)="limitInputLength($event)" formControlName="lastname"
+          placeholder="Apellido">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('lastname') "
+          svgIcon="my-user"></mat-icon>
         <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
       </div>
 
       <div class="form-group input-icon-right">
-        <input type="text" class="input" [class.input-error]="getInputError('email') || errorEmail" formControlName="email" placeholder="Email">
-        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email') || errorEmail" svgIcon="my-email" ></mat-icon>
+        <input type="text" class="input" [class.input-error]="getInputError('email') || errorEmail"
+          formControlName="email" placeholder="Email">
+        <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email') || errorEmail"
+          svgIcon="my-email"></mat-icon>
         @if (errorEmail) {
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span>
+        <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> {{errorEmail}}
+          </span> </span>
         }
       </div>
 
 
 
       <div class="form-group input-icon-right form-group-last">
-        <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"  class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
-        <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')" class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
+        <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"
+          class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
+        <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')"
+          class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]"
+          [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
         <div>
 
-          @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('firstname', 'required') || getTypeError('lastname', 'required')){
-            <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
+          @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('firstname',
+          'required') || getTypeError('lastname', 'required')){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
+              requerido.</span> </span>
           }@else {
-            <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-            @if(getTypeError('email', 'email')){
-              <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Formato inválido. Intenta nuevamente.</span> </span>
-            }@else if(getTypeError('password', 'maxlength')){
-              <span class="text-error ft-text">
-                La contraseña debe ser maximo 10 caracteres.
-              </span>
-            }@else if(getTypeError('password', 'minlength')){
-              <span class="text-error ft-text">
-                La contraseña debe ser mínimo 6 caracteres.
-              </span>
-            }
+          <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
+          @if(getTypeError('email', 'email')){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Formato
+              inválido. Intenta nuevamente.</span> </span>
+          }@else if(getTypeError('password', 'maxlength')){
+          <span class="text-error ft-text">
+            La contraseña debe ser maximo 10 caracteres.
+          </span>
+          }@else if(getTypeError('password', 'minlength')){
+          <span class="text-error ft-text">
+            La contraseña debe ser mínimo 6 caracteres.
+          </span>
+          }
 
 
-            <!-- @else if(getTypeError('password', 'pattern')){
+          <!-- @else if(getTypeError('password', 'pattern')){
               <span class="text-error ft-text">
                 La contraseña debe contener al menos una mayúscula, una minúscula y un número.
               </span>
@@ -69,16 +83,17 @@
           }
 
           @if (errMessage() && !errorEmail) {
-            <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errMessage()}} </span> </span>
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">
+              {{errMessage()}} </span> </span>
           }
 
         </div>
       </div>
 
-      <button class="btn-green" id="btn-signup" (click)="signup()"  > 
-        Crear cuenta 
+      <button class="btn-green" id="btn-signup" (click)="signup()">
+        Crear cuenta
         @if (authData().loading) {
-          <mat-icon class="material-symbols-rounded animate-spin" >progress_activity</mat-icon>
+        <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
         }
       </button>
       <!-- routerLink="/auth/account-success"  -->
@@ -87,33 +102,34 @@
 
     <mat-divider></mat-divider>
 
-    <div class="grid" >
+    <div class="grid">
       <h4 class="text-center font-semibold txt-init colorText">O regístrate con:</h4>
 
       <div class="btn-group-media">
         <button class="btn" (click)="signInWithGoogle()" [disabled]="googleLoading">
           <mat-icon svgIcon="google-icon" *ngIf="!googleLoading"></mat-icon>
           <mat-icon class="material-symbols-rounded animate-spin" *ngIf="googleLoading">progress_activity</mat-icon>
-          <span *ngIf="!googleLoading">Continuar con Google</span>
+          <span *ngIf="!googleLoading" class="continue-with-social-network">Continuar con Google</span>
           <span *ngIf="googleLoading">Cargando...</span>
         </button>
 
         <button class="btn" (click)="signInWithFacebook()" [disabled]="facebookLoading">
           <mat-icon svgIcon="facebook-icon" *ngIf="!facebookLoading"></mat-icon>
           <mat-icon class="material-symbols-rounded animate-spin" *ngIf="facebookLoading">progress_activity</mat-icon>
-          <span *ngIf="!facebookLoading">Continuar con Facebook</span>
+          <span *ngIf="!facebookLoading" class="continue-with-social-network">Continuar con Facebook</span>
           <span *ngIf="facebookLoading">Cargando...</span>
         </button>
       </div>
 
       <div class="flex justify-center">
         <h4 class="text-center txt-tmn">Ya tengo cuenta,</h4>
-          <button id="login" class=" txt-tmn" routerLink="/auth/login" >INICIA SESIÓN</button>
+        <button id="login" class=" txt-tmn" routerLink="/auth/login">INICIA SESIÓN</button>
       </div>
     </div>
 
     <h5 class="text-center">
-      Al crear la cuenta aceptas nuestros <button class="underline " (click)="openBottomSheet()" >Términos y Condiciones</button> 
+      Al crear la cuenta aceptas nuestros <button class="underline " (click)="openBottomSheet()">Términos y
+        Condiciones</button>
     </h5>
   </div>
 

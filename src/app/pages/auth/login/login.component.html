@@ -1,40 +1,49 @@
 <div class="temp-login animate__animated animate__fadeIn ">
 
   <header class="header">
-    <img routerLink="/home" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
+    <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn close" routerLink="/" >
+    <button class="btn close" routerLink="/">
       <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </header>
 
   <div class="content">
-    <h1 class="font-2xl font-medium txt-reg flex items-center" >
+    <h1 class="font-2xl font-medium flex items-center login-title">
       @if (typeLogin() != typesLogin.email) {
-        <button class="btn flex items-center justify-center" id="btn-close" style="padding-left: 0px;" (click)="setTypeLogin(typesLogin.email)">
-          <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back </mat-icon>
-        </button>
+      <button class="btn flex items-center justify-center" id="btn-close" style="padding-left: 0px;"
+        (click)="setTypeLogin(typesLogin.email)">
+        <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back
+        </mat-icon>
+      </button>
       }
-      Iniciar Sesión
+      Iniciar sesión
     </h1>
 
 
     @if(typeLogin() == typesLogin.email){
-      <form class="form" [formGroup]="form" >
+    <form class="form" [formGroup]="form">
 
-        <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
-          <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() == 1" formControlName="email" placeholder="Email">
-          <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email" [class.colorIcon]="getInputError('email') ||  errorType() == 1" ></mat-icon>
+      <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
+        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() == 1"
+          formControlName="email" placeholder="Email">
+        <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email"
+          [class.colorIcon]="getInputError('email') ||  errorType() == 1"></mat-icon>
 
 
-        </div>
+      </div>
 
-        <div class="form-group input-icon-right mb-[30px] md:mb-[32px]">
-          <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"  [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password" placeholder="Contraseña">
-          <mat-icon (click)="togglePasswordVisibility()" class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]" [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'" [class.colorIcon]="getInputError('password') || errorType() == 2" ></mat-icon>
-          <div>
+      <div class="form-group input-icon-right mb-[30px] md:mb-[32px]">
+        <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"
+          [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password"
+          placeholder="Contraseña">
+        <mat-icon (click)="togglePasswordVisibility()"
+          class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
+          [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
+          [class.colorIcon]="getInputError('password') || errorType() == 2"></mat-icon>
+        <div>
 
-            <!-- @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
+          <!-- @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
               <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
             }@else {
               <span *ngIf="errorType() == 1" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Ha ocurrido un error.</span> </span>
@@ -43,124 +52,137 @@
             } -->
 
 
-            @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
-              <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
-            }@else {
-              <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-              @if(errorType() == 1){
-                <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Correo inválido. Intenta nuevamente.</span> </span>
-              }@else if(errorType() == 2){
-                <span  class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span>
-              }@else if(getTypeError('email', 'email') || errorType() == 1){
-                <span  class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Correo inválido. Intenta nuevamente.</span> </span>
-              }
-            }
-
-          </div>
+          @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
+              requerido.</span> </span>
+          }@else {
+          <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
+          @if(errorType() == 1){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
+              inválido. Intenta nuevamente.</span> </span>
+          }@else if(errorType() == 2){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Contraseña
+              inválida. Intenta nuevamente.</span> </span>
+          }@else if(getTypeError('email', 'email') || errorType() == 1){
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
+              inválido. Intenta nuevamente.</span> </span>
+          }
+          }
 
         </div>
 
+      </div>
 
 
-        <button class="btn-green" id="btn-signup" [ngClass]="form.invalid ? 'desa' : '' " (click)="login()" >
-          Iniciar Sesión
-          @if (authData().loading) {
-            <mat-icon class="material-symbols-rounded animate-spin" >progress_activity</mat-icon>
-          }
-        </button>
 
-      </form>
+      <button class="btn-green" id="btn-signup" [ngClass]="form.invalid ? 'desa' : '' " (click)="login()">
+        Ingresar
+        @if (authData().loading) {
+        <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+        }
+      </button>
+
+    </form>
     }
     @else {
-      <form class="form" [formGroup]="formNumber" >
+    <form class="form" [formGroup]="formNumber">
 
-        <div class="flex mb-[28px] md:mb-[32px]">
-          <mat-form-field floatLabel="always">
-            <mat-label>Código</mat-label>
-            <mat-select formControlName="code">
-              @for (item of codePhoneList(); track $index) {
-                <mat-option [value]="item.value"> {{item.code}} </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-          <div class="form-group input-icon-right w-full">
-            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" [maxlength]="7" formControlName="phone" onlyNumber placeholder="Ej: 1234567">
-            <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputNumberError('phone')">phone_iphone</mat-icon>
-
-
-            @if (getNumberFormError('phone', 'minlength')) {
-              <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  La longitud mínima es 7.</span> </span>
+      <div class="flex mb-[28px] md:mb-[32px]">
+        <mat-form-field floatLabel="always">
+          <mat-label>Código</mat-label>
+          <mat-select formControlName="code">
+            @for (item of codePhoneList(); track $index) {
+            <mat-option [value]="item.value"> {{item.code}} </mat-option>
             }
+          </mat-select>
+        </mat-form-field>
+        <div class="form-group input-icon-right w-full">
+          <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" [maxlength]="7"
+            formControlName="phone" onlyNumber placeholder="Ej: 1234567">
+          <mat-icon class="input-icon material-symbols-rounded"
+            [class.colorIcon]="getInputNumberError('phone')">phone_iphone</mat-icon>
 
-            @if (getNumberFormError('phone', 'required')) {
-              <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
-            }
-          </div>
-        </div>
 
-        <button class="btn-green items-center flex justify-center" id="btn-signup" (click)="login()" >
-          Iniciar Sesión
-          @if (authData().loading) {
-            <mat-icon class="material-symbols-rounded animate-spin" >progress_activity</mat-icon>
+          @if (getNumberFormError('phone', 'minlength')) {
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
+              mínima es 7.</span> </span>
           }
-        </button>
-      </form>
+
+          @if (getNumberFormError('phone', 'required')) {
+          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
+              requerido.</span> </span>
+          }
+        </div>
+      </div>
+
+      <button class="btn-green items-center flex justify-center" id="btn-signup" (click)="login()">
+        Ingresar
+        @if (authData().loading) {
+        <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+        }
+      </button>
+    </form>
     }
 
 
 
     <div class="flex justify-center">
-      <h4 class="text-center font-medium txt-tmn coltxt" >¿Olvidaste tu contraseña?</h4>
-      <button class="underline font-medium ml-2 txt-tmn separation coltxt" [routerLink]="['/auth/recovery']" > CLICK AQUÍ</button>
+      <h4 class="text-center forgot-password">¿Olvidaste tu contraseña?</h4>
+      <button class="underline font-medium ml-2 separation click-here" [routerLink]="['/auth/recovery']">
+        CLICK AQUÍ
+      </button>
     </div>
 
     <mat-divider class="margen"></mat-divider>
 
     <div class="grid gap-5">
-      <h4 class="text-center font-semibold txt-init colorText">O inicia sesión con:</h4>
-
-      <div class="btn-group-media" >
+      <div class="btn-group-media">
         <button class="btn" (click)="signInWithGoogle()" [disabled]="googleLoading">
           <mat-icon svgIcon="google-icon" *ngIf="!googleLoading"></mat-icon>
           <mat-icon class="material-symbols-rounded animate-spin" *ngIf="googleLoading">progress_activity</mat-icon>
-          <span *ngIf="!googleLoading">Continuar con Google</span>
-          <span *ngIf="googleLoading">Cargando...</span>
+          <span *ngIf="!googleLoading" class="continue-with-social-network">Continuar con Google</span>
+          <span *ngIf="googleLoading" class="continue-with-social-network">Cargando...</span>
         </button>
 
         <button class="btn" (click)="signInWithFacebook()" [disabled]="facebookLoading">
           <mat-icon svgIcon="facebook-icon" *ngIf="!facebookLoading"></mat-icon>
           <mat-icon class="material-symbols-rounded animate-spin" *ngIf="facebookLoading">progress_activity</mat-icon>
-          <span *ngIf="!facebookLoading">Continuar con Facebook</span>
-          <span *ngIf="facebookLoading">Cargando...</span>
+          <span *ngIf="!facebookLoading" class="continue-with-social-network">Continuar con Facebook</span>
+          <span *ngIf="facebookLoading" class="continue-with-social-network">Cargando...</span>
         </button>
 
-        
+
       </div>
-      <div class="flex  gap-3 justify-center">
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center" [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)" >
-          <img srcset="/assets/images/movistar.png"  class="max-w-[140px] sm:max-w-[180px] imgMovistar "  alt="movistar">
+
+      <h4 class="text-center or-login-with">O inicia sesión con:</h4>
+
+      <div class="flex gap-3 justify-center">
+
+        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
+          [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+          <img srcset="/assets/images/movistar.png" class="max-w-[140px] sm:max-w-[180px] imgMovistar " alt="movistar">
         </button>
 
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center" [class.typeNumberSelect]="typeLogin() == typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)" >
+        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
+          [class.typeNumberSelect]="typeLogin() == typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
           <img srcset="/assets/images/digitel.png" class="max-w-[120px] !pt-[10px] imgDigitel" alt="digitel">
         </button>
       </div>
 
       <div class="flex justify-center">
-        <h4 class="text-cente txt-tmn txtDown">No tengo cuenta,</h4>
-          <button id="signup" class="txt-tmn txtDown600"  [routerLink]="['/auth/signup']">REGISTRARME</button>
+        <h4 class="text-center do-not-have-account">No tengo cuenta,</h4>
+        <button id="signup" class="register ml-1" [routerLink]="['/auth/signup']">REGISTRARME</button>
       </div>
     </div>
 
     <div class="padd">
-      <h5 class="font-semibold text-center mt-10 txt-doble txtTerm">
-        El uso de Soy Zen está sujeto a nuestros <a class="text-blue underline text-termcond" (click)="openBottomSheet()" >Términos y Condiciones</a>
+      <h5 class="text-center mt-10 term-text">
+        El uso de Soy Zen está sujeto a nuestros
+        <a class="underline text-termcond" (click)="openBottomSheet()">
+          Términos y Condiciones
+        </a>
       </h5>
     </div>
   </div>
 
 </div>
-
-
-
-

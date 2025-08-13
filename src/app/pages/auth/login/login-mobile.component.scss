@@ -1,13 +1,13 @@
 @media (width < 500px) , (max-device-width: 500px) {
 
   .temp-login{
-    padding: 20px 10px;
-    grid-template-rows: max-content auto max-content;
-    background-position: top right;
-    background-size: contain;
+    padding: 40px 8px;
+    background-position: center;
+    background-size: cover;
     background-repeat: no-repeat;
     grid-template-rows: max-content auto max-content;
-    background-image: url(/assets/images/bg_elementos.webp);
+    background-image: url(/assets/images/background-login-register.png);
+
     .header{
       img{
         width: 140px;
@@ -26,8 +26,17 @@
     }
 
     .content{
-      margin-top: 40px !important;
-      gap: 5px !important;
+      max-width: 374px !important;
+      max-height: 720px !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 20px;
+      background: rgba(46, 58, 31, 0.30);
+      margin-top: 27px !important;
+      padding: 22px 16px 0 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0 !important;
 
     }
 
@@ -45,13 +54,6 @@
     padding: 0px 10%;
   }
 
-  .txt-tmn{
-    font-size: 10px !important;
-      font-weight: 600;
-      line-height: 14px;
-      text-align: center;
-      margin-bottom: 13px;
-  }
   .text-gray-dark{
     font-family: Noto Sans;
       font-size: 14px;
@@ -61,21 +63,13 @@
       text-align: left;
       color: rgba(104, 109, 118, 1);
   }
-  .txt-reg{
-    font-family: Noto Sans;
-      font-size: 24px;
-      font-weight: 500;
-      line-height: 38px;
-      letter-spacing: 0em;
-      text-align: left;
-      color: rgba(55, 58, 64, 1);
-  }
 
-  .txt-init{
-    font-size: 10px;
-    font-weight: 600;
-    line-height: 13.62px;
-    color: rgba(55, 58, 64, 1);
+  .login-title {
+    font-family: "Noto Sans";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 38px;
   }
 
   .btn-group-media{
@@ -118,6 +112,18 @@
         }
       }
     }
+  }
+  
+  .do-not-have-account {
+    font-size: 12px;
+  }
+
+  .register {
+    font-size: 12px !important;
+  }
+
+  .continue-with-social-network {
+    font-size: 15px;
   }
 
   ::ng-deep {

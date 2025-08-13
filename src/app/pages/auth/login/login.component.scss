@@ -62,7 +62,7 @@
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  background-image: linear-gradient(180deg, #ffffffe6 40%, #ffffffb8), url(/assets/images/home.webp);
+  background-image: url(/assets/images/background-login-register.png);
   padding: 20px 70px;
   grid-template-rows: max-content auto 15%;
   height: 100%;
@@ -91,13 +91,18 @@
   }
 
   .content{
-    width: 100%;
-    max-width: 450px;
+    width: 555px;
+    height: 824px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: rgba(46, 58, 31, 0.30);
     margin: 0px auto;
-    margin-top: 80px;
-    display: grid;
-    gap: 10px;
-    align-content: start;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+
+    // Padding left y right de 67px, padding top del título al content de 37px
+      padding: 37px 67px 0 67px;
 
     .form{
       margin: 30px 0px;
@@ -107,7 +112,47 @@
       #btn-signup{
         width: 100%;
         padding: 13px;
+        color: #FFF;
+        text-align: center;
+        font-family: "Noto Sans";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 22.4px;
+        letter-spacing: 0.32px;
       }
+
+      input::placeholder {
+        color:  #D0D9D7;
+        font-family: "Noto Sans";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+      }
+    }
+
+    h1{
+      color: #fff;
+      font-size: 24px;    
+    }
+
+    h4{
+      color: #fff;
+    }
+
+    h5 {
+      color: #fff;
+    }
+
+    .forgot-password {
+      color: #fff;
+      text-align: center;
+      font-family: "Noto Sans";
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
     }
   }
 
@@ -161,13 +206,6 @@
       }
     }
   }
-
-  #signup{
-    font-size: 14px;
-    font-weight: 600;
-    margin-left: 2px;
-    text-decoration: underline;
-  }
 }
 ::ng-deep{
   .mat-bottom-sheet-container-medium, .mat-bottom-sheet-container{
@@ -199,43 +237,18 @@
 .typeNumberSelect{
   outline: 2px solid var(--green);
 }
+
 .separation{
   margin-left: 3px;
 }
-.colorText{
-  color: rgb(55, 58, 64);
-    font-weight: 400;
-    font-size: 14px;
-    line-height: 19.07px;
-}
+
 .margen{
   margin-top: 16px;
   margin-bottom: 16px;
-}
-.coltxt{
-  font-size: 12px;
-  line-height: 16.34px;
-  font-weight: 600;
+  border-top-color: #D0D9D7;
 }
 
-.txtDown{
-  font-size: 14px;
-    line-height: 19.07px;
-    font-weight: 400;
-}
 
-.txtDown600{
-  font-size: 14px;
-    line-height: 19.07px;
-    font-weight: 600;
-}
-.txtTerm, .txtTerm a{
-  font-size: 12px;
-  line-height: 22px;
-  font-weight: 700;
-  color: rgba(55, 58, 64, 1);
-
-}
 .padd{
   padding: 0 10%;
 }
@@ -285,6 +298,94 @@
   height: 20px !important;
   font-size: 20px !important;
 }
+
+
+.click-here {
+  color:  #2A5449;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.or-login-with {
+  color: #FFF;
+  text-align: center;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.do-not-have-account {
+  color:  #FFF;
+  text-align: center;
+  text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+}
+
+.register {
+  color:  #FFF;
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-skip-ink: none;
+  text-decoration-thickness: auto;
+  text-underline-offset: auto;
+  text-underline-position: from-font;
+}
+
+.term-text {
+  color: #FFF;
+  text-align: center;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 22px;
+
+  a {
+    color: #9AC26B;
+    font-family: "Noto Sans";
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 600;
+    line-height: 22px;
+    text-decoration-line: underline;
+    text-decoration-style: solid;
+    text-decoration-skip-ink: none;
+    text-decoration-thickness: auto;
+    text-underline-offset: auto;
+    text-underline-position: from-font;
+  }
+}
+
+.continue-with-social-network {
+  color: #686D76;
+  text-align: center;
+  font-family: "Noto Sans";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 16px;
+}
+
 
 ::ng-deep{
   .mat-bottom-sheet-container-medium, .mat-bottom-sheet-container{
