@@ -113,12 +113,12 @@
           <span *ngIf="googleLoading">Cargando...</span>
         </button>
 
-        <button class="btn" (click)="signInWithFacebook()" [disabled]="facebookLoading">
+        <!-- <button class="btn" (click)="signInWithFacebook()" [disabled]="facebookLoading">
           <mat-icon svgIcon="facebook-icon" *ngIf="!facebookLoading"></mat-icon>
           <mat-icon class="material-symbols-rounded animate-spin" *ngIf="facebookLoading">progress_activity</mat-icon>
           <span *ngIf="!facebookLoading" class="continue-with-social-network">Continuar con Facebook</span>
           <span *ngIf="facebookLoading">Cargando...</span>
-        </button>
+        </button> -->
       </div>
 
       <div class="flex justify-center">
