@@ -84,11 +84,7 @@ export class AutoUpdateService {
    * Activa la actualización automáticamente sin preguntar al usuario
    */
   private activateUpdateAutomatically(): void {
-    console.log('Nueva versión detectada, actualizando automáticamente...');
-    
     this.swUpdate.activateUpdate().then(() => {
-      console.log('Actualización aplicada, recargando página...');
-
       setTimeout(() => {
         window.location.reload();
       }, 500);

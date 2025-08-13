@@ -23,8 +23,6 @@ export class PwaInstallService {
     private platform: Platform,
     private ngZone: NgZone
   ) {
-    console.log('[PWA-Service] Inicializando servicio PWA...');
-    
     // Verificar si ya está instalada
     this.checkIfPwaInstalled();
     
@@ -40,35 +38,19 @@ export class PwaInstallService {
   
   // Método para capturar evento beforeinstallprompt
   private setupBeforeInstallPromptListener(): void {
-    console.log('[PWA-Service] Configurando listener para beforeinstallprompt');
-    
     window.addEventListener('beforeinstallprompt', (e: any) => {
       // Prevenir el comportamiento por defecto (algunos navegadores)
       e.preventDefault();
       
-      console.log('[PWA-Service] ⚡ Evento beforeinstallprompt capturado:', e);
-      console.log('[PWA-Service] isTrusted:', e.isTrusted);
-      console.log('[PWA-Service] Tiene método prompt:', typeof e.prompt === 'function');
-      console.log('[PWA-Service] Tiene propiedad userChoice:', typeof e.userChoice === 'object');
-      
       // Verificar si el evento es válido
       if (this.isValidPromptEvent(e)) {
         this.ngZone.run(() => {
-          console.log('[PWA-Service] Evento beforeinstallprompt válido guardado');
-          
           // Guarda el evento para usarlo más tarde
           this.deferredPromptEvent = e;
           this.deferredPromptSubject.next(e);
-          
-          // Logging adicional para debugging
-          this.logEventDetails(e);
         });
-      } else {
-        console.warn('[PWA-Service] Evento beforeinstallprompt NO es válido:', e);
       }
     });
-    
-    console.log('[PWA-Service] Listener configurado correctamente');
   }
   
   // Método para verificar si un evento prompt es válido
@@ -85,27 +67,11 @@ export class PwaInstallService {
     }
   }
   
-  // Método para logging detallado del evento
-  private logEventDetails(e: any): void {
-    try {
-      console.log('[PWA-Service] Detalles del evento:');
-      console.log('- Tipo:', e.type);
-      console.log('- Confiable (isTrusted):', e.isTrusted);
-      console.log('- Plataformas:', e.platforms || 'No disponible');
-      console.log('- userChoice disponible:', !!e.userChoice);
-      console.log('- prompt es función:', typeof e.prompt === 'function');
-    } catch (error) {
-      console.error('[PWA-Service] Error al hacer log de detalles:', error);
-    }
-  }
-  
   // Monitorear si la PWA ya está en modo standalone
   private monitorStandaloneMode(): void {
     try {
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || 
                           (window.navigator as any).standalone === true;
-      
-      console.log('[PWA-Service] ¿Está en modo standalone?', isStandalone);
       
       if (isStandalone) {
         this.installedPWA = true;
@@ -115,7 +81,6 @@ export class PwaInstallService {
       // Monitorear cambios en el display-mode
       window.matchMedia('(display-mode: standalone)').addEventListener('change', (e) => {
         this.ngZone.run(() => {
-          console.log('[PWA-Service] Cambio en display-mode detectado:', e.matches);
           if (e.matches) {
             this.installedPWA = true;
             this.markAsInstalled();
@@ -136,11 +101,6 @@ export class PwaInstallService {
       const isMarkedAsInstalled = localStorage.getItem('pwa-installed') === 'true';
       
       this.installedPWA = isStandalone || isMarkedAsInstalled;
-      
-      console.log('[PWA-Service] Verificación inicial:');
-      console.log('- ¿Está en modo standalone?', isStandalone);
-      console.log('- ¿Está marcada como instalada?', isMarkedAsInstalled);
-      console.log('- Estado final installedPWA:', this.installedPWA);
     } catch (error) {
       console.error('[PWA-Service] Error al verificar instalación:', error);
     }
@@ -148,15 +108,11 @@ export class PwaInstallService {
   
   // Mostrar diálogo de instalación
   public showDialog(): void {
-    console.log('[PWA-Service] Solicitando mostrar diálogo, installedPWA:', this.installedPWA);
-    
     if (this.installedPWA) {
-      console.log('[PWA-Service] PWA ya instalada, no se muestra el diálogo');
       return;
     }
     
     this.ngZone.run(() => {
-      console.log('[PWA-Service] Mostrando diálogo...');
       this.dialogShownSubject.next(true);
     });
   }
@@ -164,7 +120,6 @@ export class PwaInstallService {
   // Forzar mostrar el diálogo sin validaciones
   public forceShowDialog(): void {
     this.ngZone.run(() => {
-      console.log('[PWA-Service] Forzando mostrar diálogo sin validaciones');
       this.dialogShownSubject.next(true);
     });
   }
@@ -172,7 +127,6 @@ export class PwaInstallService {
   // Ocultar diálogo
   public hideDialog(): void {
     this.ngZone.run(() => {
-      console.log('[PWA-Service] Ocultando diálogo');
       this.dialogShownSubject.next(false);
     });
   }
@@ -180,8 +134,6 @@ export class PwaInstallService {
   // Descartar diálogo permanentemente
   public dismissDialog(permanently: boolean = false): void {
     this.ngZone.run(() => {
-      console.log('[PWA-Service] Descartando diálogo, permanentemente:', permanently);
-      
       this.dialogShownSubject.next(false);
       
       if (permanently) {
@@ -193,7 +145,6 @@ export class PwaInstallService {
   // Marcar como instalada
   public markAsInstalled(): void {
     this.ngZone.run(() => {
-      console.log('[PWA-Service] Marcando PWA como instalada');
       localStorage.setItem('pwa-installed', 'true');
       this.installedPWA = true;
       this.hideDialog();
@@ -219,8 +170,6 @@ export class PwaInstallService {
   
   // Mostrar el diálogo nativo del sistema
   public showNativePrompt(): Promise<any> {
-    console.log('[PWA-Service] Intentando mostrar diálogo nativo, evento:', this.deferredPromptEvent);
-    
     return new Promise((resolve, reject) => {
       if (!this.deferredPromptEvent || typeof this.deferredPromptEvent.prompt !== 'function') {
         console.error('[PWA-Service] No hay un evento deferredPrompt válido disponible');
@@ -236,14 +185,11 @@ export class PwaInstallService {
             return this.deferredPromptEvent.userChoice;
           })
           .then((choiceResult: any) => {
-            console.log('[PWA-Service] Resultado de userChoice:', choiceResult);
-            
             if (choiceResult.outcome === 'accepted') {
-              console.log('[PWA-Service] Usuario aceptó instalar la PWA');
+
               this.markAsInstalled();
               resolve({ installed: true, outcome: 'accepted' });
             } else {
-              console.log('[PWA-Service] Usuario rechazó instalar la PWA');
               resolve({ installed: false, outcome: 'dismissed' });
             }
             
@@ -263,7 +209,6 @@ export class PwaInstallService {
   
   // Limpiar el evento deferredPrompt
   public clearDeferredPrompt(): void {
-    console.log('[PWA-Service] Limpiando evento deferredPrompt');
     this.deferredPromptEvent = null;
     this.deferredPromptSubject.next(null);
   }
@@ -278,21 +223,6 @@ export class PwaInstallService {
           const isInstalled = localStorage.getItem('pwa-installed') === 'true';
           const isDismissed = localStorage.getItem('pwa-install-dismissed') === 'true';
           
-          console.log('[PWA-Service Debug] Estado PWA:');
-          console.log('- En modo standalone:', isStandalone);
-          console.log('- Marcada como instalada:', isInstalled);
-          console.log('- Diálogo descartado:', isDismissed);
-          console.log('- Variable interna installedPWA:', this.installedPWA);
-          console.log('- Evento deferredPrompt disponible:', !!this.deferredPromptEvent);
-          
-          if (this.deferredPromptEvent) {
-            console.log('- Detalles del evento:', {
-              hasPrompt: typeof this.deferredPromptEvent.prompt === 'function',
-              hasUserChoice: typeof this.deferredPromptEvent.userChoice === 'object',
-              platforms: this.deferredPromptEvent.platforms || []
-            });
-          }
-          
           return {
             isStandalone,
             isInstalled,
@@ -304,7 +234,6 @@ export class PwaInstallService {
         resetState: () => {
           localStorage.removeItem('pwa-installed');
           localStorage.removeItem('pwa-install-dismissed');
-          console.log('[PWA-Service Debug] Estado reseteado');
         },
         forceShowDialog: () => {
           this.forceShowDialog();
@@ -313,7 +242,7 @@ export class PwaInstallService {
         showNativePrompt: () => {
           if (this.deferredPromptEvent) {
             this.showNativePrompt()
-              .then(result => console.log('[PWA-Service Debug] Resultado de instalación:', result))
+              .then()
               .catch(error => console.error('[PWA-Service Debug] Error en instalación:', error));
             return 'Intentando mostrar diálogo nativo';
           } else {
@@ -324,8 +253,6 @@ export class PwaInstallService {
       
       // Exponer al ámbito global para pruebas en consola
       (window as any).pwaServiceDebug = this.pwaServiceDebug;
-      
-      console.log('[PWA-Service] Métodos de debug disponibles en window.pwaServiceDebug');
     } catch (error) {
       console.error('[PWA-Service] Error al exponer métodos de debug:', error);
     }

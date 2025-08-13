@@ -23,8 +23,6 @@ export class SocialRedirectGuard {
     if (hasSocialParams) {
       // Obtener la ruta base sin parámetros
       const baseUrl = this.getBaseUrl(state.url);
-      console.log('Redirigiendo desde URL con parámetros sociales:', state.url);
-      console.log('A URL limpia:', baseUrl);
       
       // Crear una URL Tree para navegar
       return this.router.parseUrl(baseUrl);

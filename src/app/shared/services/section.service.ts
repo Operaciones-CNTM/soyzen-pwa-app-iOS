@@ -192,10 +192,8 @@ export class SectionService {
   }
 
   getCategory(id:any){
-    console.log('🌐 Solicitando artículos de categoría:', id);
     const response = this.http.get<Post>(`${this.urlApi}/posts/category/${id}`).pipe(
       retry(2),
-      tap(data => console.log('✅ Datos de categoría recibidos correctamente')),
       catchError(error => {
         console.error('❌ Error al cargar artículos de categoría:', error);
         return of({ content: [] });
@@ -317,11 +315,9 @@ export class SectionService {
     const perPage = isMobile ? 8 : 12;
 
     const currentPage = this.#sectionData().pageDetail ?? 1;
-    console.log('Current page:', currentPage);
 
     this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
       tap((value) => {
-        console.log('Response API:', value);
         
         if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
           // Primera carga
@@ -402,10 +398,8 @@ export class SectionService {
 
   // Método para obtener posts recientes como fallback
   getRecentPosts(limit: number = 4) {
-    console.log('🌐 Solicitando posts recientes como fallback');
     const response = this.http.get<any>(`${this.urlApi}/posts/recent?limit=${limit}`).pipe(
       retry(2),
-      tap(data => console.log('✅ Datos de posts recientes recibidos correctamente')),
       catchError(error => {
         console.error('❌ Error al cargar posts recientes:', error);
         return of([]);

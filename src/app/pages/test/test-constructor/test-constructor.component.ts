@@ -28,7 +28,7 @@ import {MatProgressSpinnerModule} from '@angular/material/progress-spinner';
   styleUrls: ['./test-constructor.component.scss','./test-constructor-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class TestConstructorComponent implements OnDestroy,  OnInit {
+export default class TestConstructorComponent implements OnDestroy {
 
 
   constructor(){
@@ -75,17 +75,7 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
 
   public test = this.testService.test;
 
-
-
-  ngOnInit(): void {
-
-  }
-
-  sendTest(){
-  }
-
   nextStep(){
-//console.log('ete test data',this.testData())
     this.testConstructor.set(null);
     const request = this.testService.saveProgressTest();
 
@@ -134,10 +124,9 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
 
   goBack(){
     if(this.step() != 0 ){
-      //console.log('estp',this.step())
       this.index.update(value => value-1);
       this.step.update(data => data-1)
-      // //console.log('testData ', this.testData())
+
       this.testConstructor.update(value => this.testData()![this.index()]);
 
       this.setTitlePercent();
@@ -156,7 +145,6 @@ export default class TestConstructorComponent implements OnDestroy,  OnInit {
     },200)
     this.testService.testProgress()?.guestAnswers.map((data:any)=>{
       isFirst && data.questionId == this.testConstructor()?.id && this.nextStep();
-      // //console.log('data',data)
       return data;
     })
   }
