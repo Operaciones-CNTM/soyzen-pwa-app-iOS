@@ -224,7 +224,6 @@ export class AuthService {
       .pipe(
         tap({
           next: (resumen) => {
-            // //console.log('este es el titulo',resumen.title)
             this.#resumenData.set(resumen.content);
             this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
           },

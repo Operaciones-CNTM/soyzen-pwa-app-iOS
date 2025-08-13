@@ -7,7 +7,7 @@
     let deferredPrompt = null;
     
     // Configuración de logs
-    const DEBUG = true;
+    const DEBUG = false;
     function log(message) {
         if (DEBUG) console.log(`[PWA] ${message}`);
     }

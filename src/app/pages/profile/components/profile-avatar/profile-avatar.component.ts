@@ -59,13 +59,6 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       // Usar imagen por defecto si no hay imagen válida
       this.currentAvatarUrl = '/assets/images/avatar-default.svg';
     }
-    
-    console.log('Avatar URL actualizada:', {
-      input: this.avatarUrl,
-      output: this.currentAvatarUrl,
-      isValid: this.isValidImageUrl(this.avatarUrl),
-      isLocalAsset: this.isLocalAsset(this.avatarUrl)
-    });
   }
 
   // Método para verificar si es un asset local
@@ -130,8 +123,6 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return;
     }
 
-    console.log('Imagen seleccionada para preview...'); // Debug
-
     // Upload the avatar para preview
     const reader = new FileReader();
     
@@ -145,9 +136,7 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
         render: e.target.result,
         url: this.sanitizer.bypassSecurityTrustUrl(window.URL.createObjectURL(file))
       };
-      
-      console.log('Preview de imagen actualizado'); // Debug
-      
+
       // Forzar detección de cambios
       this.cdr.detectChanges();
 

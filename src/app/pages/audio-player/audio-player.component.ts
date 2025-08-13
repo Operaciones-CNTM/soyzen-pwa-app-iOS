@@ -260,7 +260,6 @@ export default class AudioPlayerComponent  {
         category:this.post()?.category.name,
         title:this.post()?.title
       }
-      console.log("Audio clevertap",dataClevertap);
       const category = this.post()?.category.name + " Iniciada";
       this.clevertapService.sendEvent(category, dataClevertap);
     }

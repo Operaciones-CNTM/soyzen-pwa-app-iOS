@@ -54,7 +54,6 @@ export class PlayerComponent {
    
     this.route.params.subscribe(params => {
       this.detectDevice()
-      //console.log('holaaaaaaaa entramos')
       this.slug = params['slug'];  // Aquí capturamos el slug de la URL
       const category=params['category']
       const subCategory=params['subCategory']
@@ -62,25 +61,8 @@ export class PlayerComponent {
   
       this.slugcomplete=category+'/'+subCategory+'/'+slug
       this.dataInitial()
-      this.router.events.subscribe((event) => {
-        if (event instanceof NavigationEnd) {
-          // this.previousUrl = this.currentUrl;
-          // this.currentUrl = event.url;
-          //console.log('historia',event.urlAfterRedirects)
-        }
-      });
+      this.router.events.subscribe();
     });
-    // this.route.queryParams.subscribe(params => {
-    //   const type = params['type'];
-    //   //console.log('test',type)
-    //   if (type === 'video') {
-    //     this.isVideo = true;
-    //   } else if (type === 'audio') {
-    //     this.isAudio = true;
-    //   }
-    // });
-
-  
   }
   detectDevice() {
     const userAgent = navigator.userAgent;
@@ -91,19 +73,8 @@ export class PlayerComponent {
   }
   onChanges(){
     this.detectDevice()
-    //console.log('cambio general')
   }
-  ngAfterViewInit(): void {
-    // this.route.params.subscribe(params => {
-    //   this.slug = params['slug'];  
-    //   const category=params['category']
-    //   const subCategory=params['subCategory']
-    //   const slug=params['slug']
-  
-    //   this.slugcomplete=category+'/'+subCategory+'/'+slug
-    // });
-   
-  }
+
   dataInitial(){
     this.sectionService.getPost2(this.slugcomplete).subscribe((response: Post) => {
       this.type=response.postType.name

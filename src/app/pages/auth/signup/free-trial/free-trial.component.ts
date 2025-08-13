@@ -50,7 +50,6 @@ export default class FreeTrialComponent implements OnInit {
 
   ngOnInit() {
     const resolverData: PaywallResolverData = this.activatedRoute.snapshot.data["data"];
-    console.log('resolverData', resolverData);
     this.tryAndBuy.set(resolverData.tryAndBuy);
     this.isVenezuela.set(resolverData.isVenezuela);
     this.plans.set(resolverData.stripeProducts);
@@ -83,13 +82,11 @@ export default class FreeTrialComponent implements OnInit {
       device_type: this.clevertapService.detectDevice(),
       user_subscription: this.role() ?? "guest",
     };
-    console.log("Try and buy", dataClevertap);
 
     this.clevertapService.sendEvent("Try And Buy", dataClevertap);
   }
 
   openOperatorsModal() {
-    console.log("isMobile", this.isMobile());
     if (this.isMobile()) {
       const config = {
         panelClass: ["custom-bottom-sheet", "free-trial-bottom-sheet"],
@@ -132,11 +129,6 @@ export default class FreeTrialComponent implements OnInit {
       }
 
   startFreeTrial(): void {
-    console.log('startFreeTrial');
-    console.log(this.isMobile());
-    console.log(this.tryAndBuy()?.active);
-     console.log(this.isVenezuela());
-
     if (!this.isMobile() || !this.tryAndBuy()?.active) {
       this.router.navigate(['/paywall']);
       return;
