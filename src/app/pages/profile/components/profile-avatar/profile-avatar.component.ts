@@ -172,6 +172,11 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
   }
 
   getImg2(url:string){
+    // Si la URL ya es completa (contiene http o https), devolverla tal como está
+    if (url.startsWith('http://') || url.startsWith('https://')) {
+      return url;
+    }
+    // Si no es una URL completa, concatenar con urlMedia
     return `${this.urlMedia}${url}`;
   }
 }

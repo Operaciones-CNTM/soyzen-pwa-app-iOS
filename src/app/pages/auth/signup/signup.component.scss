@@ -55,7 +55,7 @@
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  background-image: linear-gradient(180deg, #ffffffe6 40%, #ffffffb8), url(/assets/images/home.webp);
+  background-image: url(/assets/images/background-login-register.png);
   padding: 20px 70px;
   grid-template-rows: max-content auto 15%;
   height: 100%;
@@ -86,47 +86,197 @@
   }
 
   .content{
-    width: 100%;
-    max-width: 450px;
+    // Contenedor con dimensiones y estilos específicos
+    width: 555px;
+    height: 824px;
+    flex-shrink: 0;
+    border-radius: 20px;
+    background: rgba(46, 58, 31, 0.30);
     margin: 0px auto;
-    margin-top: 80px;
-    display: grid;
-    gap: 10px;
-    align-content: start;
+    margin-top: 0;
+    display: flex;
+    flex-direction: column;
+    
+    // Padding left y right de 67px, padding top del título al content de 37px
+    padding: 37px 67px 0 67px;
+
+    // Título
+    h1 {
+      margin: 0;
+      margin-bottom: 12px; // Espacio entre título y subtítulo de 12px
+      color: white;
+    }
+
+    // Subtítulo
+    h3 {
+      margin: 0;
+      margin-bottom: 37px; // Espacio entre subtítulo y formulario de 37px
+      color: white;
+    }
 
     .form{
-      margin: 30px 0px;
-      display: grid;
-      gap: 0;
+      display: flex;
+      flex-direction: column;
+      
+      // Espaciado entre inputs de 16px
+      .form-group {
+        margin-bottom: 16px;
+      }
+      
+      // Último input (contraseña) con 25px
+      .form-group-last {
+        margin-bottom: 25px;
+      }
 
       #btn-signup{
         width: 100%;
         padding: 13px;
+        margin-bottom: 32px; // Espacio entre botón crear y mat-divider de 32px
       }
+    }
+
+    // Espacio después del mat-divider (línea blanca)
+    mat-divider {
+      margin-bottom: 25px; // Espacio entre mat-divider y botones sociales
+      border-color: white; // Línea divisora blanca
+    }
+
+    // Contenedor de botones sociales con espaciado específico
+    .grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0; // Resetear gap para controlar manualmente
+      
+      // Quitamos el h4 "O regístrate con:" específicamente
+      > h4:first-child {
+        display: none; // Ocultar solo el primer h4 (O regístrate con:)
+      }
+      
+      .btn-group-media {
+        margin-bottom: 37px; // Espacio entre botón Facebook y "ya tengo cuenta" de 37px
+        
+        .btn:first-child {
+          margin-bottom: 24px; // Espacio entre Google y Facebook de 24px
+        }
+        
+        .btn:last-child {
+          margin-bottom: 0; // Sin margen en el último botón
+        }
+      }
+      
+      // "Ya tengo cuenta" section
+      .flex {
+        margin-bottom: 38px; // Espacio entre "ya tengo cuenta" y términos de 38px
+        
+        h4 {
+          color: white;
+          margin: 0; // Resetear margins
+          text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+          font-family: "Noto Sans";
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+        
+        button {
+          color: white;
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: normal;
+        }
+      }
+      
+    }
+    
+    // Términos y condiciones (último elemento, dentro del content)
+    h5 {
+      margin: 0;
+      // margin-top: 38px; // Espacio entre "ya tengo cuenta" y términos de 38px
+      color: white;
+      text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+      font-family: "Noto Sans";
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 500;
+      
+      button {
+        color: #9AC26B;
+        font-feature-settings: 'liga' off, 'clig' off;
+        font-family: "Noto Sans";
+        font-size: 12px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 22px;
+      }
+    }
+
+    .continue-with-social-network {
+      color: #686D76;
+      text-align: center;
+      font-family: "Noto Sans";
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 700;
+      line-height: 16px;
     }
   }
 
 
   .btn-group-media{
     width: 100%;
-    justify-content: center;
-    display: flex;
-    gap: 10px;
 
     .btn{
       background-color: #EDEEF1;
-      width: max-content;
-      padding: 15px 40px;
+      width: 100%;
+      padding: 15px 20px;
       display: flex;
-      img{
-        width: 30px;
-        height: 30px;
-      }
+      align-items: center;
       border-radius: 10px;
-      -webkit-border-radius: 10px;
-      -moz-border-radius: 10px;
-      -ms-border-radius: 10px;
-      -o-border-radius: 10px;
+      position: relative;
+      min-height: 50px;
+      margin-bottom: 0; // Controlado desde el contenedor padre
+      font-size: 14px;
+      font-weight: 500;
+      color: #373A40;
+      
+      // Asegurar que el contenido completo esté centrado
+      justify-content: center;
+      gap: 12px;
+      
+      mat-icon {
+        width: 20px;
+        height: 20px;
+        font-size: 20px;
+        flex-shrink: 0; // Evitar que el icono se comprima
+      }
+      
+      img{
+        width: 20px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+      
+      // Asegurar transición suave al hover
+      transition: all 0.2s ease-in-out;
+      
+      &:hover:not(:disabled) {
+        background-color: #E1E3E6;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+      
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        
+        &:hover {
+          transform: none;
+          box-shadow: none;
+          background-color: #EDEEF1;
+        }
+      }
     }
 
   }
@@ -159,6 +309,7 @@
       justify-content: center;
       align-items: center;
       bottom: -28px;
+      color: #ff6b6b; // Color rojo para errores, mejor contraste sobre fondo oscuro
   }
 
   .ft-text{
