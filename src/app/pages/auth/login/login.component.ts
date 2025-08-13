@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, AfterViewChecked, ChangeDetectionStrategy, Component, inject, signal, ViewChild, TemplateRef } from '@angular/core';
+import { AfterViewInit, AfterViewChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal, ViewChild, TemplateRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { tap } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalService } from '@shared/services/modal.service';
+import { FirebaseAuthService } from '@shared/services/firebase-auth.service';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -41,6 +42,8 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private firebaseAuthService = inject(FirebaseAuthService);
+  private cdr = inject(ChangeDetectorRef);
   public authData = this.authService.authData;
   private _snackBar = inject(MatSnackBar);
   private modalService = inject(ModalService);
@@ -50,6 +53,10 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
   clevertapService = inject(ClevertapService);
+  
+  // Variables para loading de botones sociales
+  googleLoading = false;
+  facebookLoading = false;
   public form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
     password: [null, Validators.required]
@@ -253,5 +260,54 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
     return this.formNumber.get(field)?.invalid && this.formNumber.get(field)?.touched && this.formNumber.get(field)?.hasError(type)
   }
 
+  // Método para iniciar sesión con Google
+  async signInWithGoogle(): Promise<void> {
+    try {
+      this.googleLoading = true;
+      await this.firebaseAuthService.authenticateWithGoogle();
+      this.googleLoading = false;
+    } catch (error: any) {
+      this.googleLoading = false;
+      this.cdr.detectChanges(); // Forzar actualización de la vista
+      
+      // Si el usuario canceló, no mostrar mensaje de error
+      if (error?.message === 'USER_CANCELLED') {
+        return;
+      }
+      
+      console.error('Error en autenticación con Google:', error);
+      this._snackBar.open('Error al iniciar sesión con Google', '', {
+        duration: 5000,
+        horizontalPosition: 'left',
+        verticalPosition: 'bottom',
+        panelClass: 'snack-red'
+      });
+    }
+  }
+
+  // Método para iniciar sesión con Facebook
+  async signInWithFacebook(): Promise<void> {
+    try {
+      this.facebookLoading = true;
+      await this.firebaseAuthService.authenticateWithFacebook();
+      this.facebookLoading = false;
+    } catch (error: any) {
+      this.facebookLoading = false;
+      this.cdr.detectChanges(); // Forzar actualización de la vista
+      
+      // Si el usuario canceló, no mostrar mensaje de error
+      if (error?.message === 'USER_CANCELLED') {
+        return;
+      }
+      
+      console.error('Error en autenticación con Facebook:', error);
+      this._snackBar.open('Error al iniciar sesión con Facebook', '', {
+        duration: 5000,
+        horizontalPosition: 'left',
+        verticalPosition: 'bottom',
+        panelClass: 'snack-red'
+      });
+    }
+  }
 
  }

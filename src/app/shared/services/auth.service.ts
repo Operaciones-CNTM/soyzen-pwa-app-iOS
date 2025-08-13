@@ -7,6 +7,7 @@ import { Router } from '@angular/router';
 import { Post } from '@interfaces/post';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { OperatorEnum } from '@shared/enums/operators.enums';
+import { AuthSocialDto } from '@interfaces/auth-social.dto';
 
 export enum Roles {
   GUEST = 'guest',
@@ -67,6 +68,29 @@ export class AuthService {
         tap((data: UserAuth) => {
           this.#authData.update(
             value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
+          );
+          if (data?.tier?.name != 'guest') {
+            localStorage.setItem('token', data.token);
+          }
+
+          localStorage.setItem('name', data.firstname);
+          localStorage.setItem('programSlug', data.programSlug);
+          localStorage.setItem('email', data.email);
+          if (data.phone && data.email.includes(data.phone)) {
+            localStorage.setItem('phone', data.phone);
+          }
+          localStorage.setItem('role', data?.tier?.name)
+          localStorage.setItem('userId', data.id.toString())
+        })
+      )
+  }
+
+  loginSocial(data: AuthSocialDto) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data)
+      .pipe(
+        tap((data: UserAuth) => {
+          this.#authData.update(value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
           );
           if (data?.tier?.name != 'guest') {
             localStorage.setItem('token', data.token);
