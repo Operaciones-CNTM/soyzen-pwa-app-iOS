@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { Observable, tap, catchError, retry, of } from 'rxjs';
+import { Observable, tap, catchError, retry, of, throwError } from 'rxjs';
 import {  SectionPost } from '@interfaces/section_post';
 import { Post } from '@interfaces/post';
 import { SectionDetail } from '@interfaces/section_detail';
@@ -103,7 +103,13 @@ export class SectionService {
     this.http.get<any>(`${this.urlApi}/sections`).pipe(
       tap(
         value => this.#sectionData.update(data=> ({...data, sections:value.sections, categorias:[this.optAll,...value.categories]}))
-      )
+      ),
+      catchError((error) => {
+        if (error.status === 401) {
+          this.router.navigate(['/auth/login']);
+        }
+        return throwError(() => error);
+      })
     ).subscribe();
   }
 
