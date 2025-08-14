@@ -69,11 +69,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/clevertap_sw.js')
-          .then(registration => {
-            console.log('Service Worker registration successful with scope: ', registration.scope);
-          })
+          .then()
           .catch(err => {
-            console.log('Service Worker registration failed: ', err);
+            console.error('Service Worker registration failed: ', err);
           });
       });
     }
@@ -157,9 +155,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   
   requestNotificationPermission() {
     if ('Notification' in window) {
-      Notification.requestPermission().then(permission => {
-        console.log('Notification permission:', permission);
-      });
+      Notification.requestPermission().then();
     }
   }
   

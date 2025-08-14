@@ -86,13 +86,11 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   ngOnChanges(changes: SimpleChanges) {
     if (changes['userData']?.currentValue) {
-      console.log('userData changed:', this.userData);
       this.loadProfileData();
     }
     
     // Detectar cambios en avatarFile
     if (changes['avatarFile']) {
-      console.log('avatarFile changed:', this.avatarFile);
       this.checkFormChanges();
     }
   }
@@ -106,13 +104,11 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     // Formatear la fecha usando dayjs
     let birthdate: any = null;
     if (this.userData.birthdate) {
-      console.log('this.userData.birthdate', this.userData.birthdate);
       // Convertir la fecha a un objeto Date para el datepicker
       // Usar la fecha sin modificar la zona horaria
       const parts = this.userData.birthdate.split('T')[0].split('-');
       const date = new Date(parseInt(parts[0]), parseInt(parts[1]) - 1, parseInt(parts[2]));
       birthdate = date;
-      console.log('birthdate', birthdate);
     }
 
     // Actualizamos el formulario con todos los valores
@@ -125,7 +121,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       birthdate: birthdate,
       gender: this.userData.gender || ''
     }, { emitEvent: false });
-    console.log('profileForm', this.profileForm.value);
     // Aplicamos las restricciones después de cargar los datos
     this.checkEmailRestrictions();
     
@@ -185,7 +180,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         let birthdate = '';
         
         if (birthDateStr) {
-          console.log('birthDateStr', birthDateStr);
           // Convertir de DD/MM/YYYY a YYYY-MM-DD usando dayjs
           birthdate = dayjs(birthDateStr).format('YYYY-MM-DD');
         }
@@ -205,7 +199,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         
         // Si hay archivo de avatar, usar el método con imagen
         if (this.avatarFile) {
-          console.log('Actualizando perfil con nueva imagen...');
           response = await this.userService.updateUserWithImage(
             this.userData.id, 
             updateData,
@@ -213,7 +206,6 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           ).toPromise();
         } else {
           // Si no hay archivo, usar el método normal
-          console.log('Actualizando perfil sin imagen...');
           response = await this.userService.updateUser(this.userData.id, updateData).toPromise();
         }
         
@@ -247,19 +239,12 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       const fullPhone = this.userData.phone;
       // Eliminamos el prefijo del país (58) si existe
       const phoneWithoutCountry = fullPhone.startsWith('58') ? fullPhone.substring(2) : fullPhone;
-      console.log('phoneWithoutCountry', phoneWithoutCountry);
       if (phoneWithoutCountry.length >= 4) {
         const phoneWithoutCountryAndPrefix = fullPhone.startsWith('0') ? fullPhone.substring(1) : phoneWithoutCountry;
         // Extraemos los primeros 3 dígitos para el prefijo
         this.phonePrefix = phoneWithoutCountryAndPrefix.substring(0, 3);
         // El resto es el número de teléfono
         this.phoneNumber = phoneWithoutCountryAndPrefix.substring(3);
-        
-        console.log('Phone data extracted:', {
-          original: fullPhone,
-          prefix: this.phonePrefix,
-          number: this.phoneNumber
-        });
       }
     }
   }
@@ -312,13 +297,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   // Reemplazar el método onDateChange por onDateSelected
   onDateSelected() {
     const dateValue = this.profileForm.get('birthdate')?.value;
-    console.log('dateValue', dateValue);
     if (dateValue) {
       // Si es un objeto Date, formatearlo como string
       if (Object.prototype.toString.call(dateValue) === '[object Date]') {
-        console.log('dateValue es un objeto Date');
         const formattedDate = dayjs(dateValue).toDate();
-        console.log('formattedDate', formattedDate);
         this.profileForm.patchValue({
           birthdate: formattedDate
         }, { emitEvent: false });

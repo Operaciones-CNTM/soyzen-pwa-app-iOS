@@ -4,7 +4,7 @@ export interface ConfigGlobalDto {
   style: StyleConfigGlobal;
   value: string;
   active: boolean;
-  day: number;
+  days: number;
   reminderDay: number;
   description: string;
 }

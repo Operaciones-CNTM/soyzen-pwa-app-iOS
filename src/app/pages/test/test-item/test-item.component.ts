@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnInit, Output, ViewChild, computed, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, EventEmitter, Input, OnChanges, OnInit, Output, ViewChild, computed, inject, input, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatSliderChange, MatSliderModule } from '@angular/material/slider';
@@ -24,7 +24,7 @@ import { TestProgressComponent } from '../test_progress/test_progress.component'
   styleUrl: './test-item.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class TestItemComponent implements OnInit {
+export class TestItemComponent implements OnInit, OnChanges {
 
   @Input({ required: true }) set setTest(test: BodyTest) {
     this.test.set(test);
@@ -67,7 +67,6 @@ export class TestItemComponent implements OnInit {
 
     public feeling = computed(() => {
       const value = this.percentSignal() || 0;
-      // //console.log('chontaduro',value)
       if (value <= 20) {
         return this.feelings_data.first;
       } else if (value <= 40) {
@@ -80,27 +79,6 @@ export class TestItemComponent implements OnInit {
         return this.feelings_data.five;
       }
     });
-
-
-
-    // onSliderChange(event: any) {
-    //   const value = event?.value || event.target?.value || 0; // Obtenemos el valor del slider
- 
-    //   // Encuentra el índice del valor correspondiente en base a la ponderación
-    //   const index = this.test()?.answers.findIndex((answer) => value <= answer.ponderation);
-    //   const selectedAnswer = this.test()?.answers[index!];
-    //   //console.log('respuesta en net ',selectedAnswer)
-    //   this.currentSliderValue = +value; 
-    //   this.calculatedTransformValue = `translateX(-${this.percent.value}%)`;
-    //   if (selectedAnswer) {
-    //     //console.log('testnet',selectedAnswer)
-    //     this.selectedContent.set(selectedAnswer.content); // Actualiza el contenido mostrado debajo del slider
-    //     this.percent.setValue(value);
-    //     this.currentSliderValue=selectedAnswer.ponderation
-    //     this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
-    
-    //   }
-    // }
 
     onSliderChange(event: any) {
       const value = event?.value || event.target?.value || 0; // Obtenemos el valor del slider
@@ -149,48 +127,27 @@ export class TestItemComponent implements OnInit {
   ngOnInit(): void {
     this.onSliderChange(this.percent.value || 1);
     this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
- 
-   
   }
 
-  
+  ngOnChanges() {
+    // this.checkTextLines();
+    const res = this.testProgress()?.guestAnswers.find((data: any) => data.questionId == this.test()!.id)
 
-  // nexStep() {
-  //   this.test()!.type == this.type_test.select_single && this.updateProgress([this.select()]);
+    if (res) {
+      if (this.test()!.type == this.type_test.range) {
+        const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
+        this.percent.setValue(pond.ponderation)
+        this.onSliderChange({value:pond.ponderation});
+        this.cdr.markForCheck();
+      }
+    }else{
+      this.onSliderChange(this.percent.value || 1);
+      this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
+      this.cdr.markForCheck();
+    } 
 
-  //   if (this.test()!.type == this.type_test.range) {
-  //     const pond:any = this.test()!.answers.find((ans: any) => this.percent.value <= ans.ponderation)
-  //     this.onSliderChange({value:pond.ponderation});
-  //     const index = this.test()?.answers.findIndex((value) => this.percent.value <= value.ponderation);
-  //     this.updateProgress([this.test()?.answers[index!].id])
-  //   }
+  }
 
-  //   this.test()!.type == this.type_test.multiple && this.updateProgress(this.multiSelected().map(value => value.id));
-
-  //   this.testService.setProgress(this.questionAnswer());
-
-  //   this.testService.test.update(value => ({ ...value, focus: this.percent.value }));
-  //   this.nextStepEmitter.emit(true);
-  // }
-ngOnChanges(){
-  // this.checkTextLines();
-  const res = this.testProgress()?.guestAnswers.find((data: any) => data.questionId == this.test()!.id)
-
-  if (res) {
-    if (this.test()!.type == this.type_test.range) {
-      const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
-      this.percent.setValue(pond.ponderation)
-      //console.log('esto',{value:pond.ponderation})
-       this.onSliderChange({value:pond.ponderation});
-       this.cdr.markForCheck();
-    }
-  }else{
-    this.onSliderChange(this.percent.value || 1);
-    this.calculatedTransformValue = `translateX(-${this.currentSliderValue}%)`;
-    this.cdr.markForCheck();
-  } 
-
-}
   nexStep() {
     this.test()!.type == this.type_test.select_single && this.updateProgress([this.select()]);
 
@@ -286,7 +243,6 @@ ngOnChanges(){
       if (this.test()!.type == this.type_test.range) {
         const pond:any = this.test()!.answers.find((ans: any) => ans.id == res.answers[0])
         this.percent.setValue(pond.ponderation)
-        //console.log('esto',{value:pond.ponderation})
          this.onSliderChange({value:pond.ponderation});
       }
       if (this.test()!.type == this.type_test.select_icon) {
@@ -317,18 +273,14 @@ ngOnChanges(){
     if (numberOfLines === 1) {
       this.isOneLine = true;
       this.isTwoLines = false;
-      //console.log('esto1',this.isTwoLines)
     } else if (numberOfLines === 2) {
       this.isOneLine = false;
       this.isTwoLines = true;
-      //console.log('esto2',this.isTwoLines)
     } else {
       this.isOneLine = false;
       this.isTwoLines = false;
-      //console.log('esto3',this.isTwoLines)
     }
 
-    //console.log('esto',this.isTwoLines)
     this.cdr.detectChanges();
   }
   golater(){

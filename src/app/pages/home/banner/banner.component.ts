@@ -131,7 +131,6 @@ export class BannerComponent implements OnInit {
       user_subscription: this.roleUser() ?? 'guest',
       phrase: this.quote
     }
-    console.log("quotes",dataClevertap);
     this.clevertapService.sendEvent("quotes", dataClevertap);
   }
 }

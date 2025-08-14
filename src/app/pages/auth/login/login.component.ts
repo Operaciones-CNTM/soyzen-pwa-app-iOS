@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, AfterViewChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal, ViewChild, TemplateRef } from '@angular/core';
+import { AfterViewChecked, ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -10,7 +10,6 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
-import { tap } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { ModalService } from '@shared/services/modal.service';
@@ -37,7 +36,7 @@ enum TypeLogin { email, movistar, digitel};
 })
 
 
-export default class LoginComponent implements AfterViewInit, AfterViewChecked {
+export default class LoginComponent implements AfterViewChecked {
 
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
@@ -78,15 +77,6 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
       code: ['', [Validators.required]],
       phone: [null, [Validators.required, Validators.minLength(7)]],
     });
-  }
-
-  ngAfterViewInit(): void {
-    // this.form.valueChanges.pipe(
-    //   tap(()=>{
-    //     //console.log('change')
-    //     this.errorType.set(null)
-    //   })
-    // )
   }
 
   ngAfterViewChecked(): void {
@@ -165,8 +155,6 @@ export default class LoginComponent implements AfterViewInit, AfterViewChecked {
 
           (error.message == 'Invalid email' || error.message == "User not found") && this.errorType.set(1);
           error.message == "Invalid credentials" && this.errorType.set(2);
-          //console.log(error)
-
         },
         complete:()=>{
           this.authService.finalLoading()

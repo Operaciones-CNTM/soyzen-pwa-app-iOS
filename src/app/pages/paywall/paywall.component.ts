@@ -223,7 +223,6 @@ export class PaywallComponent implements OnInit {
     });
 
     bottomSheetRef.afterDismissed().subscribe((result: any) => {
-      console.log('result, this.isVenezuela() ', result, this.isVenezuela());
       if (result) {
         this.router.navigate(['/paywall-payment-international']);
       }

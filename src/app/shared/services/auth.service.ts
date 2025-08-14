@@ -224,7 +224,6 @@ export class AuthService {
       .pipe(
         tap({
           next: (resumen) => {
-            // //console.log('este es el titulo',resumen.title)
             this.#resumenData.set(resumen.content);
             this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
           },
@@ -392,5 +391,15 @@ export class AuthService {
     };
 
     return this.http.post<any>(`${this.urlApi}/posts/shared/${resourceId}`, data, { headers });
+  }
+
+  setGuestRoleAndClearLocalStorage(): void {
+    localStorage.setItem('role', 'guest');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userSignIn');
+    localStorage.removeItem('name');
   }
 }

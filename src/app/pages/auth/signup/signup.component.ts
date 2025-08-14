@@ -116,7 +116,6 @@ export default class SignupComponent implements AfterViewInit{
           this.router.navigate(['/auth/account-success']);
         },
         error:(err) => {
-          //console.log('variable',err?.error)
           if(err?.error?.statusCode==406){
             this.errorEmail=err?.error?.message
           }
@@ -167,8 +166,6 @@ export default class SignupComponent implements AfterViewInit{
     }
   }
   sendEventClevertap(dataLogin:any,dataClevertap:any){
-    
-    console.log("Register clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
     this.clevertapService.sendEvent("Login", dataClevertap);
   }

@@ -60,16 +60,6 @@ export default class ForgotPasswordComponent {
 
   private  _bottomSheet = inject(MatBottomSheet);
 
-
-  ngAfterViewInit(): void {
-    // this.form.valueChanges.pipe(
-    //   tap(()=>{
-    //     //console.log('change')
-    //     this.errorType.set(null)
-    //   })
-    // )
-  }
-
   openBottomSheet(): void {
     this._bottomSheet.open(this.modalInfo);
   }
@@ -133,8 +123,6 @@ export default class ForgotPasswordComponent {
 
           (error.message == 'Invalid email' || error.message == "User not found") && this.errorType.set(1);
           error.message == "Invalid credentials" && this.errorType.set(2);
-          //console.log(error)
-
         },
         complete:()=>{
           this.authService.finalLoading()

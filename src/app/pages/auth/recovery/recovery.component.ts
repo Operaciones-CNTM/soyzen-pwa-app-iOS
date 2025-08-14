@@ -95,7 +95,7 @@ export default class RecoveryComponent implements AfterViewInit {
         this.router.navigate(["/auth/email-sent"]);
       },
       error: (err) => {
-        console.log("err", err);
+        console.error("err", err);
         const messa = err?.error?.message;
         err?.error?.message
           ? this.errMessage.set(err?.error?.message)
