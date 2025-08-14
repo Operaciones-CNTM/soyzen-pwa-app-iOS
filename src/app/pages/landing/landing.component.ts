@@ -59,7 +59,6 @@ constructor(
         device_type: this.clevertapService.detectDevice(),
         user_subscription: this.role() ?? 'guest'
       }
-      console.log("Try and buy",dataClevertap);
       this.clevertapService.sendEvent("Try And Buy", dataClevertap);
     }
   }

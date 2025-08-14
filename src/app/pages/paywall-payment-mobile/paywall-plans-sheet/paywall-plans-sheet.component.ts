@@ -60,16 +60,10 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   }
 
   private loadDataFromResolver(): void {
-    // Obtener datos del resolver pasados por el bottomSheet
     const resolverData = this.data.resolverData;
-
-    console.log('loadDataFromResolver', resolverData);
     
     if (resolverData) {
-      // Cargar datos desde el resolver
       this.plans.set(resolverData.stripeProducts);
-      console.log(this.plans());
-      console.log(resolverData.stripeProducts);
       this.tryAndBuy.set(resolverData.tryAndBuy);
       
       if (resolverData.selectedPlan) {

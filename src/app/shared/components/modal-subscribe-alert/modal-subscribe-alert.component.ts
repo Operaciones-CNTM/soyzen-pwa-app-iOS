@@ -83,15 +83,10 @@ export class ModalSubscribeAlertComponent {
       }
   
 
-    },(error:any)=>{
-      //console.log('error',error);
+    },(error)=>{
+      console.error('error',error);
       
     })
-
-    // localStorage.clear();
-    // window.open(`${link}`, "_blank");
-    // this.router.navigate(['/'])
-    // localStorage.setItem('role', 'guest');
   }
 
   openOperator(){

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, timeout, map } from 'rxjs/operators';
@@ -17,6 +17,8 @@ export class LocationService {
   
   private _countryName = new BehaviorSubject<string>('Venezuela');
   public countryName$ = this._countryName.asObservable();
+
+  private countryCode = signal('VE');
   
   // Flag para controlar si ya se ha intentado obtener la ubicación
   private locationChecked = false;
@@ -43,20 +45,21 @@ export class LocationService {
   }
   
   // Método público para forzar una nueva verificación de ubicación
-  public refreshLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
+  public refreshLocation(): Observable<{isVenezuela: boolean, countryName: string, countryCode: string}> {
     if (this.GEOLOCATION_ENABLED) {
       this.locationChecked = false;
       return this.checkLocation();
     }
 
-    return of({isVenezuela: true, countryName: 'Venezuela'});
+    return of({isVenezuela: true, countryName: 'Venezuela', countryCode: 'VE'});
   }
 
-  checkLocation(): Observable<{isVenezuela: boolean, countryName: string}> {
+  checkLocation(): Observable<{isVenezuela: boolean, countryName: string, countryCode: string}> {
     if (this.locationChecked) {
       return of({
         isVenezuela: this._isVenezuela.getValue(),
-        countryName: this._countryName.getValue()
+        countryName: this._countryName.getValue(),
+        countryCode: this.countryCode(),
       });
     }
     
@@ -66,21 +69,24 @@ export class LocationService {
         map(response => {
           let isVE = true;
           let countryName = 'Venezuela';
+          let countryCode = 'VE';
           
           if (response) {
             isVE = response.country_code === 'VE';
             countryName = response.country_name || 'Desconocido';
+            countryCode = response.country_code;
             
             this._isVenezuela.next(isVE);
             this._countryName.next(countryName);
+            this.countryCode.set(countryCode);
             this.locationChecked = true;
           }
           
-          return { isVenezuela: isVE, countryName };
+          return { isVenezuela: isVE, countryName, countryCode };
         }),
         catchError(error => {
           console.error('Error al obtener la ubicación:', error);
-          const errorValues = { isVenezuela: true, countryName: 'No detectado' };
+          const errorValues = { isVenezuela: true, countryName: 'No detectado', countryCode: 'WW' };
           this._isVenezuela.next(errorValues.isVenezuela);
           this._countryName.next(errorValues.countryName);
           this.locationChecked = true;

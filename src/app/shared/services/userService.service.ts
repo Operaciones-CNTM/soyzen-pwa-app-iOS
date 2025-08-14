@@ -21,7 +21,6 @@ export class UserServiceService {
     return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, userData)
       .pipe(
         map(response => response),
-        tap(response => console.log('Usuario actualizado:', response))
       );
   }
 
@@ -45,7 +44,6 @@ export class UserServiceService {
     return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, formData)
       .pipe(
         map(response => response),
-        tap(response => console.log('Usuario actualizado con imagen:', response))
       );
   }
 
@@ -53,7 +51,6 @@ export class UserServiceService {
     return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
       .pipe(
         map(response => response),
-        tap(response => console.log('Verificación de sesión:', response))
       );
   }
 }

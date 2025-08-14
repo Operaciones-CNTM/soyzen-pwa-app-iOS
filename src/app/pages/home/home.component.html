@@ -88,7 +88,7 @@
     @for (item of sectionData().sections; track $index) {
       @if(item?.type === 1){
         @defer(on viewport){
-          <app-section-home [setSection]="item" [epomScriptLoaded]="false"/>
+          <app-section-home [section]="item" [epomScriptLoaded]="false"/>
         }@placeholder (minimum 1s) {
           <app-skeleton-section class="overflow-hidden" />
         }

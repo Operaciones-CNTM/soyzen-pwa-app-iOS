@@ -77,35 +77,11 @@ export class CardComponent {
     createdDate.setHours(0, 0, 0, 0); // Establece la hora a 00:00 para la fecha de creación
   
     const diffInDays = Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
-    
-    // //console.log('Diferencia de días:', diffInDays, 'Fecha de creación:', createdDate, 'Es nuevo (<= 2 días):', diffInDays <= 2);
   
     return diffInDays <= 2;
   }
-  
-  // openDialog(): void {
-
-  //   if(this.isUnLock()){
-  //       if(this.post()!.postType.name != PostMediaType.blog && this.post()!.postType.name != PostMediaType.ads ){
-  //        this.openReel();
-  //       }else if(this.post()!.postType.name == PostMediaType.ads){
-  //         if (this.post()!.postDetail?.adsUrl && this.post()!.postDetail?.adsUrl != '') {
-  //           this.goToAds(this.post()!.postDetail?.adsUrl)
-  //         }
-  //       }else{
-  //         this.router.navigateByUrl('home/post');
-  //       }
-  //   }else{
-  //     this.dialog.open(this.modalEvent, {
-  //       width: '400px',
-  //       panelClass: 'full-screen-modal'
-  //     });
-  //   }
-
-  // }
 
   openDialog(): void {
-    // //console.log('Post data:', this.post());
     if (this.post() && this.isUnLock()) {
       const postTypeName = this.post()?.postType?.name;  // Usa el operador opcional
       const postDetailAdsUrl = this.post()?.postDetail?.adsUrl;

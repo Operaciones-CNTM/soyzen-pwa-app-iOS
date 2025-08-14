@@ -1,153 +1,187 @@
-import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component,  CUSTOM_ELEMENTS_SCHEMA, ElementRef, inject, Input, signal, ViewChild  } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { RouterModule } from '@angular/router';
-import { SectionPost } from '@interfaces/section_post';
-import { AuthService, Roles } from '@services/auth.service';
-import { CardComponent } from '@shared/components/card/card.component';
-import { CardArticleComponent } from '@shared/components/card_article/card_article.component';
-import { environment } from '../../../../../environments/environment';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
-import { ReelComponent } from '@shared/components/reel/reel.component';
-import { ReelService } from '@services/reel.service';
-
-import { Post } from '@interfaces/post';
+import { CommonModule } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
+  HostListener,
+  inject,
+  input,
+  OnInit,
+  signal,
+  viewChild,
+} from "@angular/core";
+import { MatIconModule } from "@angular/material/icon";
+import { RouterModule } from "@angular/router";
+import { SectionPost } from "@interfaces/section_post";
+import { AuthService } from "@services/auth.service";
+import { CardComponent } from "@shared/components/card/card.component";
+import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
+import { environment } from "../../../../../environments/environment";
+import { Post } from "@interfaces/post";
+import { LocationService } from "@shared/services/location.service";
+import { lastValueFrom } from "rxjs";
+import {
+  Advertisement,
+  SectionService,
+} from "@shared/services/section.service";
+import { UtilsService } from "@shared/utils/utils.service";
 
 @Component({
-  selector: 'app-section-home',
+  selector: "app-section-home",
   standalone: true,
   imports: [
     CommonModule,
     MatIconModule,
-    MatDialogModule,
     CardComponent,
     RouterModule,
     CardArticleComponent,
-    ReelComponent
   ],
-  templateUrl: './section_home.component.html',
-  styleUrls: ['./section_home.component.scss','./section_home-mobile.component.scss'],
+  templateUrl: "./section_home.component.html",
+  styleUrls: [
+    "./section_home.component.scss",
+    "./section_home-mobile.component.scss",
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  schemas:[CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class SectionHomeComponent {
-  @ViewChild("swiper")
-  swiperRef: ElementRef | undefined;
+export class SectionHomeComponent implements OnInit {
+  section = input.required<SectionPost>();
+  epomScriptLoaded = input<boolean>(false);
 
+  private readonly authService = inject(AuthService);
+  private readonly locationService = inject(LocationService);
+  private readonly sectionService = inject(SectionService);
+  private readonly utilsService = inject(UtilsService);
 
-  @Input({required: true}) set setSection(section:SectionPost){
-    this.section.set(section);
-    // (this.section()!.type == this.type_test.multiple || this.section()?.type == this.type_test.select_icon) && (this.multiList = this.test()!.answers);
-    // this.section()!.type == this.type_test.range && this.setRangeValues();
-    // this.section()!.type == this.type_test.select_single && (this.select.set(this.test()!.answers[0].id));
-  };
-  public activeSlideIndex = 0;
-  private dialog = inject(MatDialog);
-  private reelService = inject(ReelService);
-  private authService = inject(AuthService);
-  private role = localStorage.getItem('role');
-  public section = signal<SectionPost | null>(null);
-  private urlMedia = environment.urlMedia;
-  public screenWidth: any;
-  isMobile: boolean = false;
-  @Input() epomScriptLoaded: boolean = false;
-  scriptLoaded = false;
-  constructor(){
-    this.screenWidth = window.innerWidth;
+  private readonly urlMedia = environment.urlMedia;
+
+  swiperRef = viewChild<ElementRef>("swiper");
+
+  ads = signal<Advertisement | null>(null);
+  isMobile = signal<boolean>(false);
+  activeSlideIndex = signal<number>(0);
+  scriptLoaded = signal<boolean>(false);
+
+  get isTextColorGray(): boolean {
+    return this.section().textColor?.toUpperCase() === "#373A40";
   }
-  ngOnInit(){
-    this.detectDevice();
-    console.log('Iniciando sección con anuncios:', {
-      epomScriptLoaded: this.epomScriptLoaded,
-      isMobile: this.isMobile,
-      hasAds: this.section()?.hasAds,
-      isAcustico: this.section()?.url_ads ? this.isAcustico(this.section()?.url_ads) : false
-    });
-  
-    if(this.epomScriptLoaded && this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
-      console.log('Intentando cargar script Epom para móvil');
+
+  get isMoodZenDelDia(): boolean {
+    return this.section().name === "Mood Zen del día";
+  }
+
+  get isTaroscopo(): boolean {
+    return this.section()?.name === "Taróscopo";
+  }
+
+  async ngOnInit() {
+    this.onResize();
+    await this.getAds();
+
+    if (
+      this.epomScriptLoaded() &&
+      this.isMobile() &&
+      this.section()?.hasAds &&
+      this.isAcustico(this.section()?.url_ads)
+    ) {
       this.loadEpomMobile();
     }
-    if(this.epomScriptLoaded && !this.isMobile && this.section()?.hasAds && this.isAcustico(this.section()?.url_ads)){
-      console.log('Intentando cargar script Epom para escritorio');
+    if (
+      this.epomScriptLoaded() &&
+      !this.isMobile() &&
+      this.section()?.hasAds &&
+      this.isAcustico(this.section()?.url_ads)
+    ) {
       this.loadEpomDesktop();
     }
   }
-  detectDevice() {
-    const userAgent = navigator.userAgent;
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+
+  async getAds() {
+    if (this.section().hasAds) {
+      const country = await lastValueFrom(this.locationService.checkLocation());
+      const sectionId = this.section().id;
+      const ads = await lastValueFrom(
+        this.sectionService.getAdvertisementBySectionAndCountry(
+          sectionId,
+          country.countryCode
+        )
+      );
+      this.ads.set(ads);
+    }
   }
-  isUnLock(item:Post){
+
+  itemIsBlog(item: Post): boolean {
+    return item.postType?.name === "blog";
+  }
+
+  @HostListener("window:resize", ["$event"])
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+
+  isUnLock(item: Post): boolean {
     return this.authService.isUnLock(item);
   }
 
-  getImg(){
-    return this.section()?.background != '' ?  `${this.urlMedia}${this.section()?.background}` : '/assets/images/bg_yoga.webp'
+  getBackground(): string {
+    return this.section()?.background != ""
+      ? `${this.urlMedia}${this.section()?.background}`
+      : "/assets/images/bg_yoga.webp";
   }
 
-  getImg2(url:string){
+  getCompleteUrl(url: string | undefined | null): string {
+    if (!url) {
+      return "";
+    }
+
     return `${this.urlMedia}${url}`;
   }
 
-  openReel(index:number, item:Post){
-    if(!this.isUnLock(item)) return;
-
-    // if(this.section()?.name == 'Mood Zen del día'){
-      this.reelService.setSectionPost(this.section()!.posts, index);
-      this.dialog.open(ReelComponent, {
-        width: '100%',
-        height:'100%',
-        maxWidth:'100%',
-        panelClass: 'full-screen-modal'
-      });
-    // }
-  }
-  getIndexByItem(item:Post){
-    let filterPost = this.section()?.posts
-    let index = filterPost?.findIndex(data=> data == item);
+  getIndexByItem(item: Post): number | undefined {
+    const filterPost = this.section()?.posts;
+    const index = filterPost?.findIndex((data) => data == item);
     return index;
   }
-  onSwiper() {
-    this.activeSlideIndex = this.swiperRef?.nativeElement.swiper.activeIndex;
+
+  onSwiper(): void {
+    this.activeSlideIndex.set(
+      this.swiperRef()?.nativeElement.swiper.activeIndex
+    );
   }
 
-  loadEpomDesktop(){
-    if(this.scriptLoaded) {
-      console.log('Script ya cargado previamente, no se volverá a cargar');
+  loadEpomDesktop(): void {
+    if (this.scriptLoaded()) {
       return;
     }
-    this.scriptLoaded = true;
-    console.log('Cargando script Epom para escritorio');
-    
+    this.scriptLoaded.set(true);
+
     // Método mejorado para cargar el script
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
+    const script = document.createElement("script");
+    script.src = "https://cdn77.aj3021.bid/c76be367.js";
     script.async = true;
-    script.onload = () => console.log('Script Epom cargado correctamente');
-    script.onerror = (e) => console.error('Error al cargar script Epom:', e);
-    document.body.appendChild(script);
-  }
-  
-  loadEpomMobile(){
-    if(this.scriptLoaded) {
-      console.log('Script ya cargado previamente, no se volverá a cargar');
-      return;
-    }
-    this.scriptLoaded = true;
-    console.log('Cargando script Epom para móvil');
-    
-    // Método mejorado para cargar el script
-    const script = document.createElement('script');
-    script.src = 'https://cdn77.aj3021.bid/c76be367.js';
-    script.async = true;
-    script.onload = () => console.log('Script Epom cargado correctamente');
-    script.onerror = (e) => console.error('Error al cargar script Epom:', e);
+    script.onload = () => console.log("Script Epom cargado correctamente");
+    script.onerror = (e) => console.error("Error al cargar script Epom:", e);
     document.body.appendChild(script);
   }
 
-  isAcustico(url:any){
-    return url && url.includes('aqustico.com');
+  loadEpomMobile(): void {
+    if (this.scriptLoaded()) {
+      return;
+    }
+    this.scriptLoaded.set(true);
+
+    // Método mejorado para cargar el script
+    const script = document.createElement("script");
+    script.src = "https://cdn77.aj3021.bid/c76be367.js";
+    script.async = true;
+    script.onload = () => console.log("Script Epom cargado correctamente");
+    script.onerror = (e) => console.error("Error al cargar script Epom:", e);
+    document.body.appendChild(script);
   }
 
+  isAcustico(url: string | undefined): boolean {
+    return url?.includes("aqustico.com") ?? false;
+  }
 }
-

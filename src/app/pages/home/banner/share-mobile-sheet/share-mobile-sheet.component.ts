@@ -31,8 +31,6 @@ export class ShareMobileSheetComponent {
     private snackBar: MatSnackBar,
     private imageGenerator: ImageGeneratorService
   ) {
-    console.log('Inicializando ShareMobileSheetComponent con datos:', data);
-    
     // Verificar que tenemos una URL de imagen de fondo
     if (!data.backgroundImage) {
       console.warn('No se proporcionó URL de imagen de fondo, usando imagen predeterminada');
@@ -41,14 +39,11 @@ export class ShareMobileSheetComponent {
     
     // Precargar el logo
     this.preloadLogo()
-      .then(() => {
-        console.log('Logo precargado exitosamente en el constructor');
-      })
+      .then()
       .catch(error => {
         console.error('Error al precargar el logo en el constructor:', error);
         // Intentar nuevamente después de un breve retraso
         setTimeout(() => {
-          console.log('Reintentando carga del logo después de retraso...');
           this.preloadLogo().catch(err => {
             console.error('Error en segundo intento de carga del logo:', err);
           });
@@ -58,7 +53,6 @@ export class ShareMobileSheetComponent {
 
   // Precargar el logo para usarlo en la generación de imágenes
   private preloadLogo(): Promise<void> {
-    console.log('Iniciando precarga del logo...');
     return new Promise<void>((resolve, reject) => {
       const logoImg = new Image();
       
@@ -74,7 +68,6 @@ export class ShareMobileSheetComponent {
       
       logoImg.onload = () => {
         clearTimeout(timeout);
-        console.log('Logo cargado correctamente con dimensiones:', logoImg.width, 'x', logoImg.height);
         this.logoImage = logoImg;
         resolve();
       };
@@ -87,7 +80,6 @@ export class ShareMobileSheetComponent {
       
       // Función para intentar fuentes alternativas
       const tryAlternativeSource = () => {
-        console.log('Intentando cargar logo desde ruta alternativa...');
         const alternativeLogoImg = new Image();
         
         // Establecer crossOrigin para la imagen alternativa
@@ -102,7 +94,6 @@ export class ShareMobileSheetComponent {
         
         alternativeLogoImg.onload = () => {
           clearTimeout(altTimeout);
-          console.log('Logo cargado desde ruta alternativa correctamente');
           this.logoImage = alternativeLogoImg;
           resolve();
         };
@@ -115,17 +106,14 @@ export class ShareMobileSheetComponent {
         
         // Probar con ruta absoluta
         const absolutePath = window.location.origin + '/assets/images/logoSZWhite.svg';
-        console.log('Intentando cargar logo desde ruta absoluta:', absolutePath);
         alternativeLogoImg.src = absolutePath;
       };
       
       // Función para intentar con base64
       const tryBase64 = () => {
-        console.log('Intentando cargar logo desde base64...');
         const base64LogoImg = new Image();
         
         base64LogoImg.onload = () => {
-          console.log('Logo cargado desde base64 correctamente');
           this.logoImage = base64LogoImg;
           resolve();
         };
@@ -141,14 +129,11 @@ export class ShareMobileSheetComponent {
       
       // Usar la ruta correcta para el logo
       const logoPath = 'assets/images/logoSZWhite.svg';
-      console.log('Intentando cargar logo desde:', logoPath);
       logoImg.src = logoPath;
     });
   }
 
   private async loadImage(url: string): Promise<HTMLImageElement> {
-    console.log('Intentando cargar imagen desde:', url);
-    
     // Intentar cargar directamente la imagen original
     try {
       return new Promise((resolve, reject) => {
@@ -158,7 +143,6 @@ export class ShareMobileSheetComponent {
         img.crossOrigin = "anonymous";
         
         img.onload = () => {
-          console.log('Imagen cargada exitosamente:', url);
           resolve(img);
         };
         
@@ -189,7 +173,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear un fondo a partir de una URL o un número de imagen
   private createBackgroundFromUrl(imageNumber: string): Promise<HTMLImageElement> {
-    console.log(`Creando fondo a partir del número de imagen: ${imageNumber}`);
     return new Promise((resolve) => {
       // Aumentar la resolución del canvas a Full HD manteniendo la proporción
       const canvas = document.createElement('canvas');
@@ -269,8 +252,6 @@ export class ShareMobileSheetComponent {
 
   // Método para añadir elementos decorativos al fondo
   private drawDecorativeCircles(ctx: CanvasRenderingContext2D, width: number, height: number): void {
-    console.log('Añadiendo elementos decorativos al fondo');
-    
     // Añadir círculos decorativos
     const numCircles = 8;
     const maxRadius = 80;
@@ -291,7 +272,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear una imagen en memoria como respaldo
   private createMemoryImage(): Promise<HTMLImageElement> {
-    console.log('Creando imagen en memoria como respaldo...');
     return new Promise((resolve) => {
       const canvas = document.createElement('canvas');
       canvas.width = 398;
@@ -320,14 +300,11 @@ export class ShareMobileSheetComponent {
       // Intentar dibujar el logo en la parte superior
       const logoY = 50;
       if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-        console.log('Dibujando logo cargado en la imagen en memoria');
         this.drawLogoOnCanvas(ctx, canvas.width, logoY);
       } else {
-        console.log('Logo no disponible, intentando cargar nuevamente para la imagen en memoria');
         // Intentar cargar el logo nuevamente
         const logoImg = new Image();
         logoImg.onload = () => {
-          console.log('Logo cargado exitosamente para la imagen en memoria');
           this.logoImage = logoImg;
           this.drawLogoOnCanvas(ctx, canvas.width, logoY);
           
@@ -369,7 +346,6 @@ export class ShareMobileSheetComponent {
       const dataURL = canvas.toDataURL('image/jpeg', 1.0); // Usar calidad máxima (1.0)
       const img = new Image();
       img.onload = () => {
-        console.log('Canvas convertido a imagen exitosamente');
         resolve(img);
       };
       img.onerror = (error) => {
@@ -386,7 +362,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear una imagen de respaldo extremadamente simple
   private drawFallbackImage(resolve: (value: HTMLImageElement) => void): void {
-    console.log('Creando imagen de respaldo extremadamente simple');
     const canvas = document.createElement('canvas');
     canvas.width = 398;
     canvas.height = 480;
@@ -425,22 +400,16 @@ export class ShareMobileSheetComponent {
 
   // Método para generar la imagen compartible
   private generateImage(data: any): Promise<File> {
-    console.log('Generando imagen compartible con datos:', data);
-    
     return new Promise((resolve, reject) => {
       // Verificar si el logo está cargado
       if (!this.logoImage || !this.logoImage.complete || this.logoImage.naturalWidth === 0) {
-        console.log('Logo no cargado o incompleto, intentando cargar nuevamente');
         this.preloadLogo().then(() => {
-          console.log('Logo precargado exitosamente, continuando con la generación de imagen');
           this.generateImageWithData(data, resolve, reject);
         }).catch(error => {
           console.error('Error al precargar el logo:', error);
-          console.log('Continuando con la generación de imagen sin logo precargado');
           this.generateImageWithData(data, resolve, reject);
         });
       } else {
-        console.log('Logo ya cargado, continuando con la generación de imagen');
         this.generateImageWithData(data, resolve, reject);
       }
     });
@@ -448,13 +417,10 @@ export class ShareMobileSheetComponent {
   
   // Método para generar la imagen con los datos proporcionados
   private generateImageWithData(data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Generando imagen con datos:', data);
-    
     try {
       // Cargar la imagen de fondo
       this.loadImage(data.backgroundImage)
         .then(backgroundImg => {
-          console.log('Imagen de fondo cargada exitosamente');
           this.createImageWithBackground(data, backgroundImg, resolve, reject);
         })
         .catch(error => {
@@ -470,8 +436,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear la imagen final con el fondo y el texto
   private createImageWithBackground(data: any, backgroundImg: HTMLImageElement, resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Creando imagen final con fondo y texto');
-    
     try {
       const canvas = document.createElement('canvas');
       canvas.width = 398;
@@ -486,7 +450,6 @@ export class ShareMobileSheetComponent {
       const isSafe = this.isImageSafeForCanvas(backgroundImg);
       
       if (isSafe) {
-        console.log('La imagen de fondo es segura para el canvas, dibujando');
         // Dibujar la imagen de fondo
         ctx.drawImage(backgroundImg, 0, 0, canvas.width, canvas.height);
       } else {
@@ -494,12 +457,9 @@ export class ShareMobileSheetComponent {
         
         // Intentar usar un proxy CORS si la imagen es de una URL externa
         if (data.backgroundImage && data.backgroundImage.startsWith('http')) {
-          console.log('Intentando cargar imagen a través de proxy CORS');
-          
           // Intentar cargar la imagen a través de un proxy CORS
           this.loadImageThroughProxy(data.backgroundImage)
             .then(proxyImg => {
-              console.log('Imagen cargada exitosamente a través de proxy CORS');
               ctx.drawImage(proxyImg, 0, 0, canvas.width, canvas.height);
               this.finalizeCanvasImage(data, ctx, canvas, resolve, reject);
             })
@@ -539,7 +499,6 @@ export class ShareMobileSheetComponent {
       proxyImg.crossOrigin = "anonymous";
       
       proxyImg.onload = () => {
-        console.log('Imagen cargada exitosamente a través del proxy');
         resolve(proxyImg);
       };
       
@@ -561,7 +520,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear un fondo alternativo y finalizar la imagen
   private createFallbackBackground(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, data: any, resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Creando fondo alternativo para la imagen');
     
     // Crear un gradiente como fondo alternativo
     const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
@@ -585,12 +543,10 @@ export class ShareMobileSheetComponent {
     // Dibujar el logo en la parte superior
     const logoY = 50;
     if (this.logoImage && this.logoImage.complete && this.logoImage.naturalWidth > 0) {
-      console.log('Dibujando logo en la imagen final');
       this.drawLogoOnCanvas(ctx, canvas.width, logoY)
         .then(() => {
           // Dibujar el texto de la cita
           if (data.quote) {
-            console.log('Dibujando texto de la cita:', data.quote);
             this.drawQuoteText(ctx, canvas.width, canvas.height, data.quote);
           }
           
@@ -598,7 +554,6 @@ export class ShareMobileSheetComponent {
           try {
             canvas.toBlob(blob => {
               if (blob) {
-                console.log('Imagen generada con éxito, tamaño:', blob.size, 'bytes');
                 const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
                 resolve(file);
               } else {
@@ -640,7 +595,6 @@ export class ShareMobileSheetComponent {
       
       // Dibujar el texto de la cita
       if (data.quote) {
-        console.log('Dibujando texto de la cita:', data.quote);
         this.drawQuoteText(ctx, canvas.width, canvas.height, data.quote);
       }
       
@@ -648,7 +602,6 @@ export class ShareMobileSheetComponent {
       try {
         canvas.toBlob(blob => {
           if (blob) {
-            console.log('Imagen generada con éxito, tamaño:', blob.size, 'bytes');
             const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
             resolve(file);
           } else {
@@ -665,8 +618,6 @@ export class ShareMobileSheetComponent {
   
   // Método alternativo para crear un archivo a partir de dataURL cuando toBlob falla
   private createDataURLFallback(canvas: HTMLCanvasElement, resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Intentando crear archivo a partir de dataURL como alternativa');
-    
     try {
       // Intentar obtener dataURL
       const dataUrl = canvas.toDataURL('image/jpeg', 0.95);
@@ -684,7 +635,6 @@ export class ShareMobileSheetComponent {
       const blob = new Blob([ab], { type: mimeString });
       const file = new File([blob], 'soyzen-motivacion.jpg', { type: 'image/jpeg' });
       
-      console.log('Archivo creado exitosamente a partir de dataURL');
       resolve(file);
     } catch (error) {
       console.error('Error al crear archivo a partir de dataURL:', error);
@@ -696,8 +646,6 @@ export class ShareMobileSheetComponent {
   
   // Método para crear una imagen completamente en memoria como último recurso
   private createCompletelyInMemoryImage(resolve: (value: File) => void, reject: (reason?: any) => void): void {
-    console.log('Creando imagen completamente en memoria');
-    
     try {
       // Crear un canvas con resolución Full HD
     const canvas = document.createElement('canvas');
@@ -731,15 +679,12 @@ export class ShareMobileSheetComponent {
   }
 
   private async drawLogoOnCanvas(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): Promise<void> {
-    console.log('Dibujando logo en el canvas');
-    
     // Ajustar el tamaño del logo proporcionalmente a la resolución Full HD
     const sizeRatio = canvasWidth / 398; // Relación entre el ancho actual y el ancho original
     
     try {
       // Verificar si el logo está cargado
       if (!this.logoImage || !this.logoImage.complete || this.logoImage.naturalWidth === 0) {
-        console.log('Logo no disponible, intentando cargar nuevamente');
         await this.preloadLogo();
       }
       
@@ -765,13 +710,10 @@ export class ShareMobileSheetComponent {
             ctx.drawImage(this.logoImage, xPosition, yPosition - (20 * sizeRatio), logoWidth, logoHeight);
             
             ctx.restore();
-          console.log('Logo dibujado exitosamente en el canvas sin fondo ni subrayado');
         } else {
-          console.warn('El logo no es seguro para el canvas, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
         }
       } else {
-          console.warn('Logo no disponible después de intentar cargarlo, usando texto como respaldo');
           this.drawTextLogo(ctx, canvasWidth, yPosition);
         }
       } catch (error) {
@@ -786,8 +728,6 @@ export class ShareMobileSheetComponent {
   
   // Método de respaldo para dibujar el logo como texto
   private drawTextLogo(ctx: CanvasRenderingContext2D, canvasWidth: number, yPosition: number): void {
-    console.log('Dibujando logo como texto (último recurso)');
-    
     // Guardar el contexto actual
     ctx.save();
     
@@ -815,8 +755,6 @@ export class ShareMobileSheetComponent {
     
     // Restaurar el contexto
     ctx.restore();
-    
-    console.log('Logo dibujado como texto exitosamente');
   }
   
   // Método para verificar si una imagen es segura para el canvas
@@ -850,8 +788,6 @@ export class ShareMobileSheetComponent {
   
   // Método para dibujar el texto de la cita
   private drawQuoteText(ctx: CanvasRenderingContext2D, canvasWidth: number, canvasHeight: number, text: string): void {
-    console.log('Dibujando texto de la cita');
-    
     // Guardar el estado actual del contexto
     ctx.save();
     
@@ -891,8 +827,6 @@ export class ShareMobileSheetComponent {
     
     // Restaurar el estado del contexto
     ctx.restore();
-    
-    console.log('Texto de la cita dibujado exitosamente');
   }
   
   // Método para dividir el texto en líneas
@@ -928,11 +862,8 @@ export class ShareMobileSheetComponent {
         panelClass: ['loading-snackbar']
       });
       
-      console.log(`Iniciando proceso de compartir vía ${platform}...`);
-      
       // Generar la imagen primero
       const file = await this.generateImage(this.data);
-      console.log(`Imagen generada correctamente para compartir vía ${platform}`);
       
       // Cerrar indicador de carga
       loadingSnackBarRef.dismiss();
@@ -942,8 +873,6 @@ export class ShareMobileSheetComponent {
       switch (platform) {
         case 'instagram':
           try {
-            console.log('Iniciando compartir con Instagram...');
-            
             // Generar nombre único con timestamp
             const timestamp = Date.now();
             const uniqueFileName = `soyzen-motivacion-${timestamp}.jpg`;
@@ -1188,7 +1117,6 @@ export class ShareMobileSheetComponent {
               files: [file],
               text: shareText
             });
-            console.log(`Compartido exitosamente con Web Share API para ${platform}`);
             this.bottomSheetRef.dismiss();
           } catch (shareError: any) {
             console.error(`Error al compartir con Web Share API para ${platform}:`, shareError);
@@ -1219,14 +1147,11 @@ export class ShareMobileSheetComponent {
   private handleShareError() {
     try {
       // Intentamos generar la imagen nuevamente con configuración más simple
-      console.log('Intentando generar imagen alternativa...');
       this.generateImage(this.data).then(file => {
         const shareText = `${this.data.quote}\n\nDescubre más en SoyZen: ${window.location.origin}`;
         
         // Fallback a compartir solo texto
         if (navigator.share) {
-          console.log('Intentando compartir con Web Share API (fallback)');
-          
           // Usar setTimeout para asegurar que se ejecute como respuesta al gesto del usuario
           setTimeout(async () => {
             try {
@@ -1236,14 +1161,11 @@ export class ShareMobileSheetComponent {
                   files: [file],
                   text: shareText
                 });
-                console.log('Compartido exitosamente con Web Share API (fallback)');
               } else {
                 // Si no podemos compartir archivos, compartimos solo el texto
-                console.log('No se pueden compartir archivos, compartiendo solo texto');
                 await navigator.share({
                   text: shareText
                 });
-                console.log('Texto compartido exitosamente');
               }
               this.bottomSheetRef.dismiss();
             } catch (shareError: any) {
@@ -1261,7 +1183,6 @@ export class ShareMobileSheetComponent {
           }, 0);
         } else {
           // Si Web Share API no está disponible, ofrecemos descargar la imagen
-          console.log('Web Share API no disponible, ofreciendo descarga manual');
           this.downloadImage(file, 'Guarda esta imagen y compártela manualmente');
         }
       }).catch(fallbackError => {
@@ -1285,7 +1206,6 @@ export class ShareMobileSheetComponent {
 
   // Método auxiliar para manejar errores de compartir
   private handleSharingError(file: File, platform: string) {
-    console.log(`Manejando error de compartir con ${platform}`);
     this.snackBar.open(`No se pudo compartir directamente con ${platform}`, 'OK', {
           duration: 3000
         });
@@ -1342,8 +1262,6 @@ export class ShareMobileSheetComponent {
    * Crea y comparte una imagen para Instagram
    */
   async createAndDownloadForInstagram() {
-    console.log('Datos para Instagram:', this.data);
-    
     try {
       // Verificar que tenemos los datos necesarios
       if (!this.data || !this.data.quote) {
@@ -1355,9 +1273,7 @@ export class ShareMobileSheetComponent {
         quote: this.data.quote,
         backgroundImage: this.data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
       };
-      
-      console.log('Enviando datos al servicio:', imageData);
-      
+
       const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
       
       // Compartir la imagen usando Web Share API (o descargar como respaldo)
