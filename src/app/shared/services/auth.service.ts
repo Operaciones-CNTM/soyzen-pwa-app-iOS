@@ -392,4 +392,14 @@ export class AuthService {
 
     return this.http.post<any>(`${this.urlApi}/posts/shared/${resourceId}`, data, { headers });
   }
+
+  setGuestRoleAndClearLocalStorage(): void {
+    localStorage.setItem('role', 'guest');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userSignIn');
+    localStorage.removeItem('name');
+  }
 }
