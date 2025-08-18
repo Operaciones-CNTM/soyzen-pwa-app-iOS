@@ -2,10 +2,8 @@ import {
   Component,
   OnInit,
   HostListener,
-  TemplateRef,
   inject,
   signal,
-  viewChild,
 } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router, ActivatedRoute } from "@angular/router";
@@ -17,26 +15,16 @@ import {
 import { PaywallFooterComponent } from "./components/paywall-footer/paywall-footer.component";
 import { PaywallHeaderComponent } from "./components/paywall-header/paywall-header.component";
 import {
-  PaywallPlansComponent,
   Plan,
 } from "./components/paywall-plans/paywall-plans.component";
 import { PaywallPlansModalComponent } from "./components/paywall-plans-modal/paywall-plans-modal.component";
 import { PaywallPlansInternationalComponent } from "./components/paywall-plans-international/paywall-plans-international.component";
 import { PaywallPlansSheetComponent } from "../paywall-payment-mobile/paywall-plans-sheet/paywall-plans-sheet.component";
-import { MatDialogModule } from "@angular/material/dialog";
-import { MatBottomSheetModule } from "@angular/material/bottom-sheet";
 import { UtilsService } from "@shared/utils/utils.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
 import { PAYMENT_CARD, PAYMENT_METHODS } from "@shared/constants/paywall.const";
-
-export enum PaywallStep {
-  DESCRIPTION = "description",
-  PLANS = "plans",
-  PAYMENT = "payment",
-  REGISTER = "register",
-}
 
 @Component({
   selector: "app-paywall",
@@ -47,12 +35,9 @@ export enum PaywallStep {
     PaywallPaymentComponent,
     PaywallFooterComponent,
     PaywallHeaderComponent,
-    PaywallPlansComponent,
     PaywallPlansModalComponent,
     PaywallPlansInternationalComponent,
     PaywallPlansSheetComponent,
-    MatDialogModule,
-    MatBottomSheetModule,
   ],
   templateUrl: "./paywall.component.html",
   styleUrls: ["./paywall.component.scss"],
@@ -61,17 +46,10 @@ export class PaywallComponent implements OnInit {
   isMobile = signal(false);
   selectedPaymentMethod = signal<PaymentMethod | null>(null);
   selectedPlan = signal<Plan | null>(null);
-  currentStep = signal<PaywallStep>(PaywallStep.DESCRIPTION);
   userData = signal<any>(null);
   isVenezuela = signal(true);
   tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
-  modalTerminos = viewChild<TemplateRef<any>>("modalTerminos");
-  PaywallStep = PaywallStep;
-  tes: any[] = [];
-  plans = signal<Plan[]>([]);
-
-  plansInternational = signal<Plan[]>([]);
-
+  plans = signal<any[]>([]);
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
 
   // Servicios inyectados
@@ -83,7 +61,6 @@ export class PaywallComponent implements OnInit {
   ngOnInit() {
     const resolverData: PaywallResolverData =
       this.activatedRoute.snapshot.data["data"];
-      console.log(resolverData);
     this.tryAndBuy.set(resolverData.tryAndBuy);
     this.isVenezuela.set(resolverData.isVenezuela);
     this.plans.set(resolverData.stripeProducts);
@@ -98,8 +75,6 @@ export class PaywallComponent implements OnInit {
 
     if (isMobile && this.tryAndBuy()?.active && this.isVenezuela()) {
       this.router.navigate(["/paywall-payment-mobile"]);
-    } else {
-      this.currentStep.set(PaywallStep.DESCRIPTION);
     }
   }
 
@@ -117,106 +92,93 @@ export class PaywallComponent implements OnInit {
 
   onContinue() {
     if (this.isMobile()) {
-      if (this.currentStep() === PaywallStep.DESCRIPTION) {
-        // En móvil, al hacer clic en "Continuar" desde la descripción
-        if (this.isVenezuela()) {
-          // Si está en Venezuela, ir a la página de pago móvil
-          this.router.navigate(["/paywall-payment-mobile"]);
-        } else {
-          // Si no está en Venezuela, abrir el bottom sheet de planes
-          this.openPlansSheet();
-        }
-      } else if (
-        this.currentStep() === PaywallStep.PLANS &&
-        this.selectedPlan()
-      ) {
-        // En móvil, al hacer clic en "Continuar" desde la selección de planes,
-        // guardamos el plan seleccionado y navegamos a la página correspondiente
-        localStorage.setItem(
-          "selectedPlan",
-          JSON.stringify(this.selectedPlan())
-        );
+      this.handleMobileContinue();
+      return;
+    }
+    
+    this.handleDesktopContinue();
+  }
 
-        if (this.isVenezuela()) {
-          this.router.navigate(["/paywall-payment-mobile"]);
-        } else {
-          // Si no está en Venezuela, navegar a la página de pago internacional
-          this.router.navigate(["/paywall-payment-international"]);
-        }
-      } else if (
-        this.currentStep() === PaywallStep.PAYMENT &&
-        this.selectedPaymentMethod()
-      ) {
-        // Este bloque ya no se utilizará porque ahora navegamos a otra página
-        // pero lo dejamos por compatibilidad
-        if (this.selectedPaymentMethod()?.type === "mobile") {
-          if (this.selectedPaymentMethod()?.id === "digitel") {
-            this.router.navigate(["/premium/operator/digitel"]);
-          } else if (this.selectedPaymentMethod()?.id === "movistar") {
-            this.router.navigate(["/premium/operator/movistar"]);
-          }
-        } else {
-          this.navigateToRegister();
-        }
-      }
-    } else {
-      // En versión web
-      if (this.isVenezuela()) {
-        // Si está en Venezuela
-        if (this.selectedPaymentMethod()) {
-          // Redirección según el operador móvil seleccionado
-          if (this.selectedPaymentMethod()?.type === "mobile") {
-            if (this.selectedPaymentMethod()?.id === "digitel") {
-              this.router.navigate(["/premium/operator/digitel"]);
-            } else if (this.selectedPaymentMethod()?.id === "movistar") {
-              this.router.navigate(["/premium/operator/movistar"]);
-            }
-          }
-          // Solo abrir el modal de planes si el método de pago es tarjeta
-          else if (this.selectedPaymentMethod()?.type === "card") {
-            this.openPlansModal();
-          } else {
-            // Para otros métodos de pago, navegar al registro con plan por defecto
-            this.navigateToRegister();
-          }
-        }
-      } else {
-        // Si no está en Venezuela y ha seleccionado un plan
-        if (this.selectedPlan()) {
-          localStorage.setItem(
-            "selectedPlan",
-            JSON.stringify(this.selectedPlan())
-          );
-          // Navegar a la página de pago internacional
-          this.router.navigate(["/paywall-payment-international"]);
-        }
-      }
+  private handleMobileContinue(): void {
+    if (this.isVenezuela()) {
+      this.router.navigate(["/paywall-payment-mobile"]);
+      return;
+    }
+    
+    this.openPlansSheet();
+  }
+
+  private handleDesktopContinue(): void {
+    if (this.isVenezuela()) {
+      this.handleVenezuelaContinue();
+      return;
+    }
+
+    this.handleInternationalContinue();
+  }
+
+  private handleVenezuelaContinue(): void {
+    const paymentMethod = this.selectedPaymentMethod();
+    
+    if (!paymentMethod) {
+      return;
+    }
+
+    switch (paymentMethod.type) {
+      case 'mobile':
+        this.handleMobilePayment(paymentMethod.id);
+        break;
+      case 'card':
+        this.openPlansModal();
+        break;
+      default:
+        this.navigateToRegister();
+        break;
     }
   }
 
-  navigateToRegister() {
-    // Guardar los datos seleccionados en localStorage para accederlos en la página de registro
+  private handleMobilePayment(operatorId: string): void {
+    const operatorRoutes: Record<string, string> = {
+      'digitel': '/premium/operator/digitel',
+      'movistar': '/premium/operator/movistar'
+    };
+
+    const route = operatorRoutes[operatorId];
+    if (route) {
+      this.router.navigate([route]);
+    }
+  }
+
+  private handleInternationalContinue(): void {
     if (this.selectedPlan()) {
-      localStorage.setItem("selectedPlan", JSON.stringify(this.selectedPlan()));
+      this.setPlanInLocalStorage();
+      this.router.navigate(['/paywall-payment-international']);
+    }
+  }
+
+  private setPlanInLocalStorage(plan = this.selectedPlan()): void {
+    localStorage.setItem("selectedPlan", JSON.stringify(plan));
+  }
+
+  private setPaymentMethodLocalStorage(paymentMethod = this.selectedPaymentMethod()): void {
+    localStorage.setItem(
+        "selectedPaymentMethod",
+        JSON.stringify(paymentMethod)
+      );
+  }
+
+  navigateToRegister() {
+    if (this.selectedPlan()) {
+      this.setPlanInLocalStorage();
     } else {
-      // Si no hay un plan seleccionado, usar el plan mensual por defecto
-      const defaultPlan = this.plans()?.[0] || {
-        id: "monthly",
-        type: "monthly",
-        title: "Plan Mensual",
-        price: 4.99,
-      };
-      localStorage.setItem("selectedPlan", JSON.stringify(defaultPlan));
+      const defaultPlan = this.plans()?.[1] || null;
+      this.setPlanInLocalStorage(defaultPlan);
     }
 
     if (this.selectedPaymentMethod()) {
-      localStorage.setItem(
-        "selectedPaymentMethod",
-        JSON.stringify(this.selectedPaymentMethod())
-      );
+      this.setPaymentMethodLocalStorage();
     }
 
-    // Navegar a la página de registro
     this.router.navigate(["/paywall-register"]);
   }
 
@@ -238,7 +200,6 @@ export class PaywallComponent implements OnInit {
     dialogRef
       .afterClosed()
       .subscribe(() => {
-        // Cuando se cierre el modal, si se seleccionó un plan, navegar a la página de pago internacional
         const planData = localStorage.getItem("selectedPlan");
         if (planData && !this.isVenezuela()) {
           this.router.navigate(["/paywall-payment-international"]);
@@ -247,22 +208,27 @@ export class PaywallComponent implements OnInit {
   }
 
   openPlansSheet() {
-    // Abrir el bottom sheet y obtener la referencia directa
     const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
-      data: { paymentMethod: PAYMENT_CARD },
+      data: {
+        paymentMethod: PAYMENT_CARD,
+        resolverData: {
+          stripeProducts: this.plans(),
+          tryAndBuy: this.tryAndBuy(),
+          selectedPlan: this.selectedPlan(),
+        }
+      },
       panelClass: "custom-bottom-sheet",
       hasBackdrop: true,
       disableClose: false,
     });
 
     bottomSheetRef.afterDismissed().subscribe((result: any) => {
-      console.log('result, this.isVenezuela() ', result, this.isVenezuela());
       if (result) {
-        this.selectedPlan.set(result);
         this.router.navigate(['/paywall-payment-international']);
       }
     });
   }
+
   onTermsClick() {
     this.modalService.openTermsAndConditions({
       panelClass: "custom-bottom-sheet",
@@ -271,13 +237,5 @@ export class PaywallComponent implements OnInit {
 
   closeSheet() {
     this.modalService.closeBottomSheets();
-  }
-
-  onBackClick() {
-    if (this.currentStep() === PaywallStep.PAYMENT) {
-      this.currentStep.set(PaywallStep.PLANS);
-    } else if (this.currentStep() === PaywallStep.PLANS) {
-      this.currentStep.set(PaywallStep.DESCRIPTION);
-    }
   }
 }

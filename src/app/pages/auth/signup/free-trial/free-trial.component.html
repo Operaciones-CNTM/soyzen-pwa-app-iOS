@@ -9,7 +9,7 @@
       
       <div class="banner-content">
         <h1 class="banner-title">
-          <span class="days-text">{{responseTry.days}} días gratis</span> en tu Oasis de Paz
+          <span class="days-text">{{tryAndBuy()?.days}} días gratis</span> en tu Oasis de Paz
         </h1>
       </div>
     </div>
@@ -93,7 +93,7 @@
       <h2 class="ruta-title">saluda a tu mejor</h2>
       <p class="ruta-subtitle">
         <span class="ruta-subtitle-regular">versión con </span> 
-        <span class="ruta-subtitle-bold">{{responseTry.days}} días gratis</span>
+        <span class="ruta-subtitle-bold">{{tryAndBuy()?.days}} días gratis</span>
       </p>
       <div class="flex flex-col items-center p-6 max-w-md mx-auto">
           <!-- Día 1 -->
@@ -126,7 +126,7 @@
               <img src="assets/images/icoListo.svg" alt="icono test"  class="w-8 h-8" />
             </div>
             <div class="flex-1 max-w-full">
-              <p class="titleAlto">DÍA {{responseTry.days}}, finaliza tu acceso</p>
+              <p class="titleAlto">DÍA {{tryAndBuy()?.days}}, finaliza tu acceso</p>
               <p class="textContent">
                 Cancela con antelación tu acceso. A las 24hrs se cobrará el primer día de suscripción.
               </p>
@@ -158,14 +158,3 @@
     </div>
   </div>
   
-  <!-- Template para el modal de términos y condiciones -->
-  <ng-template #modalOperator>
-    <div *ngIf="isMobile" class="line-close-modal"></div>
-    <div class="temp-info" (click)="closeSheet()">
-      <app-operators></app-operators>
-    </div>
-  </ng-template>
-
-
-
- 

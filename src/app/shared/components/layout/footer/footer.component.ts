@@ -34,7 +34,7 @@ export class FooterComponent implements OnDestroy {
     this.tryAndBuyService.tryAndBuy$
       .pipe(takeUntil(this.destroy$))
       .subscribe((tryAndBuy) => {
-        this.isActiveTryAndBuy.set(tryAndBuy?.active);
+        this.isActiveTryAndBuy.set(tryAndBuy?.active || false);
       });
   }
 

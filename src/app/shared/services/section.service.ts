@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { Observable, tap, catchError, retry, of } from 'rxjs';
+import { Observable, tap, catchError, retry, of, throwError } from 'rxjs';
 import {  SectionPost } from '@interfaces/section_post';
 import { Post } from '@interfaces/post';
 import { SectionDetail } from '@interfaces/section_detail';
@@ -30,6 +30,13 @@ export interface SectionServiceData {
   total: number;
 }
 
+export interface Advertisement {
+    id: number;
+    name: string;
+    url: string;
+    image_web: string | null;
+    image_mobile: string | null;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -96,8 +103,19 @@ export class SectionService {
     this.http.get<any>(`${this.urlApi}/sections`).pipe(
       tap(
         value => this.#sectionData.update(data=> ({...data, sections:value.sections, categorias:[this.optAll,...value.categories]}))
-      )
+      ),
+      catchError((error) => {
+        if (error.status === 401) {
+          this.router.navigate(['/auth/login']);
+        }
+        return throwError(() => error);
+      })
     ).subscribe();
+  }
+
+  getAdvertisementBySectionAndCountry(sectionId: number, countryCode: string): Observable<Advertisement> {
+    const params = new HttpParams().append('country', countryCode);
+    return this.http.get<Advertisement>(`${this.urlApi}/advertisements/section/${sectionId}`, {params});
   }
 
   getSubCategories(id:string, isDetail:boolean = false){
@@ -180,10 +198,8 @@ export class SectionService {
   }
 
   getCategory(id:any){
-    console.log('🌐 Solicitando artículos de categoría:', id);
     const response = this.http.get<Post>(`${this.urlApi}/posts/category/${id}`).pipe(
       retry(2),
-      tap(data => console.log('✅ Datos de categoría recibidos correctamente')),
       catchError(error => {
         console.error('❌ Error al cargar artículos de categoría:', error);
         return of({ content: [] });
@@ -305,11 +321,9 @@ export class SectionService {
     const perPage = isMobile ? 8 : 12;
 
     const currentPage = this.#sectionData().pageDetail ?? 1;
-    console.log('Current page:', currentPage);
 
     this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
       tap((value) => {
-        console.log('Response API:', value);
         
         if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
           // Primera carga
@@ -390,10 +404,8 @@ export class SectionService {
 
   // Método para obtener posts recientes como fallback
   getRecentPosts(limit: number = 4) {
-    console.log('🌐 Solicitando posts recientes como fallback');
     const response = this.http.get<any>(`${this.urlApi}/posts/recent?limit=${limit}`).pipe(
       retry(2),
-      tap(data => console.log('✅ Datos de posts recientes recibidos correctamente')),
       catchError(error => {
         console.error('❌ Error al cargar posts recientes:', error);
         return of([]);

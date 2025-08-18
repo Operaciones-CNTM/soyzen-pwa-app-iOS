@@ -76,8 +76,6 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
    * Crea y comparte una imagen para Instagram
    */
   async createAndDownloadForInstagram() {
-    console.log('Datos para compartir:', { quote: this.quote, backgroundImage: this.backgroundImage });
-    
     try {
       // Verificar que tenemos los datos necesarios
       if (!this.quote) {

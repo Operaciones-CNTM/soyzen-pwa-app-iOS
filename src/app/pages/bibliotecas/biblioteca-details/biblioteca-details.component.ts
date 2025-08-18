@@ -126,12 +126,10 @@ export default class BibliotecaDetailsComponent {
           });
         },
         error: (err) => {
-          console.log('Error al enviar correo:', err);
+          console.error('Error al enviar correo:', err);
           // Aquí podrías agregar otra modal de error si es necesario
         },
       });
-
-    console.log(this.form);
   }
 
   strictEmailValidator(): ValidatorFn {
@@ -161,12 +159,8 @@ export default class BibliotecaDetailsComponent {
   loadPost(slug: string) {
     this.loading.set(true);
 
-    console.log('slug', slug);
-
     this.postService.getPostBySlug(slug).subscribe({
       next: (res) => {
-        console.log('res', res);
-
         this.resource.set(res);
         this.loading.set(false);
       },

@@ -145,20 +145,17 @@ ngOnInit(): void {
     
     // Si hay un idPost, cargar el post y verificar acceso
     if (this.idpost) {
-      console.log('🔍 CARGANDO POST:', this.idpost);
       this.loadPostAndCheckAccess(this.idpost);
       
       // Cargar relacionados después de un tiempo si no se han cargado
       setTimeout(() => {
         if (!this.section || (Array.isArray(this.section) && this.section.length === 0)) {
-          console.log('⏱️ Intentando cargar relacionados nuevamente...');
           if (this.post() && this.post().category && this.post().category.id) {
             this.loadSection(this.post().category.id);
             
             // Último intento - Cargar posts recientes como fallback
             setTimeout(() => {
               if (!this.section || (Array.isArray(this.section) && this.section.length === 0)) {
-                console.log('🚨 Último intento con fallback de artículos recientes');
                 this.loadFallbackRelated();
               }
             }, 5000);
@@ -171,13 +168,11 @@ ngOnInit(): void {
   // IMPORTANTE: Solo mostrar modal si la clave showModalAfterNavigation existe y es true
   const showModal = localStorage.getItem('showModalAfterNavigation');
   if (showModal === 'true') {
-    console.log('Se detectó navegación a post restringido, mostrando modal');
     setTimeout(() => {
       this.showSubscriptionModal();
       localStorage.removeItem('showModalAfterNavigation');
     }, 500);
   } else {
-    console.log('No se necesita mostrar modal después de navegación');
     // Asegurar que el flag está limpio
     localStorage.removeItem('showModalAfterNavigation');
   }
@@ -188,25 +183,16 @@ ngOnInit(): void {
 ngAfterViewInit(): void {
   // Verificar acceso después de que la vista se inicialice
   setTimeout(() => {
-    console.log('Verificando post en ngAfterViewInit', this.post());
     if (this.post() && !this.loading) {
       // Verificar el acceso directamente PERO SIN MOSTRAR MODAL
       const hasAccess = this.checkAccessWithoutModal(this.post());
-      console.log('=======================');
-      console.log('🔐 ESTADO DE CONTENIDO EN AFTER VIEW INIT:', hasAccess ? 'DESBLOQUEADO ✅' : 'BLOQUEADO 🔒');
-      console.log('=======================');
-      
       // IMPORTANTE: Solo mostrar modal si NO tiene acceso
       if (!hasAccess && !this.modalShown) {
-        console.log('📌 MOSTRANDO MODAL DESDE AFTER VIEW INIT - CONTENIDO BLOQUEADO');
         this.showSubscriptionModal();
-      } else if (hasAccess) {
-        console.log('✅ Contenido desbloqueado en AfterViewInit, NO se muestra modal');
       }
 
       // Intentar cargar artículos relacionados después de que la vista se inicialice
       if (this.post() && this.post().category && (!this.section || (Array.isArray(this.section) && this.section.length === 0))) {
-        console.log('🔄 Cargando artículos relacionados desde AfterViewInit');
         this.loadSection(this.post().category.id);
         
         // Configurar intentos adicionales con tiempos de espera diferentes
@@ -215,7 +201,6 @@ ngAfterViewInit(): void {
         retryTimes.forEach(time => {
           setTimeout(() => {
             if (!this.section || (Array.isArray(this.section) && this.section.length === 0)) {
-              console.log(`⏱️ Reintentando carga (${time}ms) de artículos relacionados...`);
               if (this.post() && this.post().category) {
                 this.loadSection(this.post().category.id);
               }
@@ -241,12 +226,9 @@ checkIfUserHasAccess(data: any): boolean {
   
   // Verificar acceso PERO sin mostrar modal aquí
   const hasAccess = this.checkAccessWithoutModal(data);
-  
-  console.log('👮‍♂️ Verificando acceso en checkIfUserHasAccess:', hasAccess ? 'TIENE ACCESO ✅' : 'NO TIENE ACCESO ❌');
-  
+
   // SOLO mostrar modal si NO tiene acceso
   if (!hasAccess && !this.modalShown) {
-    console.log('📌 MOSTRANDO MODAL DESDE checkIfUserHasAccess');
     // Asegurarse de que el modal se muestre (pequeño retraso para asegurar que el DOM esté listo)
     setTimeout(() => this.showSubscriptionModal(), 100);
   }
@@ -277,13 +259,11 @@ loadPostAndCheckAccess(id: any) {
     // Intentamos cargar la sección relacionada dos veces
     // Primera carga inmediata
     if (data.category && data.category.id) {
-      console.log('⭐ Primera carga de artículos relacionados');
       this.loadSection(data.category.id);
       
       // Segunda carga después de un retraso (por si la primera falla)
       setTimeout(() => {
         if (!this.section || (Array.isArray(this.section) && this.section.length === 0)) {
-          console.log('🔄 Reintentando carga de artículos relacionados...');
           this.loadSection(data.category.id);
         }
       }, 1000);
@@ -294,21 +274,9 @@ loadPostAndCheckAccess(id: any) {
     // Verificar acceso sin mostrar modal
     const accessGranted = this.checkAccessWithoutModal(data);
     
-    // Mostrar en consola si el contenido está bloqueado o no
-    console.log('=======================');
-    console.log('🔐 ESTADO DE CONTENIDO:', accessGranted ? 'DESBLOQUEADO ✅' : 'BLOQUEADO 🔒');
-    console.log('Título:', data.title);
-    console.log('ID Post:', data.id);
-    console.log('Tier:', data.tier ? data.tier.name : 'Sin tier');
-    console.log('Rol Usuario:', localStorage.getItem('role') || 'No definido');
-    console.log('=======================');
-    
     // IMPORTANTE: Sólo mostrar modal si NO tiene acceso Y no se ha mostrado antes
     if (!accessGranted && !this.modalShown) {
-      console.log('📌 MOSTRANDO MODAL DESDE LOAD POST');
       this.showSubscriptionModal();
-    } else if (accessGranted) {
-      console.log('✅ Contenido desbloqueado, NO se muestra modal');
     }
     
     if (data && data.postType.name !== 'blog') {
@@ -321,19 +289,17 @@ loadPostAndCheckAccess(id: any) {
     }
   }, (error: any) => {
     this.loading = false;
-    console.error('❌ Error al cargar el post:', error);
+    console.error('Error al cargar el post:', error);
     this.goBack();
   });
 }
  loadSection(id:any){
   if(id){
-    console.log('🔍 Cargando sección relacionada para categoría ID:', id);
     this.loadingRelated = true; // Indicar que está cargando
     
     // Establecer un timeout máximo para el indicador de carga
     const loadingTimeout = setTimeout(() => {
       if (this.loadingRelated) {
-        console.log('⏱️ Timeout de carga de artículos relacionados alcanzado');
         this.loadingRelated = false; // Forzar final de carga después de 10 segundos
         this.cdr.detectChanges(); // Forzar actualización de la vista
       }
@@ -342,7 +308,6 @@ loadPostAndCheckAccess(id: any) {
     this.sectionService.getCategory(id).subscribe(
       (data: any) => {
         clearTimeout(loadingTimeout); // Limpiar el timeout si la respuesta llega
-        console.log('✅ Datos de sección recibidos:', data);
         
         // Forzar la actualización a false primero
         this.loadingRelated = false; 
@@ -351,33 +316,28 @@ loadPostAndCheckAccess(id: any) {
         if (data && data.content && Array.isArray(data.content) && data.content.length > 0) {
           // Convertimos a JSON y de vuelta para crear una copia limpia
           const cleanData = JSON.parse(JSON.stringify(data.content));
-          console.log('🧹 Datos procesados:', cleanData.length);
-          
+ 
           // Asignamos datos limpios
           this.section = cleanData;
-          console.log('📋 Artículos relacionados cargados:', this.section.length);
           
           // Asegurar actualización de la vista
           setTimeout(() => {
-            console.log('🔄 Forzando actualización de la vista');
             this.cdr.detectChanges(); // Forzar actualización de la vista
           }, 0);
         } else {
-          console.log('⚠️ No hay artículos relacionados disponibles');
           this.section = null; // Asegurar que section sea null cuando no hay datos
           this.cdr.detectChanges(); // Forzar actualización
         }
       },
       (error) => {
         clearTimeout(loadingTimeout); // Limpiar el timeout si hay error
-        console.error('❌ Error al cargar artículos relacionados:', error);
+        console.error('Error al cargar artículos relacionados:', error);
         this.loadingRelated = false; // Indicar que terminó de cargar (con error)
         this.section = null; // Asegurar que section sea null en caso de error
         this.cdr.detectChanges(); // Forzar actualización
       }
     );
   } else {
-    console.log('⚠️ No se proporcionó ID de categoría para cargar artículos relacionados');
     this.loadingRelated = false;
     this.section = null;
     this.cdr.detectChanges(); // Forzar actualización
@@ -387,8 +347,7 @@ goToPreviousPost() {
   if (!this.prev) {
     return;
   }
-  console.log('Navegando al post anterior:', this.prev);
-  
+
   // Resetear el estado de la modal
   this.modalShown = false;
   
@@ -405,21 +364,15 @@ goToPreviousPost() {
       // Si tenemos el post anterior, verificar acceso sin mostrar modal
       if (prevPost) {
         hasAccess = this.checkAccessWithoutModal(prevPost);
-        console.log('=======================');
-        console.log('🔄 NAVEGANDO A POST ANTERIOR');
-        console.log('🔐 ESTADO DE ACCESO AL DESTINO:', hasAccess ? 'DESBLOQUEADO ✅' : 'BLOQUEADO 🔒');
-        console.log('=======================');
       }
     }
   }
   
   // IMPORTANTE: Solo establecer flag de navegación a post restringido si realmente NO tiene acceso
-  if (!hasAccess) {
-    console.log('🚨 Usuario no tiene acceso al post anterior, marcando flag para mostrar modal después de navegación');
-    localStorage.setItem('showModalAfterNavigation', 'true');
-  } else {
-    console.log('✅ Usuario tiene acceso al post anterior, eliminando flag de modal');
+  if (hasAccess) {
     localStorage.removeItem('showModalAfterNavigation');
+  } else {
+    localStorage.setItem('showModalAfterNavigation', 'true');
   }
   
   // Navegar al post anterior
@@ -432,7 +385,6 @@ goToNextPost() {
   if (!this.next) {
     return;
   }
-  console.log('Navegando al post siguiente:', this.next);
   
   // Resetear el estado de la modal
   this.modalShown = false;
@@ -450,21 +402,15 @@ goToNextPost() {
       // Si tenemos el post siguiente, verificar acceso sin mostrar modal
       if (nextPost) {
         hasAccess = this.checkAccessWithoutModal(nextPost);
-        console.log('=======================');
-        console.log('🔄 NAVEGANDO A POST SIGUIENTE');
-        console.log('🔐 ESTADO DE ACCESO AL DESTINO:', hasAccess ? 'DESBLOQUEADO ✅' : 'BLOQUEADO 🔒');
-        console.log('=======================');
       }
     }
   }
   
   // IMPORTANTE: Solo establecer flag de navegación a post restringido si realmente NO tiene acceso
-  if (!hasAccess) {
-    console.log('🚨 Usuario no tiene acceso al post siguiente, marcando flag para mostrar modal después de navegación');
-    localStorage.setItem('showModalAfterNavigation', 'true');
-  } else {
-    console.log('✅ Usuario tiene acceso al post siguiente, eliminando flag de modal');
+  if (hasAccess) {
     localStorage.removeItem('showModalAfterNavigation');
+  } else {
+    localStorage.setItem('showModalAfterNavigation', 'true');
   }
   
   // Navegar al post siguiente
@@ -514,21 +460,11 @@ isUnLock(item: Post | null): boolean {
   const hasAccess = this.checkAccessWithoutModal(item);
   
   if (!item || !item.tier) {
-    console.log('🚫 No hay post o tier para verificar acceso');
     return false;
   }
   
-  const currentRole = localStorage.getItem('role');
-  
-  console.log('👤 Rol actual:', currentRole);
-  console.log('🔑 Tier requerido:', item.tier.name);
-  console.log('=======================');
-  console.log('🔐 ACCESO AL CONTENIDO:', hasAccess ? 'DESBLOQUEADO ✅' : 'BLOQUEADO 🔒');
-  console.log('=======================');
-  
   // IMPORTANTE: Solo mostrar modal si NO tiene acceso
   if (!hasAccess && !this.modalShown) {
-    console.log('📌 MOSTRANDO MODAL DESDE isUnLock');
     this.showSubscriptionModal();
   }
   
@@ -558,24 +494,19 @@ transform(html: string): any {
         category:this.post()?.category.name,
         title:this.post()?.title
       }
-      console.log("Post clevertap",dataClevertap);
       const category = this.post()?.category.name + " Iniciada";
       this.clevertapService.sendEvent(category, dataClevertap);
   }
 
   // Método unificado para mostrar el modal
   showSubscriptionModal() {
-    console.log('📲 Llamada a showSubscriptionModal, modalShown:', this.modalShown);
-    
     // PROTECCIÓN ADICIONAL - No mostrar si el post actual tiene acceso
     if (this.post() && this.checkAccessWithoutModal(this.post())) {
-      console.log('🛑 Cancelando mostrar modal porque el contenido actual está DESBLOQUEADO');
       return;
     }
     
     // Si ya se mostró la modal, no mostrarla de nuevo
     if (this.modalShown) {
-      console.log('Modal ya fue mostrada, ignorando llamada');
       return;
     }
     
@@ -591,7 +522,6 @@ transform(html: string): any {
     setTimeout(() => {
       // Abrir usando el template modalEvent
       if (this.modalEvent) {
-        console.log('Abriendo modal usando template');
         this.dialogRef = this.dialog.open(this.modalEvent, {
           width: this.isMobile ? '343px' : '505px',
           height: this.isMobile ? '251px' : '320px',
@@ -601,7 +531,6 @@ transform(html: string): any {
         
         // Guardar referencia y manejar cierre
         this.dialogRef.afterClosed().subscribe(() => {
-          console.log('Modal cerrado');
           this.dialogRef = null;
         });
       } else {
@@ -627,42 +556,34 @@ transform(html: string): any {
   // Método sencillo para verificar acceso sin mostrar modal
   checkAccessWithoutModal(item: Post | null): boolean {
     if (!item || !item.tier) {
-      console.log('🚫 No hay post o tier para verificar acceso');
       return false;
     }
     
     const currentRole = localStorage.getItem('role');
-    console.log(`🔒 Verificando acceso - Tier requerido: ${item.tier.name}, Rol usuario: ${currentRole || 'No definido'}`);
-    
+
     // Si el tier es GUEST, cualquiera tiene acceso
     if (item.tier.name === Roles.GUEST) {
-      console.log('✅ Tier GUEST - Acceso permitido para todos');
       return true;
     }
     
     // Si el tier es REGISTER, sólo usuarios registrados y suscriptores tienen acceso
     if (item.tier.name === Roles.REGISTER) {
       const hasAccess = currentRole !== null && currentRole !== Roles.GUEST;
-      console.log(hasAccess ? '✅ Tier REGISTER - Usuario registrado, acceso permitido' : '❌ Tier REGISTER - Usuario no registrado, acceso denegado');
       return hasAccess;
     }
     
     // Si el tier es SUBSCRIBE, sólo suscriptores tienen acceso
     if (item.tier.name === Roles.SUBSCRIBE) {
       const hasAccess = currentRole === Roles.SUBSCRIBE;
-      console.log(hasAccess ? '✅ Tier SUBSCRIBE - Usuario suscriptor, acceso permitido' : '❌ Tier SUBSCRIBE - Usuario no suscriptor, acceso denegado');
       return hasAccess;
     }
     
-    // Por defecto, denegar acceso para casos no contemplados
-    console.log('❌ Caso no contemplado, denegando acceso por seguridad');
     return false;
   }
 
   // Nuevo método para cargar artículos relacionados como último recurso
   loadFallbackRelated() {
     if (this.post() && this.post().category && this.post().category.id) {
-      console.log('🔄 Cargando artículos recientes como fallback');
       this.loadingRelated = true;
       
       // Establecer un timeout para asegurar que termina el indicador de carga
@@ -676,15 +597,12 @@ transform(html: string): any {
       this.sectionService.getRecentPosts(4).subscribe(
         (data: any) => {
           clearTimeout(fallbackTimeout);
-          console.log('✅ Datos de fallback recibidos:', data);
           this.loadingRelated = false;
           
           if (data && Array.isArray(data) && data.length > 0) {
             // Filtrar el post actual para que no aparezca en relacionados
             this.section = data.filter((post: any) => post.id !== this.post()?.id).slice(0, 4);
-            console.log('📋 Artículos fallback cargados:', this.section.length);
           } else {
-            console.log('⚠️ Sin artículos fallback disponibles');
             this.section = null;
             this.loadingRelated = false;
           }

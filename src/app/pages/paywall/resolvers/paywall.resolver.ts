@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
-import { ResolveFn } from '@angular/router';
+import { ActivatedRouteSnapshot, ResolveFn } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
-import { map, catchError, take } from 'rxjs/operators';
+import { map, catchError, first } from 'rxjs/operators';
 import { TryAndBuyService } from '../../../shared/services/try-and-buy.service';
 import { LocationService } from '../../../shared/services/location.service';
 import { PaymentService } from '../../../shared/services/payment.service';
@@ -13,30 +13,32 @@ export interface PaywallResolverData {
   stripeProducts: any[];
 }
 
-export const paywallResolver: ResolveFn<PaywallResolverData> = () => {
+export const paywallResolver: ResolveFn<PaywallResolverData> = (route: ActivatedRouteSnapshot) => {
   const tryAndBuyService = inject(TryAndBuyService);
   const locationService = inject(LocationService);
   const paymentService = inject(PaymentService);
+
+  const refreshStripeProducts = route.data['refreshStripeProducts'] || false;
 
   if (!tryAndBuyService.getCurrentState()) {
     tryAndBuyService.loadTryAndBuyConfig();
   }
 
   return forkJoin({
-    locationData: locationService.refreshLocation().pipe(
+    locationData: locationService.checkLocation().pipe(
       catchError(error => {
         console.error('Error al refrescar ubicación:', error);
         return of({ isVenezuela: locationService.isInVenezuela, countryName: locationService.countryName });
       })
     ),
     tryAndBuy: tryAndBuyService.tryAndBuy$.pipe(
-      take(1),
+      first(data => !!data),
       catchError(error => {
         console.error('Error al obtener tryAndBuy:', error);
         return of(null);
       })
     ),
-    stripeProducts: paymentService.getStripeProducts().pipe(
+    stripeProducts: paymentService.getStripeProducts(refreshStripeProducts).pipe(
       catchError(error => {
         console.error('Error al obtener productos de Stripe:', error);
         return of([]);

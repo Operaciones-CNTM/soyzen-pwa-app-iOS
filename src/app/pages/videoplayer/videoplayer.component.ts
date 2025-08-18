@@ -1,6 +1,6 @@
 import { CommonModule,Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, OnInit, Output, signal, TemplateRef, ViewChild} from '@angular/core';
-import {VgApiService, VgCoreModule, VgEvents} from '@videogular/ngx-videogular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output, signal, TemplateRef, ViewChild} from '@angular/core';
+import {VgApiService, VgCoreModule} from '@videogular/ngx-videogular/core';
 import {VgControlsModule} from '@videogular/ngx-videogular/controls';
 import {VgOverlayPlayModule} from '@videogular/ngx-videogular/overlay-play';
 import {VgBufferingModule} from '@videogular/ngx-videogular/buffering';
@@ -71,18 +71,6 @@ export default class VideoplayerComponent {
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
-    // this.activatedRoute.params.subscribe(param => {
-    //    //console.log('tomaaaa',param['id'])
-
-    //   this.sectionService.getPost(param['id']).subscribe((response:Post)=>{
-     
- 
-    //     this.urlPlayer=response.postDetail.videoUrl
-    //     this.isLock=this.isLock2(response)
-    //     this.post.set(response);
-    //     //console.log('este es el post',response)
-    //   })
-    // })
   }
 
   private vgPlayer:VgApiService | undefined;
@@ -110,18 +98,6 @@ export default class VideoplayerComponent {
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
   }
-  ngOnInit() {
-    //console.log('entramos componente video')
-  }
-  onChanges(){
-    //console.log('cambio video')
-  }
-  // goBack() {
-  //   // Verificamos si existe un historial de navegación anterior
-
-  //     this.router.navigate(['/home']);
-    
-  // }
 
   goBack() {
     // Usar el NavigationService unificado para la navegación de retorno
@@ -258,7 +234,6 @@ export default class VideoplayerComponent {
         category:this.post()?.category.name,
         title:this.post()?.title
       }
-      console.log("Video clevertap",dataClevertap);
       const category = this.post()?.category.name + " Iniciada";
       this.clevertapService.sendEvent(category, dataClevertap);
     }

@@ -128,23 +128,6 @@ clevertapService = inject(ClevertapService);
       });
     }
   }
-  
-  // get mapData() {
-
-  //   const formValue = { ...this.emailForm.value };
-  //   //console.log(formValue);
-    
-  //   return {
-      
-  //     name: formValue.name +' '+formValue.lastname,
-  //     firstname: formValue.name,
-  //     lastname: formValue.lastname,
-  //     uuidtoken:formValue.uuidtoken,
-  //     password:formValue.password,
-  //     email:formValue.email
-   
-  //   };
-  // }
 
   get mapData() {
     const formValue = this.emailForm.getRawValue(); 
@@ -243,8 +226,6 @@ clevertapService = inject(ClevertapService);
           this.authService.finalLoading();
         }
       });
-    } else {
-      //console.log('Formulario no válido');
     }
   }
 
@@ -285,8 +266,6 @@ clevertapService = inject(ClevertapService);
   }
 
   sendEventClevertap(dataLogin:any,dataClevertap:any){
-    
-    console.log("Post clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
     this.clevertapService.sendEvent("Registro de usuario Onboarding", dataClevertap);
   }

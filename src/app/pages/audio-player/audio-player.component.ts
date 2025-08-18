@@ -1,5 +1,5 @@
 import { CommonModule,Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnDestroy, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { VgBufferingModule } from '@videogular/ngx-videogular/buffering';
@@ -10,7 +10,7 @@ import { environment } from '../../../environments/environment';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { Post } from '@interfaces/post';
 import { SectionService } from '@services/section.service';
-import { NavigationEnd, Router, RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
@@ -260,7 +260,6 @@ export default class AudioPlayerComponent  {
         category:this.post()?.category.name,
         title:this.post()?.title
       }
-      console.log("Audio clevertap",dataClevertap);
       const category = this.post()?.category.name + " Iniciada";
       this.clevertapService.sendEvent(category, dataClevertap);
     }

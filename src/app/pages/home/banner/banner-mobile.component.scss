@@ -1,35 +1,16 @@
 @media (width < 620px)  , (max-device-width: 620px){
  
-  .ftSizemobile{
-      font-size: 28px;
-  }
-  .landing-guest{
-      background-image: url('/assets/images/homeMobile2.webp');
-      min-height: 300px;
-      padding-top: 64px;
-      padding-bottom: 40px;
-      padding-left: 16.5px;
-      padding-right: 16.5px;
+    .ftSizemobile{
+        font-size: 28px;
+    }
+    .landing-guest{
+        background-image: url('/assets/images/homeMobile2.webp');
+        min-height: 300px;
+        padding-top: 64px;
+        padding-bottom: 40px;
+        padding-left: 16.5px;
+        padding-right: 16.5px;
 
-  }
-
-  // .landing-subscribe-event{
-  //     background-image: url('/assets/images/home_movile.jpeg');
-  //     min-height: 300px;
-  //     padding-top: 64px;
-  //     padding-bottom: 40px;
-  //     padding-left: 16.5px;
-  //     padding-right: 16.5px;
-
-  // }
-  .marginMobile{
-      padding-right: 5rem;
-  }
-  .paddinslt{
-      padding-left: 0 !important;
-  }
-  .fontLetra{
-      font-weight: 500;
     }
 
     // .landing-subscribe-event{
@@ -44,39 +25,20 @@
     .marginMobile{
         padding-right: 5rem;
     }
-    .py-16 {
-      padding-top: 0.5rem;
-      padding-bottom: 2rem;
+    .paddinslt{
+        padding-left: 0 !important;
+    }
+    .fontLetra{
+        font-weight: 500;
       }
 
-      .landing-subscribe-event{
-          padding: 20px !important;
-          // background-image: url('/assets/images/home_movile.jpeg') !important;
-          background: linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.32) 100%), url('/assets/images/home_movile.jpeg') lightgray 50% / cover no-repeat;
-          min-height: 300px;
-          padding: 62px 17px !important;
-        }
-        .wdt639{
-          width: 275px;
-        }
-
-        .fontTa{
-  
-          font-size: 28px;
-          font-weight: 500;
-          line-height: 38.14px;
-          text-align: left;
-
-        }
-        .fontTa2{
-          color: var(--White, #FFF);
-
-          text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-
-          font-size: 16px;
-          font-style: normal;
-          font-weight: 600;
-          line-height: 22px; /* 137.5% */
+      #see-program{
+    
+        border-radius: 8px !important;
+      }
+      .py-16 {
+        padding-top: 0.5rem;
+        padding-bottom: 2rem;
         }
 
         .landing-subscribe-event{

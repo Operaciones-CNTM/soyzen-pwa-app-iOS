@@ -1,17 +1,16 @@
 import { Component, OnInit, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-sheet.component';
-import { PaywallStep } from '../paywall/paywall.component';
 import { UtilsService } from '@shared/utils/utils.service';
-import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
 import { ModalService } from '@shared/services/modal.service';
 import { PAYMENT_METHODS } from '@shared/constants/paywall.const';
+import { PaywallResolverData } from '../paywall/resolvers/paywall.resolver';
 
 @Component({
   selector: 'app-paywall-payment-mobile',
@@ -31,24 +30,14 @@ export class PaywallPaymentMobileComponent implements OnInit {
   selectedPaymentMethod = signal<PaymentMethod | null>(null);
   selectedPlan = signal<any>(null);
   tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
-  
-  // Enum para usar en la plantilla
-  PaywallStep = PaywallStep;
-  currentStep = signal<PaywallStep>(PaywallStep.PAYMENT);
-  
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
+  plans = signal<any[]>([]);
 
   // Servicios inyectados
   private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
   private modalService = inject(ModalService);
   private utilsService = inject(UtilsService);
-  private tryAndBuyService = inject(TryAndBuyService);
-
-  constructor() {
-    this.tryAndBuyService.tryAndBuy$.subscribe((tryAndBuy) => {
-      this.tryAndBuy.set(tryAndBuy);
-    });
-  }
 
    @HostListener("window:resize", ["$event"])
     onResize() {
@@ -58,9 +47,15 @@ export class PaywallPaymentMobileComponent implements OnInit {
       if (!this.isMobile()) {
         this.router.navigate(['/paywall']);
       }
-    }
+  }
 
   ngOnInit(): void {
+    // Obtener datos del resolver
+    const resolverData: PaywallResolverData =
+          this.activatedRoute.snapshot.data["data"];
+    this.plans.set(resolverData.stripeProducts);
+    this.tryAndBuy.set(resolverData.tryAndBuy);
+
     // Recuperar el plan seleccionado del localStorage
     const planData = localStorage.getItem('selectedPlan');
     if (planData) {
@@ -91,7 +86,14 @@ export class PaywallPaymentMobileComponent implements OnInit {
 
   openPlansSheet(): void {
     const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
-      data: { paymentMethod: this.selectedPaymentMethod() },
+      data: { 
+        paymentMethod: this.selectedPaymentMethod(),
+        resolverData: {
+          stripeProducts: this.plans(),
+          tryAndBuy: this.tryAndBuy(),
+          selectedPlan: this.selectedPlan(),
+        }
+      },
       panelClass: 'custom-bottom-sheet',
       hasBackdrop: true,
       disableClose: false
@@ -101,6 +103,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
       if (result) {
         // El usuario seleccionó un plan y continuó
         this.selectedPlan.set(result);
+        this.router.navigate(["/paywall-register"]);
       }
     });
   }
