@@ -18,8 +18,6 @@ export class PwaService {
   public standaloneMode: boolean = false;
 
   constructor(private platform: Platform) {
-    console.log('[PWA-SERVICE] Servicio inicializado');
-    
     // Detectar plataforma
     this.detectPlatform();
     
@@ -28,7 +26,6 @@ export class PwaService {
     
     // Capturar el evento beforeinstallprompt
     window.addEventListener('beforeinstallprompt', (event: Event) => {
-      console.log('[PWA-SERVICE] Evento beforeinstallprompt capturado');
       event.preventDefault();
       this.deferredPrompt = event;
       
@@ -44,7 +41,6 @@ export class PwaService {
     
     // Escuchar cuando la app ha sido instalada
     window.addEventListener('appinstalled', () => {
-      console.log('[PWA-SERVICE] Aplicación instalada correctamente');
       this.showInstallPromptSubject.next(false);
       this.deferredPrompt = null;
     });
@@ -56,11 +52,6 @@ export class PwaService {
   private detectPlatform(): void {
     this.isIos = this.platform.IOS;
     this.isAndroid = this.platform.ANDROID;
-    
-    console.log('[PWA-SERVICE] Plataforma detectada:', {
-      ios: this.isIos,
-      android: this.isAndroid
-    });
   }
   
   /**
@@ -101,7 +92,6 @@ export class PwaService {
   async installPwa(): Promise<boolean> {
     if (this.deferredPrompt) {
       try {
-        console.log('[PWA-SERVICE] Mostrando prompt nativo');
         // Invocar directamente el prompt nativo
         this.deferredPrompt.prompt();
         
@@ -109,13 +99,11 @@ export class PwaService {
         const { outcome } = await this.deferredPrompt.userChoice;
         
         if (outcome === 'accepted') {
-          console.log('[PWA-SERVICE] Usuario aceptó la instalación');
           this.deferredPrompt = null;
           window.deferredPrompt = null;
           this.showInstallPromptSubject.next(false);
           return true;
         } else {
-          console.log('[PWA-SERVICE] Usuario rechazó la instalación');
           return false;
         }
       } catch (error) {
@@ -125,7 +113,6 @@ export class PwaService {
         this.deferredPrompt = null;
       }
     } else {
-      console.log('[PWA-SERVICE] No hay prompt nativo disponible');
       // No mostrar instrucciones manuales, simplemente retornar false
       return false;
     }

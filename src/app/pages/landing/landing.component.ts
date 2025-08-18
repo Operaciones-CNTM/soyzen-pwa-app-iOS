@@ -34,7 +34,7 @@ constructor(
   this.email.set(localStorage.getItem('email'));
   this.role.set( localStorage.getItem('role'));
   this.phone.set(localStorage.getItem('phone'));
-  this.loadTypeformScript()
+  // this.loadTypeformScript()
 }
   gotToHome(){
 
@@ -43,7 +43,6 @@ constructor(
       window.location.reload();
     });
   }
-  
   loadTypeformScript() {
     const script = document.createElement('script');
     script.src = 'https://embed.typeform.com/next/embed.js';
@@ -60,7 +59,6 @@ constructor(
         device_type: this.clevertapService.detectDevice(),
         user_subscription: this.role() ?? 'guest'
       }
-      console.log("Try and buy",dataClevertap);
       this.clevertapService.sendEvent("Try And Buy", dataClevertap);
     }
   }

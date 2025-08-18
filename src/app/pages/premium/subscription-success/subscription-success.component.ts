@@ -25,7 +25,6 @@ export default class SubscriptionSuccessComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       const sessionId = params['session_id'];
       if (sessionId) {
-        console.log('Session ID obtenido:', sessionId);
         this.verifySession(sessionId);
       }
     });
@@ -34,12 +33,9 @@ export default class SubscriptionSuccessComponent implements OnInit {
   private verifySession(sessionId: string): void {
     this.userService.verifySession(sessionId).subscribe({
       next: (response: any) => {
-        console.log('Respuesta del verify-session:', response);
-        
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
           localStorage.setItem('token', response.token);
-          console.log('Token actualizado en localStorage:', response.token);
         }
       },
       error: (error: any) => {

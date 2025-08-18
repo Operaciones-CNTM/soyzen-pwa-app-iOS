@@ -43,6 +43,5 @@ export default class ProfileComponent implements OnInit {
 
   onAvatarFileSelected(file: File | null) {
     this.selectedAvatarFile = file;
-    console.log('Archivo de avatar seleccionado:', file?.name);
   }
 }

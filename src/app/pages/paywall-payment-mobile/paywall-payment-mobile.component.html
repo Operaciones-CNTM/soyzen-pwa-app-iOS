@@ -15,7 +15,6 @@
   <!-- Footer -->
   <app-paywall-footer 
     [isDisabled]="!selectedPaymentMethod()"
-    [currentStep]="currentStep()"
     (continue)="onContinue()"
     (termsClick)="onTermsClick()"></app-paywall-footer>
 </div>

@@ -117,7 +117,6 @@ export default class OperatorComponent {
   loadUserData(userId: string) {
     this.authService.getUser()?.subscribe({
       next: (userData) => {
-        console.log('Datos del usuario:', userData);
         this.userData = userData;
         
         // Cargar datos en el formulario
@@ -141,7 +140,6 @@ export default class OperatorComponent {
     this.isLoadingOperator.set(true);
     this.authService.getOperatorDetail(this.operador).subscribe({
       next: (response) => {
-        console.log('Detalles del operador:', response);
         this.operadorData = response;
         this.isLoadingOperator.set(false);
       },
@@ -222,10 +220,6 @@ export default class OperatorComponent {
       next: (response) => {
         // Desactivar el estado de carga
         this.isLoading.set(false);
-
-        console.log('prueba',response)
-        // Respuesta exitosa (código 200)
-        // this.showSnackBar('Has sido suscrito exitosamente.', 'snack-bottom');
         
         // Si el usuario no está logueado, guardar los datos de sesión
     
@@ -388,7 +382,6 @@ export default class OperatorComponent {
     if (email && this.emailForm.get('email')?.valid) {
       this.authService.validateEmail(email).subscribe({
         next: (response) => {
-          console.log('Validación de email:', response);
           // Si el email es válido y existe, mostramos el enlace de recuperación
           this.emailExists = response.isExist;
         },
@@ -431,9 +424,6 @@ export default class OperatorComponent {
   }
 
   sendEventClevertapOperator(dataClevertap:any){
-    
-    console.log("operator",dataClevertap)
-  
-  this.clevertapService.sendEvent("direct_subscription_started", dataClevertap);
-}
+    this.clevertapService.sendEvent("direct_subscription_started", dataClevertap);
+  }
 }

@@ -131,15 +131,12 @@ export class ImageGeneratorService {
    */
   async generateImage(data: ImageData, platform: string = 'instagram'): Promise<string> {
     try {
-      console.log('Generando imagen con datos:', data);
-      
       // Si tenemos una imagen de fondo externa, usamos el método de respaldo directamente
       if (data.backgroundImage && 
           data.backgroundImage.startsWith('http') && 
           (!data.backgroundImage.includes(window.location.hostname) || 
            // Para el dominio principal (producción), necesitamos verificar si contiene soyzen.com pero no dev-media
            (window.location.hostname === 'soyzen.com' && data.backgroundImage.includes('dev-media.soyzen.com')))) {
-        console.log('Detectada imagen externa, usando método de respaldo directo');
         return this.generateFallbackImage(data);
       }
 
@@ -179,8 +176,6 @@ export class ImageGeneratorService {
           // Buscar la imagen de fondo en el DOM
           const backgroundImg = container.querySelector('.background-img') as HTMLImageElement;
           if (backgroundImg && backgroundImg.complete) {
-            console.log('Ajustando proporciones de la imagen de fondo en el DOM');
-            
             // Obtener las dimensiones originales de la imagen
             const imgWidth = backgroundImg.naturalWidth;
             const imgHeight = backgroundImg.naturalHeight;
@@ -192,9 +187,6 @@ export class ImageGeneratorService {
               const containerWidth = backgroundContainer.offsetWidth;
               const containerHeight = backgroundContainer.offsetHeight;
               const containerRatio = containerWidth / containerHeight;
-              
-              console.log('Dimensiones de imagen:', imgWidth, 'x', imgHeight, 'ratio:', imgRatio);
-              console.log('Dimensiones de contenedor:', containerWidth, 'x', containerHeight, 'ratio:', containerRatio);
               
               // Ajustar el estilo de la imagen para mantener proporciones
               if (imgRatio > containerRatio) {
@@ -226,7 +218,6 @@ export class ImageGeneratorService {
           // También ajustar el background-image si se está usando
           const backgroundContainer = container.querySelector('.background-container') as HTMLElement;
           if (backgroundContainer && !backgroundContainer.querySelector('.background-img')) {
-            console.log('Ajustando proporciones del background-image en el DOM');
             backgroundContainer.style.backgroundSize = 'contain';
             backgroundContainer.style.backgroundPosition = 'center';
             backgroundContainer.style.backgroundRepeat = 'no-repeat';
@@ -256,7 +247,6 @@ export class ImageGeneratorService {
       container.appendChild(style);
       
       // Generar la imagen
-      console.log('Generando imagen con html-to-image...');
       const targetElement = container.querySelector('.soyzen-image-container');
       
       if (!targetElement) {
@@ -300,8 +290,6 @@ export class ImageGeneratorService {
       
       // Escalar a la resolución final manteniendo la calidad
       const finalDataUrl = await this.scaleImageWithBetterQuality(hdPngUrl, targetWidth, targetHeight);
-      
-      console.log('Imagen generada y escalada correctamente con ultra alta calidad');
       
       return finalDataUrl;
     } catch (error) {
@@ -491,11 +479,9 @@ export class ImageGeneratorService {
     
     // Verificar la URL de la imagen de fondo
     const backgroundUrl = data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg';
-    console.log('URL de imagen de fondo:', backgroundUrl);
     
     // Determinar si la imagen es externa (de otro dominio)
     const isExternalImage = backgroundUrl.startsWith('http') && !backgroundUrl.includes(window.location.hostname);
-    console.log('¿Es imagen externa?', isExternalImage);
     
     // Ruta al logo PNG de alta resolución
     const logoPngPath = 'assets/images/logoSZ-positivoZeni.png';
@@ -509,9 +495,6 @@ export class ImageGeneratorService {
     // Mantenemos la proporción pero ajustamos según el tamaño de la imagen
     const logoContainerWidth = Math.round(width * 0.4); // 40% del ancho total
     const logoContainerHeight = Math.round(logoContainerWidth * (logoOriginalHeight/logoOriginalWidth));
-    
-    console.log('Dimensiones del logo - Original:', logoOriginalWidth, 'x', logoOriginalHeight);
-    console.log('Dimensiones del contenedor del logo:', logoContainerWidth, 'x', logoContainerHeight);
     
     // Tamaño de fuente para la cita, basado en la resolución
     const quoteFontSize = Math.max(Math.round(width * 0.03), 28);
@@ -710,10 +693,62 @@ export class ImageGeneratorService {
    * @returns URL modificada a través de un proxy
    */
   private async getImageUrlThroughProxy(url: string): Promise<string> {
-    // Siempre usar el proxy corsproxy.io
-    const corsProxy = 'https://corsproxy.io/?url=';
-    console.log('Usando proxy CORS fijo:', corsProxy);
-    return corsProxy + url;
+    // Intentar diferentes proxies en orden de preferencia
+    
+    // 1. Técnica: Usar un proxy CORS confiable
+    const corsProxies = [
+      'https://corsproxy.io/?url=',
+      'https://api.codetabs.com/v1/proxy?quest=',
+      'https://cors-anywhere.herokuapp.com/'
+    ];
+    
+    // Intentar con el proxy interno de la aplicación si existe
+    try {
+      const response = await this.http.get('/api/proxy-image?url=' + encodeURIComponent(url), {
+        responseType: 'blob'
+      }).toPromise();
+      
+      if (response) {
+        return URL.createObjectURL(response);
+      }
+    } catch (error) {
+      console.warn('No se pudo usar el proxy interno:', error);
+    }
+    
+    // Intentar con proxies públicos
+    for (const proxy of corsProxies) {
+      try {
+        // Verificar si el proxy funciona
+        const response = await fetch(proxy + url, {
+          method: 'HEAD',
+          mode: 'cors'
+        });
+        
+        if (response.ok) {
+          return proxy + url;
+        }
+      } catch (error) {
+        console.error(`Proxy ${proxy} no disponible:`, error);
+      }
+    }
+    
+    // Si ningún proxy funciona, intentar con una técnica de URL de datos
+    try {
+      // Cargar la imagen directamente con no-cors
+      const response = await fetch(url, {
+        mode: 'no-cors',
+        cache: 'no-cache'
+      });
+      
+      // Esto no funciona para extraer datos debido a CORS, pero vale la pena intentarlo
+      if (response) {
+        return url;
+      }
+    } catch (error) {
+      console.error('No se pudo usar no-cors:', error);
+    }
+    
+    return url;
   }
 
   /**
@@ -756,8 +791,7 @@ export class ImageGeneratorService {
    */
   private preloadImage(url: string): Promise<boolean> {
     return new Promise((resolve) => {
-      console.log('Precargando imagen:', url);
-      
+
       // Si la URL está vacía o es inválida, resolver inmediatamente
       if (!url || url === 'undefined' || url === 'null') {
         console.warn('URL de imagen inválida:', url);
@@ -768,7 +802,6 @@ export class ImageGeneratorService {
       const img = new Image();
       
       img.onload = () => {
-        console.log('Imagen cargada correctamente:', url);
         resolve(true);
       };
       
@@ -795,9 +828,7 @@ export class ImageGeneratorService {
    * @returns Promise con la URL de datos de la imagen generada
    */
   private async generateFallbackImage(data: ImageData): Promise<string> {
-    try {
-      console.log('Usando método de respaldo para generar la imagen');
-      
+    try {  
       // Tamaño final deseado
       const targetWidth = 398;
       const targetHeight = 480;
@@ -824,9 +855,7 @@ export class ImageGeneratorService {
       let backgroundLoaded = false;
       if (data.backgroundImage) {
         try {
-          console.log('Intentando cargar imagen de fondo en el método de respaldo');
-          
-          // Siempre usar el proxy para imágenes externas
+          // Si la URL contiene soyzen.com, usamos un proxy especial
           let backgroundUrl = data.backgroundImage;
           
           // Condición especial para cuando estamos en producción (soyzen.com) y las imágenes vienen de dev-media
@@ -835,19 +864,14 @@ export class ImageGeneratorService {
           
           if (isMainDomain && isDevMediaImage) {
             // Siempre usamos proxy para imágenes de dev-media.soyzen.com cuando estamos en producción
-            console.log('Detectada imagen de dev-media mientras estamos en producción, usando proxy obligatoriamente');
             backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
-            console.log('URL con proxy:', backgroundUrl);
           } else if (backgroundUrl.includes('soyzen.com')) {
-            console.log('Detectada imagen de soyzen.com, usando proxy específico');
-            
             // Para otras imágenes de soyzen.com, usamos un proxy específico con credenciales
             try {
               // Usar corsproxy.io que es muy confiable para esto
               backgroundUrl = 'https://corsproxy.io/?url=' + backgroundUrl;
-              console.log('URL con proxy:', backgroundUrl);
             } catch (error) {
-              console.warn('Error al usar proxy para soyzen.com:', error);
+              console.error('Error al usar proxy para soyzen.com:', error);
             }
           }
           
@@ -884,15 +908,12 @@ export class ImageGeneratorService {
           // hdCtx.fillRect(0, 0, genWidth, genHeight);
           
           backgroundLoaded = true;
-          console.log('Imagen de fondo cargada correctamente en el método de respaldo');
         } catch (error) {
           console.error('Error al cargar la imagen de fondo en el método de respaldo:', error);
           
           // Segundo intento: Usar un blob URL
           if (data.backgroundImage.startsWith('http')) {
             try {
-              console.log('Intentando segundo método para cargar la imagen...');
-              
               // Obtener la imagen a través de XMLHttpRequest con credenciales
               const blobUrl = await this.getBlobUrlWithCredentials(data.backgroundImage);
               const img = await this.loadImageWithCORS(blobUrl);
@@ -927,7 +948,6 @@ export class ImageGeneratorService {
               // hdCtx.fillRect(0, 0, genWidth, genHeight);
               
               backgroundLoaded = true;
-              console.log('Imagen cargada correctamente con método alternativo');
             } catch (secondError) {
               console.error('Error en segundo intento de carga:', secondError);
             }
@@ -937,7 +957,6 @@ export class ImageGeneratorService {
       
       // Si no se pudo cargar la imagen de fondo, usar un gradiente
       if (!backgroundLoaded) {
-        console.log('Usando gradiente como fondo');
         const gradient = hdCtx.createLinearGradient(0, 0, 0, genHeight);
         gradient.addColorStop(0, '#1a2a5a');
         gradient.addColorStop(1, '#0a1a3a');
@@ -1073,8 +1092,6 @@ export class ImageGeneratorService {
    * @returns Data URI de la imagen
    */
   private async createEmergencyImage(data: ImageData): Promise<string> {
-    console.log('Creando imagen de emergencia sin fondo');
-    
     // Tamaño final deseado
     const targetWidth = 398;
     const targetHeight = 480;
@@ -1199,10 +1216,7 @@ export class ImageGeneratorService {
       
       const loadImage = () => {
         attempts++;
-        console.log(`Intento ${attempts} de cargar imagen: ${url}`);
-        
         img.onload = () => {
-          console.log(`Imagen cargada exitosamente después de ${attempts} intentos:`, url);
           resolve(img);
         };
         
@@ -1210,7 +1224,7 @@ export class ImageGeneratorService {
           console.error(`Error en intento ${attempts} al cargar la imagen:`, error);
           
           if (attempts < maxAttempts) {
-            console.log(`Reintentando carga de imagen (${attempts+1}/${maxAttempts})...`);
+  
             setTimeout(loadImage, 500); // Esperar 500ms entre intentos
           } else {
             console.error('Alcanzado número máximo de intentos de carga');
@@ -1244,7 +1258,6 @@ export class ImageGeneratorService {
       img.style.imageRendering = 'crisp-edges';
       
       img.onload = () => {
-        console.log('Logo cargado correctamente con dimensiones:', img.width, 'x', img.height);
         resolve(img);
       };
       
@@ -1297,13 +1310,8 @@ export class ImageGeneratorService {
    */
   async shareImage(dataUrl: string, fileName: string = 'soyzen-image.jpg', shareText: string = 'Imagen creada con SoyZen'): Promise<void> {
     try {
-      console.log('Intentando compartir imagen...');
-      
       // Verificar si estamos en el dominio principal (producción)
       const isProductionDomain = window.location.hostname === 'soyzen.com';
-      if (isProductionDomain) {
-        console.log('Detectado dominio de producción, aplicando manejo especial');
-      }
       
       // Verificar si la Web Share API está disponible
       if (typeof navigator.share === 'function' && typeof (navigator as any).canShare === 'function') {
@@ -1323,32 +1331,12 @@ export class ImageGeneratorService {
           
           // Verificar si podemos compartir este contenido
           if ((navigator as any).canShare(shareData)) {
-            console.log('Compartiendo imagen usando Web Share API');
-            
-            // Mostrar mensaje
-            // this.snackBar.open('Preparando para compartir...', '', {
-            //   duration: 1000
-            // });
-            
-            // Compartir usando la API
             await (navigator as any).share(shareData);
-            
-            // Mostrar mensaje de éxito
-            // this.snackBar.open('¡Imagen compartida con éxito!', 'OK', {
-            //   duration: 2000
-            // });
-            
             return;
-          } else {
-            console.log('Web Share API no soporta compartir archivos en este dispositivo');
-            // this.snackBar.open('Tu dispositivo no permite compartir archivos', 'OK', {
-            //   duration: 3000
-            // });
           }
         } catch (webShareError) {
           // En producción, intentar un método alternativo solo para el share API
           if (isProductionDomain) {
-            console.log('Intentando método alternativo para compartir en producción');
             try {
               // Intento solo con texto y URL (sin archivo)
               await navigator.share({
@@ -1356,35 +1344,16 @@ export class ImageGeneratorService {
                 text: shareText,
                 url: window.location.href
               });
-              
-              // this.snackBar.open('Imagen compartida con éxito', 'OK', {
-              //   duration: 3000
-              // });
-              
+
               return;
             } catch (alternativeShareError) {
               console.error('Error en método alternativo de compartir:', alternativeShareError);
-              // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-              //   duration: 3000
-              // });
             }
-          } else {
-            // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-            //   duration: 3000
-            // });
           }
         }
-      } else {
-        console.log('Web Share API no disponible en este dispositivo');
-        // this.snackBar.open('Tu dispositivo no soporta compartir imágenes', 'OK', {
-        //   duration: 3000
-        // });
       }
     } catch (error) {
       console.error('Error al compartir la imagen:', error);
-      // this.snackBar.open('No se pudo compartir la imagen', 'OK', {
-      //   duration: 3000
-      // });
     }
   }
   

@@ -30,11 +30,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     private sanitizer: DomSanitizer,
     private router: Router
   ) {
-    /* Voy a hablarlo con el equipo porque hay un service-worker-check.js pero no funciona porque hay
-    ** que borrar caché manualmente (o no está configurado esa parte)
-    */
-    //this.autoUpdateService.initialize();
-
     // Registrar todos los íconos SVG
     this.registerIcons();
     
@@ -74,11 +69,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('/clevertap_sw.js')
-          .then(registration => {
-            console.log('Service Worker registration successful with scope: ', registration.scope);
-          })
+          .then()
           .catch(err => {
-            console.log('Service Worker registration failed: ', err);
+            console.error('Service Worker registration failed: ', err);
           });
       });
     }
@@ -119,6 +112,8 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const viewCozy = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_cozy.svg');
     const viewHeadline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/view_headline.svg');
     const conectium = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/conectium.svg');
+    const google = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/google-icon.svg');
+    const facebook = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/facebook-icon.svg');
     
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
@@ -146,14 +141,6 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-cancelClosito', cancelClosito);
     this.matIconRegistry.addSvgIcon('my-icoLinkWhite', icoLinkWhite);
     this.matIconRegistry.addSvgIcon('my-share-androidBlack', shareAndroidBlack);
-    this.width = window.screen.width;
-
-    const role = localStorage.getItem('role');
-    if(!role){
-      localStorage.setItem('role', 'guest');
-    }
-    document.addEventListener('contextmenu', event => event.preventDefault());
-
     this.matIconRegistry.addSvgIcon('my-cancelBaja', cancelBaja);
     this.matIconRegistry.addSvgIcon('my-check-try', checkTry);
     this.matIconRegistry.addSvgIcon('my-cancelOutline', cancelOutline);
@@ -162,13 +149,13 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('my-icon-list', viewHeadline);
     this.matIconRegistry.addSvgIcon('my-edit-pencil', editPencil);
     this.matIconRegistry.addSvgIcon('conectium', conectium);
+    this.matIconRegistry.addSvgIcon('google-icon', google);
+    this.matIconRegistry.addSvgIcon('facebook-icon', facebook);
   }
   
   requestNotificationPermission() {
     if ('Notification' in window) {
-      Notification.requestPermission().then(permission => {
-        console.log('Notification permission:', permission);
-      });
+      Notification.requestPermission().then();
     }
   }
   

@@ -184,13 +184,8 @@ totalRow:any
       }else{
         if (rowCount <= 2) postsForTwoColumns.push(post);
       }
-
-      // //console.log('postWidth', postWidth);
-      // //console.log('post name', post.title);
     }
-    // //console.log('este es el psot',postsForTwoColumns)
     this.postsForTwoColumns=postsForTwoColumns
-    // //console.log('totalWidth', totalWidth);
     
     if (this.isMobile) {
       this.showLoadMoreButton = rowCount > 4;

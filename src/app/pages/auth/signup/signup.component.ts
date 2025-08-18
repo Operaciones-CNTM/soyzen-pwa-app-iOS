@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDividerModule} from '@angular/material/divider';
@@ -10,6 +10,7 @@ import {MatSnackBar, MatSnackBarModule} from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { ModalService } from '../../../shared/services/modal.service';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { FirebaseAuthService } from '@shared/services/firebase-auth.service';
 
 @Component({
   selector: 'app-signup',
@@ -32,11 +33,17 @@ export default class SignupComponent implements AfterViewInit{
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
+  private firebaseAuthService = inject(FirebaseAuthService);
+  private cdr = inject(ChangeDetectorRef);
   public errMessage = signal<string | null>(null);
   private _snackBar = inject(MatSnackBar);
   errorEmail:any
   public authData = this.authService.authData;
   passwordVisible = false;
+  
+  // Variables para loading de botones sociales
+  googleLoading = false;
+  facebookLoading = false;
   public form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
     firstname: [null,Validators.required],
@@ -109,7 +116,6 @@ export default class SignupComponent implements AfterViewInit{
           this.router.navigate(['/auth/account-success']);
         },
         error:(err) => {
-          //console.log('variable',err?.error)
           if(err?.error?.statusCode==406){
             this.errorEmail=err?.error?.message
           }
@@ -160,9 +166,57 @@ export default class SignupComponent implements AfterViewInit{
     }
   }
   sendEventClevertap(dataLogin:any,dataClevertap:any){
-    
-    console.log("Register clevertap",dataClevertap, dataLogin);
     this.clevertapService.sendEventLogin(dataLogin);
     this.clevertapService.sendEvent("Login", dataClevertap);
+  }
+
+  // Método para iniciar sesión con Google
+  async signInWithGoogle(): Promise<void> {
+    try {
+      this.googleLoading = true;
+      await this.firebaseAuthService.authenticateWithGoogle();
+      this.googleLoading = false;
+    } catch (error: any) {
+      this.googleLoading = false;
+      this.cdr.detectChanges(); // Forzar actualización de la vista
+      
+      // Si el usuario canceló, no mostrar mensaje de error
+      if (error?.message === 'USER_CANCELLED') {
+        return;
+      }
+      
+      console.error('Error en autenticación con Google:', error);
+      this._snackBar.open('Error al registrarse con Google', '', {
+        duration: 5000,
+        horizontalPosition: 'left',
+        verticalPosition: 'bottom',
+        panelClass: 'snack-red'
+      });
+    }
+  }
+
+  // Método para iniciar sesión con Facebook
+  async signInWithFacebook(): Promise<void> {
+    try {
+      this.facebookLoading = true;
+      await this.firebaseAuthService.authenticateWithFacebook();
+      this.facebookLoading = false;
+    } catch (error: any) {
+      this.facebookLoading = false;
+      this.cdr.detectChanges(); // Forzar actualización de la vista
+      
+      // Si el usuario canceló, no mostrar mensaje de error
+      if (error?.message === 'USER_CANCELLED') {
+        return;
+      }
+      
+      console.error('Error en autenticación con Facebook:', error);
+      this._snackBar.open('Error al registrarse con Facebook', '', {
+        duration: 5000,
+        horizontalPosition: 'left',
+        verticalPosition: 'bottom',
+        panelClass: 'snack-red'
+      });
+    }
   }
 }

@@ -1,12 +1,13 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { tap } from 'rxjs';
+import { catchError, tap, throwError } from 'rxjs';
 import { UserAuth } from '@interfaces/user-request.interface';
 import { Router } from '@angular/router';
 import { Post } from '@interfaces/post';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { OperatorEnum } from '@shared/enums/operators.enums';
+import { AuthSocialDto } from '@interfaces/auth-social.dto';
 
 export enum Roles {
   GUEST = 'guest',
@@ -35,6 +36,7 @@ export class AuthService {
   private urlApi = environment.apiUrl;
   private _snackBar = inject(MatSnackBar);
   private token = localStorage.getItem('token');
+  private _user = signal<any>(null);
 
   #authData = signal<AuthServiceData>({
     loading: false,
@@ -66,6 +68,29 @@ export class AuthService {
         tap((data: UserAuth) => {
           this.#authData.update(
             value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
+          );
+          if (data?.tier?.name != 'guest') {
+            localStorage.setItem('token', data.token);
+          }
+
+          localStorage.setItem('name', data.firstname);
+          localStorage.setItem('programSlug', data.programSlug);
+          localStorage.setItem('email', data.email);
+          if (data.phone && data.email.includes(data.phone)) {
+            localStorage.setItem('phone', data.phone);
+          }
+          localStorage.setItem('role', data?.tier?.name)
+          localStorage.setItem('userId', data.id.toString())
+        })
+      )
+  }
+
+  loginSocial(data: AuthSocialDto) {
+    this.#authData.update(value => ({ ...value, loading: true }));
+    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data)
+      .pipe(
+        tap((data: UserAuth) => {
+          this.#authData.update(value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
           );
           if (data?.tier?.name != 'guest') {
             localStorage.setItem('token', data.token);
@@ -199,7 +224,6 @@ export class AuthService {
       .pipe(
         tap({
           next: (resumen) => {
-            // //console.log('este es el titulo',resumen.title)
             this.#resumenData.set(resumen.content);
             this.#resumenData2.set(resumen.title);  // Actualizar la señal con el contenido del resumen
           },
@@ -226,6 +250,11 @@ export class AuthService {
       this.#authData.update(value => ({ ...value, loading: false }));
     }))
   }
+
+  get user(): any {
+    return this._user();
+  }
+
   getUser() {
     const userId = localStorage.getItem('userId')
     if (!userId) return;
@@ -236,7 +265,14 @@ export class AuthService {
       'Content-Type': 'application/json'
     });
 
-    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers })
+    return this.http.get<any>(`${this.urlApi}/users/${userId}`, { headers }).pipe(
+      tap((user) => this._user.set(user)),
+      catchError((error) => {
+        console.error('Error al consultar al usuario:', error);
+        this._user.set(null);
+        return throwError(() => error);
+      }),
+    )
   }
 
   resetpass(data:any){
@@ -355,5 +391,15 @@ export class AuthService {
     };
 
     return this.http.post<any>(`${this.urlApi}/posts/shared/${resourceId}`, data, { headers });
+  }
+
+  setGuestRoleAndClearLocalStorage(): void {
+    localStorage.setItem('role', 'guest');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userSignIn');
+    localStorage.removeItem('name');
   }
 }
