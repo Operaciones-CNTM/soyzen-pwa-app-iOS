@@ -51,22 +51,18 @@
               
               <!-- Precio principal -->
               <div class="plan-price">
-                <span class="currency">$</span>
-                <span class="amount">{{plan.price?.amount}}</span>
+                <span class="amount">{{getAmountPlan(plan)}}</span>
               </div>
               
-              <!-- Información adicional -->
-              @if (plan.description) {
-                <div class="plan-info">
-                  <!-- <span>${{plan.pricePerMonth}} al mes</span> -->
-                  <span>{{plan.description}}</span>
-                </div>
-              }
-              
-              <!-- Información de prueba gratuita -->
               @if (plan.trial?.days) {
+                <!-- Información de prueba gratuita -->
                 <div class="trial-info">
                   <span>Primeros {{plan.trial?.days}} días gratis</span>
+                </div>
+              } @else {
+                <!-- Información adicional -->
+                <div class="plan-info">
+                  <span>{{getDescriptionPlan(plan)}}</span>
                 </div>
               }
             </button>

@@ -1,13 +1,12 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal, OnInit } from '@angular/core';
+import { Component, HostListener, inject, OnInit } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import {MatDialog, MatDialogModule} from '@angular/material/dialog';
-import { MatBottomSheet, MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { Router, RouterModule } from '@angular/router';
-import { environment } from '../../../../environments/environment';
-import { TermCondictionsComponent } from '../term-condictions/term-condictions.component';
 import { LocationService } from '../../../shared/services/location.service';
 import { ChangeDetectorRef } from '@angular/core';
+import { UtilsService } from '@shared/utils/utils.service';
 
 @Component({
   selector: 'app-operators',
@@ -17,31 +16,25 @@ import { ChangeDetectorRef } from '@angular/core';
     MatIconModule,
     MatDialogModule,
     RouterModule,
-    TermCondictionsComponent
-  
   ],
   templateUrl: './operators.component.html',
   styleUrl: './operators.component.scss'
 })
 export class OperatorsComponent implements OnInit {
   private dialog = inject(MatDialog);
-  private bottomSheet = inject(MatBottomSheet);
   private bottomSheetRef = inject(MatBottomSheetRef, { optional: true });
   private router = inject(Router);
   private locationService = inject(LocationService);
   private cdr = inject(ChangeDetectorRef);
+  private utilsService = inject(UtilsService);
   
   isMobile: boolean = false;
-  isTablet: boolean = false;
-  isDesktop: boolean = false;
+
   isVenezuela: boolean = true;
   countryName: string = '';
-
-  constructor() {
-    this.detectDevice();
-  }
   
   ngOnInit() {
+    this.detectDevice();
     this.isVenezuela = this.locationService.isInVenezuela;
     this.countryName = this.locationService.countryName;
     
@@ -56,11 +49,14 @@ export class OperatorsComponent implements OnInit {
     });
   }
 
+  @HostListener("window:resize", ["$event"])
+  onResize(): void {
+    this.detectDevice();
+  }
+
   detectDevice() {
-    const userAgent = navigator.userAgent;
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
-    this.isTablet = /iPad|Tablet/i.test(userAgent);
-    this.isDesktop = !this.isMobile && !this.isTablet;
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile = isMobile;
   }
 
   close() {

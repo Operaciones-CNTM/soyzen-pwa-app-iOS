@@ -32,7 +32,7 @@
     position: relative;
     width: 152.5px;
     height: 170px;
-    padding: 28px 2px 16px 2px;
+    padding: 32px 6px 20px 6px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -40,8 +40,8 @@
     gap: 10px;
     border-radius: 20px;
     background: #FCFFFD;
-    box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.12);
-    cursor: pointer;
+    border: 1px solid var(--gray7);
+    box-shadow: 0 2px 7px 0 rgba(0, 0, 0, 0.08);
     box-sizing: border-box;
     transition: box-shadow 0.2s ease;
     border: 3px solid transparent;
@@ -68,7 +68,8 @@
       }
       
       .plan-price {
-        .currency, .amount {
+        .amount {
+          font-size: 22px;
           overflow: hidden;
           color: var(--BrunswickGreen-SZ, #2A5449);
           text-align: center;
@@ -77,10 +78,7 @@
           font-style: normal;
           font-weight: 700;
           line-height: normal;
-        }
-        
-        .amount {
-          font-size: 30px;
+          
         }
       }
     }
@@ -89,7 +87,6 @@
   .plan-tag {
     position: absolute;
     top: -12px;
-    left: 15px;
     transform: none;
     display: flex;
     padding: 6px 14px;
@@ -97,7 +94,7 @@
     align-items: center;
     gap: 8px;
     border-radius: 360px;
-    background: #F3F4F5;
+    background: var(--gray7);
     color: var(--Black2, #000308);
     font-family: 'Montserrat', sans-serif;
     font-size: 13px;
@@ -120,7 +117,7 @@
   .plan-title {
     margin: 0;
     overflow: hidden;
-    color: var(--Black, #191F2B);
+    color: var(--black);
     text-align: center;
     text-overflow: ellipsis;
     font-family: Montserrat;
@@ -136,35 +133,28 @@
     justify-content: center;
     margin: 0;
     overflow: hidden;
-    color: var(--Black, #191F2B);
+    color: var(--black);
     text-align: center;
     text-overflow: ellipsis;
     font-family: Montserrat;
     font-style: normal;
     line-height: normal;
     
-    .currency, .amount {
+    .amount {
+      font-size: 22px;
       overflow: hidden;
-      color: var(--Black, #191F2B);
+      color: var(--black);
       text-overflow: ellipsis;
       font-family: Montserrat;
       font-style: normal;
       font-weight: 600;
       line-height: normal;
     }
-    
-    .currency {
-      font-size: 18px;
-    }
-    
-    .amount {
-      font-size: 30px;
-    }
   }
 
   .plan-info {
     margin: 0;
-    color: var(--Grey3, #464C55);
+    color: var(--gray3);
     text-align: center;
     font-family: Montserrat;
     font-size: 13px;
@@ -175,7 +165,7 @@
 
   .trial-info {
     margin: 0;
-    color: var(--Grey3, #464C55);
+    color: var(--gray3);
     text-align: center;
     font-family: Montserrat;
     font-size: 13px;

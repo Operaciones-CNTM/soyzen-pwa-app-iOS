@@ -1,0 +1,21 @@
+<div class="temp-info">
+    <div class="flex justify-center items-center">
+            <span class="text-[18px] leading-[27.24px] font-bold">{{ title() }}</span>
+        </div>
+    <div class="text-[12px] leading-[24px] font-normal terms-content">
+        @if (loading()) {
+            <div class="loading-container">
+                <div class="loading-spinner"></div>
+                <span>Cargando términos y condiciones...</span>
+            </div>
+        } @else {
+            <div [innerHTML]="content()"></div>
+
+            @if (error()) {
+                <div class="error-message">
+                    <span>Ha ocurrido un error al cargar el contenido.</span>
+                </div>
+            }
+        }
+    </div>
+</div>
