@@ -18,6 +18,11 @@ export interface StripeProduct {
     };
     type: string;
   };
+  metadata?: {
+    ahorro?: string;
+    monto?: string;
+    descripcion?: string;
+  };
   created: number;
   updated: number;
 }

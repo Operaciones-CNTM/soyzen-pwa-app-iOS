@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MatIconModule } from '@angular/material/icon';
@@ -13,10 +13,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 import { MatButtonModule } from '@angular/material/button';
-import { TermCondictionsComponent } from '@shared/components/term-condictions/term-condictions.component';
 import { AppComponent } from '../../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { OperatorEnum } from '@shared/enums/operators.enums';
+import { TermConditionsOperatorComponent } from '@shared/components/term-conditions-operator/term-conditions-operator.component';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -31,7 +31,7 @@ import { OperatorEnum } from '@shared/enums/operators.enums';
     MatInputModule,
     MatSelectModule,
     MatButtonModule,
-    TermCondictionsComponent
+    TermConditionsOperatorComponent,
   ],
   templateUrl: './operator.component.html',
   styleUrls: ['./operator.component.scss', 'operator-mobile.component.scss'],
