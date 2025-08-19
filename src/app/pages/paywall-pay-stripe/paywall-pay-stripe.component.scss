@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   min-height: 100vh;
-  background: linear-gradient(180deg, #FFF 0%, #F3F4F5 50%);
+  background: linear-gradient(180deg, #FFF 0%, var(--gray7) 50%);
   
   .main-content {
     flex: 1;
