@@ -1,0 +1,21 @@
+.temp-info {
+  display: grid;
+  margin: auto;
+  gap: 30px;
+  max-width: 90% !important;
+  padding: 40px 20px;
+}
+
+.terms-content {
+  line-height: 1.6;
+
+  ::ng-deep {
+    p {
+      margin-bottom: 16px;
+    }
+
+    br {
+      line-height: 1.8;
+    }
+  }
+}

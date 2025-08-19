@@ -216,6 +216,10 @@ export const routes: Routes = [
         path:'profile',
         loadComponent: () => import('./pages/profile/profile.component')
       },
+      {
+        path: 'terminos-y-condiciones',
+        loadComponent: () => import('./shared/components/term-conditions/term-conditions.component').then(m => m.TermConditionsComponent)
+      },
       ...errorRoutes,
     ]
   },
