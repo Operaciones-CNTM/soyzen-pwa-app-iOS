@@ -46,7 +46,7 @@
 
 
 
-      <div class="form-group input-icon-right form-group-last">
+      <div class="form-group input-icon-right">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"
           class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
         <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')"
@@ -90,7 +90,7 @@
         </div>
       </div>
 
-      <button class="btn-green" id="btn-signup" (click)="signup()">
+      <button class="btn-green {{formHasError ? 'mt-[55px]' : 'mt-[25px]'}}" id="btn-signup" (click)="signup()">
         Crear cuenta
         @if (authData().loading) {
         <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
@@ -122,14 +122,14 @@
       </div>
 
       <div class="flex justify-center">
-        <h4 class="text-center txt-tmn">Ya tengo cuenta,</h4>
-        <button id="login" class=" txt-tmn" routerLink="/auth/login">INICIA SESIÓN</button>
+        <h4 class="text-center txt-tmn">Ya tengo cuenta, </h4>
+        <button id="login" class=" txt-tmn" routerLink="/auth/login"> INICIA SESIÓN</button>
       </div>
     </div>
 
     <h5 class="text-center">
-      Al crear la cuenta aceptas nuestros <button class="underline " (click)="openBottomSheet()">Términos y
-        Condiciones</button>
+      Al crear la cuenta aceptas nuestros <br/>
+      <button class="underline " (click)="openBottomSheet()">Términos y Condiciones</button>
     </h5>
   </div>
 

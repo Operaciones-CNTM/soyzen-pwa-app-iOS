@@ -55,7 +55,9 @@
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  background-image: url(/assets/images/background-login-register.png);
+  background-image:
+    linear-gradient(180deg, rgba(154, 194, 107, 0.15) 0.02%, rgba(73, 92, 50, 0.35) 99.98%),
+    url('/assets/images/background-login-register.webp');
   padding: 20px 70px;
   grid-template-rows: max-content auto 15%;
   height: 100%;
@@ -88,17 +90,15 @@
   .content{
     // Contenedor con dimensiones y estilos específicos
     width: 555px;
-    height: 824px;
     flex-shrink: 0;
     border-radius: 20px;
-    background: rgba(46, 58, 31, 0.30);
+    background: rgba(46, 58, 31, 0.65);
     margin: 0px auto;
     margin-top: 0;
     display: flex;
     flex-direction: column;
     
-    // Padding left y right de 67px, padding top del título al content de 37px
-    padding: 37px 67px 0 67px;
+    padding: 37px 67px 47px 67px;
 
     // Título
     h1 {
@@ -121,11 +121,6 @@
       // Espaciado entre inputs de 16px
       .form-group {
         margin-bottom: 16px;
-      }
-      
-      // Último input (contraseña) con 25px
-      .form-group-last {
-        margin-bottom: 25px;
       }
 
       #btn-signup{
@@ -195,20 +190,23 @@
       margin: 0;
       // margin-top: 38px; // Espacio entre "ya tengo cuenta" y términos de 38px
       color: white;
-      text-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
       font-family: "Noto Sans";
       font-size: 12px;
       font-style: normal;
-      font-weight: 500;
-      
+      font-weight: 700;
+      line-height: 22px; /* 183.333% */
+
       button {
         color: #9AC26B;
+        text-align: center;
         font-feature-settings: 'liga' off, 'clig' off;
         font-family: "Noto Sans";
         font-size: 12px;
         font-style: normal;
-        font-weight: 500;
-        line-height: 22px;
+        font-weight: 700;
+        line-height: 22px; /* 183.333% */
       }
     }
 
@@ -306,10 +304,19 @@
   .text-error{
     padding-left: 14px;
     display: flex;
-      justify-content: center;
-      align-items: center;
-      bottom: -28px;
-      color: #ff6b6b; // Color rojo para errores, mejor contraste sobre fondo oscuro
+    justify-content: center;
+    align-items: center;
+    bottom: -32px;
+    
+    span {
+      color: #F86060;
+      font-feature-settings: 'liga' off, 'clig' off !important;
+      font-family: "Noto Sans" !important;
+      font-size: 12px !important;
+      font-style: normal !important;
+      font-weight: 600 !important;
+      line-height: normal !important;
+    }
   }
 
   .ft-text{
