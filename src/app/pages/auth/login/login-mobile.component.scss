@@ -1,51 +1,44 @@
-@media (width < 500px) , (max-device-width: 500px) {
-
-  .temp-login{
+@media (width < 500px), (max-device-width: 500px) {
+  .temp-login {
     padding: 40px 8px;
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
     grid-template-rows: max-content auto max-content;
-    background-image: url(/assets/images/background-login-register.webp);
 
-    .header{
-      img{
+    .header {
+      img {
         width: 140px;
       }
 
-      .close{
+      .close {
         width: 20px;
         height: 20px;
-        mat-icon{
+        mat-icon {
           width: 20px;
           height: 20px;
           font-size: 20px;
         }
-
       }
     }
 
-    .content{
+    .content {
       max-width: 374px !important;
-      max-height: 720px !important;
       width: 100% !important;
-      height: 100% !important;
       border-radius: 20px;
-      background: rgba(46, 58, 31, 0.30);
       margin-top: 27px !important;
-      padding: 22px 16px 0 16px !important;
+      padding: 31px 16px 32px 16px !important;
       display: flex !important;
       flex-direction: column !important;
       gap: 0 !important;
-
     }
 
-    .btn-group-media{
+    .btn-group-media {
       justify-content: space-between;
     }
   }
 
-  .txt-doble{
+  .txt-doble {
     font-size: 10px;
     line-height: 16px;
     text-align: center;
@@ -54,14 +47,14 @@
     padding: 0px 10%;
   }
 
-  .text-gray-dark{
+  .text-gray-dark {
     font-family: Noto Sans;
-      font-size: 14px;
-      font-weight: 400;
-      line-height: 22px;
-      letter-spacing: 0em;
-      text-align: left;
-      color: rgba(104, 109, 118, 1);
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+    letter-spacing: 0em;
+    text-align: left;
+    color: rgba(104, 109, 118, 1);
   }
 
   .login-title {
@@ -72,15 +65,15 @@
     line-height: 38px;
   }
 
-  .btn-group-media{
+  .btn-group-media {
     width: 100%;
     justify-content: center;
     display: flex;
     flex-direction: column;
     gap: 10px;
 
-    .btn{
-      background-color: #EDEEF1;
+    .btn {
+      background-color: #edeef1;
       width: 100% !important;
       padding: 15px 20px !important;
       display: flex;
@@ -90,30 +83,30 @@
       min-height: 50px;
       font-size: 12px;
       font-weight: 500;
-      color: #373A40;
-      
+      color: #373a40;
+
       mat-icon {
         width: 18px;
         height: 18px;
         font-size: 18px;
         flex-shrink: 0;
       }
-      
+
       &:hover:not(:disabled) {
-        background-color: #E1E3E6;
+        background-color: #e1e3e6;
       }
-      
+
       &:disabled {
         opacity: 0.6;
         cursor: not-allowed;
-        
+
         &:hover {
-          background-color: #EDEEF1;
+          background-color: #edeef1;
         }
       }
     }
   }
-  
+
   .do-not-have-account {
     font-size: 12px;
   }
@@ -133,7 +126,7 @@
         max-height: 90vh !important;
       }
     }
-    .custom-bottom-sheet .mat-bottom-sheet-container{
+    .custom-bottom-sheet .mat-bottom-sheet-container {
       padding: 0 !important;
     }
     .temp-info {
@@ -145,4 +138,39 @@
     }
   }
 
+  .operators {
+    .btn {
+      width: 100%;
+      max-width: 166.777px;
+      height: 45px;
+    }
   }
+
+  .movistar {
+    width: 88.144px;
+    height: 25.714px;
+  }
+
+  .digitel {
+    width: 63.478px;
+    height: 20.893px;
+  }
+}
+
+@media (width < 374px), (max-device-width: 374px) {
+  .operators {
+    .btn {
+      max-width: 126.777px;
+    }
+  }
+
+  .movistar {
+    width: 74.9224px;
+    height: 21.8569px;
+  }
+
+  .digitel {
+    width: 53.9563px;
+    height: 17.7590px;
+  }
+}

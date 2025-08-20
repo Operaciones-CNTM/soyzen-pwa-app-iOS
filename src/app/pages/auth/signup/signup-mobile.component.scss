@@ -6,7 +6,7 @@
   background-size: cover;
   background-repeat: no-repeat;
   grid-template-rows: max-content auto max-content;
-  background-image: url(/assets/images/background-login-register.webp);
+
   .header{
     img{
       width: 140px;
@@ -35,7 +35,6 @@
     width: 100% !important;
     height: 100% !important;
     border-radius: 20px;
-    background: rgba(46, 58, 31, 0.30);
     margin-top: 27px !important;
     padding: 22px 16px 0 16px !important;
     display: flex !important;
@@ -64,11 +63,6 @@
       // Espaciado entre inputs mobile
       .form-group {
         margin-bottom: 16px;
-      }
-      
-      // Último input (contraseña) mobile
-      .form-group-last {
-        margin-bottom: 25px; // Espacio entre password y botón crear de 20px
       }
 
       #btn-signup {
