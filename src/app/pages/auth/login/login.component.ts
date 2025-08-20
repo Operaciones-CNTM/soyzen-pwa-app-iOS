@@ -68,7 +68,7 @@ export default class LoginComponent implements AfterViewChecked {
 
   private  _bottomSheet = inject(MatBottomSheet);
 
-  private selectedOperator: TypeLogin | null = null;
+  selectedOperator: TypeLogin | null = null;
   private formInitialized = false;
 
   constructor() {
@@ -91,6 +91,22 @@ export default class LoginComponent implements AfterViewChecked {
         this.formInitialized = true;
       }
     }
+  }
+
+  get iconMovistar(): string {
+    return this.selectedOperator === TypeLogin.movistar  ? 'movistar-icon' : 'movistar-outline-icon';
+  }
+
+  get iconDigitel(): string {
+    return this.selectedOperator === TypeLogin.digitel  ? 'digitel-icon' : 'digitel-outline-icon';
+  }
+
+  get colorMovistarBtn(): string {
+    return this.selectedOperator === TypeLogin.movistar  ? 'white' : '';
+  }
+
+  get colorDigitelBtn(): string {
+    return this.selectedOperator === TypeLogin.digitel  ? 'white' : '';
   }
 
   openBottomSheet(): void {

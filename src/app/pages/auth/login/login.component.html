@@ -10,7 +10,7 @@
 
   <div class="content">
     <h1 class="font-2xl font-medium flex items-center login-title">
-      @if (typeLogin() != typesLogin.email) {
+      @if (typeLogin() !== typesLogin.email) {
       <button class="btn flex items-center justify-center" id="btn-close" style="padding-left: 0px;"
         (click)="setTypeLogin(typesLogin.email)">
         <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back
@@ -21,26 +21,26 @@
     </h1>
 
 
-    @if(typeLogin() == typesLogin.email){
+    @if(typeLogin() === typesLogin.email){
     <form class="form" [formGroup]="form">
 
       <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
-        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() == 1"
+        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() === 1"
           formControlName="email" placeholder="Email">
         <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email"
-          [class.colorIcon]="getInputError('email') ||  errorType() == 1"></mat-icon>
+          [class.colorIcon]="getInputError('email') ||  errorType() === 1"></mat-icon>
 
 
       </div>
 
       <div class="form-group input-icon-right mb-[30px] md:mb-[32px]">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"
-          [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password"
+          [class.input-error]="getInputError('password') || errorType() === 2" formControlName="password"
           placeholder="Contraseña">
         <mat-icon (click)="togglePasswordVisibility()"
           class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
           [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
-          [class.colorIcon]="getInputError('password') || errorType() == 2"></mat-icon>
+          [class.colorIcon]="getInputError('password') || errorType() === 2"></mat-icon>
         <div>
 
           <!-- @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
@@ -57,13 +57,13 @@
               requerido.</span> </span>
           }@else {
           <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-          @if(errorType() == 1){
+          @if(errorType() === 1){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
               inválido. Intenta nuevamente.</span> </span>
-          }@else if(errorType() == 2){
+          }@else if(errorType() === 2){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Contraseña
               inválida. Intenta nuevamente.</span> </span>
-          }@else if(getTypeError('email', 'email') || errorType() == 1){
+          }@else if(getTypeError('email', 'email') || errorType() === 1){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
               inválido. Intenta nuevamente.</span> </span>
           }
@@ -155,16 +155,15 @@
 
       <h4 class="text-center or-login-with">O inicia sesión con:</h4>
 
-      <div class="flex gap-3 justify-center">
-
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
-          [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
-          <img srcset="/assets/images/movistar.png" class="max-w-[140px] sm:max-w-[180px] imgMovistar " alt="movistar">
+      <div class="operators flex gap-3 justify-center">
+        <button [class]="['btn', colorMovistarBtn]"
+          [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+          <mat-icon class="movistar" [svgIcon]="iconMovistar"></mat-icon>
         </button>
 
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
-          [class.typeNumberSelect]="typeLogin() == typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
-          <img srcset="/assets/images/digitel.png" class="max-w-[120px] !pt-[10px] imgDigitel" alt="digitel">
+        <button [class]="['btn', colorDigitelBtn]"
+          [class.typeNumberSelect]="typeLogin() === typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
+          <mat-icon class="digitel" [svgIcon]="iconDigitel"></mat-icon>
         </button>
       </div>
 
@@ -176,7 +175,7 @@
 
     <div class="padd">
       <h5 class="text-center mt-10 term-text">
-        El uso de Soy Zen está sujeto a nuestros
+        El uso de Soy Zen está sujeto a nuestros <br/>
         <a class="underline text-termcond" (click)="openBottomSheet()">
           Términos y Condiciones
         </a>
