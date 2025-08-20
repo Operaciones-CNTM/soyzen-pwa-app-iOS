@@ -114,6 +114,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     const conectium = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/conectium.svg');
     const google = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/google-icon.svg');
     const facebook = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/facebook-icon.svg');
+    const digitel = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/digitel.svg');
+    const movistar = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/movistar.svg');
+    const digitelOutline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/digitel-outline.svg');
+    const movistarOutline = this.sanitizer.bypassSecurityTrustResourceUrl('/assets/images/icons/movistar-outline.svg');
     
     this.matIconRegistry.addSvgIcon('my-cancelOriginal', safeIconUrl);
     this.matIconRegistry.addSvgIcon('my-lock', lockIconUrl);
@@ -151,6 +155,10 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     this.matIconRegistry.addSvgIcon('conectium', conectium);
     this.matIconRegistry.addSvgIcon('google-icon', google);
     this.matIconRegistry.addSvgIcon('facebook-icon', facebook);
+    this.matIconRegistry.addSvgIcon('digitel-icon', digitel);
+    this.matIconRegistry.addSvgIcon('movistar-icon', movistar);
+    this.matIconRegistry.addSvgIcon('digitel-outline-icon', digitelOutline);
+    this.matIconRegistry.addSvgIcon('movistar-outline-icon', movistarOutline);
   }
   
   requestNotificationPermission() {
