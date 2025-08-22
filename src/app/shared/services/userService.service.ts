@@ -1,35 +1,45 @@
-import { HttpClient } from '@angular/common/http';
-import { Injectable, inject } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { User, UserAuth, UserRequest } from '../interfaces/user-request.interface';
-import { Observable, map, pipe, tap } from 'rxjs';
+import { HttpClient } from "@angular/common/http";
+import { Injectable, inject } from "@angular/core";
+import { environment } from "../../../environments/environment";
+import { StripePayment, UserAuth } from "../interfaces/user-request.interface";
+import { Observable, map } from "rxjs";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class UserServiceService {
-
   private http = inject(HttpClient);
   private urlApi = environment.apiUrl;
 
+  getUsersById(id: number): Observable<UserAuth> {
+    return this.http.get<UserAuth>(`${this.urlApi}/users/${id}`);
+  }
 
-  getUsersById(  id: number): Observable<UserAuth>{
-    return this.http.get<UserAuth>(`${this.urlApi}/users/${id}`)
+  getUserWithPayment(
+    id: number
+  ): Observable<{ user: UserAuth; stripePayment: StripePayment }> {
+    return this.http.get<{
+      user: UserAuth;
+      stripePayment: StripePayment;
+    }>(`${this.urlApi}/users/${id}/profile-with-payment`);
   }
 
   updateUser(id: number, userData: Partial<UserAuth>): Observable<UserAuth> {
-    return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, userData)
-      .pipe(
-        map(response => response),
-      );
+    return this.http
+      .patch<UserAuth>(`${this.urlApi}/users/${id}`, userData)
+      .pipe(map((response) => response));
   }
 
   // Nuevo método para actualizar usuario con imagen
-  updateUserWithImage(id: number, userData: Partial<UserAuth>, imageFile?: File): Observable<UserAuth> {
+  updateUserWithImage(
+    id: number,
+    userData: Partial<UserAuth>,
+    imageFile?: File
+  ): Observable<UserAuth> {
     const formData = new FormData();
-    
+
     // Agregar todos los campos de usuario al FormData
-    Object.keys(userData).forEach(key => {
+    Object.keys(userData).forEach((key) => {
       const value = userData[key as keyof UserAuth];
       if (value !== undefined && value !== null) {
         formData.append(key, value.toString());
@@ -38,19 +48,17 @@ export class UserServiceService {
 
     // Agregar la imagen si existe
     if (imageFile) {
-      formData.append('file', imageFile);
+      formData.append("file", imageFile);
     }
 
-    return this.http.patch<UserAuth>(`${this.urlApi}/users/${id}`, formData)
-      .pipe(
-        map(response => response),
-      );
+    return this.http
+      .patch<UserAuth>(`${this.urlApi}/users/${id}`, formData)
+      .pipe(map((response) => response));
   }
 
   verifySession(sessionId: string): Observable<any> {
-    return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
-      .pipe(
-        map(response => response),
-      );
+    return this.http
+      .get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
+      .pipe(map((response) => response));
   }
 }
