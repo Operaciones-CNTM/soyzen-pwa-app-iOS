@@ -30,7 +30,10 @@
               "src/assets",
               "src/clevertap_sw.js",
               "src/manifest.webmanifest",
-              "src/robots.txt"
+              "src/robots.txt",
+              "src/sitemap.xml",
+              "src/sitemap.xsl"
+
             ],
             "styles": [
               "node_modules/@videogular/ngx-videogular/fonts/videogular.css",
