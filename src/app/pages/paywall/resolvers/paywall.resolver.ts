@@ -20,10 +20,6 @@ export const paywallResolver: ResolveFn<PaywallResolverData> = (route: Activated
 
   const refreshStripeProducts = route.data['refreshStripeProducts'] || false;
 
-  if (!tryAndBuyService.getCurrentState()) {
-    tryAndBuyService.loadTryAndBuyConfig();
-  }
-
   return forkJoin({
     locationData: locationService.checkLocation().pipe(
       catchError(error => {
@@ -31,7 +27,7 @@ export const paywallResolver: ResolveFn<PaywallResolverData> = (route: Activated
         return of({ isVenezuela: locationService.isInVenezuela, countryName: locationService.countryName });
       })
     ),
-    tryAndBuy: tryAndBuyService.tryAndBuy$.pipe(
+    tryAndBuy: tryAndBuyService.getCurrentOrgetTryAndBuyConfig().pipe(
       first(data => !!data),
       catchError(error => {
         console.error('Error al obtener tryAndBuy:', error);

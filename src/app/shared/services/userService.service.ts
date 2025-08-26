@@ -1,8 +1,8 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
-import { User, UserAuth, UserRequest } from '../interfaces/user-request.interface';
-import { Observable, map, pipe, tap } from 'rxjs';
+import { UserAuth } from '../interfaces/user-request.interface';
+import { Observable, map } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
@@ -47,8 +47,9 @@ export class UserServiceService {
       );
   }
 
-  verifySession(sessionId: string): Observable<any> {
-    return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`)
+  verifySession(sessionId: string, countryCode: string): Observable<any> {
+    const params = new HttpParams().append('country', countryCode);
+    return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`, {params})
       .pipe(
         map(response => response),
       );

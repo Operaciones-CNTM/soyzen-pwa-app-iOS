@@ -1,9 +1,10 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, of } from 'rxjs';
 import { map, catchError } from 'rxjs';
 import { FormGroup } from '@angular/forms';
 import { AuthService } from './auth.service';
+import { LocationService } from './location.service';
 
 /**
  * Datos necesarios para procesar una suscripción
@@ -52,6 +53,15 @@ export interface SubscriptionConfig {
 export class SubscriptionProcessorService {
   private authService = inject(AuthService);
   private router = inject(Router);
+  private locationService = inject(LocationService);
+
+  countryCode = signal<string>('null');
+
+  constructor() {
+    this.locationService.countryCode$.subscribe((countryCode: string) => {
+      this.countryCode.set(countryCode);
+    })
+  }
 
   /**
    * Procesa una suscripción con los datos proporcionados
@@ -78,7 +88,7 @@ export class SubscriptionProcessorService {
 
     const subscriptionData = this.buildSubscriptionData(context, formData);
     
-    return this.authService.stripeSubscription(subscriptionData).pipe(
+    return this.authService.stripeSubscription(subscriptionData, this.countryCode()).pipe(
       map(response => this.handleSuccessResponse(response, context, config)),
       catchError(error => this.handleErrorResponse(error, config))
     );

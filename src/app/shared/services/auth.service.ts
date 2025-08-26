@@ -1,4 +1,4 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { catchError, tap, throwError } from 'rxjs';
@@ -295,9 +295,10 @@ export class AuthService {
     return this.http.post<{isValid: boolean, isExist: boolean}>(`${this.urlApi}/users/validate-email`, { email });
   }
 
-  stripeSubscription(data: any) {
+  stripeSubscription(data: any, countryCode: string) {
+    const params = new HttpParams().append('country', countryCode);
     this.#authData.update(value => ({ ...value, loading: true }));
-    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data).pipe(
+    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data, {params}).pipe(
       tap({
         next: () => {
           this.#authData.update(value => ({ ...value, loading: false }));
