@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UtilsService } from '@shared/utils/utils.service';
 
-type HtmlIdPaymentMethod = 'suscripcion-movistar' | 'suscripcion-digitel' | 'suscripcion-tarjeta';
+type HtmlIdPaymentMethod = 'suscripcion-movistar' | 'suscripcion-digitel' | 'suscripcion-tarjeta' | 'suscripcion-bitel';
 
 export interface PaymentMethod {
   id: string;
@@ -11,6 +11,8 @@ export interface PaymentMethod {
   type: 'mobile' | 'card';
   logo: string;
   htmlId: HtmlIdPaymentMethod;
+  url: string;
+  logoOperator: string;
 }
 
 @Component({

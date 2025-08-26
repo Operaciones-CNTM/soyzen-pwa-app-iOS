@@ -27,7 +27,7 @@
     <div class="payment-section">
       <!-- Contenido de pago (solo visible cuando la ubicación está lista) -->
       <div class="payment-content">
-        @if (isVenezuela()) {
+        @if (isVenezuela() || isPE()) {
           <!-- Componente de planes solo se muestra en la versión móvil o cuando se abre el modal -->
           <app-paywall-payment
             [paymentMethods]="paymentMethods()"

@@ -11,6 +11,7 @@ export interface PaywallResolverData {
   tryAndBuy: ConfigGlobalDto | undefined | null;
   isVenezuela: boolean;
   stripeProducts: any[];
+  countryCode: string;
 }
 
 export const paywallResolver: ResolveFn<PaywallResolverData> = (route: ActivatedRouteSnapshot) => {
@@ -28,7 +29,7 @@ export const paywallResolver: ResolveFn<PaywallResolverData> = (route: Activated
     locationData: locationService.checkLocation().pipe(
       catchError(error => {
         console.error('Error al refrescar ubicación:', error);
-        return of({ isVenezuela: locationService.isInVenezuela, countryName: locationService.countryName });
+        return of({ isVenezuela: locationService.isInVenezuela, countryName: locationService.countryName, countryCode: locationService.countryCodeValue });
       })
     ),
     tryAndBuy: tryAndBuyService.tryAndBuy$.pipe(
@@ -48,7 +49,8 @@ export const paywallResolver: ResolveFn<PaywallResolverData> = (route: Activated
     map(result => ({
       tryAndBuy: result.tryAndBuy,
       isVenezuela: result.locationData.isVenezuela,
-      stripeProducts: result.stripeProducts
+      stripeProducts: result.stripeProducts,
+      countryCode: result.locationData.countryCode
     })),
     catchError(error => {
       console.error('Error en PaywallResolver:', error);
@@ -56,7 +58,8 @@ export const paywallResolver: ResolveFn<PaywallResolverData> = (route: Activated
       return of({
         tryAndBuy: null,
         isVenezuela: true,
-        stripeProducts: []
+        stripeProducts: [],
+        countryCode: "VE"
       });
     })
   );
