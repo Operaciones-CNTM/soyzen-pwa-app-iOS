@@ -39,3 +39,4 @@ export const PAYMENT_BITEL: PaymentMethod = {
 export const PAYMENT_METHODS: PaymentMethod[] = [PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD];
 export const PAYMENT_METHODS_PE: PaymentMethod[] = [PAYMENT_BITEL, PAYMENT_CARD];
 export const PAYMENT_METHODS_ALL: PaymentMethod[] = [PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD, PAYMENT_BITEL];
+export const COUNTRIES_PAYMENTS_NATIONAL: string[] = ["VE", "PE"];

@@ -24,7 +24,7 @@ import { UtilsService } from "@shared/utils/utils.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
-import { PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
+import { COUNTRIES_PAYMENTS_NATIONAL, PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
 
 @Component({
   selector: "app-paywall",
@@ -53,6 +53,7 @@ export class PaywallComponent implements OnInit {
   plans = signal<any[]>([]);
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
   countryCode = signal<string>("");
+  countriesPaymentsNational = COUNTRIES_PAYMENTS_NATIONAL;
   // Servicios inyectados
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
@@ -77,7 +78,7 @@ export class PaywallComponent implements OnInit {
     const [isMobile] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile);
 
-    if (isMobile && this.tryAndBuy()?.active && this.isVenezuela()) {
+    if (isMobile && this.tryAndBuy()?.active && this.countriesPaymentsNational.includes(this.countryCode())) {
       this.router.navigate(["/paywall-payment-mobile"]);
     }
   }
@@ -104,7 +105,7 @@ export class PaywallComponent implements OnInit {
   }
 
   private handleMobileContinue(): void {
-    if (this.isVenezuela()) {
+    if (this.countriesPaymentsNational.includes(this.countryCode())) {
       this.router.navigate(["/paywall-payment-mobile"]);
       return;
     }
@@ -113,7 +114,7 @@ export class PaywallComponent implements OnInit {
   }
 
   private handleDesktopContinue(): void {
-    if (this.isVenezuela()) {
+    if (this.countriesPaymentsNational.includes(this.countryCode())) {
       this.handleVenezuelaContinue();
       return;
     }
@@ -200,7 +201,7 @@ export class PaywallComponent implements OnInit {
       .afterClosed()
       .subscribe(() => {
         const planData = localStorage.getItem("selectedPlan");
-        if (planData && !this.isVenezuela()) {
+        if (planData && !this.countriesPaymentsNational.includes(this.countryCode())) {
           this.router.navigate(["/paywall-payment-international"]);
         }
       });

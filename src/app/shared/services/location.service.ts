@@ -77,7 +77,7 @@ export class LocationService {
   }
 
   get countryCodeValue(): string {
-    return this.countryCode();
+    return this._countryCode.getValue();
   }
   
   // Método público para forzar una nueva verificación de ubicación
