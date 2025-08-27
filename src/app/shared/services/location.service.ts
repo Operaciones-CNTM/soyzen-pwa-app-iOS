@@ -1,7 +1,38 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, timeout, map } from 'rxjs/operators';
+
+export interface LocationData { isVenezuela: boolean, countryName: string, countryCode: string };
+export interface IpInfo {
+  ip?: string;
+  network?: string;
+  version?: string;
+  city?: string;
+  region?: string;
+  region_code?: string;
+  country?: string;
+  country_name: string;
+  country_code: string;
+  country_code_iso3?: string;
+  country_capital?: string;
+  country_tld?: string;
+  continent_code?: string;
+  in_eu?: boolean;
+  postal?: string | null;
+  latitude?: number;
+  longitude?: number;
+  timezone?: string;
+  utc_offset?: string;
+  country_calling_code?: string;
+  currency?: string;
+  currency_name?: string;
+  languages?: string;
+  country_area?: number;
+  country_population?: number;
+  asn?: string;
+  org?: string;
+}
 
 @Injectable({
   providedIn: 'root'
@@ -18,15 +49,16 @@ export class LocationService {
   private _countryName = new BehaviorSubject<string>('Venezuela');
   public countryName$ = this._countryName.asObservable();
 
-  private countryCode = signal('VE');
+   private _countryCode = new BehaviorSubject<string>('VE');
+  public countryCode$ = this._countryCode.asObservable();
   
   // Flag para controlar si ya se ha intentado obtener la ubicación
   private locationChecked = false;
   
   constructor(private http: HttpClient) {
-    if (this.GEOLOCATION_ENABLED) {
+    /*if (this.GEOLOCATION_ENABLED) {
       this.refreshLocation().subscribe();
-    }
+    }*/
   }
 
   // Método público para comprobar si la geolocalización está habilitada
@@ -43,9 +75,13 @@ export class LocationService {
   get countryName(): string {
     return this._countryName.getValue();
   }
+
+  get countryCodeValue(): string {
+    return this._countryCode.getValue();
+  }
   
   // Método público para forzar una nueva verificación de ubicación
-  public refreshLocation(): Observable<{isVenezuela: boolean, countryName: string, countryCode: string}> {
+  public refreshLocation(): Observable<LocationData> {
     if (this.GEOLOCATION_ENABLED) {
       this.locationChecked = false;
       return this.checkLocation();
@@ -54,12 +90,12 @@ export class LocationService {
     return of({isVenezuela: true, countryName: 'Venezuela', countryCode: 'VE'});
   }
 
-  checkLocation(): Observable<{isVenezuela: boolean, countryName: string, countryCode: string}> {
+  checkLocation(): Observable<LocationData> {
     if (this.locationChecked) {
       return of({
         isVenezuela: this._isVenezuela.getValue(),
         countryName: this._countryName.getValue(),
-        countryCode: this.countryCode(),
+        countryCode: this._countryCode.getValue(),
       });
     }
     
@@ -78,7 +114,7 @@ export class LocationService {
             
             this._isVenezuela.next(isVE);
             this._countryName.next(countryName);
-            this.countryCode.set(countryCode);
+            this._countryCode.next(countryCode);
             this.locationChecked = true;
           }
           
@@ -95,13 +131,13 @@ export class LocationService {
       );
   }
 
-  getIpInfo(): Observable<any> {
+  getIpInfo(): Observable<IpInfo> {
     // Usar un servicio alternativo más confiable
-    return this.http.get('https://ipapi.co/json/').pipe(
+    return this.http.get<IpInfo>('https://ipapi.co/json/').pipe(
       catchError(error => {
         console.error('Error con ipapi.co, intentando con servicio alternativo', error);
         // Intentar con un servicio alternativo
-        return this.http.get('https://api.ipify.org?format=json').pipe(
+        return this.http.get<IpInfo>('https://api.ipify.org?format=json').pipe(
           catchError(error2 => {
             console.error('Error con todos los servicios de geolocalización', error2);
             return of({ country_code: 'VE', country_name: 'Venezuela (por defecto)' });

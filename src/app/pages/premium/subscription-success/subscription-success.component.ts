@@ -3,6 +3,8 @@ import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { UserServiceService } from '../../../shared/services/userService.service';
+import { lastValueFrom } from 'rxjs';
+import { LocationService } from '@shared/services/location.service';
 
 @Component({
   selector: 'app-subscription-success',
@@ -19,6 +21,7 @@ export default class SubscriptionSuccessComponent implements OnInit {
   
   private route = inject(ActivatedRoute);
   private userService = inject(UserServiceService);
+  private locationService = inject(LocationService);
 
   ngOnInit() {
     // Obtener el session_id de los query parameters
@@ -30,8 +33,9 @@ export default class SubscriptionSuccessComponent implements OnInit {
     });
   }
 
-  private verifySession(sessionId: string): void {
-    this.userService.verifySession(sessionId).subscribe({
+  private async verifySession(sessionId: string): Promise<void> {
+    const country = await lastValueFrom(this.locationService.checkLocation());
+    this.userService.verifySession(sessionId, country.countryCode).subscribe({
       next: (response: any) => {
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
