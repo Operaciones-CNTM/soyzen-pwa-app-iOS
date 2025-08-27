@@ -24,7 +24,7 @@ import { UtilsService } from "@shared/utils/utils.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
-import { PAYMENT_CARD, PAYMENT_METHODS } from "@shared/constants/paywall.const";
+import { PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
 
 @Component({
   selector: "app-paywall",
@@ -48,10 +48,11 @@ export class PaywallComponent implements OnInit {
   selectedPlan = signal<Plan | null>(null);
   userData = signal<any>(null);
   isVenezuela = signal(true);
+  isPE = signal(false);
   tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
   plans = signal<any[]>([]);
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
-
+  countryCode = signal<string>("");
   // Servicios inyectados
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
@@ -61,10 +62,13 @@ export class PaywallComponent implements OnInit {
   ngOnInit() {
     const resolverData: PaywallResolverData =
       this.activatedRoute.snapshot.data["data"];
+    console.log("resolverData", resolverData);
     this.tryAndBuy.set(resolverData.tryAndBuy);
     this.isVenezuela.set(resolverData.isVenezuela);
+    this.countryCode.set(resolverData.countryCode);
     this.plans.set(resolverData.stripeProducts);
-
+    this.isPE.set(resolverData.countryCode === "PE");
+    this.paymentMethods.set(this.isPE() ? PAYMENT_METHODS_PE : PAYMENT_METHODS);
     this.onResize();
   }
 
@@ -138,12 +142,7 @@ export class PaywallComponent implements OnInit {
   }
 
   private handleMobilePayment(operatorId: string): void {
-    const operatorRoutes: Record<string, string> = {
-      'digitel': '/premium/operator/digitel',
-      'movistar': '/premium/operator/movistar'
-    };
-
-    const route = operatorRoutes[operatorId];
+    const route = this.paymentMethods().find(method => method.id === operatorId)?.url;
     if (route) {
       this.router.navigate([route]);
     }

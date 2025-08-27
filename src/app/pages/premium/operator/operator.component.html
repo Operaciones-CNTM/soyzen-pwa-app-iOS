@@ -1,6 +1,6 @@
 <div class="temp-create-account-success">
     <header class="header">
-      <img class="btn-boton-logo"  [src]="operador === orpetorsEnum.DIGITEL ? '/assets/images/logo-digitelNew.svg' : '/assets/images/logo-movistarNew.svg' " alt="{{operador}}">
+      <img class="btn-boton-logo"  [src]="getLogoOperator()" alt="{{operador}}">
   
       <button class="btn close" [routerLink]="['/home']"> 
         <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon> 

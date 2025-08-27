@@ -75,6 +75,10 @@ export class LocationService {
   get countryName(): string {
     return this._countryName.getValue();
   }
+
+  get countryCodeValue(): string {
+    return this.countryCode();
+  }
   
   // Método público para forzar una nueva verificación de ubicación
   public refreshLocation(): Observable<LocationData> {
