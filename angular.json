@@ -33,7 +33,6 @@
               "src/robots.txt",
               "src/sitemap.xml",
               "src/sitemap.xsl"
-
             ],
             "styles": [
               "node_modules/@videogular/ngx-videogular/fonts/videogular.css",

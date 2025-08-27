@@ -1,12 +1,12 @@
 export interface ConfigGlobalDto {
-  id: number;
+  id?: number;
   type: TypeConfigGlobal;
   style: StyleConfigGlobal;
   value: string;
   active: boolean;
   days: number;
   reminderDay: number;
-  description: string;
+  description?: string;
 }
 
 export enum TypeConfigGlobal {

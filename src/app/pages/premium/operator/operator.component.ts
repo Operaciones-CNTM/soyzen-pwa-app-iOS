@@ -17,6 +17,7 @@ import { AppComponent } from '../../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { OperatorEnum } from '@shared/enums/operators.enums';
 import { TermConditionsOperatorComponent } from '@shared/components/term-conditions-operator/term-conditions-operator.component';
+import { PAYMENT_CARD, PAYMENT_DIGITEL, PAYMENT_METHODS_ALL, PAYMENT_MOVISTAR } from '@shared/constants/paywall.const';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -64,6 +65,7 @@ export default class OperatorComponent {
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   orpetorsEnum = OperatorEnum
+  paymentMethods = PAYMENT_METHODS_ALL;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute, 
@@ -425,5 +427,9 @@ export default class OperatorComponent {
 
   sendEventClevertapOperator(dataClevertap:any){
     this.clevertapService.sendEvent("direct_subscription_started", dataClevertap);
+  }
+
+  getLogoOperator(){
+    return this.paymentMethods.find(method => method.id === this.operador)?.logoOperator;
   }
 }
