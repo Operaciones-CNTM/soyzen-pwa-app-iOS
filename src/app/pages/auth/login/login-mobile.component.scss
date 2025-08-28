@@ -1,23 +1,26 @@
-@media (width < 500px), (max-device-width: 500px) {
+@media (width < 540px), (max-device-width: 540px) {
   .temp-login {
-    padding: 40px 8px;
+    padding: 52px 16px;
     background-position: center;
     background-size: cover;
     background-repeat: no-repeat;
     grid-template-rows: max-content auto max-content;
 
     .header {
+      padding-left: 16px;
+      width: 100% !important;
+
       img {
-        width: 140px;
+        width: 137.325px;
+        height: 30px;
       }
 
-      .close {
-        width: 20px;
-        height: 20px;
-        mat-icon {
-          width: 20px;
-          height: 20px;
-          font-size: 20px;
+      .btn {
+        padding: 0;
+        .icon-close {
+          width: 32px;
+          height: 32px;
+          stroke-width: 1.5px;
         }
       }
     }
