@@ -41,16 +41,18 @@
 }
 
 .temp-login {
-  min-height: 100%;
+  height: 100dvh;
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
-  background-image:
-    linear-gradient(180deg, rgba(154, 194, 107, 0.15) 0.02%, rgba(73, 92, 50, 0.35) 99.98%),
-    url('/assets/images/background-login-register.webp');
-  padding: 20px 70px;
+  background-image: linear-gradient(
+      180deg,
+      rgba(154, 194, 107, 0.15) 0.02%,
+      rgba(73, 92, 50, 0.35) 99.98%
+    ),
+    url("/assets/images/background-login-register.webp");
+  padding: 29px 80px;
   grid-template-rows: max-content auto 15%;
-  height: 100%;
   overflow: auto;
 
   .header {
@@ -60,17 +62,17 @@
     align-items: center;
 
     img {
-      width: 180px;
+      width: 241px;
+      height: 53px;
+      flex-shrink: 0;
     }
 
-    .close {
-      width: 40px;
-      height: 40px;
-      mat-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 40px;
-      }
+    .icon-close {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      stroke-width: 1.5px;
+      stroke: #373a40;
     }
   }
 
@@ -113,8 +115,8 @@
       }
 
       label {
-        color: var(--Colors-Background-color, #FFF);
-        font-feature-settings: 'liga' off, 'clig' off;
+        color: var(--Colors-Background-color, #fff);
+        font-feature-settings: "liga" off, "clig" off;
         font-family: "Noto Sans";
         font-size: 12px;
         font-style: normal;
@@ -290,6 +292,7 @@
 }
 
 .digitel {
+  margin-top: 6.5px;
   width: 77.294px;
   height: 25.507px;
   flex-shrink: 0;
@@ -300,10 +303,10 @@
   justify-content: center;
   align-items: center;
   bottom: -32px;
-  
+
   span {
-    color: #F86060;
-    font-feature-settings: 'liga' off, 'clig' off !important;
+    color: #f86060;
+    font-feature-settings: "liga" off, "clig" off !important;
     font-family: "Noto Sans" !important;
     font-size: 12px !important;
     font-style: normal !important;

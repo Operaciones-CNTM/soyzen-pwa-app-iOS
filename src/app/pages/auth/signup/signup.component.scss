@@ -50,7 +50,7 @@
   // height: 100%;
   // overflow: auto;
 
-  min-height: 100%;
+  height: 100dvh;
   display: grid;
   background-repeat: no-repeat;
   background-position: center center;
@@ -58,32 +58,28 @@
   background-image:
     linear-gradient(180deg, rgba(154, 194, 107, 0.15) 0.02%, rgba(73, 92, 50, 0.35) 99.98%),
     url('/assets/images/background-login-register.webp');
-  padding: 20px 70px;
+  padding: 29px 80px;
   grid-template-rows: max-content auto 15%;
-  height: 100%;
   overflow: auto;
 
-  .header{
+  .header {
     display: flex;
     width: 100%;
     justify-content: space-between;
     align-items: center;
 
-    img{
-      width: 180px;
+    img {
+      width: 241px;
+      height: 53px;
+      flex-shrink: 0;
     }
 
-    .close{
-      width: 40px;
-      height: 40px;
-      display: grid;
-      place-content: center;
-      mat-icon{
-        width: 40px;
-        height: 40px;
-        font-size: 40px;
-      }
-
+    .icon-close {
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      stroke-width: 1.5px;
+      stroke: #373a40;
     }
   }
 

@@ -7,22 +7,24 @@
   background-repeat: no-repeat;
   grid-template-rows: max-content auto max-content;
 
-  .header{
-    img{
-      width: 140px;
-    }
+  .header {
+      padding-left: 16px;
+      width: 100% !important;
 
-    .close{
-      width: 35px;
-      height: 35px;
-      mat-icon{
-        width: 35px;
-        height: 35px;
-        font-size: 35px;
+      img {
+        width: 137.325px;
+        height: 30px;
       }
 
+      .btn {
+        padding: 0;
+        .icon-close {
+          width: 32px;
+          height: 32px;
+          stroke-width: 1.5px;
+        }
+      }
     }
-  }
 
   .btn-group-media{
     justify-content: space-between;
