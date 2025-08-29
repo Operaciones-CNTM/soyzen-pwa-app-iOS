@@ -22,7 +22,7 @@
   gap: 30px;
   max-width: 90% !important;
   padding: 40px 20px;
-  height: 80vh;
+  height: 100vh;
   overflow-y: auto;
 
   &::-webkit-scrollbar {
@@ -41,7 +41,7 @@
 }
 
 .temp-login {
-  height: 100dvh;
+  height: 100vh;
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
