@@ -24,6 +24,7 @@
   padding: 40px 20px;
   height: 100vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
 
   &::-webkit-scrollbar {
     width: 8px;
