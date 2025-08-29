@@ -1,5 +1,5 @@
 import { CommonModule,Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output, signal, TemplateRef, ViewChild} from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, inject, Input, Output, signal, TemplateRef, ViewChild, OnChanges, SimpleChanges, ChangeDetectorRef} from '@angular/core';
 import {VgApiService, VgCoreModule} from '@videogular/ngx-videogular/core';
 import {VgControlsModule} from '@videogular/ngx-videogular/controls';
 import {VgOverlayPlayModule} from '@videogular/ngx-videogular/overlay-play';
@@ -36,8 +36,9 @@ import { NavigationService } from '@shared/services/navigation.service';
   styleUrls: ['./videoplayer.component.scss', './videoplayer-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class VideoplayerComponent {
+export default class VideoplayerComponent implements OnChanges {
   private activatedRoute = inject(ActivatedRoute);
+  private cdr = inject(ChangeDetectorRef);
 
   @Input() urlPlayer:string = '';
   @Input() next:string = '';
@@ -74,8 +75,7 @@ export default class VideoplayerComponent {
   }
 
   private vgPlayer:VgApiService | undefined;
-
-  
+  private currentVideoUrl: string = '';
 
   public urlMedia = environment.urlMedia;
   private  _bottomSheet = inject(MatBottomSheet);
@@ -95,8 +95,57 @@ export default class VideoplayerComponent {
 
   private timeOut:any;
 
+  ngOnChanges(changes: SimpleChanges) {
+    // Detectar cambios en urlPlayer
+    if (changes['urlPlayer'] && changes['urlPlayer'].currentValue !== changes['urlPlayer'].previousValue) {
+      const newUrl = this.getMedia();
+      
+      // Solo actualizar si la URL realmente cambió
+      if (newUrl !== this.currentVideoUrl) {
+        this.currentVideoUrl = newUrl;
+        this.reloadVideo();
+      }
+    }
+  }
+
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
+  }
+
+  reloadVideo() {
+    if (this.vgPlayer) {
+      // Pausar el video actual
+      this.vgPlayer.pause();
+      
+      // Resetear el estado de reproducción
+      this.isPlaying.set(false);
+      
+      // Resetear el tiempo actual
+      this.vgPlayer.currentTime = 0;
+      
+      // Forzar la recarga del video a través del elemento HTML
+      setTimeout(() => {
+        if (this.vgPlayer) {
+          // Acceder al elemento video directamente
+          const videoElement = this.vgPlayer.getDefaultMedia().elem as HTMLVideoElement;
+          if (videoElement) {
+            // Cambiar la src del source para forzar recarga
+            const sourceElement = videoElement.querySelector('source');
+            if (sourceElement) {
+              const newSrc = this.getMedia();
+              sourceElement.src = newSrc;
+              console.log('Actualizando source src:', newSrc);
+            }
+            
+            // Cargar el nuevo video
+            videoElement.load();
+          }
+          
+          // Forzar detección de cambios
+          this.cdr.detectChanges();
+        }
+      }, 100);
+    }
   }
 
   goBack() {
@@ -106,14 +155,29 @@ export default class VideoplayerComponent {
 
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
+    
+    // Establecer la URL actual inicial
+    this.currentVideoUrl = this.getMedia();
 
     this.vgPlayer.getDefaultMedia().subscriptions.ended.subscribe(
       () => {
           this.vgPlayer!.getDefaultMedia().currentTime = 0;
           this.viewPost()
       }
-  );
+    );
 
+    // Suscribirse a cambios en el estado del video
+    this.vgPlayer.getDefaultMedia().subscriptions.loadStart.subscribe(() => {
+      console.log('Video loading started:', this.currentVideoUrl);
+    });
+
+    this.vgPlayer.getDefaultMedia().subscriptions.canPlay.subscribe(() => {
+      console.log('Video can play:', this.currentVideoUrl);
+    });
+
+    this.vgPlayer.getDefaultMedia().subscriptions.error.subscribe((error) => {
+      console.error('Video error:', error);
+    });
   }
 
   playPause(){
