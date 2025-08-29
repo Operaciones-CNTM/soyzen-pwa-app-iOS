@@ -21,8 +21,7 @@
   gap: 30px;
   max-width: 90% !important;
   padding: 40px 20px;
-  height: 80vh;
-  overflow-y: auto;
+  min-height: 100vh;
 
   &::-webkit-scrollbar {
     width: 8px;
@@ -50,7 +49,7 @@
   // height: 100%;
   // overflow: auto;
 
-  height: 100dvh;
+  min-height: 100vh;
   display: grid;
   background-repeat: no-repeat;
   background-position: center center;
@@ -60,7 +59,6 @@
     url('/assets/images/background-login-register.webp');
   padding: 29px 80px;
   grid-template-rows: max-content auto 15%;
-  overflow: auto;
 
   .header {
     display: flex;
