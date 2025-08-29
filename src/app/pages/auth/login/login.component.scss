@@ -40,7 +40,7 @@
 }
 
 .temp-login {
-  height: 100dvh;
+  min-height: 100vh;
   background-repeat: no-repeat;
   background-position: center center;
   background-size: cover;
@@ -52,7 +52,6 @@
     url("/assets/images/background-login-register.webp");
   padding: 29px 80px;
   grid-template-rows: max-content auto 15%;
-  overflow: auto;
 
   .header {
     display: flex;
