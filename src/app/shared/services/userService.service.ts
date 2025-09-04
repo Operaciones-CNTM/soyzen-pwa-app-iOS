@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { environment } from '../../../environments/environment';
 import { UserAuth } from '../interfaces/user-request.interface';
 import { Observable, map } from 'rxjs';
-
+import { StripePayment } from '../interfaces/user-request.interface';
 @Injectable({
   providedIn: "root",
 })
