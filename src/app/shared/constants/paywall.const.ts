@@ -7,7 +7,10 @@ export const PAYMENT_MOVISTAR: PaymentMethod = {
   logo: "assets/images/logo-movistarPaywall.svg",
   htmlId: "suscripcion-movistar",
   url: "/premium/operator/movistar",
-  logoOperator: "/assets/images/logo-movistarNew.svg"
+  logoOperator: "/assets/images/logo-movistarNew.svg",
+  countryCode: "VE",
+  phoneCountryCode: "58"
+
 };
 export const PAYMENT_DIGITEL: PaymentMethod = {
   id: "digitel",
@@ -16,7 +19,10 @@ export const PAYMENT_DIGITEL: PaymentMethod = {
   logo: "assets/images/logo-digitelPaywall.svg",
   htmlId: "suscripcion-digitel",
   url: "/premium/operator/digitel",
-  logoOperator: "/assets/images/logo-digitelNew.svg"
+  logoOperator: "/assets/images/logo-digitelNew.svg",
+  countryCode: "VE",
+  phoneCountryCode: "58"
+
 };
 export const PAYMENT_CARD: PaymentMethod = {
   id: "card",
@@ -25,7 +31,9 @@ export const PAYMENT_CARD: PaymentMethod = {
   logo: "assets/images/logos-tdc.svg",
   htmlId: "suscripcion-tarjeta",
   url: "/premium/operator/card",
-  logoOperator: ""
+  logoOperator: "",
+  countryCode: "",
+  phoneCountryCode: ""
 };
 export const PAYMENT_BITEL: PaymentMethod = {
   id: "bitel",
@@ -34,7 +42,9 @@ export const PAYMENT_BITEL: PaymentMethod = {
   logo: "assets/images/logo-bitel.png",
   htmlId: "suscripcion-bitel",
   url: "/premium/operator/bitel",
-  logoOperator: "assets/images/logo-bitel.png"
+  logoOperator: "assets/images/logo-bitel.png",
+  countryCode: "PE",
+  phoneCountryCode: "51"
 };
 export const PAYMENT_METHODS: PaymentMethod[] = [PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD];
 export const PAYMENT_METHODS_PE: PaymentMethod[] = [PAYMENT_BITEL, PAYMENT_CARD];
