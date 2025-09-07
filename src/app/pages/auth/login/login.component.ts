@@ -21,10 +21,16 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { ClevertapService } from "@shared/services/clevertap.service";
 import { ModalService } from "@shared/services/modal.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
+import { LocationService } from "@shared/services/location.service";
 enum TypeLogin {
   email,
   movistar,
   digitel,
+}
+
+enum Country {
+  venezuela,
+  peru,
 }
 
 @Component({
@@ -50,6 +56,7 @@ export default class LoginComponent implements AfterViewChecked {
   private router = inject(Router);
   private authService = inject(AuthService);
   private firebaseAuthService = inject(FirebaseAuthService);
+  private locationService = inject(LocationService);
   private cdr = inject(ChangeDetectorRef);
   public authData = this.authService.authData;
   private _snackBar = inject(MatSnackBar);
@@ -57,6 +64,8 @@ export default class LoginComponent implements AfterViewChecked {
   passwordVisible = false;
   public typeLogin = signal<TypeLogin>(TypeLogin.email);
   public typesLogin = TypeLogin;
+  public selectedCountry = signal<Country>(Country.venezuela);
+  public countries = Country;
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
   clevertapService = inject(ClevertapService);
@@ -70,8 +79,8 @@ export default class LoginComponent implements AfterViewChecked {
   });
 
   public formNumber = this.formBuilder.group({
-    code: ["", [Validators.required]],
-    phone: [null, [Validators.required, Validators.minLength(7)]],
+    code: [""],
+    phone: [null, [Validators.required]],
   });
 
   private _bottomSheet = inject(MatBottomSheet);
@@ -82,9 +91,12 @@ export default class LoginComponent implements AfterViewChecked {
   constructor() {
     // Inicializar el formulario con valores predeterminados
     this.formNumber = this.formBuilder.group({
-      code: ["", [Validators.required]],
-      phone: [null, [Validators.required, Validators.minLength(7)]],
+      code: [""],
+      phone: [null, [Validators.required]],
     });
+    
+    // Detectar país automáticamente
+    this.detectCountry();
   }
 
   ngAfterViewChecked(): void {
@@ -125,12 +137,22 @@ export default class LoginComponent implements AfterViewChecked {
       : "digitel-outline-icon";
   }
 
+  get iconBitel(): string {
+    return this.selectedOperator === TypeLogin.movistar
+      ? "bitel-icon"
+      : "bitel-outline-icon";
+  }
+
   get colorMovistarBtn(): string {
     return this.selectedOperator === TypeLogin.movistar ? "white" : "";
   }
 
   get colorDigitelBtn(): string {
     return this.selectedOperator === TypeLogin.digitel ? "white" : "";
+  }
+
+  get colorBitelBtn(): string {
+    return this.selectedOperator === TypeLogin.movistar ? "white" : "";
   }
 
   openBottomSheet(): void {
@@ -204,9 +226,13 @@ export default class LoginComponent implements AfterViewChecked {
         return;
       }
 
+      const phoneNumber = this.selectedCountry() === Country.venezuela 
+        ? `${this.getCountryPrefix()}${this.formNumber.value.code}${this.formNumber.value.phone}`
+        : `${this.getCountryPrefix()}${this.formNumber.value.phone}`;
+        
       this.authService
         .login({
-          phoneNumber: `58${this.formNumber.value.code}${this.formNumber.value.phone}`,
+          phoneNumber: phoneNumber,
         })
         .subscribe({
           next: (response) => {
@@ -247,6 +273,117 @@ export default class LoginComponent implements AfterViewChecked {
     this.passwordVisible = !this.passwordVisible;
   }
 
+  onCountryChange(country: Country) {
+    this.selectedCountry.set(country);
+    
+    // Si estamos en login por operadora, resetear a email para que el usuario
+    // vea las nuevas operadoras disponibles según el país
+    if (this.typeLogin() !== TypeLogin.email) {
+      this.setTypeLogin(TypeLogin.email);
+    }
+    
+    // Actualizamos los códigos de teléfono según el país y operador actual
+    this.updatePhoneCodes();
+    // Configurar validaciones según el país
+    this.updateFormValidations();
+  }
+
+  private updatePhoneCodes() {
+    const isVenezuela = this.selectedCountry() === Country.venezuela;
+    const currentType = this.typeLogin();
+    
+    if (currentType === TypeLogin.movistar) {
+      if (isVenezuela) {
+        this.codePhoneList.set([
+          { code: "0414", value: "414" },
+          { code: "0424", value: "424" },
+        ]);
+      } else { // Perú - No necesita códigos adicionales
+        this.codePhoneList.set([]);
+      }
+    } else if (currentType === TypeLogin.digitel) {
+      if (isVenezuela) {
+        this.codePhoneList.set([
+          { code: "0412", value: "412" },
+          { code: "0422", value: "422" },
+        ]);
+      } else { // Perú - No necesita códigos adicionales
+        this.codePhoneList.set([]);
+      }
+    }
+
+    // Resetear el valor del código en el formulario
+    this.formNumber.get('code')?.setValue('');
+    this.formInitialized = false;
+  }
+
+  private updateFormValidations() {
+    const isVenezuela = this.selectedCountry() === Country.venezuela;
+    const phoneControl = this.formNumber.get('phone');
+    const codeControl = this.formNumber.get('code');
+    
+    if (isVenezuela) {
+      // Venezuela: requiere código y teléfono de 7 dígitos
+      codeControl?.setValidators([Validators.required]);
+      phoneControl?.setValidators([Validators.required, Validators.minLength(7)]);
+    } else {
+      // Perú: solo teléfono de 9 dígitos, sin código
+      codeControl?.clearValidators();
+      phoneControl?.setValidators([Validators.required, Validators.minLength(9)]);
+    }
+    
+    codeControl?.updateValueAndValidity();
+    phoneControl?.updateValueAndValidity();
+  }
+
+  private getCountryPrefix(): string {
+    return this.selectedCountry() === Country.venezuela ? '58' : '51';
+  }
+
+  getSelectedCountryFlag(): string {
+    return this.selectedCountry() === Country.venezuela 
+      ? '/assets/images/bandera_venezuela.svg' 
+      : '/assets/images/bandera_peru.svg';
+  }
+
+  getSelectedCountryName(): string {
+    return this.selectedCountry() === Country.venezuela ? 'Venezuela' : 'Perú';
+  }
+
+  getSelectedCountryPrefix(): string {
+    return this.selectedCountry() === Country.venezuela ? '+58' : '+51';
+  }
+
+  private detectCountry(): void {
+    if (this.locationService.isGeoLocationEnabled) {
+      this.locationService.checkLocation().subscribe({
+        next: (locationData) => {
+          if (locationData.countryCode === 'VE') {
+            this.selectedCountry.set(Country.venezuela);
+          } else if (locationData.countryCode === 'PE') {
+            this.selectedCountry.set(Country.peru);
+          } else {
+            // Si no es Venezuela ni Perú, mantener Venezuela como default
+            this.selectedCountry.set(Country.venezuela);
+          }
+          // Configurar validaciones según el país detectado
+          this.updateFormValidations();
+          console.log('País detectado:', locationData.countryName, 'Código:', locationData.countryCode);
+        },
+        error: (error) => {
+          console.error('Error detectando país:', error);
+          // En caso de error, mantener Venezuela como default
+          this.selectedCountry.set(Country.venezuela);
+          this.updateFormValidations();
+        }
+      });
+    } else {
+      // Si la geolocalización está deshabilitada, usar Venezuela por defecto
+      this.selectedCountry.set(Country.venezuela);
+      this.updateFormValidations();
+    }
+  }
+
   setTypeLogin(type: TypeLogin) {
     // Si ya estamos en el mismo tipo, no hacemos nada más
     if (type === this.typeLogin()) {
@@ -261,17 +398,9 @@ export default class LoginComponent implements AfterViewChecked {
     // Establecemos el tipo de login
     this.typeLogin.set(type);
 
-    // Configuramos los prefijos según el operador
-    if (type == TypeLogin.movistar) {
-      this.codePhoneList.set([
-        { code: "0414", value: "414" },
-        { code: "0424", value: "424" },
-      ]);
-    } else if (type == TypeLogin.digitel) {
-      this.codePhoneList.set([
-        { code: "0412", value: "412" },
-        { code: "0422", value: "422" },
-      ]);
+    // Configuramos los prefijos usando el método centralizado
+    if (type === TypeLogin.movistar || type === TypeLogin.digitel) {
+      this.updatePhoneCodes();
     } else {
       this.selectedOperator = null;
       this.formNumber.reset();

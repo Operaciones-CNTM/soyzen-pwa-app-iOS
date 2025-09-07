@@ -21,6 +21,34 @@
       <h1 class="font-2xl font-medium flex items-center">
         Iniciar sesión
       </h1>
+      <!-- Dropdown de países siempre visible -->
+      <div class="country-dropdown ml-auto">
+        <div class="country-select-wrapper">
+          <mat-form-field class="country-select-field">
+            <mat-select [(value)]="selectedCountry" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel">
+              <mat-select-trigger>
+                <div class="country-option">
+                  <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon">
+                  <span>{{getSelectedCountryPrefix()}}</span>
+                </div>
+              </mat-select-trigger>
+              <mat-option [value]="countries.venezuela">
+                <div class="country-option">
+                  <img src="/assets/images/bandera_venezuela.svg" alt="Venezuela" class="flag-icon">
+                  <span>+58</span>
+                </div>
+              </mat-option>
+              <mat-option [value]="countries.peru">
+                <div class="country-option">
+                  <img src="/assets/images/bandera_peru.svg" alt="Perú" class="flag-icon">
+                  <span>+51</span>
+                </div>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+          <mat-icon class="custom-dropdown-arrow" svgIcon="my-coolicon"></mat-icon>
+        </div>
+      </div>
     </div>
 
     @if(typeLogin() === typesLogin.email){
@@ -83,29 +111,33 @@
     @else {
     <form class="form" [formGroup]="formNumber">
       <div class="flex gap-[12px] {{numberFormHasError ? 'mb-[55px]' : 'mb-[25px]'}}">
-        <div class="label-input">
-          <label>Código</label>
-          <mat-form-field  class="custom-form-field">
-            <mat-select formControlName="code" panelClass="custom-select-panel">
-              @for (item of codePhoneList(); track $index) {
-              <mat-option [value]="item.value"> {{item.code}} </mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
-        </div>
+        @if (selectedCountry() === countries.venezuela) {
+          <div class="label-input">
+            <label>Código</label>
+            <mat-form-field  class="custom-form-field">
+              <mat-select formControlName="code" panelClass="custom-select-panel">
+                @for (item of codePhoneList(); track $index) {
+                <mat-option [value]="item.value"> {{item.code}} </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
         <div class="label-input w-full">
           <label>Número de teléfono</label>
           <div class="form-group input-icon-right w-full">
-            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" [maxlength]="7"
-              formControlName="phone" onlyNumber placeholder="Ej: 1234567">
+            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" 
+              [maxlength]="selectedCountry() === countries.venezuela ? 7 : 9"
+              formControlName="phone" onlyNumber 
+              [placeholder]="selectedCountry() === countries.venezuela ? 'Ej: 1234567' : 'Ej. 1234567890'">
             <mat-icon class="input-icon material-symbols-rounded"
               [class.colorIcon]="getInputNumberError('phone')">phone_iphone</mat-icon>
 
 
             @if (getNumberFormError('phone', 'minlength')) {
             <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
-                mínima es 7.</span> </span>
+                mínima es {{selectedCountry() === countries.venezuela ? '7' : '9'}}.</span> </span>
             }
 
             @if (getNumberFormError('phone', 'required')) {
@@ -157,15 +189,24 @@
       <h4 class="text-center or-login-with">O inicia sesión con:</h4>
 
       <div class="operators flex gap-3 justify-center">
-        <button [class]="['btn', colorMovistarBtn]"
-          [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
-          <mat-icon class="movistar" [svgIcon]="iconMovistar"></mat-icon>
-        </button>
+        @if (selectedCountry() === countries.venezuela) {
+          <!-- Venezuela: Movistar y Digitel -->
+          <button [class]="['btn', colorMovistarBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+            <mat-icon class="movistar" [svgIcon]="iconMovistar"></mat-icon>
+          </button>
 
-        <button [class]="['btn', colorDigitelBtn]"
-          [class.typeNumberSelect]="typeLogin() === typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
-          <mat-icon class="digitel" [svgIcon]="iconDigitel"></mat-icon>
-        </button>
+          <button [class]="['btn', colorDigitelBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
+            <mat-icon class="digitel" [svgIcon]="iconDigitel"></mat-icon>
+          </button>
+        } @else {
+          <!-- Perú: Solo Bitel que ocupa los 2 espacios -->
+          <button [class]="['btn', 'btn-bitel', colorBitelBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+            <mat-icon class="bitel" [svgIcon]="iconBitel"></mat-icon>
+          </button>
+        }
       </div>
 
       <div class="flex justify-center">
