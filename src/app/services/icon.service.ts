@@ -57,6 +57,9 @@ export class IconService {
     { name: 'movistar-icon', path: '/assets/images/icons/movistar.svg' },
     { name: 'digitel-outline-icon', path: '/assets/images/icons/digitel-outline.svg' },
     { name: 'movistar-outline-icon', path: '/assets/images/icons/movistar-outline.svg' },
+    { name: 'bitel-icon', path: '/assets/images/bitel.svg' },
+    { name: 'bitel-outline-icon', path: '/assets/images/bitel.svg' },
+    { name: 'my-coolicon', path: '/assets/images/icons/coolicon.svg' },
   ];
 
   constructor(
