@@ -13,6 +13,8 @@ export interface PaymentMethod {
   htmlId: HtmlIdPaymentMethod;
   url: string;
   logoOperator: string;
+  countryCode: string;
+  phoneCountryCode: string;
 }
 
 @Component({

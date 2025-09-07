@@ -65,6 +65,7 @@
       flex-shrink: 0;
     }
 
+
     .icon-close {
       width: 48px;
       height: 48px;
@@ -157,6 +158,96 @@
       flex-shrink: 0;
       aspect-ratio: 1/1;
     }
+
+    .country-dropdown {
+      display: flex;
+      align-items: center;
+      
+      .country-select-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+      
+      .custom-dropdown-arrow {
+        position: absolute;
+        right: 8px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 12px !important;
+        height: 12px !important;
+        font-size: 12px !important;
+        color: white;
+        pointer-events: none;
+        z-index: 2;
+      }
+      
+      .country-select-field {
+        width: 94px !important;
+        height: 37px !important;
+        flex-shrink: 0;
+        
+        ::ng-deep .mat-mdc-form-field-flex {
+          border-radius: 8px;
+          border: 1px solid #FFF;
+          background: transparent;
+          height: 37px;
+          align-items: center;
+          padding: 0 4px;
+          min-height: unset;
+          width: 94px !important;
+          display: flex;
+          justify-content: center;
+        }
+        
+        ::ng-deep .mat-mdc-form-field-infix {
+          padding: 0;
+          min-height: unset;
+          border: none;
+          width: 100% !important;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        
+        ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+          display: none;
+        }
+        
+        ::ng-deep .mdc-line-ripple {
+          display: none;
+        }
+        
+        ::ng-deep .mat-mdc-select-value {
+          color: white;
+          font-size: 12px;
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          
+          .flag-icon {
+            width: 22px !important;
+            height: 22px !important;
+            object-fit: contain;
+            flex-shrink: 0;
+          }
+        }
+        
+        ::ng-deep .mat-mdc-select-arrow {
+          display: none !important;
+        }
+        
+        ::ng-deep .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+          background: transparent !important;
+        }
+        
+        ::ng-deep .mat-mdc-text-field-wrapper {
+          background: transparent !important;
+          box-shadow: none !important;
+          padding: 0 !important;
+        }
+      }
+    }
   }
 
   .btn-group-media {
@@ -224,6 +315,11 @@
 
     &.white {
       background: #f0f0f0;
+    }
+    
+    &.btn-bitel {
+      max-width: 100%;
+      width: 100%;
     }
   }
 }
@@ -293,6 +389,12 @@
   margin-top: 6.5px;
   width: 77.294px;
   height: 25.507px;
+  flex-shrink: 0;
+}
+
+.bitel {
+  width: 80px;
+  height: 30px;
   flex-shrink: 0;
 }
 
@@ -473,5 +575,31 @@
   }
   .mat-form-field-underline {
     display: none !important;
+  }
+}
+
+// Estilos para el dropdown de países
+::ng-deep .custom-country-panel {
+  .mat-mdc-option {
+    min-height: 40px;
+    padding: 8px 16px;
+  }
+}
+
+.country-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  
+  .flag-icon {
+    width: 20px;
+    height: 15px;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  
+  span {
+    font-size: 12px;
+    font-weight: 500;
   }
 }
