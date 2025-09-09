@@ -1,0 +1,29 @@
+<div class="alta-bitel-container">
+  <div class="alta-bitel-content">
+    <!-- Header text -->
+    <div class="header-section">
+      <h1 class="main-title">Estamos <span class="highlight-word">emocionados</span> con que estes aquí</h1>
+      <p class="subtitle">Aquí te explicamos el paso a paso para darte de alta.</p>
+    </div>
+    
+    <!-- Items list -->
+    <div class="items-list">
+      <div class="item" *ngFor="let item of items; let i = index">
+        <div class="item-number">
+          <span>{{ item.id }}</span>
+          <mat-icon *ngIf="i < items.length - 1" class="bar-icon" svgIcon="my-barr"></mat-icon>
+        </div>
+        <p class="item-text">{{ item.text }}</p>
+      </div>
+    </div>
+    
+    <!-- Button Section -->
+    <div class="button-section">
+      <button class="iniciar-sesion-btn" (click)="onIniciarSesion()">
+        <span class="btn-text">Iniciar sesión</span>
+      </button>
+      
+      <p class="bottom-text" (click)="onPorAhoraNo()">Por ahora no</p>
+    </div>
+  </div>
+</div>

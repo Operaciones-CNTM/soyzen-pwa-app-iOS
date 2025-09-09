@@ -217,6 +217,10 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile.component')
       },
       {
+        path:'alta-bitel',
+        loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent)
+      },
+      {
         path: 'terminos-y-condiciones',
         loadComponent: () => import('./shared/components/term-conditions/term-conditions.component').then(m => m.TermConditionsComponent)
       },

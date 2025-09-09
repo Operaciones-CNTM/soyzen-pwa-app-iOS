@@ -60,6 +60,7 @@ export class IconService {
     { name: 'bitel-icon', path: '/assets/images/bitel.svg' },
     { name: 'bitel-outline-icon', path: '/assets/images/bitel.svg' },
     { name: 'my-coolicon', path: '/assets/images/icons/coolicon.svg' },
+    { name: 'my-barr', path: '/assets/images/icons/barr.svg' },
   ];
 
   constructor(
