@@ -1,0 +1,21 @@
+.baja-bitel-page {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  
+  // Same background as alta-bitel with gradient and plants image
+  background: linear-gradient(180deg, var(--Grey5, #E0E2E7) 0%, rgba(216, 215, 208, 0.00) 100%);
+  background-image: url('/assets/images/fondo_plantas.svg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  
+  // Ensure the component is centered and responsive
+  app-alta-bitel {
+    width: 100%;
+    max-width: 600px;
+  }
+}

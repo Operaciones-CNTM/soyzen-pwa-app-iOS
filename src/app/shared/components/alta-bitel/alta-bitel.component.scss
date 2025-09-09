@@ -25,6 +25,14 @@
   backdrop-filter: blur(2px);
 }
 
+.alta-bitel-content.baja {
+  height: 680px;
+}
+
+.alta-bitel-content.baja .header-section {
+  margin-top: 60px;
+}
+
 .header-section {
   display: flex;
   flex-direction: column;
@@ -142,6 +150,21 @@
   cursor: pointer;
 }
 
+.cancelar-btn {
+  display: flex;
+  width: 284px;
+  padding: 10px 24px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  border-radius: 8px;
+  background: var(--BrunswickGreen-SZ, #2A5449);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  margin-bottom: 24px;
+}
+
 .btn-text {
   font-family: "Noto Sans";
   font-size: 14px;
@@ -161,11 +184,84 @@
   cursor: pointer;
 }
 
+.top-text-baja {
+  color: var(--BrunswickGreen-SZ, #2A5449);
+  text-align: center;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px; /* 166.667% */
+  letter-spacing: 0.25px;
+  margin: 0 0 16px 0;
+}
+
+.warning-section {
+  width: 269px;
+  padding-top: 24px;
+  padding-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 0 auto;
+}
+
+.warning-icon {
+  width: 16px;
+  height: 16px;
+  color: #FF6B35;
+  margin-bottom: 8px;
+}
+
+.warning-title {
+  color: var(--DarkGrey, #373A40);
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 24px; /* 200% */
+  margin: 0 0 6px 0;
+}
+
+.warning-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.warning-item {
+  color: var(--DarkGrey, #373A40);
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: "Noto Sans";
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  position: relative;
+  padding-left: 12px;
+  text-indent: -8px;
+}
+
+.warning-item::before {
+  content: '• ';
+  color: var(--DarkGrey, #373A40);
+}
+
 /* Mobile responsive styles */
 @media (max-width: 768px) {
   .alta-bitel-content {
     width: 342px;
     height: 504px;
+  }
+  
+  .alta-bitel-content.baja {
+    height: 720px;
   }
   
   .main-title {
@@ -178,6 +274,7 @@
     font-size: 10px;
     font-weight: 500;
     line-height: 20px;
+    width: 200px;
   }
   
   .item-text {
@@ -207,6 +304,41 @@
     padding: 4px 7.5px 1px 7.5px;
     justify-content: center;
     align-items: center;
+  }
+  
+  .top-text-baja {
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 18px;
+    letter-spacing: 0.22px;
+  }
+  
+  .warning-section {
+    width: 250px;
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+  
+  .warning-title {
+    font-size: 11px;
+    line-height: 20px;
+  }
+  
+  .warning-item {
+    font-size: 10px;
+  }
+  
+  .warning-icon {
+    width: 14px;
+    height: 14px;
+  }
+  
+  .cancelar-btn {
+    margin-bottom: 20px;
+  }
+  
+  .alta-bitel-content.baja .header-section {
+    margin-top: 50px;
   }
 }
 

@@ -61,6 +61,7 @@ export class IconService {
     { name: 'bitel-outline-icon', path: '/assets/images/bitel.svg' },
     { name: 'my-coolicon', path: '/assets/images/icons/coolicon.svg' },
     { name: 'my-barr', path: '/assets/images/icons/barr.svg' },
+    { name: 'my-warm', path: '/assets/images/icons/warning.svg' },
   ];
 
   constructor(
