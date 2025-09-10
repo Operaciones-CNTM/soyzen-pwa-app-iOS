@@ -26,6 +26,7 @@ enum TypeLogin {
   email,
   movistar,
   digitel,
+  bitel,
 }
 
 enum Country {
@@ -104,12 +105,15 @@ export default class LoginComponent implements AfterViewChecked {
   ngAfterViewChecked(): void {
     // Solo establecemos el valor del código si hemos cambiado de operador
     // y el código aún no ha sido establecido
+    this.updatePhoneCodes();
     if (this.selectedOperator && !this.formInitialized) {
       if (this.selectedOperator === TypeLogin.movistar) {
         this.formNumber.get("code")?.setValue("414");
+      
         this.formInitialized = true;
       } else if (this.selectedOperator === TypeLogin.digitel) {
         this.formNumber.get("code")?.setValue("412");
+      
         this.formInitialized = true;
       }
     }
@@ -142,7 +146,7 @@ export default class LoginComponent implements AfterViewChecked {
   }
 
   get iconBitel(): string {
-    return this.selectedOperator === TypeLogin.movistar
+    return this.selectedOperator === TypeLogin.bitel
       ? "bitel-icon"
       : "bitel-outline-icon";
   }
@@ -156,7 +160,7 @@ export default class LoginComponent implements AfterViewChecked {
   }
 
   get colorBitelBtn(): string {
-    return this.selectedOperator === TypeLogin.movistar ? "white" : "";
+    return this.selectedOperator === TypeLogin.bitel ? "" : "";
   }
 
   openBottomSheet(): void {
