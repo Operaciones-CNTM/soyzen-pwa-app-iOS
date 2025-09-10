@@ -400,9 +400,10 @@
 
 .text-error {
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
   bottom: -32px;
+  width: 100%;
 
   span {
     color: #f86060;
@@ -412,6 +413,33 @@
     font-style: normal !important;
     font-weight: 600 !important;
     line-height: normal !important;
+  }
+}
+
+.phone-error {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  position: relative;
+  width: 100%;
+  margin-top: 5px;
+
+  span {
+    color: var(--Error, #F86060);
+    font-feature-settings: "liga" off, "clig" off !important;
+    font-family: "Noto Sans" !important;
+    font-size: 12px !important;
+    font-style: normal !important;
+    font-weight: 600 !important;
+    line-height: normal !important;
+  }
+
+  .icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+    margin-right: 5px;
+    color: var(--Error, #F86060);
   }
 }
 

@@ -110,7 +110,7 @@
     }
     @else {
     <form class="form" [formGroup]="formNumber">
-      <div class="flex gap-[12px] {{numberFormHasError ? 'mb-[55px]' : 'mb-[25px]'}}">
+      <div class="flex gap-[12px]">
         @if (selectedCountry() === countries.venezuela) {
           <div class="label-input">
             <label>Código</label>
@@ -127,25 +127,35 @@
         <div class="label-input w-full">
           <label>Número de teléfono</label>
           <div class="form-group input-icon-right w-full">
-            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" 
+            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()" 
               [maxlength]="selectedCountry() === countries.venezuela ? 7 : 9"
               formControlName="phone" onlyNumber 
               [placeholder]="selectedCountry() === countries.venezuela ? 'Ej: 1234567' : 'Ej. 1234567890'">
             <mat-icon class="input-icon material-symbols-rounded"
-              [class.colorIcon]="getInputNumberError('phone')">phone_iphone</mat-icon>
-
-
-            @if (getNumberFormError('phone', 'minlength')) {
-            <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
-                mínima es {{selectedCountry() === countries.venezuela ? '7' : '9'}}.</span> </span>
-            }
-
-            @if (getNumberFormError('phone', 'required')) {
-            <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
-                requerido.</span> </span>
-            }
+              [class.colorIcon]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()">phone_iphone</mat-icon>
           </div>
         </div>
+      </div>
+      
+      <!-- Mensajes de error fuera del contenedor flex para que se alineen a la izquierda -->
+      <div class="{{numberFormHasError ? 'mb-[17px]' : 'mb-[42px]'}}">
+        @if (getNumberFormError('phone', 'minlength')) {
+        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
+            mínima es {{selectedCountry() === countries.venezuela ? '7' : '9'}}.</span> </span>
+        }
+
+        @if (getNumberFormError('phone', 'required')) {
+        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
+            requerido.</span> </span>
+        }
+
+        @if (phoneNotRegisteredError()) {
+        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Número de teléfono no registrado</span> </span>
+        }
+
+        @if (phoneInvalidError()) {
+        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Número de teléfono inválido</span> </span>
+        }
       </div>
 
       <button class="btn-green items-center flex justify-center" id="btn-signup" (click)="login()">

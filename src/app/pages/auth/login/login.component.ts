@@ -68,6 +68,8 @@ export default class LoginComponent implements AfterViewChecked {
   public countries = Country;
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
+  public phoneNotRegisteredError = signal<boolean>(false);
+  public phoneInvalidError = signal<boolean>(false);
   clevertapService = inject(ClevertapService);
 
   // Variables para loading de botones sociales
@@ -122,7 +124,9 @@ export default class LoginComponent implements AfterViewChecked {
 
   get numberFormHasError() {
     return this.getNumberFormError('phone', 'minlength') ||
-            this.getNumberFormError('phone', 'required');
+            this.getNumberFormError('phone', 'required') ||
+            this.phoneNotRegisteredError() ||
+            this.phoneInvalidError();
   }
 
   get iconMovistar(): string {
@@ -221,6 +225,10 @@ export default class LoginComponent implements AfterViewChecked {
         },
       });
     } else {
+      // Resetear errores de teléfono al intentar login
+      this.phoneNotRegisteredError.set(false);
+      this.phoneInvalidError.set(false);
+      
       if (this.formNumber.invalid) {
         this.formNumber.markAllAsTouched();
         return;
@@ -261,6 +269,17 @@ export default class LoginComponent implements AfterViewChecked {
           },
           error: ({ error }) => {
             this.authService.finalLoading();
+            
+            // Resetear estados de error previos
+            this.phoneNotRegisteredError.set(false);
+            this.phoneInvalidError.set(false);
+            
+            // Verificar tipo de error
+            if (error?.message === "Número de teléfono no registrado") {
+              this.phoneNotRegisteredError.set(true);
+            } else if (error?.message === "Número de teléfono inválido") {
+              this.phoneInvalidError.set(true);
+            }
           },
           complete: () => {
             this.authService.finalLoading();
