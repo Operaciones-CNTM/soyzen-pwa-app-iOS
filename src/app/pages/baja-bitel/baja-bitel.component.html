@@ -1,7 +1,8 @@
 <div class="baja-bitel-page">
   <app-alta-bitel 
     type="baja"
-    [items]="bajaBitelItems"
+    [items]="bajaBitelItems()"
+    [isLoading]="isLoading()"
     (iniciarSesionClick)="onIniciarSesion()"
     (porAhoraNoClick)="onCancelar()">
   </app-alta-bitel>

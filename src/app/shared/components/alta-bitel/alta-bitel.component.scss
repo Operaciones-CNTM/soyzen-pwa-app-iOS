@@ -89,6 +89,24 @@
   gap: 12px;
 }
 
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+}
+
+.loading-text {
+  color: var(--BrunswickGreen-SZ, #2A5449);
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px;
+  margin: 0;
+  text-align: center;
+}
+
 .item {
   display: grid;
   grid-template-columns: 40px 1fr;
