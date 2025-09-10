@@ -19,7 +19,7 @@ export class AltaBitelPageComponent implements OnInit {
   subscriptionConfig = signal<SubscriptionConfigResponse | null>(null);
   altaBitelItems = signal<AltaBitelItem[]>([]);
   isLoading = signal<boolean>(false);
-
+  
   ngOnInit(): void {
     this.loadSubscriptionConfig();
   }
@@ -29,6 +29,7 @@ export class AltaBitelPageComponent implements OnInit {
     this.configGlobalService.getSubscriptionSteps(TypeConfigGlobal.SubscriptionSignup)
       .subscribe({
         next: (config) => {
+          console.log('config', config);
           this.subscriptionConfig.set(config);
           this.mapConfigToItems(config);
           this.isLoading.set(false);
