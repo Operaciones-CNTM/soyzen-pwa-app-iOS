@@ -1,5 +1,7 @@
 <div class="alta-bitel-page">
   <app-alta-bitel 
+    [contentTitle]="subscriptionConfig()?.title"
+    [contentSubtitle]="subscriptionConfig()?.subtitle"
     [items]="altaBitelItems()"
     [isLoading]="isLoading()"
     (iniciarSesionClick)="onIniciarSesion()"
