@@ -19,12 +19,15 @@
     
     <!-- Items list -->
     <div class="items-list">
-      <div class="item" *ngFor="let item of displayItems; let i = index">
+      <div *ngIf="isLoading" class="loading-state">
+        <p class="loading-text">Cargando pasos...</p>
+      </div>
+      <div class="item" *ngFor="let item of displayItems; let i = index" [style.display]="isLoading ? 'none' : 'flex'">
         <div class="item-number">
           <span>{{ item.id }}</span>
           <mat-icon *ngIf="i < displayItems.length - 1" class="bar-icon" svgIcon="my-barr"></mat-icon>
         </div>
-        <p class="item-text">{{ item.text }}</p>
+        <p class="item-text" [innerHTML]="item.text"></p>
       </div>
     </div>
     

@@ -217,11 +217,11 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile.component')
       },
       {
-        path:'alta-bitel',
+        path:'alta',
         loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent)
       },
       {
-        path:'baja-bitel',
+        path:'baja',
         loadComponent: () => import('./pages/baja-bitel/baja-bitel.component').then(m => m.BajaBitelPageComponent)
       },
       {

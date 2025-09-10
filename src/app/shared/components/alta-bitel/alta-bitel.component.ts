@@ -20,6 +20,7 @@ export interface AltaBitelItem {
 export class AltaBitelComponent {
   @Input() type: 'alta' | 'baja' = 'alta';
   @Input() items: AltaBitelItem[] = [];
+  @Input() isLoading: boolean = false;
 
   @Output() iniciarSesionClick = new EventEmitter<void>();
   @Output() porAhoraNoClick = new EventEmitter<void>();
