@@ -471,6 +471,16 @@ export class AuthService {
     );
   }
 
+  isBitel() {
+    const phone = this.userData()?.phone;
+
+    return (
+      phone &&
+      this.userData()?.subscription_source === "operadora" &&
+      phone.startsWith("51")
+    );
+  }
+
   isSubscribed() {
     const role = localStorage.getItem("role")?.toLowerCase();
     return role === Roles.SUBSCRIBE;

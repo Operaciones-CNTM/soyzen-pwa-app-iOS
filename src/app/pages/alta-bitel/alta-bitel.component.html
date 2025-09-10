@@ -1,6 +1,7 @@
 <div class="alta-bitel-page">
   <app-alta-bitel 
-    [items]="altaBitelItems"
+    [items]="altaBitelItems()"
+    [isLoading]="isLoading()"
     (iniciarSesionClick)="onIniciarSesion()"
     (porAhoraNoClick)="onPorAhoraNo()">
   </app-alta-bitel>

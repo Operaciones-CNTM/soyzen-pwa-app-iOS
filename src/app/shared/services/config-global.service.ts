@@ -5,6 +5,7 @@ import { environment } from "../../../environments/environment";
 import {
   ConfigGlobalDto,
   TypeConfigGlobal,
+  SubscriptionConfigResponse,
 } from "../interfaces/config-global.interface";
 import { LocationService } from "./location.service";
 
@@ -29,6 +30,22 @@ export class ConfigGlobalService {
       `${environment.apiUrl}/${
         this.api
       }/type/${type}/country/${this.countryCode()}`
+    );
+  }
+
+  getSubscriptionConfig(type: TypeConfigGlobal): Observable<SubscriptionConfigResponse> {
+    return this.http.get<SubscriptionConfigResponse>(
+      `${environment.apiUrl}/${
+        this.api
+      }/type/${type}/country/${this.countryCode()}`
+    );
+  }
+
+  getSubscriptionSteps(type: TypeConfigGlobal): Observable<SubscriptionConfigResponse> {
+    return this.http.get<SubscriptionConfigResponse>(
+      `${environment.apiUrl}/${
+        this.api
+      }/subscription/${type}/country/${this.countryCode()}`
     );
   }
 }

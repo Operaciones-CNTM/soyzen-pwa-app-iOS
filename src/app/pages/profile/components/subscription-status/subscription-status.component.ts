@@ -42,6 +42,10 @@ export class SubscriptionStatusComponent implements OnInit {
     return this.authService.isMovistar();
   }
 
+  isBitel() {
+    return this.authService.isBitel();
+  }
+
   isTDC() {
     return this.userData.stripePayment?.isSubscribed;
   }
