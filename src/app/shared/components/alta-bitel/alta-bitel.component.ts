@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ViewEncapsulation } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 
 export interface AltaBitelItem {
@@ -15,13 +15,15 @@ export interface AltaBitelItem {
     MatIconModule
   ],
   templateUrl: './alta-bitel.component.html',
-  styleUrls: ['./alta-bitel.component.scss']
+  styleUrls: ['./alta-bitel.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class AltaBitelComponent {
   @Input() type: 'alta' | 'baja' = 'alta';
   @Input() items: AltaBitelItem[] = [];
   @Input() isLoading: boolean = false;
-
+  @Input() contentTitle: any = ''; 
+  @Input() contentSubtitle: any = '';
   @Output() iniciarSesionClick = new EventEmitter<void>();
   @Output() porAhoraNoClick = new EventEmitter<void>();
 
@@ -71,15 +73,13 @@ export class AltaBitelComponent {
   }
 
   get mainTitle(): string {
-    return this.type === 'baja' 
-      ? '¿Necesitas una pausa?' 
-      : 'Estamos emocionados con que estes aquí';
+    console.log('contentTitle ss', this.contentTitle);
+    return this.contentTitle
   }
 
   get subtitle(): string {
-    return this.type === 'baja'
-      ? 'Entendido. Aquí te explicamos el paso a paso para darte de baja.'
-      : 'Aquí te explicamos el paso a paso para darte de alta.';
+    console.log('contentSubtitle ss', this.contentSubtitle);
+    return this.contentSubtitle
   }
 
   get buttonText(): string {
@@ -98,5 +98,12 @@ export class AltaBitelComponent {
 
   onPorAhoraNo() {
     this.porAhoraNoClick.emit();
+  }
+
+  sanitizeTitle(content: string): string {
+    if (!content) return '';
+  
+    // Buscar la palabra "emocionados" (case-insensitive) y envolverla en un span
+    return content.replace(/(emocionados)/gi, '<span class="highlight-word">$1</span>');
   }
 }

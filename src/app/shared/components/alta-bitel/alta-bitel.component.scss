@@ -49,7 +49,7 @@
   gap: 8px;
 }
 
-.main-title {
+.main-title{
   color: var(--BrunswickGreen-SZ, #2A5449);
   text-align: center;
   font-family: "Noto Sans";
@@ -61,7 +61,9 @@
   margin: 0;
 }
 
-.highlight-word {
+
+
+.highlight-word{
   color: var(--BrunswickGreen-SZ, #2A5449);
   font-family: "Noto Sans";
   font-size: 20px;
@@ -71,7 +73,7 @@
   letter-spacing: var(--Static-Headline-Medium-Tracking, 0);
 }
 
-.subtitle {
+.subtitle, .subtitleAlta {
   color: var(--BrunswickGreen-SZ, #2A5449);
   font-family: "Noto Sans";
   font-size: 11px;
@@ -212,6 +214,7 @@
   line-height: 20px; /* 166.667% */
   letter-spacing: 0.25px;
   margin: 0 0 16px 0;
+  width: 300px;
 }
 
 .warning-section {
@@ -293,6 +296,11 @@
     font-weight: 500;
     line-height: 20px;
     width: 200px;
+  }
+  .subtitleAlta{
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 20px;
   }
   
   .item-text {

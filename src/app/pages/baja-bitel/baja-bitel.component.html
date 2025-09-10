@@ -1,6 +1,8 @@
 <div class="baja-bitel-page">
   <app-alta-bitel 
     type="baja"
+    [contentTitle]="subscriptionConfig()?.title"
+    [contentSubtitle]="subscriptionConfig()?.subtitle"
     [items]="bajaBitelItems()"
     [isLoading]="isLoading()"
     (iniciarSesionClick)="onIniciarSesion()"
