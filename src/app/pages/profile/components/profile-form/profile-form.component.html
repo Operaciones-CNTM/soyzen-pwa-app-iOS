@@ -59,18 +59,50 @@
       </div>
     </div>
 
+    <div class="form-group">
+      <label>País</label>
+      <div class="country-dropdown">
+        <div class="country-select-wrapper">
+          <mat-form-field class="country-select-field" [class.disabled]="!!userData.user.phone">
+            <mat-select formControlName="country" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel" [disabled]="!!userData.user.phone">
+              <mat-select-trigger>
+                <div class="country-option">
+                  <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon">
+                  <span>{{getSelectedCountryName()}} ({{getSelectedCountryPrefix()}})</span>
+                </div>
+              </mat-select-trigger>
+              @for (country of countriesList; track country.value) {
+                <mat-option [value]="country.value">
+                  <div class="country-option">
+                    <img [src]="country.flag" [alt]="country.name" class="flag-icon">
+                    <span>{{country.name}} ({{country.prefix}})</span>
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-icon class="custom-dropdown-arrow" svgIcon="my-arrow-down"></mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
     <div class="form-group mb-0">
       <label>Número de Teléfono</label>
       <div class="phone-container">
-        <mat-form-field floatLabel="always">
-          <mat-select formControlName="phonePrefix">
-            @for (item of codePhoneList(); track $index) {
-            <mat-option [value]="item.value"> {{item.code}} </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        @if (selectedCountry() === 'venezuela') {
+          <mat-form-field floatLabel="always">
+            <mat-select formControlName="phonePrefix">
+              @for (item of codePhoneList(); track $index) {
+              <mat-option [value]="item.value"> {{item.code}} </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
         <div class="input-container">
-          <input type="text" formControlName="phone" class="input" [maxlength]="7" onlyNumber placeholder="Ej: 1234567">
+          <input type="text" formControlName="phone" class="input" 
+            [maxlength]="selectedCountry() === 'venezuela' ? 7 : 9" 
+            onlyNumber 
+            [placeholder]="selectedCountry() === 'venezuela' ? 'Ej: 1234567' : 'Ej: 123456789'">
           <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-smartphone"
             *ngIf="!profileForm.get('phone')?.value"></mat-icon>
           <button type="button" class="clear-button" *ngIf="profileForm.get('phone')?.value && !userData.user.phone"

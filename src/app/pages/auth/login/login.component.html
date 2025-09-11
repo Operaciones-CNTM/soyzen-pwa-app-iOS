@@ -32,18 +32,14 @@
                   <span>{{getSelectedCountryPrefix()}}</span>
                 </div>
               </mat-select-trigger>
-              <mat-option [value]="countries.venezuela">
-                <div class="country-option">
-                  <img src="/assets/images/bandera_venezuela.svg" alt="Venezuela" class="flag-icon">
-                  <span>+58</span>
-                </div>
-              </mat-option>
-              <mat-option [value]="countries.peru">
-                <div class="country-option">
-                  <img src="/assets/images/bandera_peru.svg" alt="Perú" class="flag-icon">
-                  <span>+51</span>
-                </div>
-              </mat-option>
+              @for (country of countriesList; track country.value) {
+                <mat-option [value]="country.value === 'venezuela' ? countries.venezuela : countries.peru">
+                  <div class="country-option">
+                    <img [src]="country.flag" [alt]="country.name" class="flag-icon">
+                    <span>{{country.prefix}}</span>
+                  </div>
+                </mat-option>
+              }
             </mat-select>
           </mat-form-field>
           <mat-icon class="custom-dropdown-arrow" svgIcon="my-coolicon"></mat-icon>
@@ -155,6 +151,10 @@
 
         @if (phoneInvalidError()) {
         <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Número de teléfono inválido</span> </span>
+        }
+
+        @if (phoneMessageError()) {
+        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">{{phoneMessageError()}}</span> </span>
         }
       </div>
 

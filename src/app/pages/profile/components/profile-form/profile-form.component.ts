@@ -20,6 +20,7 @@ import { UserAuth } from "@shared/interfaces/user-request.interface";
 import { OnlyNumberDirective } from "@shared/directives/only-number.directive";
 import { UserServiceService } from "@shared/services/userService.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { COUNTRIES, COUNTRIES_BY_VALUE, CountryOption } from "@shared/constants/countries.const";
 import {
   DateAdapter,
   MAT_DATE_FORMATS,
@@ -76,6 +77,11 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private userService = inject(UserServiceService);
   private snackBar = inject(MatSnackBar);
 
+  // Propiedades para el selector de país
+  public countriesList = COUNTRIES;
+  public selectedCountry = signal<string>('venezuela');
+  public codePhoneList = signal<any[]>([]);
+
   // Fecha máxima seleccionable (hoy)
   maxDate: Date = new Date();
 
@@ -89,6 +95,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         Validators.pattern("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"),
       ],
     ],
+    country: ["venezuela"],
     phonePrefix: [""],
     phone: [""],
     birthdate: [new Date()],
@@ -96,20 +103,15 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   });
 
   isGuestEmail = false;
-
-  public codePhoneList = signal<any[]>([
-    { code: "0412", value: "412" },
-    { code: "0422", value: "422" },
-    { code: "0414", value: "414" },
-    { code: "0424", value: "424" },
-  ]);
-
   public hasFormChanges = signal<boolean>(false);
 
   ngOnInit() {
     this.profileForm.valueChanges.subscribe(() => {
       this.checkFormChanges();
     });
+    
+    // Inicializar códigos de teléfono
+    this.updatePhoneCodes();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -125,6 +127,9 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
   private loadProfileData() {
     if (!this.userData) return;
+
+    // Detectar país basado en el número de teléfono
+    this.detectCountryFromPhone();
 
     // Extraemos los datos del teléfono
     this.extractPhoneData();
@@ -150,6 +155,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           this.validateMaxLength(this.userData.user.firstname, 40) || "",
         lastname: this.validateMaxLength(this.userData.user.lastname, 40) || "",
         email: this.userData.user.email || "",
+        country: this.selectedCountry(),
         phonePrefix: this.phonePrefix || "412",
         phone: this.phoneNumber || "",
         birthdate: birthdate,
@@ -181,6 +187,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     }
 
     if (this.userData.user.phone) {
+      this.profileForm.get("country")?.disable();
       this.profileForm.get("phonePrefix")?.disable();
       this.profileForm.get("phone")?.disable();
     }
@@ -189,7 +196,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   clearField(fieldName: string) {
     if (
       (fieldName === "email" && !this.isGuestEmail) ||
-      (fieldName.includes("phone") && this.userData.user.phone)
+      (fieldName.includes("phone") && this.userData.user.phone) ||
+      (fieldName === "country" && this.userData.user.phone)
     ) {
       return;
     }
@@ -228,10 +236,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           email: this.profileForm.value.email || this.userData.user.email,
           birthdate: birthdate,
           gender: this.profileForm.value.gender || "",
-          phone:
-            this.profileForm.value.phonePrefix && this.profileForm.value.phone
-              ? `58${this.profileForm.value.phonePrefix}${this.profileForm.value.phone}`
-              : this.userData.user.phone,
+          phone: this.buildPhoneNumber(),
         };
 
         let response;
@@ -277,21 +282,48 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     }
   }
 
+  private buildPhoneNumber(): string | undefined {
+    const countryValue = this.selectedCountry();
+    const phonePrefix = this.profileForm.value.phonePrefix;
+    const phone = this.profileForm.value.phone;
+    
+    if (!phone) {
+      return this.userData.user.phone;
+    }
+    
+    if (countryValue === 'venezuela') {
+      // Venezuela: prefijo del país + código + número
+      return phonePrefix ? `${this.getCountryPrefix()}${phonePrefix}${phone}` : this.userData.user.phone;
+    } else if (countryValue === 'peru') {
+      // Perú: prefijo del país + número (sin código)
+      return `${this.getCountryPrefix()}${phone}`;
+    }
+    
+    return this.userData.user.phone;
+  }
+
   private extractPhoneData() {
     if (this.userData?.user.phone) {
       const fullPhone = this.userData.user.phone;
-      // Eliminamos el prefijo del país (58) si existe
-      const phoneWithoutCountry = fullPhone.startsWith("58")
-        ? fullPhone.substring(2)
-        : fullPhone;
-      if (phoneWithoutCountry.length >= 4) {
-        const phoneWithoutCountryAndPrefix = fullPhone.startsWith("0")
-          ? fullPhone.substring(1)
-          : phoneWithoutCountry;
-        // Extraemos los primeros 3 dígitos para el prefijo
-        this.phonePrefix = phoneWithoutCountryAndPrefix.substring(0, 3);
-        // El resto es el número de teléfono
-        this.phoneNumber = phoneWithoutCountryAndPrefix.substring(3);
+      
+      if (fullPhone.startsWith("58")) {
+        // Venezuela: 58 + código (3 dígitos) + número (7 dígitos)
+        const phoneWithoutCountry = fullPhone.substring(2);
+        if (phoneWithoutCountry.length >= 4) {
+          this.phonePrefix = phoneWithoutCountry.substring(0, 3);
+          this.phoneNumber = phoneWithoutCountry.substring(3);
+        }
+      } else if (fullPhone.startsWith("51")) {
+        // Perú: 51 + número (9 dígitos)
+        this.phonePrefix = "";
+        this.phoneNumber = fullPhone.substring(2);
+      } else {
+        // Si no se puede detectar el país, intentar extraer como Venezuela
+        const phoneWithoutCountry = fullPhone.startsWith("0") ? fullPhone.substring(1) : fullPhone;
+        if (phoneWithoutCountry.length >= 4) {
+          this.phonePrefix = phoneWithoutCountry.substring(0, 3);
+          this.phoneNumber = phoneWithoutCountry.substring(3);
+        }
       }
     }
   }
@@ -304,6 +336,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       firstname: this.userData.user.firstname || "",
       lastname: this.userData.user.lastname || "",
       email: this.userData.user.email || "",
+      country: this.selectedCountry(),
       phonePrefix: this.phonePrefix || "412",
       phone: this.phoneNumber || "",
       birthdate: this.userData.user.birthdate
@@ -369,5 +402,83 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
       this.hasFormChanges.set(true);
     }
+  }
+
+  // Métodos para manejar el país y códigos de teléfono
+  onCountryChange(countryValue: string) {
+    this.selectedCountry.set(countryValue);
+    this.updatePhoneCodes();
+    this.updateFormValidations();
+    this.hasFormChanges.set(true);
+  }
+
+  private detectCountryFromPhone() {
+    if (this.userData?.user.phone) {
+      const fullPhone = this.userData.user.phone;
+      if (fullPhone.startsWith("58")) {
+        this.selectedCountry.set('venezuela');
+      } else if (fullPhone.startsWith("51")) {
+        this.selectedCountry.set('peru');
+      } else {
+        // Si no se puede detectar, usar Venezuela por defecto
+        this.selectedCountry.set('venezuela');
+      }
+    } else {
+      this.selectedCountry.set('venezuela');
+    }
+  }
+
+  private updatePhoneCodes() {
+    const countryValue = this.selectedCountry();
+    
+    if (countryValue === 'venezuela') {
+      this.codePhoneList.set([
+        { code: "0412", value: "412" },
+        { code: "0422", value: "422" },
+        { code: "0414", value: "414" },
+        { code: "0424", value: "424" },
+      ]);
+    } else if (countryValue === 'peru') {
+      // Perú no necesita códigos adicionales
+      this.codePhoneList.set([]);
+    }
+  }
+
+  private updateFormValidations() {
+    const countryValue = this.selectedCountry();
+    const phoneControl = this.profileForm.get('phone');
+    const codeControl = this.profileForm.get('phonePrefix');
+    
+    if (countryValue === 'venezuela') {
+      // Venezuela: requiere código y teléfono de 7 dígitos
+      codeControl?.setValidators([Validators.required]);
+      phoneControl?.setValidators([Validators.required, Validators.minLength(7)]);
+    } else {
+      // Perú: solo teléfono de 9 dígitos, sin código
+      codeControl?.clearValidators();
+      phoneControl?.setValidators([Validators.required, Validators.minLength(9)]);
+    }
+    
+    codeControl?.updateValueAndValidity();
+    phoneControl?.updateValueAndValidity();
+  }
+
+  getSelectedCountryFlag(): string {
+    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
+    return country?.flag || '/assets/images/bandera_venezuela.svg';
+  }
+
+  getSelectedCountryName(): string {
+    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
+    return country?.name || 'Venezuela';
+  }
+
+  getSelectedCountryPrefix(): string {
+    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
+    return country?.prefix || '+58';
+  }
+
+  getCountryPrefix(): string {
+    return this.selectedCountry() === 'venezuela' ? '58' : '51';
   }
 }

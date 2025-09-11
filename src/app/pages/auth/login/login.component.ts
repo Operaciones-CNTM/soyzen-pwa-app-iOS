@@ -22,6 +22,8 @@ import { ClevertapService } from "@shared/services/clevertap.service";
 import { ModalService } from "@shared/services/modal.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
 import { LocationService } from "@shared/services/location.service";
+import { COUNTRIES, COUNTRIES_BY_VALUE, CountryOption } from "@shared/constants/countries.const";
+
 enum TypeLogin {
   email,
   movistar,
@@ -67,10 +69,12 @@ export default class LoginComponent implements AfterViewChecked {
   public typesLogin = TypeLogin;
   public selectedCountry = signal<Country>(Country.venezuela);
   public countries = Country;
+  public countriesList = COUNTRIES;
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
   public phoneNotRegisteredError = signal<boolean>(false);
   public phoneInvalidError = signal<boolean>(false);
+  public phoneMessageError = signal<string>("");
   clevertapService = inject(ClevertapService);
 
   // Variables para loading de botones sociales
@@ -103,20 +107,8 @@ export default class LoginComponent implements AfterViewChecked {
   }
 
   ngAfterViewChecked(): void {
-    // Solo establecemos el valor del código si hemos cambiado de operador
-    // y el código aún no ha sido establecido
+    // Solo actualizamos los códigos disponibles, no forzamos valores
     this.updatePhoneCodes();
-    if (this.selectedOperator && !this.formInitialized) {
-      if (this.selectedOperator === TypeLogin.movistar) {
-        this.formNumber.get("code")?.setValue("414");
-      
-        this.formInitialized = true;
-      } else if (this.selectedOperator === TypeLogin.digitel) {
-        this.formNumber.get("code")?.setValue("412");
-      
-        this.formInitialized = true;
-      }
-    }
   }
 
   get emailFormHasError() {
@@ -232,7 +224,7 @@ export default class LoginComponent implements AfterViewChecked {
       // Resetear errores de teléfono al intentar login
       this.phoneNotRegisteredError.set(false);
       this.phoneInvalidError.set(false);
-      
+      this.phoneMessageError.set("");
       if (this.formNumber.invalid) {
         this.formNumber.markAllAsTouched();
         return;
@@ -283,7 +275,10 @@ export default class LoginComponent implements AfterViewChecked {
               this.phoneNotRegisteredError.set(true);
             } else if (error?.message === "Número de teléfono inválido") {
               this.phoneInvalidError.set(true);
+            }else{
+              this.phoneMessageError.set(error?.message);
             }
+
           },
           complete: () => {
             this.authService.finalLoading();
@@ -335,9 +330,11 @@ export default class LoginComponent implements AfterViewChecked {
       }
     }
 
-    // Resetear el valor del código en el formulario
-    this.formNumber.get('code')?.setValue('');
-    this.formInitialized = false;
+    // Solo resetear el valor si no hay un valor seleccionado o si cambiamos de operador
+    const currentCodeValue = this.formNumber.get('code')?.value;
+    if (!currentCodeValue || this.selectedOperator !== currentType) {
+      this.formNumber.get('code')?.setValue('');
+    }
   }
 
   private updateFormValidations() {
@@ -364,17 +361,18 @@ export default class LoginComponent implements AfterViewChecked {
   }
 
   getSelectedCountryFlag(): string {
-    return this.selectedCountry() === Country.venezuela 
-      ? '/assets/images/bandera_venezuela.svg' 
-      : '/assets/images/bandera_peru.svg';
+    const countryValue = this.selectedCountry() === Country.venezuela ? 'venezuela' : 'peru';
+    return COUNTRIES_BY_VALUE[countryValue]?.flag || '/assets/images/bandera_venezuela.svg';
   }
 
   getSelectedCountryName(): string {
-    return this.selectedCountry() === Country.venezuela ? 'Venezuela' : 'Perú';
+    const countryValue = this.selectedCountry() === Country.venezuela ? 'venezuela' : 'peru';
+    return COUNTRIES_BY_VALUE[countryValue]?.name || 'Venezuela';
   }
 
   getSelectedCountryPrefix(): string {
-    return this.selectedCountry() === Country.venezuela ? '+58' : '+51';
+    const countryValue = this.selectedCountry() === Country.venezuela ? 'venezuela' : 'peru';
+    return COUNTRIES_BY_VALUE[countryValue]?.prefix || '+58';
   }
 
   private detectCountry(): void {
@@ -413,9 +411,7 @@ export default class LoginComponent implements AfterViewChecked {
       return;
     }
 
-    // Reseteamos el flag para que se vuelva a inicializar
-    this.formInitialized = false;
-    // Guardamos el operador seleccionado para usarlo en ngAfterViewChecked
+    // Guardamos el operador seleccionado
     this.selectedOperator = type;
 
     // Establecemos el tipo de login
@@ -424,6 +420,15 @@ export default class LoginComponent implements AfterViewChecked {
     // Configuramos los prefijos usando el método centralizado
     if (type === TypeLogin.movistar || type === TypeLogin.digitel) {
       this.updatePhoneCodes();
+      
+      // Establecer valor inicial solo al cambiar de operador
+      setTimeout(() => {
+        if (type === TypeLogin.movistar) {
+          this.formNumber.get("code")?.setValue("414");
+        } else if (type === TypeLogin.digitel) {
+          this.formNumber.get("code")?.setValue("412");
+        }
+      }, 0);
     } else {
       this.selectedOperator = null;
       this.formNumber.reset();
