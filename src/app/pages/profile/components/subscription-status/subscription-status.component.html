@@ -25,7 +25,10 @@
         <div class="cancel-subscription">
           <a [routerLink]="isBitel() ? '/baja' : '/baja-suscripcion'">Cancelar suscripción</a>
         </div>
-        <div class="subscription-type" [ngClass]="{digitel: isDigitel(), movistar: isMovistar(), tdc: isTDC()}">
+        <div class="subscription-type"   >
+          <div class="payment-method-logo" *ngIf="getPaymentMethodLogo()">
+            <img [src]="getPaymentMethodLogo()" [alt]="getPaymentMethodName()" class="logo-image">
+          </div>
         </div>
       </div>
     </div>

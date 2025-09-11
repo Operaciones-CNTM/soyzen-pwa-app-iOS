@@ -28,7 +28,7 @@ export const PAYMENT_CARD: PaymentMethod = {
   id: "card",
   name: "Tarjeta",
   type: "card",
-  logo: "assets/images/logos-tdc.svg",
+  logo: "assets/images/logos-tdc-2.svg",
   htmlId: "suscripcion-tarjeta",
   url: "/premium/operator/card",
   logoOperator: "",
