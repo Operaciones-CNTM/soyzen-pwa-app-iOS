@@ -10,6 +10,7 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "@shared/services/auth.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
+import { PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD, PAYMENT_BITEL } from "@shared/constants/paywall.const";
 
 @Component({
   selector: "app-subscription-status",
@@ -75,5 +76,31 @@ export class SubscriptionStatusComponent implements OnInit {
       default:
         return "";
     }
+  }
+
+  getPaymentMethodLogo(): string {
+    if (this.isDigitel()) {
+      return PAYMENT_DIGITEL.logo;
+    } else if (this.isMovistar()) {
+      return PAYMENT_MOVISTAR.logo;
+    } else if (this.isBitel()) {
+      return PAYMENT_BITEL.logo;
+    } else if (this.isTDC()) {
+      return PAYMENT_CARD.logo;
+    }
+    return "";
+  }
+
+  getPaymentMethodName(): string {
+    if (this.isDigitel()) {
+      return PAYMENT_DIGITEL.name;
+    } else if (this.isMovistar()) {
+      return PAYMENT_MOVISTAR.name;
+    } else if (this.isBitel()) {
+      return PAYMENT_BITEL.name;
+    } else if (this.isTDC()) {
+      return PAYMENT_CARD.name;
+    }
+    return "";
   }
 }
