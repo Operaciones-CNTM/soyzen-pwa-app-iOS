@@ -3,11 +3,11 @@ import { AltaBitelComponent as AltaBitelCardComponent, AltaBitelItem } from '../
 import { Router } from '@angular/router';
 import { ConfigGlobalService } from '../../shared/services/config-global.service';
 import { TypeConfigGlobal, SubscriptionConfigResponse } from '../../shared/interfaces/config-global.interface';
-
+import HeaderComponent from '../home/header/header.component';
 @Component({
   selector: 'app-baja-bitel-page',
   standalone: true,
-  imports: [AltaBitelCardComponent],
+  imports: [AltaBitelCardComponent,HeaderComponent],
   templateUrl: './baja-bitel.component.html',
   styleUrls: ['./baja-bitel.component.scss']
 })

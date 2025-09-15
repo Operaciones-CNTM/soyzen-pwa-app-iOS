@@ -28,44 +28,7 @@ export class AltaBitelComponent {
   @Output() porAhoraNoClick = new EventEmitter<void>();
 
   get defaultItems(): AltaBitelItem[] {
-    if (this.type === 'baja') {
-      return [
-        {
-          id: 1,
-          text: 'Envía un mensaje de texto con la palabra "BAJA" al 1234'
-        },
-        {
-          id: 2,
-          text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-        },
-        {
-          id: 3,
-          text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-        },
-        {
-          id: 4,
-          text: 'Recibirás un segundo mensaje de contenido del servicio con acceso al portal'
-        }
-      ];
-    }
-    return [
-      {
-        id: 1,
-        text: 'Envía un mensaje de texto con la palabra "ALTA" al 1234'
-      },
-      {
-        id: 2,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      },
-      {
-        id: 3,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      },
-      {
-        id: 4,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      }
-    ];
+    return [];
   }
 
   get displayItems(): AltaBitelItem[] {

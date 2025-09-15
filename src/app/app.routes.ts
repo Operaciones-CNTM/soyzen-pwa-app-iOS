@@ -180,6 +180,15 @@ export const routes: Routes = [
     children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
   {
+    path:'alta',
+    loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent)
+  },
+      
+  {
+    path:'baja',
+    loadComponent: () => import('./pages/baja-bitel/baja-bitel.component').then(m => m.BajaBitelPageComponent)
+  },
+  {
     path:'',
     loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
     children:[
@@ -217,14 +226,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/profile/profile.component')
       },
       {
-        path:'alta',
-        loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent)
-      },
-      {
-        path:'baja',
-        loadComponent: () => import('./pages/baja-bitel/baja-bitel.component').then(m => m.BajaBitelPageComponent)
-      },
-      {
         path: 'terminos-y-condiciones',
         loadComponent: () => import('./shared/components/term-conditions/term-conditions.component').then(m => m.TermConditionsComponent)
       },
@@ -249,5 +250,6 @@ export const routes: Routes = [
     path: '**',
     redirectTo: '404',
     pathMatch: 'full'
-  }
+  },
+  
 ];

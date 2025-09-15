@@ -133,28 +133,13 @@
         </div>
       </div>
       
-      <!-- Mensajes de error fuera del contenedor flex para que se alineen a la izquierda -->
-      <div class="{{numberFormHasError ? 'mb-[17px]' : 'mb-[42px]'}}">
-        @if (getNumberFormError('phone', 'minlength')) {
-        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
-            mínima es {{selectedCountry() === countries.venezuela ? '7' : '9'}}.</span> </span>
-        }
-
-        @if (getNumberFormError('phone', 'required')) {
-        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
-            requerido.</span> </span>
-        }
-
-        @if (phoneNotRegisteredError()) {
-        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Número de teléfono no registrado</span> </span>
-        }
-
-        @if (phoneInvalidError()) {
-        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Número de teléfono inválido</span> </span>
-        }
-
-        @if (phoneMessageError()) {
-        <span class="phone-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">{{phoneMessageError()}}</span> </span>
+      <!-- Mensaje de error único basado en prioridad -->
+      <div class="{{phoneErrorMessage.hasError ? 'mb-[17px]' : 'mb-[42px]'}}">
+        @if (phoneErrorMessage.hasError) {
+        <span class="phone-error">
+          <mat-icon class="icon">{{phoneErrorMessage.icon}}</mat-icon>
+          <span class="ft-text"> {{phoneErrorMessage.message}}</span>
+        </span>
         }
       </div>
 
