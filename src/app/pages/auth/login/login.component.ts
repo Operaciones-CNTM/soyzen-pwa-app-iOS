@@ -104,6 +104,21 @@ export default class LoginComponent implements AfterViewChecked {
     
     // Detectar país automáticamente
     this.detectCountry();
+    
+    // Limpiar errores del backend cuando el usuario modifica el campo de teléfono
+    this.formNumber.get('phone')?.valueChanges.subscribe(() => {
+      this.clearBackendErrors();
+    });
+    
+    this.formNumber.get('code')?.valueChanges.subscribe(() => {
+      this.clearBackendErrors();
+    });
+  }
+  
+  private clearBackendErrors(): void {
+    this.phoneNotRegisteredError.set(false);
+    this.phoneInvalidError.set(false);
+    this.phoneMessageError.set("");
   }
 
   ngAfterViewChecked(): void {
@@ -122,7 +137,61 @@ export default class LoginComponent implements AfterViewChecked {
     return this.getNumberFormError('phone', 'minlength') ||
             this.getNumberFormError('phone', 'required') ||
             this.phoneNotRegisteredError() ||
-            this.phoneInvalidError();
+            this.phoneInvalidError() ||
+            this.phoneMessageError();
+  }
+
+  // Método para obtener el mensaje de error prioritario (solo uno a la vez)
+  get phoneErrorMessage(): { hasError: boolean, message: string, icon: string } {
+    // Prioridad 1: Errores de validación del formulario (más importante)
+    if (this.getNumberFormError('phone', 'required')) {
+      return {
+        hasError: true,
+        message: 'Campo requerido.',
+        icon: 'error_outline'
+      };
+    }
+    
+    if (this.getNumberFormError('phone', 'minlength')) {
+      const minLength = this.selectedCountry() === Country.venezuela ? '7' : '9';
+      return {
+        hasError: true,
+        message: `La longitud mínima es ${minLength}.`,
+        icon: 'error_outline'
+      };
+    }
+    
+    // Prioridad 2: Errores del backend (solo si no hay errores de validación)
+    if (this.phoneNotRegisteredError()) {
+      return {
+        hasError: true,
+        message: 'Número de teléfono no registrado',
+        icon: 'error_outline'
+      };
+    }
+    
+    if (this.phoneInvalidError()) {
+      return {
+        hasError: true,
+        message: 'Número de teléfono inválido',
+        icon: 'error_outline'
+      };
+    }
+    
+    if (this.phoneMessageError()) {
+      return {
+        hasError: true,
+        message: this.phoneMessageError(),
+        icon: 'error_outline'
+      };
+    }
+    
+    // Sin errores
+    return {
+      hasError: false,
+      message: '',
+      icon: ''
+    };
   }
 
   get iconMovistar(): string {

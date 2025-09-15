@@ -3,11 +3,11 @@ import { AltaBitelComponent as AltaBitelCardComponent, AltaBitelItem } from '../
 import { Router } from '@angular/router';
 import { ConfigGlobalService } from '../../shared/services/config-global.service';
 import { TypeConfigGlobal, SubscriptionConfigResponse } from '../../shared/interfaces/config-global.interface';
-
+import HeaderComponent from '../home/header/header.component';
 @Component({
   selector: 'app-alta-bitel-page',
   standalone: true,
-  imports: [AltaBitelCardComponent],
+  imports: [AltaBitelCardComponent, HeaderComponent],
   templateUrl: './alta-bitel.component.html',
   styleUrls: ['./alta-bitel.component.scss']
 })
@@ -56,22 +56,7 @@ export class AltaBitelPageComponent implements OnInit {
 
   private setDefaultItems(): void {
     const defaultItems: AltaBitelItem[] = [
-      {
-        id: 1,
-        text: 'Envía un mensaje de texto con la palabra "ALTA" al 1234'
-      },
-      {
-        id: 2,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      },
-      {
-        id: 3,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      },
-      {
-        id: 4,
-        text: 'Textos referenciales, no son los textos, textos referenciales, no son los textos.'
-      }
+  
     ];
     this.altaBitelItems.set(defaultItems);
   }

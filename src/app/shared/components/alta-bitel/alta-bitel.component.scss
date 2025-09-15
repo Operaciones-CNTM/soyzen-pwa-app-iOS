@@ -10,7 +10,7 @@
 .alta-bitel-content {
   display: flex;
   width: 500px;
-  height: 510px;
+  min-height: 510px;
   min-width: 300px;
   max-width: 500px;
   padding: 5px var(--Space-600, 24px) var(--Space-600, 24px) var(--Space-600, 24px);
@@ -26,7 +26,8 @@
 }
 
 .alta-bitel-content.baja {
-  height: 680px;
+  min-height: 680px;
+  
 }
 
 .alta-bitel-content.baja .header-section {
@@ -219,7 +220,7 @@
 
 .warning-section {
   width: 269px;
-  padding-top: 24px;
+  // padding-top: 24px;
   padding-bottom: 24px;
   display: flex;
   flex-direction: column;
@@ -278,11 +279,11 @@
 @media (max-width: 768px) {
   .alta-bitel-content {
     width: 342px;
-    height: 504px;
+    min-height: 504px;
   }
   
   .alta-bitel-content.baja {
-    height: 720px;
+    min-height: 720px;
   }
   
   .main-title {
@@ -341,7 +342,7 @@
   
   .warning-section {
     width: 250px;
-    padding-top: 20px;
+    // padding-top: 20px;
     padding-bottom: 20px;
   }
   
