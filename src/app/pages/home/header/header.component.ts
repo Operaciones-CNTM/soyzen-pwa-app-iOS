@@ -229,9 +229,6 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
     // Enviar evento de logout a Clevertap
     this.clevertapService.sendEvent("Logout", dataClevertap);
 
-    // Limpiar la sesión usando el servicio de autenticación
-    this.authService.logout();
-
     // Restablecer signals locales
     this.nombre.set(null);
     this.email.set(null);
@@ -241,8 +238,8 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
     // Forzar la detección de cambios
     this.cdr.markForCheck();
 
-    // Recargar la página actual para forzar la actualización completa del estado
-    window.location.reload();
+    // Limpiar la sesión y redirigir al home (el AuthService ya maneja la navegación)
+    this.authService.logout();
   }
 
   clearNotify(event: any) {
