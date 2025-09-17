@@ -93,9 +93,9 @@ export class LocationService {
   checkLocation(): Observable<LocationData> {
     if (this.locationChecked) {
       return of({
-        isVenezuela: this._isVenezuela.getValue(),
-        countryName: this._countryName.getValue(),
-        countryCode: this._countryCode.getValue(),
+        isVenezuela: this._isVenezuela.getValue() || true,
+        countryName: this._countryName.getValue() || 'Venezuela',
+        countryCode: this._countryCode.getValue() || 'VE',
       });
     }
     

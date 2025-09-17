@@ -14,14 +14,14 @@ import { LocationService } from "./location.service";
 })
 export class ConfigGlobalService {
   private api = 'config-global';
-  private countryCode = signal<string>('');
+  private countryCode = signal<string>('VE');
 
   constructor(
     private readonly http: HttpClient,
     private readonly locationService: LocationService
   ) {
     this.locationService.countryCode$.subscribe((code) => {
-      this.countryCode.set(code);
+      this.countryCode.set(code || 'VE');
     });
   }
 
