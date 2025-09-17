@@ -21,7 +21,7 @@
           <span class="status-text">Activa</span>
         </div>
       </div>
-      <div class="card-body">
+      <div class="card-body" [ngClass]="{'mt-operadora': !isTDC()}">
         <div class="cancel-subscription">
           <a [routerLink]="isBitel() ? '/baja' : '/baja-suscripcion'">Cancelar suscripción</a>
         </div>
