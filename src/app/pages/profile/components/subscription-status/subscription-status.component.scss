@@ -1,7 +1,7 @@
 .content {
   display: flex;
   justify-content: center;
-  min-height: 400px;
+  min-height: auto;
   width: 100%;
 
   .subscribed {
@@ -10,7 +10,7 @@
       flex-direction: column;
       justify-content: space-between;
       width: 343px;
-      height: 92px;
+      height: auto;
       border-radius: 8px;
       border: 1px solid rgba(42, 84, 73, 0.10);
       background: #fff;
@@ -31,7 +31,7 @@
             color: #2A5449;
             font-feature-settings: 'liga' off, 'clig' off;
             font-family: "Noto Sans";
-            font-size: 11px;
+            font-size: 12px;
             font-style: normal;
             font-weight: 700;
             line-height: normal;
@@ -42,7 +42,7 @@
             text-align: center;
             font-feature-settings: 'liga' off, 'clig' off;
             font-family: "Noto Sans";
-            font-size: 8px;
+            font-size: 11px;
             font-style: normal;
             font-weight: 500;
             line-height: normal;
@@ -71,7 +71,7 @@
             text-align: center;
             font-feature-settings: 'liga' off, 'clig' off;
             font-family: "Noto Sans";
-            font-size: 11px;
+            font-size: 12px;
             font-style: normal;
             font-weight: 500;
             line-height: normal;
@@ -209,7 +209,8 @@
           justify-content: center;
           align-items: center;
           border-radius: 8px;
-          background: linear-gradient(90deg, #2A5449 0%, rgba(42, 84, 73, 0.65) 100%);
+          border-radius: 8px; 
+          background: linear-gradient(0deg,#2A5449 0%, #2A5449 100%);
           color: #FFF;
           text-align: center;
           font-family: "Noto Sans";
