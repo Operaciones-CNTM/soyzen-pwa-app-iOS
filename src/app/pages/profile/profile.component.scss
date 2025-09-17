@@ -14,8 +14,7 @@ input[type=radio]:checked {
   padding-bottom: 40px;
   padding-top: 40px;
   position: relative;
-  min-height: 62vh;
-
+  min-height: auto;
   .header {
     display: flex;
     justify-content: center;

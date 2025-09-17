@@ -58,6 +58,7 @@ export interface StripePayment {
   trial_days?: number;
   is_trial_active?: boolean;
   trial_end_date?: string;
+  product_name?: string;
 }
 
 export enum StripeRecurring {
