@@ -1,0 +1,258 @@
+.content {
+  display: flex;
+  justify-content: center;
+  min-height: auto;
+  width: 100%;
+
+  .subscribed {
+    .card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 343px;
+      height: auto;
+      border-radius: 8px;
+      border: 1px solid rgba(42, 84, 73, 0.10);
+      background: #fff;
+      padding: 12px 19px 11px 19px;
+      max-width: 80vw;
+
+    
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+  
+        .title {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;;
+  
+          .title-text {
+            color: #2A5449;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: "Noto Sans";
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+          }
+          
+          .renewal-date, .type-of-plan{
+            color: #9FA4AE;
+            text-align: center;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: "Noto Sans";
+            font-size: 11px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: normal;
+            letter-spacing: 0.08px;
+          }
+        }
+    
+        .status {
+          display: flex;
+          align-items: baseline;
+          gap: 5px;
+  
+          .status-circle{
+            width: 9px;
+            height: 9px;
+            flex-shrink: 0;
+            border-radius: 50px;
+  
+            &.active {
+              background: #3DBD73;
+            }
+          }
+    
+          .status-text {
+            color: #9FA4AE;
+            text-align: center;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: "Noto Sans";
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 500;
+            line-height: normal;
+            letter-spacing: 0.11px;
+          }
+        }
+      }
+  
+      .card-body {
+        display: flex;
+        justify-content: space-between;
+        align-items: end;
+  
+  
+        .cancel-subscription {
+          a {
+            color: #2A5449;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: "Noto Sans";
+            font-size: 8px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: normal;
+            text-decoration-line: underline;
+            text-decoration-style: solid;
+            text-decoration-skip-ink: auto;
+            text-decoration-thickness: auto;
+            text-underline-offset: auto;
+            text-underline-position: from-font;
+          }
+        }
+    
+        .subscription-type {
+          display: flex;
+          align-items: center;
+          justify-content: flex-end;
+
+          .payment-method-logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            .logo-image {
+              max-height: 34px;
+              max-width: 100px;
+              width: auto;
+              height: auto;
+              object-fit: contain;
+            }
+          }
+
+          &.digitel {
+            width: 90px;
+            height: 34px;
+            background: url("/assets/images/digitel.png") 50% / contain no-repeat;
+            position: relative;
+            top: 2px;
+          }
+  
+          &.movistar {
+            width: 105px;
+            height: 33px;
+            background: url("/assets/images/movistar.png") 50% / contain no-repeat;
+            position: relative;
+            top: 4px;
+            right: -8px
+          }
+  
+          &.tdc {
+            width: 69px;
+            height: 35px;
+            background: url("/assets/images/logos-tdc-2.svg") 50% / contain no-repeat;
+            position: relative;
+            top: 6px;
+            right: -10px;
+          }
+        }
+      }
+      .mt-operadora {
+        margin-top: 20px;
+      }
+    }
+  }
+
+  .subscribe-with-try-and-buy, .subscribe-try-and-buy {
+    .card {
+      width: 301px;
+      max-width: 80vw;
+  
+      .card-header {
+        display: flex;
+        justify-content: center;
+  
+        .title {
+          color: #2A5449;
+          text-align: center;
+          font-feature-settings: 'liga' off, 'clig' off;
+          font-family: "Noto Sans";
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 700;
+          line-height: normal;
+        }
+      }
+
+      .card-body {
+        .text {
+          margin-top: 16px;
+          color: #373A40;
+          font-feature-settings: 'liga' off, 'clig' off;
+          font-family: "Noto Sans";
+          font-size: 12px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+          text-align: center;
+
+          .bold-text {
+            color: #373A40;
+            font-feature-settings: 'liga' off, 'clig' off;
+            font-family: "Noto Sans";
+            font-size: 12px;
+            font-style: normal;
+            font-weight: 700;
+            line-height: normal;
+          }
+        }
+      }
+
+      .card-actions {
+        display: flex;
+        justify-content: center;
+
+        button {
+          margin-top: 16px;
+          display: flex;
+          padding: 10px 60px 10px 59px;
+          justify-content: center;
+          align-items: center;
+          border-radius: 8px;
+          border-radius: 8px; 
+          background: linear-gradient(0deg,#2A5449 0%, #2A5449 100%);
+          color: #FFF;
+          text-align: center;
+          font-family: "Noto Sans";
+          font-size: 14px;
+          font-style: normal;
+          font-weight: 700;
+          line-height: 19.6px;
+          letter-spacing: 0.28px;
+          transition: background-color 0.3s ease;
+
+          &:hover {
+            background-color: darken(#2A5449, 5%);
+          }
+        }
+      }
+    }
+  }
+}
+
+@media screen and (min-width: 768px) {
+ .content {
+  .subscribed {
+    .card {
+      width: 392px;
+      .card-body {    
+        .subscription-type {
+
+          &.movistar {
+            width: 120px;
+            height: 34px;
+          }
+    
+          &.tdc {
+            width: 79px;
+            height: 35px;
+          }
+        }
+      }
+    }
+  }
+ }
+}

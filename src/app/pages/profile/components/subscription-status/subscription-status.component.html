@@ -1,0 +1,84 @@
+<div class="content">
+
+  <!-- Subscribed -->
+  <div class="subscribed" *ngIf="isSubscribed()">
+    <div class="card">
+      <div class="card-header">
+        <div class="title">
+          <span class="title-text">Estado de suscripción:</span>
+          <span class="renewal-date" *ngIf="isTDC() && userData?.stripePayment?.subscriptionExpiresAt">
+            Fecha de renovación: {{userData.stripePayment.subscriptionExpiresAt | date:'dd/MM/yy'}}</span>
+          <span class="renewal-date"
+            *ngIf="isTDC() && userData?.stripePayment?.stripe_status === 'canceled' && userData?.stripePayment?.is_trial_active && userData?.stripePayment?.trial_end_date">
+            Prueba gratis hasta: {{userData.stripePayment.trial_end_date | date:'dd/MM/yy'}}</span>
+          <span class="type-of-plan" *ngIf="isTDC() && userData?.stripePayment?.product_name">
+            {{userData.stripePayment.product_name}}</span>
+        </div>
+
+        <div class="status">
+          <div class="status-circle" [ngClass]="{active: true}">
+          </div>
+          <span class="status-text">Activa</span>
+        </div>
+      </div>
+      <div class="card-body" [ngClass]="{'mt-operadora': !isTDC()}">
+        <div class="cancel-subscription">
+          <a [routerLink]="isBitel() ? '/baja' : '/baja-suscripcion'">Cancelar suscripción</a>
+        </div>
+        <div class="subscription-type"   >
+          <div class="payment-method-logo" *ngIf="getPaymentMethodLogo()">
+            <img [src]="getPaymentMethodLogo()" [alt]="getPaymentMethodName()" class="logo-image">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscribe - With Out Try And Buy-->
+  <div class="subscribe-with-try-and-buy" *ngIf="(isRegistered() || isGuest()) && !tryAndBuy?.active">
+    <div class="card">
+      <div class="card-header">
+        <div class="title">
+          ¡Suscríbete!
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="text">
+          Tendrás <span class="bold-text">acceso completo</span> a todas las clases de yoga, meditaciones, programas,
+          seguimiento de
+          progreso y más.
+        </div>
+
+      </div>
+
+      <div class="card-actions">
+        <button mat-button [routerLink]="'/paywall'">Suscribirme</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subscribe - Try and Buy-->
+  <div class="subscribe-try-and-buy" *ngIf="(isRegistered() || isGuest()) && tryAndBuy?.active">
+    <div class="card">
+      <div class="card-header">
+        <div class="title">
+          ¡Comienza hoy!
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="text">
+          Tendrás acceso <span class="bold-text">gratis</span> por 5 días a todas las clases de yoga, meditaciones,
+          programas, seguimiento de progreso
+          y más.
+        </div>
+
+      </div>
+
+      <div class="card-actions">
+        <button mat-button [routerLink]="'/auth/free-trial'">Prueba gratis</button>
+      </div>
+    </div>
+  </div>
+</div>

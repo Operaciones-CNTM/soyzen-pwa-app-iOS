@@ -13,7 +13,6 @@
         height: 240px;
         object-fit: cover;
         z-index: 0;
-        
       }
   
       .body{
@@ -25,11 +24,8 @@
         height: 100%;
         display: grid;
         grid-template-rows: max-content auto max-content;
-        
-        
-  
-  
-        *{
+
+        * {
           color: white;
         }
       }
@@ -80,11 +76,6 @@
       display: flex;
       gap: 5px;
   
-  
-      // .gray{
-      //   color: #686D76;
-      // }
-  
       .avatar{
         width: 40px;
         height: 40px;
@@ -95,7 +86,6 @@
           height: 100%;
           position: absolute;
           object-fit: cover;
-  
         }
         border-radius: 50%;
         border: 1px solid rgba(255, 255, 255, 1);
@@ -114,16 +104,6 @@
     .hgt{
       height: 32px;
     }
-    // .ftsize{
-  
-    //   font-size: 18px;
-    //   font-weight: 700;
-    //   line-height: 22px;
-    //   letter-spacing: 0em;
-    //   text-align: center;
-    //   color:rgba(255, 255, 255, 1)
-  
-    // }
   
     .txtft{
       font-size: 14px;
@@ -142,7 +122,6 @@
       -o-border-radius: 0px!important;
     }
   
-  
       .mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register){
         padding: 0px !important;
         border-radius: 20px!important;
@@ -159,46 +138,41 @@
         align-content: center;
       }
     }
-  
-  
   }
+
   .colorgray{
     color: rgba(104, 109, 118, 1);
   }
+
   .colorwhite{
     color:rgba(255, 255, 255, 1);
   }
+
   .colortitlegray{
     color:#373a40
   }
+
   .tamanoAudio{
     width: 202px !important;
   }
   
-  
   .card-list{
     padding: 0px !important;
-    // max-width: 203px !important;
+
     .card{
       min-width: 0 !important;
-      // max-width: 203px !important;
   
       .body{
         padding: 10px 5px !important;
       }
-    }
-    img{
-    //   max-width: 203px !important;
     }
   }
   
   .overflow-card-text{
     overflow: hidden;
     max-height: 65px;
-    // display: -webkit-box;
-    // -webkit-line-clamp: 3;
-    // -webkit-box-orient: vertical;
   }
+
   .maxwidthAudio{
     width: 202px !important;
   }
@@ -234,7 +208,6 @@
     color: white;
     font-weight: 700;
     font-size: 14px;
-
   }
 
   .font-gris{
@@ -243,8 +216,6 @@
     font-weight: 400;
     line-height: 22px;
     text-align: center;
-
-
   }
 
   .mb42{

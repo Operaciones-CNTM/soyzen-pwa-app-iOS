@@ -1,0 +1,52 @@
+<div class="alta-bitel-container">
+  <div class="alta-bitel-content" [ngClass]="{ 'baja': type === 'baja' }">
+    <!-- Header text -->
+    <div class="header-section">
+      <h1 class="main-title" [innerHTML]="sanitizeTitle(mainTitle)"></h1>
+      <p [class]="type === 'baja' ? 'subtitle' : 'subtitleAlta'" [innerHTML]="subtitle"></p>
+    </div>
+    
+    <!-- Warning section for baja only -->
+    <div class="warning-section" *ngIf="type === 'baja'">
+      <mat-icon class="warning-icon" svgIcon="my-warm"></mat-icon>
+      <h3 class="warning-title">Solo para que sepas:</h3>
+      <ul class="warning-list">
+        <li class="warning-item">Perderás el acceso a todo el contenido premium.</li>
+        <li class="warning-item">No habrá más cargos a futuro.</li>
+        <li class="warning-item">La cancelación es simple, sigue los pasos.</li>
+      </ul>
+    </div>
+    
+    <!-- Items list -->
+    <div class="items-list">
+      <div *ngIf="isLoading" class="loading-state">
+        <p class="loading-text">Cargando pasos...</p>
+      </div>
+      <div class="item" *ngFor="let item of displayItems; let i = index" [style.display]="isLoading ? 'none' : 'flex'">
+        <div class="item-number">
+          <span>{{ item.id }}</span>
+          <mat-icon *ngIf="i < displayItems.length - 1" class="bar-icon" svgIcon="my-barr"></mat-icon>
+        </div>
+        <p class="item-text" [innerHTML]="item.text"></p>
+      </div>
+    </div>
+    
+    <!-- Button Section -->
+    <div class="button-section" *ngIf="type === 'alta'">
+      <button class="iniciar-sesion-btn" (click)="onIniciarSesion()">
+        <span class="btn-text">{{ buttonText }}</span>
+      </button>
+      
+      <p class="bottom-text" (click)="onPorAhoraNo()">{{ bottomText }}</p>
+    </div>
+    
+    <!-- Button Section for Baja -->
+    <div class="button-section" *ngIf="type === 'baja'">
+      <p class="top-text-baja">{{ bottomText }}</p>
+      
+      <button class="cancelar-btn" (click)="onPorAhoraNo()">
+        <span class="btn-text">{{ buttonText }}</span>
+      </button>
+    </div>
+  </div>
+</div>

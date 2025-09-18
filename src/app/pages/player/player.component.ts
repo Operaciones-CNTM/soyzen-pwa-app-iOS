@@ -82,11 +82,21 @@ export class PlayerComponent {
       this.urlImg= this.isMobile ? response.postDetail.coverMobile :response.postDetail.coverWeb
       this.category=response.category.name
       
-      this.urlPlayer = response.postDetail.videoUrl ? response.postDetail.videoUrl : response.postDetail.audioUrl;
+      // Asegurar que se actualice la URL del player
+      const newUrlPlayer = response.postDetail.videoUrl ? response.postDetail.videoUrl : response.postDetail.audioUrl;
+      
+      // Solo actualizar si la URL cambió
+      if (this.urlPlayer !== newUrlPlayer) {
+        this.urlPlayer = newUrlPlayer;
+        console.log('Nueva URL del player:', this.urlPlayer);
+      }
+      
       this.setItem=response
       this.next=response.nextSlug
       this.prev=response.prevSlug
-      this.cdr.detectChanges()
+      
+      // Forzar detección de cambios
+      this.cdr.detectChanges();
     });
   }
   isUnLock(item:any){

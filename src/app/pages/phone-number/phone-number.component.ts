@@ -1,5 +1,5 @@
 // phone-number.component.ts
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ViewEncapsulation } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../../shared/services/auth.service';
@@ -13,6 +13,7 @@ import { tap } from 'rxjs';
   selector: 'app-phone-number',
   templateUrl: './phone-number.component.html',
   styleUrls: ['./phone-number.component.scss'],
+  encapsulation: ViewEncapsulation.None
 })
 export class PhoneNumberComponent implements OnInit {
   private authService = inject(AuthService);
@@ -40,13 +41,11 @@ export class PhoneNumberComponent implements OnInit {
         if (this.isValidPhoneNumber(this.phoneNumber)) {
           this.addPhoneNumber(this.phoneNumber);
         } else {
-          // this._snackBar.open('Número de teléfono no válido.', '', {
-          //   duration: 6000,
-          //   horizontalPosition: 'left',
-          //   verticalPosition: 'bottom',
-          //   panelClass: 'snack-red'
-          // });
-          // console.error('Número de teléfono no válido');
+          this._snackBar.open('Número de teléfono no válido.', '', {
+            duration: 6000,
+            panelClass: ['phone-number-snack', 'snack-red']
+          });
+          console.error('Número de teléfono no válido');
           this.router.navigate(['/home']);
         }
       }
@@ -58,8 +57,12 @@ export class PhoneNumberComponent implements OnInit {
       return false;
     }
 
-    const regex = /^58(412|414|424)\d{7}$/;
-    return regex.test(phoneNumber);
+    // Regex para números de Venezuela: 58 + (412|414|424) + 7 dígitos
+    const venezuelaRegex = /^58(412|414|424)\d{7}$/;
+    // Regex para números de Perú: 51 + 9 + 8 dígitos
+    const peruRegex = /^519\d{8}$/;
+    
+    return venezuelaRegex.test(phoneNumber) || peruRegex.test(phoneNumber);
   }
 
   decodePhoneNumber(encoded: string): string | null {
@@ -68,9 +71,7 @@ export class PhoneNumberComponent implements OnInit {
     } catch (error) {
       this._snackBar.open('Error al decodificar el número de teléfono', '', {
         duration: 6000,
-        horizontalPosition: 'left',
-        verticalPosition: 'bottom',
-        panelClass: 'snack-red'
+        panelClass: ['phone-number-snack', 'snack-red']
       });
       console.error('Error al decodificar el número de teléfono', error);
       return null;
@@ -105,22 +106,18 @@ export class PhoneNumberComponent implements OnInit {
             // llevarlo al home con permisos actualizados 
             this.router.navigate(['/home']); // Redirigir al usuario a una página después de agregar el número
 
-            this._snackBar.open(response.message, '', {
-              duration: 6000,
-              horizontalPosition: 'left',
-              verticalPosition: 'bottom',
-              panelClass: 'snack-green'
-            });
+            // this._snackBar.open(response.message, '', {
+            //   duration: 6000,
+            //   panelClass: ['phone-number-snack', 'snack-green']
+            // });
           }
           if(!response.status && response.message){
             await localStorage.clear();
             this.router.navigate(['/auth/login']);
-            this._snackBar.open(response.message, '', {
-              duration: 6000,
-              horizontalPosition: 'left',
-              verticalPosition: 'bottom',
-              panelClass: 'snack-red'
-            });
+            // this._snackBar.open(response.message, '', {
+            //   duration: 6000,
+            //   panelClass: ['phone-number-snack', 'snack-red']
+            // });
           }
 
           const data = response.data
@@ -148,9 +145,7 @@ export class PhoneNumberComponent implements OnInit {
             this.router.navigate(['/auth/login']);
           this._snackBar.open('Número de teléfono no agregado', '', {
             duration: 6000,
-            horizontalPosition: 'left',
-            verticalPosition: 'bottom',
-            panelClass: 'snack-red'
+            panelClass: ['phone-number-snack', 'snack-red']
           });
 
         }
@@ -158,9 +153,7 @@ export class PhoneNumberComponent implements OnInit {
       error: error => {
         this._snackBar.open('Error al agregar el número de teléfono', '', {
           duration: 6000,
-          horizontalPosition: 'left',
-          verticalPosition: 'bottom',
-          panelClass: 'snack-red'
+          panelClass: ['phone-number-snack', 'snack-red']
         });
         console.error('Error al agregar el número de teléfono:', error);
          localStorage.clear();

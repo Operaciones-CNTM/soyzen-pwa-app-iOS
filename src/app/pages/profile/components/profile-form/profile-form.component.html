@@ -1,26 +1,12 @@
 <div class="profile-form-container">
-  <div class="form-header">
-    <h2>Datos Personales</h2>
-  </div>
-
   <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-content">
     <div class="form-group">
       <label>Nombre</label>
       <div class="input-container">
-        <input 
-          type="text" 
-          formControlName="firstname"
-          (keypress)="allowOnlyLetters($event, 40)"
-          class="input"
-          placeholder="Nombre"
-          maxlength="40"
-        >
-        <button 
-          type="button" 
-          class="clear-button" 
-          *ngIf="profileForm.get('firstname')?.value"
-          (click)="clearField('firstname')"
-        >
+        <input type="text" formControlName="firstname" (keypress)="allowOnlyLetters($event, 40)" class="input"
+          placeholder="Nombre" maxlength="40">
+        <button type="button" class="clear-button" *ngIf="profileForm.get('firstname')?.value"
+          (click)="clearField('firstname')">
           <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
       </div>
@@ -29,21 +15,11 @@
     <div class="form-group">
       <label>Apellido</label>
       <div class="input-container">
-        <input 
-          type="text" 
-          formControlName="lastname"
-          (keypress)="allowOnlyLetters($event, 40)"
-          class="input"
-          placeholder="Apellido"
-          maxlength="40"
-        >
-        <button 
-          type="button" 
-          class="clear-button" 
-          *ngIf="profileForm.get('lastname')?.value"
-          (click)="clearField('lastname')"
-        >
-        <mat-icon svgIcon="my-delete-circle"></mat-icon>
+        <input type="text" formControlName="lastname" (keypress)="allowOnlyLetters($event, 40)" class="input"
+          placeholder="Apellido" maxlength="40">
+        <button type="button" class="clear-button" *ngIf="profileForm.get('lastname')?.value"
+          (click)="clearField('lastname')">
+          <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
       </div>
     </div>
@@ -51,24 +27,10 @@
     <div class="form-group">
       <label>Fecha de Nacimiento</label>
       <div class="input-container">
-        <input 
-          type="text" 
-          formControlName="birthdate"
-          class="input"
-          placeholder="DD/MM/AAAA"
-          [maxlength]="10"
-          readonly
-          (click)="picker.open()"
-          [max]="maxDate"
-          [matDatepicker]="picker"
-
-        >
-        <button 
-          type="button" 
-          class="clear-button" 
-          *ngIf="profileForm.get('birthdate')?.value"
-          (click)="clearField('birthdate'); $event.stopPropagation();"
-        >
+        <input type="text" formControlName="birthdate" class="input" placeholder="DD/MM/AAAA" [maxlength]="10" readonly
+          (click)="picker.open()" [max]="maxDate" [matDatepicker]="picker">
+        <button type="button" class="clear-button" *ngIf="profileForm.get('birthdate')?.value"
+          (click)="clearField('birthdate'); $event.stopPropagation();">
           <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
         <mat-datepicker #picker (closed)="onDateSelected()"></mat-datepicker>
@@ -86,18 +48,9 @@
     <div class="form-group">
       <label>Email</label>
       <div class="input-container">
-        <input 
-          type="email" 
-          formControlName="email"
-          class="input"
-          placeholder="Email"
-        >
-        <button 
-          type="button" 
-          class="clear-button" 
-          *ngIf="profileForm.get('email')?.value && isGuestEmail"
-          (click)="clearField('email')"
-        >
+        <input type="email" formControlName="email" class="input" placeholder="Email">
+        <button type="button" class="clear-button" *ngIf="profileForm.get('email')?.value && isGuestEmail"
+          (click)="clearField('email')">
           <mat-icon svgIcon="my-delete-circle"></mat-icon>
         </button>
       </div>
@@ -106,47 +59,61 @@
       </div>
     </div>
 
+    <div class="form-group">
+      <label>País</label>
+      <div class="country-dropdown">
+        <div class="country-select-wrapper">
+          <mat-form-field class="country-select-field" [class.disabled]="!!userData.user.phone">
+            <mat-select formControlName="country" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel" [disabled]="!!userData.user.phone">
+              <mat-select-trigger>
+                <div class="country-option">
+                  <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon">
+                  <span>{{getSelectedCountryName()}} ({{getSelectedCountryPrefix()}})</span>
+                </div>
+              </mat-select-trigger>
+              @for (country of countriesList; track country.value) {
+                <mat-option [value]="country.value">
+                  <div class="country-option">
+                    <img [src]="country.flag" [alt]="country.name" class="flag-icon">
+                    <span>{{country.name}} ({{country.prefix}})</span>
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+            <mat-icon class="custom-dropdown-arrow" svgIcon="my-arrow-down"></mat-icon>
+          </mat-form-field>
+        </div>
+      </div>
+    </div>
+
     <div class="form-group mb-0">
       <label>Número de Teléfono</label>
       <div class="phone-container">
-        <mat-form-field floatLabel="always">
-          <mat-select formControlName="phonePrefix">
-            @for (item of codePhoneList(); track $index) {
+        @if (selectedCountry() === 'venezuela') {
+          <mat-form-field floatLabel="always">
+            <mat-select formControlName="phonePrefix">
+              @for (item of codePhoneList(); track $index) {
               <mat-option [value]="item.value"> {{item.code}} </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
         <div class="input-container">
-          <input 
-            type="text" 
-            formControlName="phone"
-            class="input"
-            [maxlength]="7"
-            onlyNumber
-            placeholder="Ej: 1234567"
-          >
-          <mat-icon 
-            class="input-icon material-symbols-rounded" 
-            svgIcon="my-smartphone"
-            *ngIf="!profileForm.get('phone')?.value"
-          ></mat-icon>
-          <button 
-            type="button" 
-            class="clear-button" 
-            *ngIf="profileForm.get('phone')?.value && !userData.phone"
-            (click)="clearField('phone')"
-          >
+          <input type="text" formControlName="phone" class="input" 
+            [maxlength]="selectedCountry() === 'venezuela' ? 7 : 9" 
+            onlyNumber 
+            [placeholder]="selectedCountry() === 'venezuela' ? 'Ej: 1234567' : 'Ej: 123456789'">
+          <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-smartphone"
+            *ngIf="!profileForm.get('phone')?.value"></mat-icon>
+          <button type="button" class="clear-button" *ngIf="profileForm.get('phone')?.value && !userData.user.phone"
+            (click)="clearField('phone')">
             <mat-icon svgIcon="my-delete-circle"></mat-icon>
           </button>
         </div>
       </div>
     </div>
 
-    <button 
-      type="submit" 
-      class="submit-button"
-      [disabled]="!hasFormChanges() || !profileForm.valid"
-    >
+    <button type="submit" class="submit-button" [disabled]="!hasFormChanges() || !profileForm.valid">
       Guardar
     </button>
   </form>
