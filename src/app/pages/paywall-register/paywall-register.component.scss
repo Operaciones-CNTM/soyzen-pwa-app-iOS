@@ -6,7 +6,7 @@
   max-width: 100%;
   margin: 0;
   padding: 0;
-  background: linear-gradient(180deg, #FFF 0%, #F3F4F5 50%);
+  background: linear-gradient(180deg, #FFF 0%, var(--gray7) 50%);
   border-radius: 0;
   border-top: 1px solid var(--Grey5, #E0E2E7);
   overflow: hidden;

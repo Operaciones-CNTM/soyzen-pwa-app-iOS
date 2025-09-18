@@ -9,7 +9,7 @@ import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-
 import { UtilsService } from '@shared/utils/utils.service';
 import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
 import { ModalService } from '@shared/services/modal.service';
-import { PAYMENT_METHODS } from '@shared/constants/paywall.const';
+import { PAYMENT_METHODS, PAYMENT_METHODS_PE } from '@shared/constants/paywall.const';
 import { PaywallResolverData } from '../paywall/resolvers/paywall.resolver';
 
 @Component({
@@ -32,7 +32,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
   plans = signal<any[]>([]);
-
+  isPE = signal(false);
   // Servicios inyectados
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
@@ -55,7 +55,8 @@ export class PaywallPaymentMobileComponent implements OnInit {
           this.activatedRoute.snapshot.data["data"];
     this.plans.set(resolverData.stripeProducts);
     this.tryAndBuy.set(resolverData.tryAndBuy);
-
+    this.isPE.set(resolverData.countryCode === "PE");
+    this.paymentMethods.set(this.isPE() ? PAYMENT_METHODS_PE : PAYMENT_METHODS);
     // Recuperar el plan seleccionado del localStorage
     const planData = localStorage.getItem('selectedPlan');
     if (planData) {
@@ -72,11 +73,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
     if (selectedPaymentMethod) {
       // Redirección según el operador móvil seleccionado
       if (selectedPaymentMethod.type === 'mobile') {
-        if (selectedPaymentMethod.id === 'digitel') {
-          this.router.navigate(['/premium/operator/digitel']);
-        } else if (selectedPaymentMethod.id === 'movistar') {
-          this.router.navigate(['/premium/operator/movistar']);
-        }
+        this.router.navigate([selectedPaymentMethod.url]);
       } else if (selectedPaymentMethod.id === 'card') {
         // Abrir el bottom sheet para seleccionar plan
         this.openPlansSheet();

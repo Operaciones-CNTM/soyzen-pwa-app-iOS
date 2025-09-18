@@ -3,44 +3,67 @@
   <header class="header">
     <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn close" routerLink="/">
-      <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
+    <button class="btn" routerLink="/">
+      <mat-icon class="icon-close" svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </header>
 
   <div class="content">
-    <h1 class="font-2xl font-medium flex items-center login-title">
-      @if (typeLogin() != typesLogin.email) {
-      <button class="btn flex items-center justify-center" id="btn-close" style="padding-left: 0px;"
-        (click)="setTypeLogin(typesLogin.email)">
-        <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"> arrow_back
-        </mat-icon>
-      </button>
-      }
-      Iniciar sesión
-    </h1>
+    <div class="flex flex-row gap-[18px] items-center">
+      @if (typeLogin() !== typesLogin.email) {
+        <button class="flex items-center" id="btn-close"
+          (click)="setTypeLogin(typesLogin.email)">
+          <mat-icon class="icon-arrow material-symbols-rounded !w-[30px] !h-[30px] text-[30px]">
+              arrow_back
+          </mat-icon>
+        </button>
+        }
+      <h1 class="font-2xl font-medium flex items-center">
+        Iniciar sesión
+      </h1>
+      <!-- Dropdown de países siempre visible -->
+      <div class="country-dropdown ml-auto">
+        <div class="country-select-wrapper">
+          <mat-form-field class="country-select-field">
+            <mat-select [(value)]="selectedCountry" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel">
+              <mat-select-trigger>
+                <div class="country-option">
+                  <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon">
+                  <span>{{getSelectedCountryPrefix()}}</span>
+                </div>
+              </mat-select-trigger>
+              @for (country of countriesList; track country.value) {
+                <mat-option [value]="country.value === 'venezuela' ? countries.venezuela : countries.peru">
+                  <div class="country-option">
+                    <img [src]="country.flag" [alt]="country.name" class="flag-icon">
+                    <span>{{country.prefix}}</span>
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-icon class="custom-dropdown-arrow" svgIcon="my-coolicon"></mat-icon>
+        </div>
+      </div>
+    </div>
 
-
-    @if(typeLogin() == typesLogin.email){
+    @if(typeLogin() === typesLogin.email){
     <form class="form" [formGroup]="form">
-
-      <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
-        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() == 1"
+      <div class="form-group input-icon-right mb-[16px]">
+        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() === 1"
           formControlName="email" placeholder="Email">
         <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email"
-          [class.colorIcon]="getInputError('email') ||  errorType() == 1"></mat-icon>
-
-
+          [class.colorIcon]="getInputError('email') ||  errorType() === 1"></mat-icon>
       </div>
 
-      <div class="form-group input-icon-right mb-[30px] md:mb-[32px]">
+      <div class="form-group input-icon-right {{emailFormHasError ? 'mb-[55px]' : 'mb-[25px]'}}">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"
-          [class.input-error]="getInputError('password') || errorType() == 2" formControlName="password"
+          [class.input-error]="getInputError('password') || errorType() === 2" formControlName="password"
           placeholder="Contraseña">
         <mat-icon (click)="togglePasswordVisibility()"
           class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
           [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
-          [class.colorIcon]="getInputError('password') || errorType() == 2"></mat-icon>
+          [class.colorIcon]="getInputError('password') || errorType() === 2"></mat-icon>
         <div>
 
           <!-- @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
@@ -51,19 +74,18 @@
               <span *ngIf="getTypeError('email', 'email') || errorType() == 1" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Correo inválido. Intenta nuevamente.</span> </span>
             } -->
 
-
           @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
               requerido.</span> </span>
           }@else {
           <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-          @if(errorType() == 1){
+          @if(errorType() === 1){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
               inválido. Intenta nuevamente.</span> </span>
-          }@else if(errorType() == 2){
+          }@else if(errorType() === 2){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Contraseña
               inválida. Intenta nuevamente.</span> </span>
-          }@else if(getTypeError('email', 'email') || errorType() == 1){
+          }@else if(getTypeError('email', 'email') || errorType() === 1){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
               inválido. Intenta nuevamente.</span> </span>
           }
@@ -72,8 +94,6 @@
         </div>
 
       </div>
-
-
 
       <button class="btn-green" id="btn-signup" [ngClass]="form.invalid ? 'desa' : '' " (click)="login()">
         Ingresar
@@ -86,33 +106,41 @@
     }
     @else {
     <form class="form" [formGroup]="formNumber">
+      <div class="flex gap-[12px]">
+        @if (selectedCountry() === countries.venezuela) {
+          <div class="label-input">
+            <label>Código</label>
+            <mat-form-field  class="custom-form-field">
+              <mat-select formControlName="code" panelClass="custom-select-panel">
+                @for (item of codePhoneList(); track $index) {
+                <mat-option [value]="item.value"> {{item.code}} </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
 
-      <div class="flex mb-[28px] md:mb-[32px]">
-        <mat-form-field floatLabel="always">
-          <mat-label>Código</mat-label>
-          <mat-select formControlName="code">
-            @for (item of codePhoneList(); track $index) {
-            <mat-option [value]="item.value"> {{item.code}} </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-        <div class="form-group input-icon-right w-full">
-          <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone')" [maxlength]="7"
-            formControlName="phone" onlyNumber placeholder="Ej: 1234567">
-          <mat-icon class="input-icon material-symbols-rounded"
-            [class.colorIcon]="getInputNumberError('phone')">phone_iphone</mat-icon>
-
-
-          @if (getNumberFormError('phone', 'minlength')) {
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> La longitud
-              mínima es 7.</span> </span>
-          }
-
-          @if (getNumberFormError('phone', 'required')) {
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
-              requerido.</span> </span>
-          }
+        <div class="label-input w-full">
+          <label>Número de teléfono</label>
+          <div class="form-group input-icon-right w-full">
+            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()" 
+              [maxlength]="selectedCountry() === countries.venezuela ? 7 : 9"
+              formControlName="phone" onlyNumber 
+              [placeholder]="selectedCountry() === countries.venezuela ? 'Ej: 1234567' : 'Ej. 1234567890'">
+            <mat-icon class="input-icon material-symbols-rounded"
+              [class.colorIcon]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()">phone_iphone</mat-icon>
+          </div>
         </div>
+      </div>
+      
+      <!-- Mensaje de error único basado en prioridad -->
+      <div class="{{phoneErrorMessage.hasError ? 'mb-[17px]' : 'mb-[42px]'}}">
+        @if (phoneErrorMessage.hasError) {
+        <span class="phone-error">
+          <mat-icon class="icon">{{phoneErrorMessage.icon}}</mat-icon>
+          <span class="ft-text"> {{phoneErrorMessage.message}}</span>
+        </span>
+        }
       </div>
 
       <button class="btn-green items-center flex justify-center" id="btn-signup" (click)="login()">
@@ -124,18 +152,18 @@
     </form>
     }
 
+    @if(typeLogin() === typesLogin.email) {
+      <div class="flex justify-center">
+        <h4 class="text-center forgot-password">¿Olvidaste tu contraseña?</h4>
+        <button class="underline font-medium ml-2 separation click-here" [routerLink]="['/auth/recovery']">
+          CLICK AQUÍ
+        </button>
+      </div>
+    }
 
+    <mat-divider [class]="typeLogin() === typesLogin.email ? 'margen-email' : 'margen-mobile'"></mat-divider>
 
-    <div class="flex justify-center">
-      <h4 class="text-center forgot-password">¿Olvidaste tu contraseña?</h4>
-      <button class="underline font-medium ml-2 separation click-here" [routerLink]="['/auth/recovery']">
-        CLICK AQUÍ
-      </button>
-    </div>
-
-    <mat-divider class="margen"></mat-divider>
-
-    <div class="grid gap-5">
+    <div class="grid gap-[26px]">
       <div class="btn-group-media">
         <button class="btn" (click)="signInWithGoogle()" [disabled]="googleLoading">
           <mat-icon svgIcon="google-icon" *ngIf="!googleLoading"></mat-icon>
@@ -155,17 +183,25 @@
 
       <h4 class="text-center or-login-with">O inicia sesión con:</h4>
 
-      <div class="flex gap-3 justify-center">
+      <div class="operators flex gap-3 justify-center">
+        @if (selectedCountry() === countries.venezuela) {
+          <!-- Venezuela: Movistar y Digitel -->
+          <button [class]="['btn', colorMovistarBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+            <mat-icon class="movistar" [svgIcon]="iconMovistar"></mat-icon>
+          </button>
 
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
-          [class.typeNumberSelect]="typeLogin() == typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
-          <img srcset="/assets/images/movistar.png" class="max-w-[140px] sm:max-w-[180px] imgMovistar " alt="movistar">
-        </button>
-
-        <button class="btn !bg-[#EDEEF1] max-h-[75px] !h-full !w-full grid place-content-center"
-          [class.typeNumberSelect]="typeLogin() == typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
-          <img srcset="/assets/images/digitel.png" class="max-w-[120px] !pt-[10px] imgDigitel" alt="digitel">
-        </button>
+          <button [class]="['btn', colorDigitelBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
+            <mat-icon class="digitel" [svgIcon]="iconDigitel"></mat-icon>
+          </button>
+        } @else {
+          <!-- Perú: Solo Bitel que ocupa los 2 espacios -->
+          <button [class]="['btn', 'btn-bitel', colorBitelBtn]"
+            [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
+            <mat-icon class="bitel" [svgIcon]="iconBitel"></mat-icon>
+          </button>
+        }
       </div>
 
       <div class="flex justify-center">
@@ -175,8 +211,8 @@
     </div>
 
     <div class="padd">
-      <h5 class="text-center mt-10 term-text">
-        El uso de Soy Zen está sujeto a nuestros
+      <h5 class="text-center mt-[27px] term-text">
+        El uso de Soy Zen está sujeto a nuestros <br/>
         <a class="underline text-termcond" (click)="openBottomSheet()">
           Términos y Condiciones
         </a>

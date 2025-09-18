@@ -56,7 +56,22 @@ export class ModalSubscribeAlertComponent {
   }
   // linkData().link?.link 
   exitSubscribe(){
-    this.router.navigate(['/baja-suscripcion']);
+    const phone = localStorage.getItem('phone');
+    const role = localStorage.getItem('role');
+    
+    // Verificar si es un número peruano (empieza con 519)
+    const isPeruvianNumber = phone && phone.startsWith('519');
+    
+    // Verificar si está suscrito (no es guest)
+    const isSubscribed = role && role !== 'guest';
+    
+    // Si es Perú y está suscrito por operador, ir a /baja
+    if (isPeruvianNumber && isSubscribed) {
+      this.router.navigate(['/baja']);
+    } else {
+      // Para Venezuela o suscripciones directas, ir a /baja-suscripcion
+      this.router.navigate(['/baja-suscripcion']);
+    }
   }
   exitSubscribe2(link:any){
     

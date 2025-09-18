@@ -4,5 +4,81 @@ app-profile-form {
 }
 input[type=radio]:checked {
   width: 0px !important;
+}
 
+.container {
+  width: 100%;
+  max-width: 100%;
+  border-radius: 40px 40px 0px 0px;
+  background: #EDEEF1;
+  padding-bottom: 40px;
+  padding-top: 40px;
+  position: relative;
+  min-height: auto;
+  .header {
+    display: flex;
+    justify-content: center;
+  }
+
+  .content{ 
+    margin-top: 24px;
+    width: 100%;
+  }
+}
+
+::ng-deep {
+  .header{ 
+    .mdc-evolution-chip-set .mdc-evolution-chip {
+      margin: 0;
+      margin-left: 10px;
+      padding: 6px 16px;
+      border-radius: 8px;
+      border: 1px solid #2A5449;
+    }
+
+    .mat-mdc-standard-chip.mdc-evolution-chip--selected.mdc-evolution-chip--disabled {
+      background: #2A5449;
+      opacity: 1;
+    }
+
+    .mat-mdc-standard-chip:not(.mdc-evolution-chip--disabled) {
+      background: transparent;
+    }
+
+    .mat-mdc-standard-chip.mdc-evolution-chip--selected:not(.mdc-evolution-chip--disabled) {
+      background: #2A5449;
+    }
+
+    .mat-mdc-standard-chip:not(.mdc-evolution-chip--disabled) .mdc-evolution-chip__text-label {
+      color: #2A5449;
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+      letter-spacing: 0.14px;
+    }
+
+    .mat-mdc-standard-chip.mdc-evolution-chip--selected:not(.mdc-evolution-chip--disabled) .mdc-evolution-chip__text-label {
+      color: #FFF;
+      text-align: center;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 600;
+      line-height: normal;
+      letter-spacing: 0.14px;
+    }
+
+    .mat-mdc-standard-chip.mdc-evolution-chip--with-primary-graphic .mdc-evolution-chip__action--primary {
+      padding: 0;
+    }
+
+    .mdc-evolution-chip--selecting .mdc-evolution-chip__graphic {
+      display: none;
+    }
+  }
 }

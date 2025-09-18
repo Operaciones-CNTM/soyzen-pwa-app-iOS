@@ -1,16 +1,24 @@
-import { Component, Inject, ViewEncapsulation, AfterViewInit, inject, OnInit, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
-import { ModalService } from '@shared/services/modal.service';
-import { Plan } from '../../paywall/components/paywall-plans/paywall-plans.component';
-import { PaymentMethod } from '../../paywall/components/paywall-payment/paywall-payment.component';
-import { MatIconModule } from '@angular/material/icon';
+import {
+  Component,
+  Inject,
+  ViewEncapsulation,
+  AfterViewInit,
+  inject,
+  OnInit,
+  signal,
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { MAT_BOTTOM_SHEET_DATA } from "@angular/material/bottom-sheet";
+import { ModalService } from "@shared/services/modal.service";
+import { Plan } from "../../paywall/components/paywall-plans/paywall-plans.component";
+import { PaymentMethod } from "../../paywall/components/paywall-payment/paywall-payment.component";
+import { MatIconModule } from "@angular/material/icon";
 
 // Importaciones para Swiper
-import { register } from 'swiper/element/bundle';
-import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
-import { StripeProduct } from '@shared/services/payment.service';
+import { register } from "swiper/element/bundle";
+import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
+import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
+import { StripeProduct } from "@shared/services/payment.service";
 // Registrar Swiper
 register();
 
@@ -21,11 +29,11 @@ interface PaywallPlansData {
 }
 
 @Component({
-  selector: 'app-paywall-plans-sheet',
+  selector: "app-paywall-plans-sheet",
   standalone: true,
   imports: [CommonModule, MatIconModule],
-  templateUrl: './paywall-plans-sheet.component.html',
-  styleUrls: ['./paywall-plans-sheet.component.scss'],
+  templateUrl: "./paywall-plans-sheet.component.html",
+  styleUrls: ["./paywall-plans-sheet.component.scss"],
   encapsulation: ViewEncapsulation.None,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
@@ -35,11 +43,12 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   isUserLoggedIn = signal(false);
   tryAndBuy = signal<any>(null);
   plans = signal<any[]>([]);
-  
+
   private modalService = inject(ModalService);
-  
+
   constructor(
-    @Inject(MAT_BOTTOM_SHEET_DATA) public data: { 
+    @Inject(MAT_BOTTOM_SHEET_DATA)
+    public data: {
       paymentMethod: PaymentMethod;
       resolverData: PaywallPlansData;
     }
@@ -54,18 +63,18 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   get daysTryAndBuy(): number {
     return this.tryAndBuy()?.days || 0;
   }
-  
+
   ngOnInit(): void {
     this.loadDataFromResolver();
   }
 
   private loadDataFromResolver(): void {
     const resolverData = this.data.resolverData;
-    
+
     if (resolverData) {
       this.plans.set(resolverData.stripeProducts);
       this.tryAndBuy.set(resolverData.tryAndBuy);
-      
+
       if (resolverData.selectedPlan) {
         this.selectedPlan.set(resolverData.selectedPlan);
       }
@@ -75,11 +84,11 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
       this.selectedPlan.set(null);
     }
   }
-  
+
   ngAfterViewInit() {
     this.waitForPlansAndInitializeSwiper();
   }
-  
+
   private waitForPlansAndInitializeSwiper(): void {
     // Verificar si los planes ya están cargados
     if (this.plans()?.length > 0) {
@@ -92,27 +101,28 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
           this.initializeSwiper();
         }
       }, 100);
-      
+
       // Timeout de seguridad después de 5 segundos
       setTimeout(() => {
         clearInterval(checkPlans);
         if (this.plans().length === 0) {
-          console.warn('Timeout esperando planes, inicializando swiper sin datos');
+          console.warn(
+            "Timeout esperando planes, inicializando swiper sin datos"
+          );
           this.initializeSwiper();
         }
       }, 5000);
     }
   }
-  
+
   private initializeSwiper(): void {
     // Inicializar el swiper con ajustes específicos
     setTimeout(() => {
-      const swiperEl = document.querySelector('swiper-container');
+      const swiperEl = document.querySelector("swiper-container");
       if (swiperEl) {
         const initialSlideIndex = this.plans().length > 1 ? 1 : 0;
-        
         const swiperParams = {
-          slidesPerView: 'auto',
+          slidesPerView: "auto",
           spaceBetween: 16,
           centeredSlides: true,
           centerInsufficientSlides: true,
@@ -129,15 +139,15 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
           watchSlidesProgress: true,
           watchSlidesVisibility: true,
           loopedSlides: 0,
-          centeredSlidesBounds: true
+          centeredSlidesBounds: true,
         };
-        
+
         // Aplicar la configuración
         Object.assign(swiperEl, swiperParams);
-        
+
         // Inicializar el swiper
         swiperEl.initialize();
-        
+
         // Ir al slide inicial después de la inicialización
         setTimeout(() => {
           if (swiperEl.swiper && this.plans().length > 0) {
@@ -148,54 +158,73 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
             }
           }
         }, 50);
-        
+
         // Evento cuando cambia el slide
-        swiperEl.addEventListener('slidechange', (event) => {
+        swiperEl.addEventListener("slidechange", (event) => {
           const [swiper] = event.detail;
-          if (swiper && typeof swiper.activeIndex === 'number' && this.plans()[swiper.activeIndex]) {
+          if (
+            swiper &&
+            typeof swiper.activeIndex === "number" &&
+            this.plans()[swiper.activeIndex]
+          ) {
             this.selectPlan(this.plans()[swiper.activeIndex]);
           }
         });
       }
     }, 100);
   }
-  
+
   checkLoginStatus() {
     // Verificar si existe un token en localStorage
-    const token = localStorage.getItem('token');
+    const token = localStorage.getItem("token");
     this.isUserLoggedIn.set(!!token);
   }
-  
+
   onPlanSelected(plan: Plan): void {
     this.selectedPlan.set(plan);
   }
-  
+
   selectPlan(plan: Plan): void {
     // Desmarcar todos los planes
     const currentPlans = this.plans();
-    currentPlans.forEach(p => p.isSelected = false);
-    
+    currentPlans.forEach((p) => (p.isSelected = false));
+
     // Marcar el plan seleccionado
     plan.isSelected = true;
     this.plans.set([...currentPlans]); // Actualizar el signal
     this.selectedPlan.set(plan);
   }
-  
+
   onContinue(): void {
     const selectedPlan = this.selectedPlan();
     if (selectedPlan) {
       // Guardar el plan seleccionado
-      localStorage.setItem('selectedPlan', JSON.stringify(selectedPlan));
-      
+      localStorage.setItem("selectedPlan", JSON.stringify(selectedPlan));
+
       // Guardar el método de pago
-      localStorage.setItem('selectedPaymentMethod', JSON.stringify(this.data.paymentMethod));
-      
+      localStorage.setItem(
+        "selectedPaymentMethod",
+        JSON.stringify(this.data.paymentMethod)
+      );
+
       // Cerrar el bottom sheet pasando el resultado
       this.modalService.closeBottomSheets(selectedPlan);
     }
   }
-  
+
   onClose(): void {
     this.modalService.closeBottomSheets();
+  }
+
+  getAmountPlan(plan: StripeProduct): string {
+    return plan.metadata?.monto
+      ? plan.metadata?.monto
+      : `$${plan.price?.amount}`;
+  }
+
+  getDescriptionPlan(plan: StripeProduct): string {
+    return plan.metadata?.descripcion
+      ? plan.metadata?.descripcion
+      : plan.description;
   }
 }

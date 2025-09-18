@@ -6,23 +6,25 @@
   background-size: cover;
   background-repeat: no-repeat;
   grid-template-rows: max-content auto max-content;
-  background-image: url(/assets/images/background-login-register.png);
-  .header{
-    img{
-      width: 140px;
-    }
 
-    .close{
-      width: 35px;
-      height: 35px;
-      mat-icon{
-        width: 35px;
-        height: 35px;
-        font-size: 35px;
+  .header {
+      padding-left: 16px;
+      width: 100% !important;
+
+      img {
+        width: 137.325px;
+        height: 30px;
       }
 
+      .btn {
+        padding: 0;
+        .icon-close {
+          width: 32px;
+          height: 32px;
+          stroke-width: 1.5px;
+        }
+      }
     }
-  }
 
   .btn-group-media{
     justify-content: space-between;
@@ -35,7 +37,6 @@
     width: 100% !important;
     height: 100% !important;
     border-radius: 20px;
-    background: rgba(46, 58, 31, 0.30);
     margin-top: 27px !important;
     padding: 22px 16px 0 16px !important;
     display: flex !important;
@@ -64,11 +65,6 @@
       // Espaciado entre inputs mobile
       .form-group {
         margin-bottom: 16px;
-      }
-      
-      // Último input (contraseña) mobile
-      .form-group-last {
-        margin-bottom: 25px; // Espacio entre password y botón crear de 20px
       }
 
       #btn-signup {

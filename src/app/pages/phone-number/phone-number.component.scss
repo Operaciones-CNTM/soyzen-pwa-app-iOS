@@ -6,6 +6,45 @@
     }
   }
   
+  // Estilos específicos para snackbars solo de este componente
+  .phone-number-snack {
+    position: fixed !important;
+    bottom: 24px !important;
+    left: 24px !important;
+    top: auto !important;
+    right: auto !important;
+    transform: none !important;
+    z-index: 10000 !important;
+  
+    .mdc-snackbar__surface {
+      min-width: 280px !important;
+      max-width: 500px !important;
+      padding: 14px 16px !important;
+      border-radius: 4px !important;
+    }
+  
+    .mat-mdc-snack-bar-actions {
+      display: none !important;
+    }
+  }
+  
+  // Anular el centrado global solo para este snackbar
+  .cdk-overlay-container .phone-number-snack {
+    position: fixed !important;
+    bottom: 24px !important;
+    left: 24px !important;
+    transform: none !important;
+    right: auto !important;
+    top: auto !important;
+  }
+  
+  // Anular el wrapper global
+  .cdk-global-overlay-wrapper:has(.phone-number-snack) {
+    justify-content: flex-start !important;
+    align-items: flex-end !important;
+    padding-left: 24px !important;
+    padding-bottom: 24px !important;
+  }
   @media (width < 500px) {
   
     .splash{
@@ -15,3 +54,4 @@
       }
     }
   }
+

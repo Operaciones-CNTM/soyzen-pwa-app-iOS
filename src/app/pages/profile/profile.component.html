@@ -1,12 +1,25 @@
 @if(user$ | async; as user){
-<app-profile-avatar 
-  [name]="user.name" 
-  [avatarUrl]="user.image || '/assets/images/avatar-default.svg'"
-  (avatarFileSelected)="onAvatarFileSelected($event)" 
-/>
-<app-profile-form 
-  [userData]="user" 
-  [avatarFile]="selectedAvatarFile"
-  (loadProfile)="loadProfile()" 
-/>
+<app-profile-avatar [name]="user.user.name" [avatarUrl]="user.user.image || '/assets/images/avatar-default.svg'"
+  (avatarFileSelected)="onAvatarFileSelected($event)" />
+
+
+<div class="container">
+  <div class="header">
+    <mat-chip-listbox>
+      <mat-chip-option *ngFor="let item of items" [value]="item.id" [selected]="item.id === chipSelected.id"
+        [disabled]="item.id === chipSelected.id" (selectionChange)="onChipSelectionChange($event)">
+        {{ item.label }}
+      </mat-chip-option>
+    </mat-chip-listbox>
+  </div>
+
+  <div class="content">
+    <app-profile-form *ngIf="chipSelected.id === 1" [userData]="user" [avatarFile]="selectedAvatarFile"
+      (loadProfile)="loadProfile()" />
+
+    <app-subscription-status *ngIf="chipSelected.id === 2" [userData]="user"></app-subscription-status>
+
+  </div>
+</div>
+
 }

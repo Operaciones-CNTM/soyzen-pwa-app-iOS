@@ -1,0 +1,11 @@
+<app-header></app-header>
+<div class="alta-bitel-page">
+  <app-alta-bitel 
+    [contentTitle]="subscriptionConfig()?.title"
+    [contentSubtitle]="subscriptionConfig()?.subtitle"
+    [items]="altaBitelItems()"
+    [isLoading]="isLoading()"
+    (iniciarSesionClick)="onIniciarSesion()"
+    (porAhoraNoClick)="onPorAhoraNo()">
+  </app-alta-bitel>
+</div>
