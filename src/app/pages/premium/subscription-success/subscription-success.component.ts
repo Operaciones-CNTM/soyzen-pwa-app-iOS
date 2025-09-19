@@ -35,7 +35,8 @@ export default class SubscriptionSuccessComponent implements OnInit {
 
   private async verifySession(sessionId: string): Promise<void> {
     const country = await lastValueFrom(this.locationService.checkLocation());
-    this.userService.verifySession(sessionId, country.countryCode).subscribe({
+    const goads = 'GOA1';
+    this.userService.verifySession(sessionId, country.countryCode, goads).subscribe({
       next: (response: any) => {
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
