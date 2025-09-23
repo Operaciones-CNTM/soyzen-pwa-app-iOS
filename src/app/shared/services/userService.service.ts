@@ -56,8 +56,12 @@ export class UserServiceService {
       .pipe(map((response) => response));
   }
 
-  verifySession(sessionId: string, countryCode: string): Observable<any> {
-    const params = new HttpParams().append('country', countryCode);
+  verifySession(sessionId: string, countryCode: string, goads?:string): Observable<any> {
+    let params = new HttpParams();
+    params=params.append('country', countryCode);
+    if (goads) {
+      params=params.append('goads', goads);
+    }
     return this.http.get<any>(`${this.urlApi}/users/verify-session/${sessionId}`, {params})
       .pipe(
         map(response => response),

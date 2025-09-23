@@ -110,7 +110,7 @@ export class PaywallPlansComponent implements OnInit {
   }
 
   getAmountPlan(plan: StripeProduct): string {
-    console.log("plan", plan);
+    // console.log("plan", plan);
     return plan.metadata?.monto
       ? plan.metadata?.monto
       : `$${plan.price?.amount}`;
