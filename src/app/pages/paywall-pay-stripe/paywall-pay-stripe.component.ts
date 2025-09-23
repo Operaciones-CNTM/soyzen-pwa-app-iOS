@@ -1,12 +1,13 @@
 import { Component, OnInit, OnDestroy, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { ModalService } from '@shared/services/modal.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { ClickTrackingService } from '@shared/services/click-tracking.service';
 import { environment } from '../../../environments/environment';
 
 declare var Stripe: any;
@@ -65,11 +66,24 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
 
   // Servicios inyectados
   private router = inject(Router);
+  private activatedRoute = inject(ActivatedRoute);
   private _snackBar = inject(MatSnackBar);
   private modalService = inject(ModalService);
   private utilsService = inject(UtilsService);
+  private clickTrackingService = inject(ClickTrackingService);
 
   ngOnInit() {
+    // Capturar click_id de los query parameters si existe
+    console.log('💳 PaywallPayStripeComponent: Iniciando...');
+    this.activatedRoute.queryParams.subscribe(params => {
+      console.log('💳 PaywallPayStripeComponent: Query params recibidos:', params);
+      this.clickTrackingService.captureClickIdFromUrl(params);
+    });
+    
+    // CONFIRMAR click_id para pago con Stripe - Este es el momento donde el usuario se compromete a pagar
+    console.log('💳 PaywallPayStripeComponent: Confirmando click_id...');
+    this.clickTrackingService.confirmStripePayment();
+    
     this.updateDeviceInfo();
     this.loadStripeCheckoutData();
   }
@@ -320,6 +334,9 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     // Confirmar si el usuario quiere cancelar el pago
     const confirmCancel = confirm('¿Está seguro que desea cancelar el proceso de pago?');
     if (confirmCancel) {
+      // Limpiar click_id cuando se cancela el pago
+      this.clickTrackingService.clearClickId();
+      console.log('🛡️ Click ID limpiado al cancelar el pago');
       this.router.navigate(['/paywall']);
     }
   }
@@ -329,6 +346,9 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     const confirmClose = confirm('¿Está seguro que desea salir? Se perderá el progreso del pago.');
     if (confirmClose) {
       localStorage.removeItem('stripeCheckoutData');
+      // Limpiar click_id cuando se abandona completamente el flujo
+      this.clickTrackingService.clearClickId();
+      console.log('🛡️ Click ID limpiado al abandonar el flujo');
       this.router.navigate(['/home']);
     }
   }

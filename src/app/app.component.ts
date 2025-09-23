@@ -1,10 +1,12 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from "@angular/core";
-import { RouterOutlet } from "@angular/router";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from "@angular/core";
+import { Router, RouterOutlet, NavigationEnd } from "@angular/router";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CommonModule } from "@angular/common";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { ClickTrackingService } from "@shared/services/click-tracking.service";
 import { PwaNotificationComponent } from "@shared/components/pwa-notification/pwa-notification.component";
 import { IconService } from "./services/icon.service";
+import { filter } from "rxjs/operators";
 
 @Component({
   selector: "app-root",
@@ -14,10 +16,12 @@ import { IconService } from "./services/icon.service";
   styleUrl: "./app.component.scss",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class AppComponent {
+export class AppComponent implements OnInit {
   title = "soyZen";
   public servicioAuth = inject(UserServiceService);
   private tryAndBuyService = inject(TryAndBuyService);
+  private clickTrackingService = inject(ClickTrackingService);
+  private router = inject(Router);
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
@@ -29,6 +33,17 @@ export class AppComponent {
     if (!role) {
       localStorage.setItem("role", "guest");
     }
+  }
+  
+  ngOnInit() {
+    // Escuchar cambios de navegación para limpiar click_id si es necesario
+    this.router.events
+      .pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event) => {
+        // Verificar si estamos fuera del flujo de paywall y limpiar si es necesario
+        const navigationEvent = event as NavigationEnd;
+        this.clickTrackingService.checkRouteAndCleanup(navigationEvent.urlAfterRedirects);
+      });
   }
 
   /*ngOnInit() {
