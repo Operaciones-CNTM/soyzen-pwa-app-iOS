@@ -25,6 +25,7 @@ import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
 import { COUNTRIES_PAYMENTS_NATIONAL, PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
+import { ClickTrackingService } from "@shared/services/click-tracking.service";
 
 @Component({
   selector: "app-paywall",
@@ -59,11 +60,20 @@ export class PaywallComponent implements OnInit {
   private activatedRoute = inject(ActivatedRoute);
   private modalService = inject(ModalService);
   private utilsService = inject(UtilsService);
+  private clickTrackingService = inject(ClickTrackingService);
 
   ngOnInit() {
     const resolverData: PaywallResolverData =
       this.activatedRoute.snapshot.data["data"];
     console.log("resolverData", resolverData);
+    
+    // Capturar click_id de los query parameters al inicializar SOLO si existe
+    console.log('🏠 PaywallComponent: Iniciando captura de click_id...');
+    this.activatedRoute.queryParams.subscribe(params => {
+      console.log('🏠 PaywallComponent: Query params recibidos:', params);
+      this.clickTrackingService.captureClickIdFromUrl(params);
+    });
+    
     this.tryAndBuy.set(resolverData.tryAndBuy);
     this.isVenezuela.set(resolverData.isVenezuela);
     this.countryCode.set(resolverData.countryCode);
