@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { UserServiceService } from '../../../shared/services/userService.service';
 import { lastValueFrom } from 'rxjs';
 import { LocationService } from '@shared/services/location.service';
+import { ClickTrackingService } from '@shared/services/click-tracking.service';
 
 @Component({
   selector: 'app-subscription-success',
@@ -22,29 +23,56 @@ export default class SubscriptionSuccessComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private userService = inject(UserServiceService);
   private locationService = inject(LocationService);
+  private clickTrackingService = inject(ClickTrackingService);
 
   ngOnInit() {
+    console.log('🎆 SubscriptionSuccessComponent iniciado');
     // Obtener el session_id de los query parameters
     this.route.queryParams.subscribe(params => {
+      console.log('🏁 SubscriptionSuccessComponent: Parámetros recibidos en success:', params);
       const sessionId = params['session_id'];
       if (sessionId) {
+        console.log('🏁 SubscriptionSuccessComponent: Session ID encontrado:', sessionId);
         this.verifySession(sessionId);
+      } else {
+        console.log('🏁 SubscriptionSuccessComponent: ❌ No se encontró session_id en los parámetros');
       }
     });
   }
 
   private async verifySession(sessionId: string): Promise<void> {
+    console.log('🔄 Iniciando verificación de sesión...');
     const country = await lastValueFrom(this.locationService.checkLocation());
-    const goads = 'GOA1';
-    this.userService.verifySession(sessionId, country.countryCode, goads).subscribe({
+    console.log('🌍 País detectado:', country.countryCode);
+    
+    // Obtener el click_id solo si existe, sin valores por defecto
+    const clickId = this.clickTrackingService.getClickIdIfExists();
+    
+    if (clickId) {
+      console.log('🎯 Enviando click_id capturado:', clickId);
+    } else {
+      console.log('ℹ️ No hay click_id disponible, enviando petición sin goads');
+    }
+    
+    // El método verifySession acepta goads como parámetro opcional
+    // Si clickId es null, no se enviará el parámetro goads
+    this.userService.verifySession(sessionId, country.countryCode, clickId || undefined).subscribe({
       next: (response: any) => {
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
           localStorage.setItem('token', response.token);
         }
+        
+        // LIMPIAR el click_id después del pago exitoso
+        this.clickTrackingService.clearClickId();
+        console.log('🧹 Click ID limpiado después del pago exitoso');
       },
       error: (error: any) => {
         console.error('Error al verificar sesión:', error);
+        
+        // También limpiar en caso de error para evitar reutilización
+        this.clickTrackingService.clearClickId();
+        console.log('🧹 Click ID limpiado después del error en el pago');
       }
     });
   }
