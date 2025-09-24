@@ -42,6 +42,10 @@ export class LocationService {
   // CAMBIAR ESTE VALOR A false PARA DESACTIVAR LA GEOLOCALIZACIÓN
   private readonly GEOLOCATION_ENABLED = true;
   
+  // Override para desarrollo - permite forzar un país específico
+  // EJEMPLO: 'PE' para Perú, 'CO' para Colombia, etc. null para detección automática
+  private readonly DEV_COUNTRY_OVERRIDE: string | null = null;
+  
   // Por defecto asumimos que está en Venezuela hasta que se demuestre lo contrario
   private _isVenezuela = new BehaviorSubject<boolean>(true);
   public isVenezuela$ = this._isVenezuela.asObservable();
@@ -56,9 +60,9 @@ export class LocationService {
   private locationChecked = false;
   
   constructor(private http: HttpClient) {
-    /*if (this.GEOLOCATION_ENABLED) {
+    if (this.GEOLOCATION_ENABLED) {
       this.refreshLocation().subscribe();
-    }*/
+    }
   }
 
   // Método público para comprobar si la geolocalización está habilitada
@@ -90,41 +94,76 @@ export class LocationService {
     return of({isVenezuela: true, countryName: 'Venezuela', countryCode: 'VE'});
   }
 
+  // Método para forzar detección inmediata (como en login)
+  public detectCountryNow(): Observable<LocationData> {
+    // Resetear el flag de ubicación verificada para forzar nueva detección
+    this.locationChecked = false;
+    return this.checkLocation();
+  }
+
   checkLocation(): Observable<LocationData> {
-    if (this.locationChecked) {
+    // Si hay un override de desarrollo, usarlo directamente
+    if (this.DEV_COUNTRY_OVERRIDE) {
+      const overrideCountryName = this.getCountryNameFromCode(this.DEV_COUNTRY_OVERRIDE);
+      const isVE = this.DEV_COUNTRY_OVERRIDE === 'VE';
+      
+      console.log('🧪 Usando país override para desarrollo:', overrideCountryName, '(' + this.DEV_COUNTRY_OVERRIDE + ')');
+      
+      this._isVenezuela.next(isVE);
+      this._countryName.next(overrideCountryName);
+      this._countryCode.next(this.DEV_COUNTRY_OVERRIDE);
+      this.locationChecked = true;
+      
       return of({
-        isVenezuela: this._isVenezuela.getValue() || true,
-        countryName: this._countryName.getValue() || 'Venezuela',
-        countryCode: this._countryCode.getValue() || 'VE',
+        isVenezuela: isVE,
+        countryName: overrideCountryName,
+        countryCode: this.DEV_COUNTRY_OVERRIDE
       });
     }
     
+    // Desactivar cache temporal para detectar cambios de VPN
+    // if (this.locationChecked) {
+    //   console.log('💾 Usando ubicación cacheada:', this._countryName.getValue(), '(' + this._countryCode.getValue() + ')');
+    //   return of({
+    //     isVenezuela: this._isVenezuela.getValue() || true,
+    //     countryName: this._countryName.getValue() || 'Venezuela',
+    //     countryCode: this._countryCode.getValue() || 'VE',
+    //   });
+    // }
+    
     return this.getIpInfo()
       .pipe(
-        timeout(5000),
+        timeout(8000), // Aumentar timeout a 8 segundos
         map(response => {
+          console.log('📡 Respuesta de API de geolocalización:', response);
+          
           let isVE = true;
           let countryName = 'Venezuela';
           let countryCode = 'VE';
           
-          if (response) {
+          if (response && response.country_code) {
             isVE = response.country_code === 'VE';
             countryName = response.country_name || 'Desconocido';
             countryCode = response.country_code;
+            
+            console.log('✅ País detectado por API:', countryName, '(' + countryCode + ')');
             
             this._isVenezuela.next(isVE);
             this._countryName.next(countryName);
             this._countryCode.next(countryCode);
             this.locationChecked = true;
+          } else {
+            console.warn('⚠️ Respuesta de API inválida, usando Venezuela por defecto');
           }
           
           return { isVenezuela: isVE, countryName, countryCode };
         }),
         catchError(error => {
-          console.error('Error al obtener la ubicación:', error);
-          const errorValues = { isVenezuela: true, countryName: 'No detectado', countryCode: 'WW' };
+          console.error('❌ Error al obtener la ubicación:', error);
+          const errorValues = { isVenezuela: true, countryName: 'Venezuela (error)', countryCode: 'VE' };
           this._isVenezuela.next(errorValues.isVenezuela);
           this._countryName.next(errorValues.countryName);
+          this._countryCode.next(errorValues.countryCode);
           this.locationChecked = true;
           return of(errorValues);
         })
@@ -132,18 +171,63 @@ export class LocationService {
   }
 
   getIpInfo(): Observable<IpInfo> {
-    // Usar un servicio alternativo más confiable
+    console.log('🌍 Intentando detección de país con ipapi.co...');
+    
+    // Primero intentar con ipapi.co
     return this.http.get<IpInfo>('https://ipapi.co/json/').pipe(
       catchError(error => {
-        console.error('Error con ipapi.co, intentando con servicio alternativo', error);
-        // Intentar con un servicio alternativo
-        return this.http.get<IpInfo>('https://api.ipify.org?format=json').pipe(
+        console.warn('⚠️ Error con ipapi.co:', error);
+        console.log('🔄 Intentando con ipinfo.io...');
+        
+        // Segundo intento con ipinfo.io (formato diferente)
+        return this.http.get<any>('https://ipinfo.io/json').pipe(
+          map((response: any) => {
+            // Convertir formato de ipinfo.io al formato esperado
+            return {
+              country_code: response.country,
+              country_name: this.getCountryNameFromCode(response.country),
+              city: response.city,
+              region: response.region
+            } as IpInfo;
+          }),
           catchError(error2 => {
-            console.error('Error con todos los servicios de geolocalización', error2);
-            return of({ country_code: 'VE', country_name: 'Venezuela (por defecto)' });
+            console.warn('⚠️ Error con ipinfo.io:', error2);
+            console.log('🔄 Intentando con ip-api.com...');
+            
+            // Tercer intento con ip-api.com
+            return this.http.get<any>('http://ip-api.com/json').pipe(
+              map((response: any) => {
+                return {
+                  country_code: response.countryCode,
+                  country_name: response.country,
+                  city: response.city,
+                  region: response.regionName
+                } as IpInfo;
+              }),
+              catchError(error3 => {
+                console.error('❌ Error con todos los servicios de geolocalización');
+                return of({ country_code: 'VE', country_name: 'Venezuela (por defecto)' });
+              })
+            );
           })
         );
       })
     );
+  }
+  
+  private getCountryNameFromCode(code: string): string {
+    const countries: Record<string, string> = {
+      'VE': 'Venezuela',
+      'PE': 'Perú', 
+      'AR': 'Argentina',
+      'CO': 'Colombia',
+      'CL': 'Chile',
+      'BR': 'Brasil',
+      'EC': 'Ecuador',
+      'US': 'Estados Unidos',
+      'MX': 'México',
+      'ES': 'España'
+    };
+    return countries[code] || code;
   }
 } 

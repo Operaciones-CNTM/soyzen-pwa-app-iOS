@@ -19,8 +19,9 @@ import { MatSelectModule } from "@angular/material/select";
 import { UserAuth } from "@shared/interfaces/user-request.interface";
 import { OnlyNumberDirective } from "@shared/directives/only-number.directive";
 import { UserServiceService } from "@shared/services/userService.service";
-import { MatSnackBar } from "@angular/material/snack-bar";
 import { CountriesService, Country } from "@shared/services/countries.service";
+import { LocationService } from "@shared/services/location.service";
+import { MatSnackBar } from "@angular/material/snack-bar";
 import { Observable } from "rxjs";
 import {
   DateAdapter,
@@ -78,6 +79,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private phoneNumber: string = "";
   private userService = inject(UserServiceService);
   private countriesService = inject(CountriesService);
+  private locationService = inject(LocationService);
   private snackBar = inject(MatSnackBar);
 
   // Propiedades para el selector de país
@@ -424,10 +426,59 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   private loadDefaultCountry() {
-    // Cargar Venezuela por defecto
+    // Solo detectar país automáticamente si el usuario NO tiene número registrado
+    if (!this.userData?.user.phone) {
+      console.log('🔍 Usuario sin teléfono registrado, detectando país...');
+      this.detectUserCountry();
+    } else {
+      // Si ya tiene teléfono, mantener la lógica existente de detección por teléfono
+      console.log('📞 Usuario con teléfono registrado, detectando país por número');
+      this.detectCountryFromPhone();
+    }
+  }
+
+  private detectUserCountry() {
+    if (this.locationService.isGeoLocationEnabled) {
+      this.locationService.checkLocation().subscribe({
+        next: (locationData) => {
+          console.log('🌍 País auto-detectado:', locationData.countryName, '(' + locationData.countryCode + ')');
+          
+          // Buscar el país detectado en nuestro servicio
+          this.countriesService.getCountryByIso2(locationData.countryCode).subscribe(country => {
+            if (country) {
+              this.selectedCountry.set(country.iso2);
+              this.selectedCountryData.set(country);
+              this.updatePhoneCodes();
+              this.updateFormValidations();
+              
+              // Actualizar el form con el país detectado
+              this.profileForm.patchValue({
+                country: country.iso2
+              }, { emitEvent: false });
+            } else {
+              console.log('⚠️ País no encontrado, usando Venezuela por defecto');
+              this.setDefaultCountry();
+            }
+          });
+        },
+        error: (error) => {
+          console.log('⚠️ Error detectando ubicación, usando Venezuela por defecto');
+          this.setDefaultCountry();
+        }
+      });
+    } else {
+      this.setDefaultCountry();
+    }
+  }
+
+  private setDefaultCountry() {
+    // Usar Venezuela como país por defecto
     this.countriesService.getCountryByIso2('VE').subscribe(country => {
       if (country) {
+        this.selectedCountry.set(country.iso2);
         this.selectedCountryData.set(country);
+        this.updatePhoneCodes();
+        this.updateFormValidations();
       }
     });
   }
