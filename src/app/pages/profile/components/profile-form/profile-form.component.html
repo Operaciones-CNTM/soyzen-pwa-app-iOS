@@ -71,11 +71,11 @@
                   <span>{{getSelectedCountryName()}} ({{getSelectedCountryPrefix()}})</span>
                 </div>
               </mat-select-trigger>
-              @for (country of countriesList; track country.value) {
-                <mat-option [value]="country.value">
+              @for (country of countries$ | async; track country.iso2) {
+                <mat-option [value]="country.iso2">
                   <div class="country-option">
                     <img [src]="country.flag" [alt]="country.name" class="flag-icon">
-                    <span>{{country.name}} ({{country.prefix}})</span>
+                    <span>{{country.name}} ({{country.phoneCode}})</span>
                   </div>
                 </mat-option>
               }
@@ -89,7 +89,7 @@
     <div class="form-group mb-0">
       <label>Número de Teléfono</label>
       <div class="phone-container">
-        @if (selectedCountry() === 'venezuela') {
+        @if (selectedCountry() === 'VE') {
           <mat-form-field floatLabel="always">
             <mat-select formControlName="phonePrefix">
               @for (item of codePhoneList(); track $index) {
@@ -100,9 +100,9 @@
         }
         <div class="input-container">
           <input type="text" formControlName="phone" class="input" 
-            [maxlength]="selectedCountry() === 'venezuela' ? 7 : 9" 
+            [maxlength]="selectedCountry() === 'VE' ? 7 : (selectedCountry() === 'PE' ? 9 : 10)" 
             onlyNumber 
-            [placeholder]="selectedCountry() === 'venezuela' ? 'Ej: 1234567' : 'Ej: 123456789'">
+            [placeholder]="selectedCountry() === 'VE' ? 'Ej: 1234567' : (selectedCountry() === 'PE' ? 'Ej: 123456789' : 'Ej: 1234567890')">
           <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-smartphone"
             *ngIf="!profileForm.get('phone')?.value"></mat-icon>
           <button type="button" class="clear-button" *ngIf="profileForm.get('phone')?.value && !userData.user.phone"
