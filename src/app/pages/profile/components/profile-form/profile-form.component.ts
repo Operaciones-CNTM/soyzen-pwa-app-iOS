@@ -9,7 +9,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import { CommonModule } from "@angular/common";
+import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
@@ -20,7 +20,8 @@ import { UserAuth } from "@shared/interfaces/user-request.interface";
 import { OnlyNumberDirective } from "@shared/directives/only-number.directive";
 import { UserServiceService } from "@shared/services/userService.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { COUNTRIES, COUNTRIES_BY_VALUE, CountryOption } from "@shared/constants/countries.const";
+import { CountriesService, Country } from "@shared/services/countries.service";
+import { Observable } from "rxjs";
 import {
   DateAdapter,
   MAT_DATE_FORMATS,
@@ -54,6 +55,7 @@ dayjs.extend(utc);
     OnlyNumberDirective,
     MatDatepickerModule,
     MatNativeDateModule,
+    AsyncPipe,
   ],
   providers: [
     {
@@ -75,11 +77,13 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private phonePrefix: string = "";
   private phoneNumber: string = "";
   private userService = inject(UserServiceService);
+  private countriesService = inject(CountriesService);
   private snackBar = inject(MatSnackBar);
 
   // Propiedades para el selector de país
-  public countriesList = COUNTRIES;
-  public selectedCountry = signal<string>('venezuela');
+  public countries$!: Observable<Country[]>;
+  public selectedCountry = signal<string>('VE'); // Using ISO2 codes now
+  public selectedCountryData = signal<Country | null>(null);
   public codePhoneList = signal<any[]>([]);
 
   // Fecha máxima seleccionable (hoy)
@@ -95,7 +99,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         Validators.pattern("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"),
       ],
     ],
-    country: ["venezuela"],
+    country: ["VE"],
     phonePrefix: [""],
     phone: [""],
     birthdate: [new Date()],
@@ -109,6 +113,12 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     this.profileForm.valueChanges.subscribe(() => {
       this.checkFormChanges();
     });
+    
+    // Cargar países desde el servicio
+    this.countries$ = this.countriesService.getCountriesSorted();
+    
+    // Inicializar país por defecto
+    this.loadDefaultCountry();
     
     // Inicializar códigos de teléfono
     this.updatePhoneCodes();
@@ -405,58 +415,87 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   // Métodos para manejar el país y códigos de teléfono
-  onCountryChange(countryValue: string) {
-    this.selectedCountry.set(countryValue);
+  onCountryChange(countryIso2: string) {
+    this.selectedCountry.set(countryIso2);
+    this.loadCountryData(countryIso2);
     this.updatePhoneCodes();
     this.updateFormValidations();
     this.hasFormChanges.set(true);
+  }
+
+  private loadDefaultCountry() {
+    // Cargar Venezuela por defecto
+    this.countriesService.getCountryByIso2('VE').subscribe(country => {
+      if (country) {
+        this.selectedCountryData.set(country);
+      }
+    });
   }
 
   private detectCountryFromPhone() {
     if (this.userData?.user.phone) {
       const fullPhone = this.userData.user.phone;
       if (fullPhone.startsWith("58")) {
-        this.selectedCountry.set('venezuela');
+        this.selectedCountry.set('VE');
+        this.loadCountryData('VE');
       } else if (fullPhone.startsWith("51")) {
-        this.selectedCountry.set('peru');
+        this.selectedCountry.set('PE');
+        this.loadCountryData('PE');
       } else {
         // Si no se puede detectar, usar Venezuela por defecto
-        this.selectedCountry.set('venezuela');
+        this.selectedCountry.set('VE');
+        this.loadCountryData('VE');
       }
     } else {
-      this.selectedCountry.set('venezuela');
+      this.selectedCountry.set('VE');
+      this.loadCountryData('VE');
     }
   }
 
+  private loadCountryData(iso2: string) {
+    this.countriesService.getCountryByIso2(iso2).subscribe(country => {
+      if (country) {
+        this.selectedCountryData.set(country);
+      }
+    });
+  }
+
   private updatePhoneCodes() {
-    const countryValue = this.selectedCountry();
+    const countryIso2 = this.selectedCountry();
     
-    if (countryValue === 'venezuela') {
+    if (countryIso2 === 'VE') {
       this.codePhoneList.set([
         { code: "0412", value: "412" },
         { code: "0422", value: "422" },
         { code: "0414", value: "414" },
         { code: "0424", value: "424" },
       ]);
-    } else if (countryValue === 'peru') {
+    } else if (countryIso2 === 'PE') {
       // Perú no necesita códigos adicionales
+      this.codePhoneList.set([]);
+    } else {
+      // Otros países no necesitan códigos adicionales por ahora
       this.codePhoneList.set([]);
     }
   }
 
   private updateFormValidations() {
-    const countryValue = this.selectedCountry();
+    const countryIso2 = this.selectedCountry();
     const phoneControl = this.profileForm.get('phone');
     const codeControl = this.profileForm.get('phonePrefix');
     
-    if (countryValue === 'venezuela') {
+    if (countryIso2 === 'VE') {
       // Venezuela: requiere código y teléfono de 7 dígitos
       codeControl?.setValidators([Validators.required]);
       phoneControl?.setValidators([Validators.required, Validators.minLength(7)]);
-    } else {
+    } else if (countryIso2 === 'PE') {
       // Perú: solo teléfono de 9 dígitos, sin código
       codeControl?.clearValidators();
       phoneControl?.setValidators([Validators.required, Validators.minLength(9)]);
+    } else {
+      // Otros países: validación genérica
+      codeControl?.clearValidators();
+      phoneControl?.setValidators([Validators.required, Validators.minLength(8)]);
     }
     
     codeControl?.updateValueAndValidity();
@@ -464,21 +503,25 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   getSelectedCountryFlag(): string {
-    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
-    return country?.flag || '/assets/images/bandera_venezuela.svg';
+    const country = this.selectedCountryData();
+    return country?.flag || this.countriesService.getFlagUrlByIso2('VE');
   }
 
   getSelectedCountryName(): string {
-    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
+    const country = this.selectedCountryData();
     return country?.name || 'Venezuela';
   }
 
   getSelectedCountryPrefix(): string {
-    const country = COUNTRIES_BY_VALUE[this.selectedCountry()];
-    return country?.prefix || '+58';
+    const country = this.selectedCountryData();
+    return country?.phoneCode || '+58';
   }
 
   getCountryPrefix(): string {
-    return this.selectedCountry() === 'venezuela' ? '58' : '51';
+    const country = this.selectedCountryData();
+    if (country) {
+      return country.phoneCode.replace('+', '');
+    }
+    return this.selectedCountry() === 'VE' ? '58' : '51';
   }
 }
