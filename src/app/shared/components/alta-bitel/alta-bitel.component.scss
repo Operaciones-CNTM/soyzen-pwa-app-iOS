@@ -147,7 +147,7 @@
   color: #2A5449;
 }
 
-.item-text {
+.item-text, .item-text > p {
   color: var(--DarkGrey, #373A40);
   font-size: 14px;
   font-style: normal;
@@ -305,7 +305,7 @@
     line-height: 20px;
   }
   
-  .item-text {
+  .item-text, .item-text > p {
     font-size: 13px;
     font-style: normal;
     font-weight: 400;
