@@ -1,6 +1,7 @@
 import { Component, inject, OnInit, ViewChild } from "@angular/core";
 import { ProfileAvatarComponent } from "./components/profile-avatar/profile-avatar.component";
 import { UserServiceService } from "@shared/services/userService.service";
+import { CountriesService, Country } from "@shared/services/countries.service";
 import {
   StripePayment,
   UserAuth,
@@ -32,8 +33,11 @@ export default class ProfileComponent implements OnInit {
   @ViewChild(ProfileAvatarComponent) profileAvatar!: ProfileAvatarComponent;
 
   private userService = inject(UserServiceService);
+  private countriesService = inject(CountriesService);
+  
   userId = localStorage.getItem("userId") ?? "0";
   user$!: Observable<{ user: UserAuth; stripePayment: StripePayment }>;
+  countries$!: Observable<Country[]>;
   selectedAvatarFile: File | null = null;
 
   items = [
@@ -45,6 +49,7 @@ export default class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProfile();
+    this.loadCountries();
   }
 
   loadProfile() {
@@ -55,6 +60,18 @@ export default class ProfileComponent implements OnInit {
     if (this.profileAvatar) {
       this.profileAvatar.resetAvatar();
     }
+  }
+
+  loadCountries() {
+    this.countries$ = this.countriesService.getCountriesSorted();
+  }
+
+  /**
+   * Get countries data for use in child components
+   * @returns Observable<Country[]>
+   */
+  getCountries(): Observable<Country[]> {
+    return this.countriesService.getCountries();
   }
 
   onAvatarFileSelected(file: File | null) {
