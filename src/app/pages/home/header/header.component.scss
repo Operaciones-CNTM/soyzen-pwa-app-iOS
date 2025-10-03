@@ -1,5 +1,6 @@
 .headband-header {
-  background: linear-gradient(90deg, #335F54 0%, #C3BDA6 100%);
+  //background: linear-gradient(to top, #C3BDA6 0%, #335F54 100%);
+  background: #335F54;
   padding: 1rem;
   padding-top: max(1rem, env(safe-area-inset-top));
   width: 375px;
