@@ -11,7 +11,8 @@ import {
   viewChild, 
   HostListener, 
   OnInit,
-  ElementRef
+  ElementRef,
+  effect
 } from '@angular/core';
 import {MatChipsModule} from '@angular/material/chips';
 import { Title, Meta } from '@angular/platform-browser';
@@ -66,6 +67,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   scriptLoaded = signal<boolean>(false);
   isVenezuela = signal<boolean>(true);
   countryName = signal<string>('');
+  private lastKnownRole = signal<string | null>(null);
 
   // ViewChild moderno
   selectedChip = viewChild<ElementRef>('selectedChip');
@@ -114,6 +116,21 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.locationService.countryName$.subscribe(name => {
       this.countryName.set(name);
     });
+
+    // Effect para detectar cambios en authData y recargar secciones cuando sea necesario
+    effect(() => {
+      const authData = this.authData();
+      const currentRole = authData.role;
+      const previousRole = this.lastKnownRole();
+      
+      // Solo recargar si el rol realmente cambió y ahora es 'guest'
+      if (currentRole === 'guest' && previousRole !== 'guest') {
+        this.loadSectionData();
+      }
+      
+      // Actualizar el rol conocido
+      this.lastKnownRole.set(currentRole);
+    }, { allowSignalWrites: true });
   }
 
   detectDevice() {
@@ -127,6 +144,10 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.detectDevice();
     this.loadSectionData();
     this.setHomeSEO();
+    
+    // Inicializar el rol conocido con el valor actual
+    this.lastKnownRole.set(this.authData().role);
+    
     /** Taboola Start */ 
     if(this.taboolaScriptLoaded()){
       this.loadTaboolaScriptHead();

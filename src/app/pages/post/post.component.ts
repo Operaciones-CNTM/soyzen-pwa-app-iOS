@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnI
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
-import { Roles } from '@services/auth.service';
+import { AuthService, Roles } from '@services/auth.service';
 import { CardArticleComponent } from '@shared/components/card_article/card_article.component';
 import { SectionService, SectionServiceData } from '@services/section.service';
 import { ActivatedRoute } from '@angular/router';
@@ -50,7 +50,7 @@ export default class PostComponent  implements OnInit, AfterViewInit{
 
   private _snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
-
+  private authService = inject(AuthService);
   deviceInfo:any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -319,7 +319,7 @@ loadPostAndCheckAccess(id: any) {
  
           // Asignamos datos limpios
           this.section = cleanData;
-          
+          console.log("this.section ==== ",this.section);
           // Asegurar actualización de la vista
           setTimeout(() => {
             this.cdr.detectChanges(); // Forzar actualización de la vista
@@ -559,26 +559,7 @@ transform(html: string): any {
       return false;
     }
     
-    const currentRole = localStorage.getItem('role');
-
-    // Si el tier es GUEST, cualquiera tiene acceso
-    if (item.tier.name === Roles.GUEST) {
-      return true;
-    }
-    
-    // Si el tier es REGISTER, sólo usuarios registrados y suscriptores tienen acceso
-    if (item.tier.name === Roles.REGISTER) {
-      const hasAccess = currentRole !== null && currentRole !== Roles.GUEST;
-      return hasAccess;
-    }
-    
-    // Si el tier es SUBSCRIBE, sólo suscriptores tienen acceso
-    if (item.tier.name === Roles.SUBSCRIBE) {
-      const hasAccess = currentRole === Roles.SUBSCRIBE;
-      return hasAccess;
-    }
-    
-    return false;
+    return  this.authService.isUnLock(item);
   }
 
   // Nuevo método para cargar artículos relacionados como último recurso
