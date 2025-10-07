@@ -224,14 +224,16 @@ export default class BibliotecaComponent {
   // PAGINATION
 
   disablePrev() {
-    return `${this.getCurrentPage()}` == this.getLinealPages()?.[0];
+    return this.getCurrentPage() <= 1;
   }
 
   disableNext() {
-    return `${this.getCurrentPage()}` == this.getPages()?.[this.getLinealPages()?.length - 1];
+    return this.getCurrentPage() >= this.getTotalPage();
   }
 
   goToPrev(page: number) {
+    if (page < 1) return;
+    
     const categorySlugs = this.selectedCategorySlugs.size > 0 ? Array.from(this.selectedCategorySlugs) : null;
     const subcategorySlugs = this.selectedSubCategorySlugs.size > 0 ? Array.from(this.selectedSubCategorySlugs) : null;
 
@@ -246,6 +248,9 @@ export default class BibliotecaComponent {
   }
 
   goToNext(page: number) {
+    const totalPages = this.getTotalPage();
+    if (page > totalPages) return;
+    
     const categorySlugs = this.selectedCategorySlugs.size > 0 ? Array.from(this.selectedCategorySlugs) : null;
     const subcategorySlugs = this.selectedSubCategorySlugs.size > 0 ? Array.from(this.selectedSubCategorySlugs) : null;
 
@@ -260,46 +265,60 @@ export default class BibliotecaComponent {
   }
 
   getCurrentPage() {
-    return this.resources()?.meta?.currentPage == null ? 1 : this.resources()?.meta?.currentPage || 1;
+    return this.resources()?.meta?.currentPage || 1;
   }
 
   getTotalPage() {
-    return this.resources()?.meta?.totalPages == null ? 5 : this.resources()?.meta?.totalPages;
+    return this.resources()?.meta?.totalPages || 1;
   }
 
   getPages() {
-    const total = this.getTotalPage() || 5;
+    const total = this.getTotalPage();
     const currentPage = this.getCurrentPage();
     const finalArrayPages = [];
 
-    if (currentPage <= total - 4) {
-      finalArrayPages.push(`${currentPage}`);
-      finalArrayPages.push(`${currentPage + 1}`);
-      finalArrayPages.push(`...`);
-
-      if (total - currentPage >= 4) {
-        finalArrayPages.push(`${total - 1}`);
-        finalArrayPages.push(`${total}`);
-      }
-    } else {
-      const rest = total - 4 >= 1 ? total - 4 : 1;
-      for (let i = rest; i <= total; i++) {
+    // Si hay 5 páginas o menos, mostrar todas
+    if (total <= 5) {
+      for (let i = 1; i <= total; i++) {
         finalArrayPages.push(`${i}`);
       }
+      return finalArrayPages;
+    }
+
+    // Si estamos en las primeras 3 páginas
+    if (currentPage <= 3) {
+      finalArrayPages.push('1', '2', '3', '...', `${total}`);
+    }
+    // Si estamos en las últimas 3 páginas
+    else if (currentPage >= total - 2) {
+      finalArrayPages.push('1', '...', `${total - 2}`, `${total - 1}`, `${total}`);
+    }
+    // Si estamos en el medio
+    else {
+      finalArrayPages.push('1', '...', `${currentPage - 1}`, `${currentPage}`, `${currentPage + 1}`, '...', `${total}`);
     }
 
     return finalArrayPages;
   }
 
-  getLinealPages() {
-    return Array.from({ length: this.getTotalPage() || 5 }, (_, i) => `${i + 1}`);
-  }
-
   gotToPage(page: string) {
+    // Si es "...", no hacer nada
+    if (page === '...') return;
+    
     let pageNumber: number = 0;
     try {
       pageNumber = parseInt(page);
     } catch (error) {
+      return;
+    }
+
+    // Validar que la página esté en el rango válido
+    if (pageNumber < 1 || pageNumber > this.getTotalPage()) {
+      return;
+    }
+
+    // Si ya estamos en esa página, no hacer nada
+    if (pageNumber === this.getCurrentPage()) {
       return;
     }
 
