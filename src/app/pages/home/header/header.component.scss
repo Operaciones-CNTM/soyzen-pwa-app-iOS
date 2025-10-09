@@ -9,20 +9,6 @@
   #logo{
     width: 180px;
   }
-
-  .btn-user-menu{
-    min-width: max-content;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    border: 1px solid var(--gray);
-    padding: 1px 6px;
-    border-radius: 50px;
-    -webkit-border-radius: 50px;
-    -moz-border-radius: 50px;
-    -ms-border-radius: 50px;
-    -o-border-radius: 50px;
-  }
 }
 
 .body-notify{
@@ -64,16 +50,6 @@
   padding: 15px;
 }
 
-.mat-divider{
-  border-top-color: rgba(224, 226, 231, 1) !important
-}
-
-.iconoUser{
-  height: 28px;
-  width: 28px;
-  font-size: 30px;
-  font-weight: 300;
-}
 
 
 /*prueba para iphone 8*/
@@ -96,9 +72,6 @@
 .content-notification span{
   margin-top: -10px;
 }
-.mtp14{
-  margin-top: 14px !important;
-}
 ::ng-deep{
 .mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register){
   padding: 0px !important;
@@ -112,28 +85,6 @@
 
 .btn-boton-logo{
   cursor: pointer;
-}
-
-.btn-greens{
-  border-radius: 8px;
-background: #2A5449;
-color: white;
-font-size: 14px;
-font-weight: 700;
-line-height: 19.6px;
-width: 218px;
-height: 40px;
-top: 116px;
-left: 17px;
-padding: 10px 30px 10px 30px;
-gap: 10px;
-opacity: 0px;
-margin: 0 auto;
-display: block;
-margin-top: 16px;
-margin-bottom: 10px;
-
-
 }
 
 .btn-beige{

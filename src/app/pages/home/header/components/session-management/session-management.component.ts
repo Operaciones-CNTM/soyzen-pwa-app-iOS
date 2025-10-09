@@ -1,0 +1,75 @@
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, inject, output, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MAT_RIPPLE_GLOBAL_OPTIONS } from '@angular/material/core';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { RouterLink } from '@angular/router';
+import { AuthService, Roles } from '@shared/services/auth.service';
+import { ModalService } from '@shared/services/modal.service';
+import { TryAndBuyService } from '@shared/services/try-and-buy.service';
+
+@Component({
+  selector: 'app-session-management',
+  standalone: true,
+  imports: [
+    MatIconModule,
+    MatDividerModule,
+    MatMenuModule,
+    RouterLink,
+    NgTemplateOutlet
+  ],
+  providers: [
+    {provide: MAT_RIPPLE_GLOBAL_OPTIONS, useValue: { disabled: true }}
+  ],
+  templateUrl: './session-management.component.html',
+  styleUrl: './session-management.component.scss'
+})
+export class SessionManagementComponent {
+  readonly userLogout = output<void>();
+
+  private readonly authService = inject(AuthService);
+  private readonly modalService = inject(ModalService);
+  private readonly tryAndBuyService = inject(TryAndBuyService);
+  
+  readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
+  readonly role = signal<string | null>(localStorage.getItem("role"));
+  readonly name = signal<string | null>(localStorage.getItem("name"));
+  readonly email = signal<string | null>(localStorage.getItem("email"));
+  readonly phone = signal<string | null>(localStorage.getItem("phone"));
+
+  get isTryAndBuyActive(): boolean {
+    return this.tryAndBuy()?.active || false;
+  }
+
+  get tryAndBuyDays(): number {
+    return this.tryAndBuy()?.days || 0;
+  }
+
+  get isSubscribed(): boolean {
+    return this.role() === Roles.SUBSCRIBE;
+  }
+
+  get isRegistered(): boolean {
+    return this.role() === Roles.REGISTER;
+  }
+
+  get isGuest(): boolean {
+    return this.role() === Roles.GUEST;
+  }
+
+  openAlertSubscribe() {
+    this.modalService.openManageSubscriptionModal();
+  }
+
+  logout(): void {
+    this.role.set(Roles.GUEST);
+    this.name.set(null);
+    this.email.set(null);
+    this.phone.set(null);
+    // Limpiar la sesión y redirigir al home (el AuthService ya maneja la navegación)
+    this.authService.logout();
+    this.userLogout.emit();
+  }
+}
