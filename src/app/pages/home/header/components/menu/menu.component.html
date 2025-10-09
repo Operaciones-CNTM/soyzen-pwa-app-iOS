@@ -1,18 +1,18 @@
 @if (menu()) {
-<div>
-    <!-- Main Menu -->
-    <ul class="menu-list">
-        @for (item of menu(); track $index) {
-            <!-- Main Menu Item -->
-            <li class="menu-item">
-                {{ item.name }}
-                <!-- Submenu -->
-                <ng-container *ngTemplateOutlet="submenu; context: { submenuItems: item.menuCategories }">
-                </ng-container>
-            </li>
-        }
-    </ul>
-</div>
+    <div>
+        <!-- Main Menu -->
+        <ul class="menu-list">
+            @for (item of menu(); track $index) {
+                <!-- Main Menu Item -->
+                <li class="menu-item">
+                    {{ item.name }}
+                    <!-- Submenu -->
+                    <ng-container *ngTemplateOutlet="submenu; context: { submenuItems: item.menuCategories }">
+                    </ng-container>
+                </li>
+            }
+        </ul>
+    </div>
 }
 
 <ng-template #submenu let-submenuItems="submenuItems">
@@ -20,7 +20,7 @@
     <ul class="submenu-list">
         @for (subitem of submenuItems; track $index) {
             <!-- Submenu Item -->
-            <li class="submenu-item" (click)="goToCategory(subitem.category.slug)">
+            <li class="submenu-item" [routerLink]="getCategoryRoute(subitem.category.slug)">
                 {{ subitem.category.name }}
             </li>
         }

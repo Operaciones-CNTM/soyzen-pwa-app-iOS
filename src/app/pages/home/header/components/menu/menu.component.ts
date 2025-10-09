@@ -3,19 +3,18 @@ import { MenuService } from './../../services/menu.service';
 import { Component, inject } from '@angular/core';
 import { MatMenuModule } from '@angular/material/menu';
 import { NgTemplateOutlet } from '@angular/common';
+import { RouterLink } from "@angular/router";
 
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [MatButtonModule, MatMenuModule, NgTemplateOutlet],
+  imports: [MatButtonModule, MatMenuModule, NgTemplateOutlet, RouterLink],
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.scss'
 })
 export class MenuComponent {
-  private readonly MenuService = inject(MenuService);
-  readonly menu = this.MenuService.menu;
+  private readonly menuService = inject(MenuService);
+  readonly menu = this.menuService.menu;
 
-  goToCategory(slug: string): void {
-    this.MenuService.goToCategory(slug);
-  }
+  getCategoryRoute = this.menuService.getCategoryRoute;
 }

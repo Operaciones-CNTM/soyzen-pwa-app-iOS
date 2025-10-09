@@ -34,11 +34,11 @@ export class MenuService {
   }
 
   /**
-   * Navigates to the category page.
+   * Go to category page by slug.
    * @param slug Category slug
-   * @returns void
+   * @returns Category route as an array of strings
    */
-  goToCategory(slug: string): void {
-    this.router.navigate(['/home/section', slug]);
+  getCategoryRoute(slug: string): [string, string] {
+    return ['/home/section', slug];
   }
 }
