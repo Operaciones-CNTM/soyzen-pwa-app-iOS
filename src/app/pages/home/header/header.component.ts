@@ -27,7 +27,7 @@ import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.compon
     MenuMobileComponent
 ],
   templateUrl: "./header.component.html",
-  styleUrls: ["./header.component.scss", "./header-mobile.component.scss"],
+  styleUrls: ["./header.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class HeaderComponent implements OnInit {
