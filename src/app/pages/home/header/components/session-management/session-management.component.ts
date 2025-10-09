@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, inject, output, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MAT_RIPPLE_GLOBAL_OPTIONS } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
@@ -9,6 +9,7 @@ import { RouterLink } from '@angular/router';
 import { AuthService, Roles } from '@shared/services/auth.service';
 import { ModalService } from '@shared/services/modal.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
+import { UtilsService } from '@shared/utils/utils.service';
 
 @Component({
   selector: 'app-session-management',
@@ -26,18 +27,30 @@ import { TryAndBuyService } from '@shared/services/try-and-buy.service';
   templateUrl: './session-management.component.html',
   styleUrl: './session-management.component.scss'
 })
-export class SessionManagementComponent {
+export class SessionManagementComponent implements OnInit {
   readonly userLogout = output<void>();
 
   private readonly authService = inject(AuthService);
+  private readonly utilsService = inject(UtilsService);
   private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   
+  readonly isMobile = signal<boolean>(false);
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly role = signal<string | null>(localStorage.getItem("role"));
   readonly name = signal<string | null>(localStorage.getItem("name"));
   readonly email = signal<string | null>(localStorage.getItem("email"));
   readonly phone = signal<string | null>(localStorage.getItem("phone"));
+  
+  ngOnInit() {
+      this.onResize();
+    }
+  
+    @HostListener("window:resize", ["$event"])
+    onResize() {
+      const [isMobile] = this.utilsService.detectDevice();
+      this.isMobile.set(isMobile);
+    }
 
   get isTryAndBuyActive(): boolean {
     return this.tryAndBuy()?.active || false;

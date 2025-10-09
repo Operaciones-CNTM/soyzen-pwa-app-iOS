@@ -9,10 +9,10 @@
   filter: drop-shadow(2px 2px 24px rgba(99, 86, 143, 0.12));
   backdrop-filter: blur(16px);
   border-radius: 50%;
-  -webkit-border-radius: 50px;
-  -moz-border-radius: 50px;
-  -ms-border-radius: 50px;
-  -o-border-radius: 50px;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
 
   svg {
     color: var(--dark-gray);
@@ -21,6 +21,17 @@
     font-size: 18px;
     flex-shrink: 0;
     aspect-ratio: 1/1;
+  }
+
+  &.mobile {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 15px;
+        height: 15px;
+      font-size: 15px;
+    }
   }
 }
 

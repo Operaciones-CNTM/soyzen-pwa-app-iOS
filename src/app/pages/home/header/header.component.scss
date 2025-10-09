@@ -1,92 +1,68 @@
-.temp-header{
+.temp-header {
+  position: relative; 
   display: flex;
   width: 100%;
   align-items: center;
   padding: 20px 30px;
   justify-content: space-between;
-  border-bottom: 1px solid #E0E2E7;
+  border-bottom: 1px solid #e0e2e7;
 
-  #logo{
-    width: 180px;
-  }
-}
+  #logo {
+    width: 183.109px;
+    height: 39.997px;
+    flex-shrink: 0;
+    cursor: pointer;
 
-.body-notify{
-  padding: 10px 20px;
-  display: grid;
-  gap: 10px;
-  min-height: 400px;
-  grid-template-rows: max-content max-content auto;
-}
-
-::ng-deep{
-  .mat-mdc-menu-panel{
-    max-width: 250px;
-    width: 250px;
-    margin-top: 22px;
-
-    button{
-      mat-icon{
-        margin-right: 5px !important;
-      }
-    }
-
-    border-radius: 12px !important;
-    -webkit-border-radius: 12px !important;
-    -moz-border-radius: 12px !important;
-    -ms-border-radius: 12px !important;
-    -o-border-radius: 12px !important;
-  }
-
-  .menu-notify.mat-mdc-menu-panel{
-      max-width: 380px !important;
-      width: 380px !important;
-      max-height: 650px;
+    &.mobile {
+      width: 114px;
+      height: 25px;
     }
   }
-
-.menu-data-user{
-  display: grid;
-  padding: 15px;
 }
 
-
-
-/*prueba para iphone 8*/
-
-.notify-back-arrrow{
-  display: none;
-}
-.centrar{
-  height: initial;
+.element {
+  display: flex;
+  align-items: center;
 }
 
-.content-notification{
-  height: 100%;
+/* --- Vista de Escritorio (Web) --- */
+// Por defecto (LOGO / MENU / SEARCH / SESSION-MANAGEMENT)
+// Mobile: (MENU / LOGO / SESSION-MANAGEMENT) y ocultar SEARCH
+.logo {
+  order: 1;
+
+  &.mobile {
+    order: 2;
+    margin: 0 auto;
+  }
+}
+.menu {
+  order: 2;
   position: absolute;
-  width: 100%;
-  left: 0;
-  top: 0;
-  z-index: -1;
-}
-.content-notification span{
-  margin-top: -10px;
-}
-::ng-deep{
-.mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register){
-  padding: 0px !important;
-  border-radius: 20px!important;
-  -webkit-border-radius: 20px!important;
-  -moz-border-radius: 20px!important;
-  -ms-border-radius: 20px!important;
-  -o-border-radius: 20px!important;
-}
-}
+  left: 50%;
+  transform: translateX(-50%);
 
-.btn-boton-logo{
-  cursor: pointer;
+  &.mobile {
+    order: 1;
+    position: static;
+    transform: none;
+    margin-right: auto;
+  }
 }
+.search {
+  order: 3;
+  margin-left: auto;
+  padding-right: 24px;
 
-.btn-beige{
-  background: #C3BDA6;
+  &.mobile {
+    display: none;
+  }
+}
+.session-management {
+  order: 4;
+
+  &.mobile {
+    order: 3;
+    margin-left: auto;
+  }
 }

@@ -5,17 +5,25 @@
 
   <div class="temp-header">
     <img
-      class="btn-boton-logo"
+      class="logo"
+      [class.mobile]="isMobile()"
       id="logo"
       srcset="/assets/images/logozen.svg"
       alt="Logo soyzen"
       routerLink="/home"
     />
 
-    <app-menu></app-menu>
+    <div class="menu" [class.mobile]="isMobile()">
+      @if(isMobile()){
+        <app-menu-mobile></app-menu-mobile>
+      } @else {
+        <app-menu ></app-menu>
+      }
+    </div>
+    
+    <app-search class="search" [class.mobile]="isMobile()" [config]="searchConfig" />
 
-    <app-search [config]="searchConfig" />
-
-    <app-session-management (userLogout)="logout()"></app-session-management>
+    <app-session-management class="session-management" [class.mobile]="isMobile()" (userLogout)="logout()"></app-session-management>
+    
   </div>
 </header>

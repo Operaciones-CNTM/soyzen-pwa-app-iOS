@@ -1,11 +1,13 @@
+import { UtilsService } from "./../../../shared/utils/utils.service";
 import {
   ChangeDetectionStrategy,
   Component,
+  HostListener,
+  inject,
+  OnInit,
   signal,
 } from "@angular/core";
-import {
-  Roles,
-} from "@services/auth.service";
+import { Roles } from "@services/auth.service";
 import {
   SearchComponent,
   SearchConfig,
@@ -13,6 +15,7 @@ import {
 import { HeadbandComponent } from "./components/headband/headband.component";
 import { MenuComponent } from "./components/menu/menu.component";
 import { SessionManagementComponent } from "./components/session-management/session-management.component";
+import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.component";
 @Component({
   selector: "app-header",
   standalone: true,
@@ -20,18 +23,22 @@ import { SessionManagementComponent } from "./components/session-management/sess
     SearchComponent,
     HeadbandComponent,
     MenuComponent,
-    SessionManagementComponent
+    SessionManagementComponent,
+    MenuMobileComponent
 ],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss", "./header-mobile.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class HeaderComponent {
-  public roles = Roles;
-  public role = signal<string | null>(localStorage.getItem("role"));
+export default class HeaderComponent implements OnInit {
+  private readonly utilsService = inject(UtilsService);
+
+  roles = Roles;
+  readonly role = signal<string | null>(localStorage.getItem("role"));
+  readonly isMobile = signal<boolean>(false);
 
   // Configuración del nuevo componente de búsqueda
-  public searchConfig: SearchConfig = {
+  searchConfig: SearchConfig = {
     placeholder: "¿En qué te enfocarás hoy?",
     debounceTime: 500,
     minCharacters: 1,
@@ -39,6 +46,16 @@ export default class HeaderComponent {
     maxWidth: "350px",
     showOnMobile: false, // Mantener comportamiento actual del header
   };
+
+  ngOnInit() {
+    this.onResize();
+  }
+
+  @HostListener("window:resize", ["$event"])
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
 
   get isGuestOrRegistered(): boolean {
     return this.role() !== Roles.SUBSCRIBE;
