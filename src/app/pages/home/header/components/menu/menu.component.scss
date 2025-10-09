@@ -18,7 +18,7 @@
   .menu-item {
     position: relative;
     padding-bottom: 2px;
-    color: #373a40;
+    color: var(--dark-gray);
     text-align: center;
     font-family: "Noto Sans";
     font-size: 15px;
@@ -34,7 +34,7 @@
       bottom: 0;
       width: 0;
       height: 1px;
-      background-color: black;
+      background-color: #000;
       transition: width 0.3s ease, background-color 0.1s ease;
       left: 50%;
       transform: translateX(-50%);
@@ -86,7 +86,7 @@
 
   .submenu-item {
     height: 18px;
-    color: #6F797A;
+    color: var(--gray8);
     text-align: center;
     font-family: "Noto Sans";
     font-size: 13px;
@@ -97,7 +97,7 @@
     transition: color 0.3s ease;
 
     &:hover {
-      color: #373a40;
+      color: var(--dark-gray);
     }
   }
 }
