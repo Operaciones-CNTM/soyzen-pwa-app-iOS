@@ -526,6 +526,19 @@ p {
   -o-border-radius: 10px;
 }
 
+.input-rounded-2 {
+  @extend.input;
+  padding: 12px;
+  border-radius: 16px;
+  outline: none;
+  background: #F4F4F4;
+  box-shadow: 0 2px 16px 2px rgba(99, 86, 143, 0.05);
+  -webkit-border-radius: 16px;
+  -moz-border-radius: 16px;
+  -ms-border-radius: 16px;
+  -o-border-radius: 16px;
+}
+
 .input-error {
   outline: 1.5px solid var(--red) !important;
 }

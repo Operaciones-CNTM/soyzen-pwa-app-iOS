@@ -39,6 +39,7 @@ import {
   SearchConfig,
 } from "@shared/components/search/search.component";
 import { HeadbandComponent } from "./components/headband/headband.component";
+import { MenuComponent } from "./components/menu/menu.component";
 @Component({
   selector: "app-header",
   standalone: true,
@@ -52,7 +53,8 @@ import { HeadbandComponent } from "./components/headband/headband.component";
     MatDialogModule,
     MatBottomSheetModule,
     SearchComponent,
-    HeadbandComponent
+    HeadbandComponent,
+    MenuComponent
 ],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss", "./header-mobile.component.scss"],
