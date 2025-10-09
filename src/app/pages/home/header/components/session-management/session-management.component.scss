@@ -1,0 +1,113 @@
+.btn-user-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  background: rgba(81, 88, 99, 0.1);
+  filter: drop-shadow(2px 2px 24px rgba(99, 86, 143, 0.12));
+  backdrop-filter: blur(16px);
+  border-radius: 50%;
+  -webkit-border-radius: 50%;
+  -moz-border-radius: 50%;
+  -ms-border-radius: 50%;
+  -o-border-radius: 50%;
+
+  svg {
+    color: var(--dark-gray);
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    flex-shrink: 0;
+    aspect-ratio: 1/1;
+  }
+
+  &.mobile {
+    width: 30px;
+    height: 30px;
+
+    svg {
+      width: 15px;
+        height: 15px;
+      font-size: 15px;
+    }
+  }
+}
+
+.mat-divider {
+  border-top-color: rgba(224, 226, 231, 1) !important;
+}
+
+.menu-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+}
+
+.btn-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.btn-menu {
+  padding: 0px;
+  margin: 0px;
+  min-height: 0px !important;
+  // Text
+  color: var(--dark-gray);
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "Noto Sans";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+
+  &:hover {
+    background: none !important;
+  }
+}
+
+.btn-green {
+  border-radius: 8px;
+  background: var(--green);
+  width: 218px;
+  height: 40px;
+  top: 116px;
+  left: 17px;
+  padding: 10px 49px 10px 47px;
+  gap: 10px;
+  opacity: 0px;
+  margin: 0 auto;
+  display: block;
+  margin-top: 10px;
+  margin-bottom: 12px;
+  // Text
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 19.6px;
+  font-style: normal;
+  letter-spacing: 0.28px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  p {
+    color: var(--dark-gray);
+    font-feature-settings: "liga" off, "clig" off;
+    font-family: "Noto Sans";
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+  }
+
+  .email-phone {
+    font-size: 12px;
+    font-weight: 400;
+  }
+}
