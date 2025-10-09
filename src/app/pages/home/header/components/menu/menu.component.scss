@@ -1,4 +1,12 @@
-$border-width: 81px;
+
+.show-menu-item {
+  width: 81px;
+}
+
+.show-submenu-list {
+  opacity: 1;
+  visibility: visible;
+}
 
 .menu-list {
   display: flex;
@@ -35,23 +43,21 @@ $border-width: 81px;
 
   .menu-item:active {
     &::after {
-      width: $border-width;
+      @extend .show-menu-item;
     }
 
     .menu-submenu {
-      opacity: 1;
-      visibility: visible;
+      @extend .show-submenu-list;
     }
   }
 
   .menu-item:hover {
     &::after {
-      width: $border-width;
+      @extend .show-menu-item;
     }
 
     .submenu-list {
-      opacity: 1;
-      visibility: visible;
+      @extend .show-submenu-list;
     }
   }
 }
@@ -80,7 +86,7 @@ $border-width: 81px;
 
   .submenu-item {
     height: 18px;
-    color: #373a40;
+    color: #6F797A;
     text-align: center;
     font-family: "Noto Sans";
     font-size: 13px;
@@ -88,5 +94,10 @@ $border-width: 81px;
     font-weight: 500;
     line-height: normal;
     cursor: pointer;
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: #373a40;
+    }
   }
 }
