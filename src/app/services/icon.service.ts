@@ -63,6 +63,7 @@ export class IconService {
     { name: 'my-barr', path: '/assets/images/icons/barr.svg' },
     { name: 'my-warm', path: '/assets/images/icons/warning.svg' },
     { name: 'my-arrow-down', path: '/assets/images/icons/arrow-down.svg' },
+    { name: 'my-arrow-right', path: '/assets/images/icons/arrow-right.svg' },
   ];
 
   constructor(
