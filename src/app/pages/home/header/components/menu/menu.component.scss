@@ -1,0 +1,92 @@
+$border-width: 81px;
+
+.menu-list {
+  display: flex;
+  flex-direction: row;
+  gap: 17px;
+  justify-content: center;
+  align-items: center;
+
+  .menu-item {
+    position: relative;
+    padding-bottom: 2px;
+    color: #373a40;
+    text-align: center;
+    font-family: "Noto Sans";
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    cursor: default;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background-color: black;
+      transition: width 0.3s ease, background-color 0.1s ease;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+
+  .menu-item:active {
+    &::after {
+      width: $border-width;
+    }
+
+    .menu-submenu {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  .menu-item:hover {
+    &::after {
+      width: $border-width;
+    }
+
+    .submenu-list {
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+}
+
+.submenu-list {
+  list-style: none;
+  margin: 0;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 16px;
+  z-index: 999;
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+
+  padding: 6px 27px;
+  gap: 5px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+
+  .submenu-item {
+    height: 18px;
+    color: #373a40;
+    text-align: center;
+    font-family: "Noto Sans";
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    cursor: pointer;
+  }
+}

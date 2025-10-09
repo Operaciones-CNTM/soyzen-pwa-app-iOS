@@ -1,35 +1,3 @@
-.headband-header {
-  //background: linear-gradient(to top, #C3BDA6 0%, #335F54 100%);
-  background: #335F54;
-  padding: 1rem;
-  padding-top: max(1rem, env(safe-area-inset-top));
-  width: 375px;
-  height: 30px;
-  flex-shrink: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-
-  p {
-    color: #FFF;
-    text-align: center;
-    font-family: "Noto Sans";
-    font-size: 14px;
-    font-style: normal;
-    font-weight: 400;
-    line-height: normal;
-  }
-
-  svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    aspect-ratio: 1/1;
-  }
-}
-
 .temp-header{
   display: flex;
   width: 100%;
