@@ -5,6 +5,7 @@
 }
 
 .input-rounded {
+  min-width: 253px;
   padding: 12px 25px;
   border-radius: 16px;
   outline: none;
@@ -23,17 +24,15 @@
   height: 20px;
   aspect-ratio: 1/1;
 }
-/*
+
 .input-icon-left {
-  .input {
-    padding-left: 50px;
+  .input-rounded {
+    padding-left: 38px;
   }
   .input-icon {
-    //left: 8px;
-    //padding-right: 8px;
-    //padding: 12px;
+    left: 12px;
   }
-}*/
+}
 
 .content-search {
   position: relative;
@@ -41,14 +40,13 @@
 
   .search {
     mat-icon {
-      color: #686D76 !important;
+      color: var(--dark-gray) !important;
       margin-right: 8px;
     }
     width: 100%;
 
     input {
-      color: #6F797A;
-      //text-align: center;
+      color: var(--dark-gray) !important;
       font-feature-settings: 'liga' off, 'clig' off;
       font-family: "Noto Sans";
       font-size: 12px;
@@ -56,6 +54,11 @@
       font-weight: 400;
       line-height: normal;
     }
+
+    input::placeholder {
+        color: var(--gray8) !important;
+        opacity: 1; /* Firefox */
+      }
   }
 
   .content-result {

@@ -5,6 +5,7 @@
   --gray: #9fa4ae;
   --gray3: #464c55;
   --gray7: #f3f4f5;
+  --gray8: #6F797A;
   --dark-gray: #373a40;
   --light-gray: #edeef1;
   ---disable-text: #c7cacf;
@@ -524,19 +525,6 @@ p {
   -moz-border-radius: 10px;
   -ms-border-radius: 10px;
   -o-border-radius: 10px;
-}
-
-.input-rounded-2 {
-  @extend.input;
-  padding: 12px;
-  border-radius: 16px;
-  outline: none;
-  background: #F4F4F4;
-  box-shadow: 0 2px 16px 2px rgba(99, 86, 143, 0.05);
-  -webkit-border-radius: 16px;
-  -moz-border-radius: 16px;
-  -ms-border-radius: 16px;
-  -o-border-radius: 16px;
 }
 
 .input-error {
