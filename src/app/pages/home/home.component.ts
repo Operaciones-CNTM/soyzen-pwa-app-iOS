@@ -123,8 +123,10 @@ export default class HomeComponent implements OnInit, AfterViewInit {
       const currentRole = authData.role;
       const previousRole = this.lastKnownRole();
       
-      // Solo recargar si el rol realmente cambió y ahora es 'guest'
-      if (currentRole === 'guest' && previousRole !== 'guest') {
+      // Recargar secciones si:
+      // 1. Es la primera carga (previousRole === null)
+      // 2. El rol cambió de cualquier valor a cualquier otro valor
+      if (previousRole === null || currentRole !== previousRole) {
         this.loadSectionData();
       }
       
@@ -144,9 +146,6 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.detectDevice();
     this.loadSectionData();
     this.setHomeSEO();
-    
-    // Inicializar el rol conocido con el valor actual
-    this.lastKnownRole.set(this.authData().role);
     
     /** Taboola Start */ 
     if(this.taboolaScriptLoaded()){
