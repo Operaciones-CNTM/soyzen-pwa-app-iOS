@@ -54,6 +54,7 @@ vg-player {
 
 .no-global-styles img {
   max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
+  all: revert-layer !important;
 }
 
 @font-face {
