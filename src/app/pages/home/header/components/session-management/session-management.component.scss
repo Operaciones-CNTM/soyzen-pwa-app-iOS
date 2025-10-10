@@ -39,11 +39,16 @@
   border-top-color: rgba(224, 226, 231, 1) !important;
 }
 
+::ng-deep .mat-mdc-menu-panel {
+  margin-top: 5px !important; // Separacion entre boton y menu
+}
+
 .menu-container {
     display: flex;
     flex-direction: column;
     gap: 10px;
     padding: 20px;
+    min-width: 224px;
 }
 
 .btn-container {
@@ -73,13 +78,9 @@
 .btn-green {
   border-radius: 8px;
   background: var(--green);
-  width: 218px;
   height: 40px;
-  top: 116px;
-  left: 17px;
-  padding: 10px 49px 10px 47px;
-  gap: 10px;
-  opacity: 0px;
+  min-width: 172px;
+  padding: 10px 15px 10px 13px;
   margin: 0 auto;
   display: block;
   margin-top: 10px;

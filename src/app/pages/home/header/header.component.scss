@@ -6,6 +6,7 @@
   padding: 20px 30px;
   justify-content: space-between;
   border-bottom: 1px solid #e0e2e7;
+  z-index: 10;
 
   #logo {
     width: 183.109px;
@@ -20,12 +21,6 @@
   }
 }
 
-.element {
-  display: flex;
-  align-items: center;
-}
-
-/* --- Vista de Escritorio (Web) --- */
 // Por defecto (LOGO / MENU / SEARCH / SESSION-MANAGEMENT)
 // Mobile: (MENU / LOGO / SESSION-MANAGEMENT) y ocultar SEARCH
 .logo {
@@ -46,7 +41,6 @@
     order: 1;
     position: static;
     transform: none;
-    margin-right: auto;
   }
 }
 .search {
@@ -63,6 +57,5 @@
 
   &.mobile {
     order: 3;
-    margin-left: auto;
   }
 }

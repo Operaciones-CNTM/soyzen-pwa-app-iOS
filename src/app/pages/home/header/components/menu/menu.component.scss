@@ -72,7 +72,7 @@
   left: 50%;
   transform: translateX(-50%);
   margin-top: 16px;
-  z-index: 999;
+  z-index: 1000; // Igual que angular material en mat-menu
 
   opacity: 0;
   visibility: hidden;
