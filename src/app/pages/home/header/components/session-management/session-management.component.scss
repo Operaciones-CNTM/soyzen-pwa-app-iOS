@@ -39,6 +39,10 @@
   border-top-color: rgba(224, 226, 231, 1) !important;
 }
 
+::ng-deep .mat-mdc-menu-panel {
+  margin-top: 5px !important; // Separacion entre boton y menu
+}
+
 .menu-container {
     display: flex;
     flex-direction: column;
