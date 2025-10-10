@@ -1,0 +1,103 @@
+
+.show-menu-item {
+  width: 81px;
+}
+
+.show-submenu-list {
+  opacity: 1;
+  visibility: visible;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: row;
+  gap: 17px;
+  justify-content: center;
+  align-items: center;
+
+  .menu-item {
+    position: relative;
+    padding-bottom: 2px;
+    color: var(--dark-gray);
+    text-align: center;
+    font-family: "Noto Sans";
+    font-size: 15px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    cursor: default;
+
+    &::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 0;
+      height: 1px;
+      background-color: #000;
+      transition: width 0.3s ease, background-color 0.1s ease;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+  }
+
+  .menu-item:active {
+    &::after {
+      @extend .show-menu-item;
+    }
+
+    .menu-submenu {
+      @extend .show-submenu-list;
+    }
+  }
+
+  .menu-item:hover {
+    &::after {
+      @extend .show-menu-item;
+    }
+
+    .submenu-list {
+      @extend .show-submenu-list;
+    }
+  }
+}
+
+.submenu-list {
+  list-style: none;
+  margin: 0;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-top: 16px;
+  z-index: 1000; // Igual que angular material en mat-menu
+
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s ease, visibility 0.2s ease;
+
+  padding: 6px 27px;
+  gap: 5px;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+
+  .submenu-item {
+    height: 18px;
+    color: var(--gray8);
+    text-align: center;
+    font-family: "Noto Sans";
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    cursor: pointer;
+    transition: color 0.3s ease;
+
+    &:hover {
+      color: var(--dark-gray);
+    }
+  }
+}

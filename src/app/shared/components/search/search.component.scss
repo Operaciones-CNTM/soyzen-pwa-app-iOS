@@ -1,7 +1,37 @@
 :host {
   display: flex;
   justify-content: center;
-  width: 100%;
+  width: fit-content;
+}
+
+.input-rounded {
+  min-width: 253px;
+  padding: 12px 25px;
+  border-radius: 16px;
+  outline: none;
+  background: #F4F4F4;
+  box-shadow: 0 2px 16px 2px rgba(99, 86, 143, 0.05);
+  -webkit-border-radius: 16px;
+  -moz-border-radius: 16px;
+  -ms-border-radius: 16px;
+  -o-border-radius: 16px;
+}
+
+.input-icon {
+  color: var(--dark-gray);
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+  aspect-ratio: 1/1;
+}
+
+.input-icon-left {
+  .input-rounded {
+    padding-left: 38px;
+  }
+  .input-icon {
+    left: 12px;
+  }
 }
 
 .content-search {
@@ -10,9 +40,25 @@
 
   .search {
     mat-icon {
-      color: #686D76 !important;
+      color: var(--dark-gray) !important;
+      margin-right: 8px;
     }
     width: 100%;
+
+    input {
+      color: var(--dark-gray) !important;
+      font-feature-settings: 'liga' off, 'clig' off;
+      font-family: "Noto Sans";
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+    }
+
+    input::placeholder {
+        color: var(--gray8) !important;
+        opacity: 1; /* Firefox */
+      }
   }
 
   .content-result {
