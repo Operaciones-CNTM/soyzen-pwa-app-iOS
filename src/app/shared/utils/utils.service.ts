@@ -59,8 +59,8 @@ export class UtilsService {
     
     // Detección por ancho de pantalla (breakpoints comunes)
     const isMobileScreen = screenWidth < 768;
-    const isTabletScreen = screenWidth >= 768 && screenWidth < 1024;
-    const isDesktopScreen = screenWidth >= 1024;
+    const isTabletScreen = screenWidth >= 768 && screenWidth < 1280;
+    const isDesktopScreen = screenWidth >= 1280;
 
     // Lógica combinada
     const isMobile = isMobileAgent || (isMobileScreen && !isTabletAgent);

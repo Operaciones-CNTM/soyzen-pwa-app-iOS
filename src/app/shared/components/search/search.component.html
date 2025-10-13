@@ -1,4 +1,4 @@
-@if (shouldShowSearch() && ((isDesktop() && shouldShowOnDesktop()) || (isMobile() && shouldShowOnMobile()))) {
+@if (shouldShowSearch() && ((isDesktop() && shouldShowOnDesktop()) || (isMobile() || isTablet() && shouldShowOnMobile()))) {
   <div class="content-search" [style.max-width]="maxWidth" [class.show-on-mobile]="shouldShowOnMobile()">
     <div class="input-icon-left search">
       @if (sectionData().loadingSearch || isLoading()) {
@@ -20,7 +20,7 @@
 
     @if (showSearch()) {
       <!-- Modal para móviles -->
-      @if (isMobile()) {
+      @if (isMobile() || isTablet()) {
         <div class="modal-filter" #searchResults>
           <div class="p-3 py-4 flex items-center justify-between w-full modal-filter-header">
             <div class="flex items-center">
