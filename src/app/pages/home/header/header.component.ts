@@ -33,7 +33,6 @@ import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.compon
 export default class HeaderComponent implements OnInit {
   private readonly utilsService = inject(UtilsService);
 
-  roles = Roles;
   readonly role = signal<string | null>(localStorage.getItem("role"));
   readonly isMobile = signal<boolean>(false);
 
@@ -53,8 +52,8 @@ export default class HeaderComponent implements OnInit {
 
   @HostListener("window:resize", ["$event"])
   onResize() {
-    const [isMobile] = this.utilsService.detectDevice();
-    this.isMobile.set(isMobile);
+    const [isMobile, isTablet] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile || isTablet);
   }
 
   get isGuestOrRegistered(): boolean {
