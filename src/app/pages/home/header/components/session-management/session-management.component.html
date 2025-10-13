@@ -12,25 +12,21 @@
                 <p class="email-phone">{{ email() ?? phone() ?? '' }}</p>
             </div>
 
-            <div  class="btn-container">
-                <button mat-menu-item class="btn-menu" [routerLink]="['/profile']">
-                    Mi perfil
-                </button>
+            <div class="btn-container">
+                <ng-container *ngTemplateOutlet="profileButton"></ng-container>
 
                 <button mat-menu-item class="btn-menu" (click)="openAlertSubscribe()">
                     Mi suscripción
                 </button>
 
-                <button mat-menu-item class="btn-menu" (click)="logout()">
-                    Cerrar sesión
-                </button>
+                <ng-container *ngTemplateOutlet="logoutButton"></ng-container>
             </div>
         </div>
     }
 
     @if (isGuest) {
         <div class="menu-container">
-            <div  class="btn-container">
+            <div class="btn-container">
                 <button mat-menu-item class="btn-menu" [routerLink]="['/auth/signup']">
                     Regístrate
                 </button>
@@ -46,14 +42,10 @@
 
     @if (isRegistered) {
         <div class="menu-container">
-            <div  class="btn-container">
-                <button mat-menu-item class="btn-menu" [routerLink]="['/profile']">
-                    Mi perfil
-                </button>
+            <div class="btn-container">
+                <ng-container *ngTemplateOutlet="profileButton"></ng-container>
 
-                <button mat-menu-item class="btn-menu" (click)="logout()">
-                    Cerrar sesión
-                </button>
+                <ng-container *ngTemplateOutlet="logoutButton"></ng-container>
             </div>
         </div>
 
@@ -72,5 +64,17 @@
         } @else {
             Suscríbete
         }
+    </button>
+</ng-template>
+
+<ng-template #logoutButton>
+    <button mat-menu-item class="btn-menu" (click)="logout()">
+        Cerrar sesión
+    </button>
+</ng-template>
+
+<ng-template #profileButton>
+    <button mat-menu-item class="btn-menu" [routerLink]="['/profile']">
+        Mi perfil
     </button>
 </ng-template>
