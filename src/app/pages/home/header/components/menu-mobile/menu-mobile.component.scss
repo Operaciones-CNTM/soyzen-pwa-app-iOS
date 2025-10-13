@@ -1,6 +1,130 @@
-svg {
+.hamburger-button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 10px;
+  position: relative;
+  z-index: 2;
+
+  svg {
     width: 24px;
     height: 24px;
     flex-shrink: 0;
     aspect-ratio: 1/1;
+  }
+}
+
+.mobile-menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: linear-gradient(90deg, #335F54 0%, #C3BDA6 100%);
+  z-index: 9998;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-sizing: border-box;
+
+  transform: translateX(-100%);
+  transition: transform 0.4s ease-in-out;
+
+  &.is-open {
+    transform: translateX(0);
+  }
+}
+
+.menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 40px;
+
+  .close-button {
+    align-self: flex-start;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    margin-right: 20px;
+
+    mat-icon {
+        width: 14px;
+        height: 14px;
+        font-size: 14px;
+        flex-shrink: 0;
+        aspect-ratio: 13.36/14.00;
+    }
+  }
+
+  .menu-logo {
+    align-self: center;
+    width: 114px;
+    height: 25px;
+  }
+}
+
+.mobile-menu-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  font-family: "Noto Sans", sans-serif;
+  color: white;
+
+  .mobile-menu-item {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 15px 0;
+
+    .main-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      font-size: 20px;
+      font-weight: 500;
+
+      .arrow {
+        font-size: 14px;
+        transition: transform 0.4s ease;
+        &.rotated {
+          transform: rotate(180deg);
+        }
+      }
+    }
+  }
+}
+
+.submenu-container {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.4s ease-out;
+
+  &.is-expanded {
+    max-height: 200px; 
+    transition: max-height 0.4s ease-in;
+  }
+
+  .mobile-submenu-list {
+    padding: 10px 0 0 20px;
+  }
+}
+
+.mobile-submenu-list {
+  list-style: none;
+  padding: 0 0 0 20px;
+  margin: 0;
+
+  .mobile-submenu-item {
+    padding: 8px 0;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.85);
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: white;
+    }
+  }
 }
