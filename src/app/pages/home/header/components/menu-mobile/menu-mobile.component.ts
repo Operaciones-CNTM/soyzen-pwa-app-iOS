@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, Renderer2, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuService } from '../../services/menu.service';
 import { MatIcon } from "@angular/material/icon";
@@ -14,6 +14,7 @@ import { HeadbandComponent } from "../headband/headband.component";
 })
 export class MenuMobileComponent {
   private readonly menuService = inject(MenuService);
+  private renderer = inject(Renderer2);
   readonly menu = this.menuService.menu;
   readonly role = signal<string | null>(localStorage.getItem("role"));
 
@@ -38,6 +39,13 @@ export class MenuMobileComponent {
    */
   toggleMenu(): void {
     this.isMenuOpen.update(value => !value);
+     if (this.isMenuOpen()) {
+      // 2. Usa el renderer para AÑADIR la clase al body
+      this.renderer.addClass(document.body, 'no-scroll');
+    } else {
+      // 3. Usa el renderer para QUITAR la clase del body
+      this.renderer.removeClass(document.body, 'no-scroll');
+    }
   }
 
   /**

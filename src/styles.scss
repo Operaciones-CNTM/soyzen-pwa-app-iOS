@@ -47,6 +47,10 @@ vg-player {
 
 }
 
+body.no-scroll {
+  overflow: hidden;
+}
+
 .no-global-styles * {
   all: revert; /* Reinicia todos los estilos heredados */
   display: revert; /* Vuelve a aplicar las propiedades por defecto de los elementos HTML */
