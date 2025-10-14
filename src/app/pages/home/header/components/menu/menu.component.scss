@@ -85,7 +85,6 @@
   box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
 
   .submenu-item {
-    height: 18px;
     color: var(--gray8);
     text-align: center;
     font-family: "Noto Sans";
@@ -93,6 +92,7 @@
     font-style: normal;
     font-weight: 500;
     line-height: normal;
+    white-space: nowrap;
     cursor: pointer;
     transition: color 0.3s ease;
 

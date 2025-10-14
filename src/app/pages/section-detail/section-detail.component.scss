@@ -1,6 +1,10 @@
 .temp-yoga{
   display: grid;
   gap: 20px;
+
+  app-search {
+    width: 100%;
+  }
 }
 
 .btn-boton-logo{
