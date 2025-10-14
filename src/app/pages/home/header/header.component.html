@@ -3,7 +3,7 @@
     <app-headband></app-headband>
   }
 
-  <div class="temp-header">
+  <div class="temp-header" [class.mobile]="isMobile()">
     <img
       class="logo"
       [class.mobile]="isMobile()"
