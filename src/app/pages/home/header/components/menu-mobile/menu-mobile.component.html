@@ -1,8 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
-  <mask id="mask0_19381_10174" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
-    <rect width="24" height="24" fill="#D9D9D9"/>
-  </mask>
-  <g mask="url(#mask0_19381_10174)">
-    <path d="M4 13.8464V11.8516H20V13.8464H4ZM4 9.85685V7.86206H20V9.85685H4Z" fill="#3F484A"/>
-  </g>
-</svg>
+<button class="hamburger-button" (click)="toggleMenu()" [class.is-active]="isMenuOpen()">
+  <div class="hamburger-box">
+    <div class="hamburger-inner"></div>
+  </div>
+</button>
+
+@if (menu()) {
+  
+  <div class="mobile-menu-overlay" [class.is-open]="isMenuOpen()">
+    @if(isGuestOrRegistered) {
+      <app-headband></app-headband>
+    }
+    <div class="menu-mobile">
+      <div class="menu-header">
+        <img src="assets/images/logoSZ-positivoZeni.png" alt="Soy Zen Logo" class="menu-logo">
+      </div>
+
+      <ul class="mobile-menu-list">
+        @for (item of menu(); track $index) {
+          <li class="mobile-menu-item">
+            <button class="main-item" (click)="toggleSubmenu($index)">
+              <span>{{ item.name }}</span>
+              <mat-icon class="arrow" [class.rotated]="expandedIndex() === $index" svgIcon="my-arrow-down"></mat-icon>
+            </button>
+
+            <div class="submenu-container" [class.is-expanded]="expandedIndex() === $index">
+              <ul class="mobile-submenu-list">
+                @for (subitem of item.menuCategories; track subitem.category.slug) {
+                  <li class="mobile-submenu-item" 
+                      [routerLink]="getCategoryRoute(subitem.category.slug)"
+                      (click)="toggleMenu()"> {{ subitem.category.name }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}
