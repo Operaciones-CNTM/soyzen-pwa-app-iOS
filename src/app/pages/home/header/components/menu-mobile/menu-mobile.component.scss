@@ -2,7 +2,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  padding: 10px;
   position: relative;
   z-index: 2;
 
@@ -24,7 +23,6 @@
   z-index: 9998;
   display: flex;
   flex-direction: column;
-  padding: 20px;
   box-sizing: border-box;
 
   transform: translateX(-100%);
@@ -35,14 +33,23 @@
   }
 }
 
+.menu-mobile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 27px 16px;
+  box-sizing: border-box;
+  overflow-y: auto;
+}
+
 .menu-header {
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 40px;
+  margin-bottom: 55px;
 
   .close-button {
-    align-self: flex-start;
+    justify-self: start;
     background: none;
     border: none;
     cursor: pointer;
@@ -58,6 +65,12 @@
     }
   }
 
+  img {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
   .menu-logo {
     align-self: center;
     width: 114px;
@@ -66,26 +79,36 @@
 }
 
 .mobile-menu-list {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
   list-style: none;
   padding: 0;
   margin: 0;
   font-family: "Noto Sans", sans-serif;
-  color: white;
+  color: #F8F8F8;
 
   .mobile-menu-item {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 15px 0;
-
     .main-item {
       display: flex;
-      justify-content: space-between;
+      justify-content: center;
       align-items: center;
+      gap: 8px;
       cursor: pointer;
-      font-size: 20px;
+      font-size: 16px;
+      font-style: normal;
       font-weight: 500;
+      line-height: normal;
 
       .arrow {
-        font-size: 14px;
+        width: 13px;
+        height: 13px;
+        flex-shrink: 0;
+        aspect-ratio: 1/1;
+        font-size: 13px;
+        color: white; 
         transition: transform 0.4s ease;
         &.rotated {
           transform: rotate(180deg);
@@ -104,27 +127,33 @@
     max-height: 200px; 
     transition: max-height 0.4s ease-in;
   }
-
-  .mobile-submenu-list {
-    padding: 10px 0 0 20px;
-  }
 }
 
 .mobile-submenu-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   list-style: none;
-  padding: 0 0 0 20px;
+  padding: 9px 9px 0 9px;
   margin: 0;
 
   .mobile-submenu-item {
-    padding: 8px 0;
-    font-size: 16px;
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.85);
+    font-size: 13px;
+    font-style: normal;
+    font-weight: 500;
+    line-height: normal;
+    color: #fff;
     cursor: pointer;
     transition: color 0.2s ease;
 
+    &:active {
+      color: #E6E6E6;
+    }
+
     &:hover {
-      color: white;
+      color: #E6E6E6 ;
     }
   }
 }

@@ -1,24 +1,36 @@
-import { NgTemplateOutlet } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MenuService } from '../../services/menu.service';
 import { MatIcon } from "@angular/material/icon";
+import { Roles } from '@shared/services/auth.service';
+import { HeadbandComponent } from "../headband/headband.component";
 
 @Component({
   selector: 'app-menu-mobile',
   standalone: true,
-  imports: [NgTemplateOutlet, RouterLink, MatIcon],
+  imports: [RouterLink, MatIcon, HeadbandComponent],
   templateUrl: './menu-mobile.component.html',
   styleUrl: './menu-mobile.component.scss'
 })
 export class MenuMobileComponent {
   private readonly menuService = inject(MenuService);
   readonly menu = this.menuService.menu;
+  readonly role = signal<string | null>(localStorage.getItem("role"));
 
   isMenuOpen = signal(false);
 
   expandedIndex = signal<number | null>(null);
 
+  /**
+   * Indica si el usuario es invitado o registrado (no suscriptor).
+   */
+  get isGuestOrRegistered(): boolean {
+    return this.role() !== Roles.SUBSCRIBE;
+  }
+
+  /**
+   * Función para obtener la ruta de una categoría.
+   */
   getCategoryRoute = this.menuService.getCategoryRoute;
 
   /**

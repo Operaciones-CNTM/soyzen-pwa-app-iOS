@@ -10,37 +10,42 @@
 </button>
 
 @if (menu()) {
+  
   <div class="mobile-menu-overlay" [class.is-open]="isMenuOpen()">
-    
-    <div class="menu-header">
-      <button class="close-button" (click)="toggleMenu()">
-        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
-          <path d="M1.91596 14L0.580078 12.6L5.92359 7L0.580078 1.4L1.91596 0L7.25947 5.6L12.603 0L13.9389 1.4L8.59535 7L13.9389 12.6L12.603 14L7.25947 8.4L1.91596 14Z" fill="white"/>
-        </svg>
-      </button>
-      <img src="assets/images/logoSZ-positivoZeni.png" alt="Soy Zen Logo" class="menu-logo">
+    @if(isGuestOrRegistered) {
+      <app-headband></app-headband>
+    }
+    <div class="menu-mobile">
+      <div class="menu-header">
+        <button class="close-button" (click)="toggleMenu()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M1.91596 14L0.580078 12.6L5.92359 7L0.580078 1.4L1.91596 0L7.25947 5.6L12.603 0L13.9389 1.4L8.59535 7L13.9389 12.6L12.603 14L7.25947 8.4L1.91596 14Z" fill="white"/>
+          </svg>
+        </button>
+        <img src="assets/images/logoSZ-positivoZeni.png" alt="Soy Zen Logo" class="menu-logo">
+      </div>
+
+      <ul class="mobile-menu-list">
+        @for (item of menu(); track $index) {
+          <li class="mobile-menu-item">
+            <button class="main-item" (click)="toggleSubmenu($index)">
+              <span>{{ item.name }}</span>
+              <mat-icon class="arrow" [class.rotated]="expandedIndex() === $index" svgIcon="my-arrow-down"></mat-icon>
+            </button>
+
+            <div class="submenu-container" [class.is-expanded]="expandedIndex() === $index">
+              <ul class="mobile-submenu-list">
+                @for (subitem of item.menuCategories; track subitem.category.slug) {
+                  <li class="mobile-submenu-item" 
+                      [routerLink]="getCategoryRoute(subitem.category.slug)"
+                      (click)="toggleMenu()"> {{ subitem.category.name }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
     </div>
-
-    <ul class="mobile-menu-list">
-      @for (item of menu(); track $index) {
-        <li class="mobile-menu-item">
-          <div class="main-item" (click)="toggleSubmenu($index)">
-            <span>{{ item.name }}</span>
-            <mat-icon class="arrow" [class.rotated]="expandedIndex() === $index" svgIcon="my-arrow-down"></mat-icon>
-          </div>
-
-          <div class="submenu-container" [class.is-expanded]="expandedIndex() === $index">
-            <ul class="mobile-submenu-list">
-              @for (subitem of item.menuCategories; track subitem.category.slug) {
-                <li class="mobile-submenu-item" 
-                    [routerLink]="getCategoryRoute(subitem.category.slug)"
-                    (click)="toggleMenu()"> {{ subitem.category.name }}
-                </li>
-              }
-            </ul>
-          </div>
-        </li>
-      }
-    </ul>
   </div>
 }
