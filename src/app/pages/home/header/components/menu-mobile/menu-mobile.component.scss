@@ -1,15 +1,64 @@
+/* Estilos para el botón de hamburguesa animado */
 .hamburger-button {
-  background: none;
-  border: none;
-  cursor: pointer;
   position: relative;
-  z-index: 2;
+  z-index: 10000; // Por encima de todo
+  display: inline-block;
 
-  svg {
-    width: 24px;
-    height: 24px;
-    flex-shrink: 0;
-    aspect-ratio: 1/1;
+  .hamburger-box {
+    width: 16px;
+    height: 10px;
+    display: inline-block;
+    position: relative;
+  }
+
+  .hamburger-inner {
+    // La barra del medio siempre será invisible
+    background-color: transparent; 
+    
+    &, &::before, &::after {
+      width: 16px;
+      height: 2px; // Grosor de la línea
+      background-color: #3F484A;
+     
+      position: absolute;
+      transition: transform 0.3s ease-in-out, background-color 0.3s ease-in-out;
+    }
+
+    &::before, &::after {
+      content: "";
+      display: block;
+    }
+
+    // Posicionamos la línea de arriba
+    &::before {
+      top: 0;
+    }
+
+    // Posicionamos la línea de abajo
+    &::after {
+      top: 4px; // Espacio entre las dos líneas
+    }
+  }
+
+  /* ESTADO ACTIVO (X) */
+  &.is-active .hamburger-inner {
+    // Mantenemos la barra del medio invisible
+    background-color: transparent;
+
+    // Animamos la línea de arriba para que sea una diagonal
+    &::before {
+      transform: translateY(2px) rotate(45deg);
+    }
+
+    // Animamos la línea de abajo para que sea la otra diagonal
+    &::after {
+      transform: translateY(-2px) rotate(-45deg);
+    }
+
+    // Ambas líneas cambian a color blanco al abrir el menú
+    &::before, &::after {
+      background-color: #fff;
+    }
   }
 }
 
@@ -26,10 +75,21 @@
   box-sizing: border-box;
 
   transform: translateX(-100%);
-  transition: transform 0.4s ease-in-out;
+  transition: transform 0.4s cubic-bezier(0.65, 0, 0.35, 1);
 
   &.is-open {
     transform: translateX(0);
+
+    .mobile-menu-item {
+      opacity: 1;
+      transform: translateY(0);
+      
+      @for $i from 1 through 10 {
+        &:nth-child(#{$i}) {
+          transition-delay: #{0.2 + $i * 0.07}s;
+        }
+      }
+    }
   }
 }
 
@@ -37,7 +97,6 @@
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 27px 16px;
   box-sizing: border-box;
   overflow-y: auto;
 }
@@ -47,23 +106,7 @@
   flex-direction: row;
   align-items: center;
   margin-bottom: 55px;
-
-  .close-button {
-    justify-self: start;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 0;
-    margin-right: 20px;
-
-    mat-icon {
-        width: 14px;
-        height: 14px;
-        font-size: 14px;
-        flex-shrink: 0;
-        aspect-ratio: 13.36/14.00;
-    }
-  }
+  margin-top: 34px;
 
   img {
     position: absolute;
@@ -91,6 +134,11 @@
   color: #F8F8F8;
 
   .mobile-menu-item {
+    // Estado inicial para la animación
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.4s ease, transform 0.4s ease;
+    
     .main-item {
       display: flex;
       justify-content: center;
@@ -101,6 +149,10 @@
       font-style: normal;
       font-weight: 500;
       line-height: normal;
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
 
       .arrow {
         width: 13px;
@@ -118,14 +170,18 @@
   }
 }
 
+/* Nueva animación de submenú con Grid */
 .submenu-container {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.4s ease-out;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.4s ease-in-out;
 
+  .mobile-submenu-list {
+    overflow: hidden;
+  }
+  
   &.is-expanded {
-    max-height: 200px; 
-    transition: max-height 0.4s ease-in;
+    grid-template-rows: 1fr;
   }
 }
 
@@ -134,9 +190,7 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   list-style: none;
-  padding: 9px 9px 0 9px;
   margin: 0;
 
   .mobile-submenu-item {
@@ -145,15 +199,12 @@
     font-weight: 500;
     line-height: normal;
     color: #fff;
+    padding-top: 8px;
     cursor: pointer;
     transition: color 0.2s ease;
 
-    &:active {
+    &:active, &:hover {
       color: #E6E6E6;
-    }
-
-    &:hover {
-      color: #E6E6E6 ;
     }
   }
 }
