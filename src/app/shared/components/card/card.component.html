@@ -15,7 +15,12 @@
   
       </div>
 
-      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow" > {{post()!.postType.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología' || (post()!.category && post()!.category.name==='Astrología') ? '' : limitText(post()!.title,post()!.postType.name)}} </h2>
+      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow" > 
+        {{ 
+          post()!.postType.name == postTypes.ads || 
+          titleSection==='Taróscopo' || 
+          titleSection==='Astrología' ? '' : 
+          limitText(post()!.title,post()!.postType.name)}} </h2>
 
       <div class="flex justify-between px-1 items-center hgt" >
         <p style="    width: 90%;"  > {{post()?.postType?.name == postTypes.ads || titleSection==='Taróscopo' || titleSection==='Astrología'  ? limitText(post()!.title,post()!.postType.name) : post()!.category ? post()!.category.name : post()!.subcategory.name }}     </p>
