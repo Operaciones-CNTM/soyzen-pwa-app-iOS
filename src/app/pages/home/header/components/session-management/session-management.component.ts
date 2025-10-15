@@ -1,10 +1,10 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, HostListener, inject, OnInit, output, signal } from '@angular/core';
+import { Component, HostListener, inject, OnInit, output, signal, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MAT_RIPPLE_GLOBAL_OPTIONS } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
-import { MatMenuModule } from '@angular/material/menu';
+import { MatMenuModule, MatMenuTrigger } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { AuthService, Roles } from '@shared/services/auth.service';
 import { ModalService } from '@shared/services/modal.service';
@@ -34,6 +34,8 @@ export class SessionManagementComponent implements OnInit {
   private readonly utilsService = inject(UtilsService);
   private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
+
+  private readonly menuTrigger = viewChild(MatMenuTrigger);
   
   readonly isMobile = signal<boolean>(false);
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
@@ -43,14 +45,19 @@ export class SessionManagementComponent implements OnInit {
   readonly phone = signal<string | null>(localStorage.getItem("phone"));
   
   ngOnInit() {
-      this.onResize();
-    }
+    this.onResize();
+  }
   
-    @HostListener("window:resize", ["$event"])
-    onResize() {
-      const [isMobile] = this.utilsService.detectDevice();
-      this.isMobile.set(isMobile);
-    }
+  @HostListener("window:resize", ["$event"])
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+
+  @HostListener('window:scroll', ['$event'])
+  onWindowScroll(): void {
+    this.menuTrigger()?.closeMenu();
+  }
 
   get isTryAndBuyActive(): boolean {
     return this.tryAndBuy()?.active || false;
