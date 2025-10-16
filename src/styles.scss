@@ -54,7 +54,7 @@ vg-player {
 
 .no-global-styles img {
   max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
-  all: revert-layer !important;
+  all: revert-layer;
 }
 
 @font-face {
@@ -378,4 +378,9 @@ body.bottom-sheet-open {
 //   border-top-right-radius: 0 !important;
 //   padding: 0 !important;
 // }
-
+@media (max-width: 768px) {
+  .no-global-styles img {
+    max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
+    all: revert;
+  }
+}
