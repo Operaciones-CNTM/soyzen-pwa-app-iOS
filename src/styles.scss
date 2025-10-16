@@ -58,7 +58,7 @@ body.no-scroll {
 
 .no-global-styles img {
   max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
-  all: revert-layer;
+  height: auto;
 }
 
 @font-face {
@@ -382,9 +382,9 @@ body.bottom-sheet-open {
 //   border-top-right-radius: 0 !important;
 //   padding: 0 !important;
 // }
-@media (max-width: 768px) {
+@media (min-width: 768px) {
   .no-global-styles img {
     max-width: 100%; /* Si tienes imágenes, puedes ajustar su tamaño */
-    all: revert;
+    all: revert-layer !important;
   }
 }
