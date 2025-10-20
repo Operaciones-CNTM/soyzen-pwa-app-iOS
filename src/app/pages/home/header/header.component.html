@@ -1,4 +1,4 @@
-<header>
+<header [class.scrolled]="headerScrolled()">
   @if(isGuestOrRegistered) {
     <app-headband></app-headband>
   }
