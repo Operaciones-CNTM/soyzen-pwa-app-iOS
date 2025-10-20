@@ -16,6 +16,7 @@ import { HeadbandComponent } from "./components/headband/headband.component";
 import { MenuComponent } from "./components/menu/menu.component";
 import { SessionManagementComponent } from "./components/session-management/session-management.component";
 import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.component";
+import { RouterLink } from "@angular/router";
 @Component({
   selector: "app-header",
   standalone: true,
@@ -24,7 +25,8 @@ import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.compon
     HeadbandComponent,
     MenuComponent,
     SessionManagementComponent,
-    MenuMobileComponent
+    MenuMobileComponent,
+    RouterLink
 ],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
