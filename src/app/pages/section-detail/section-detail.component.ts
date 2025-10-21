@@ -28,7 +28,7 @@ import {
   SearchComponent,
   SearchConfig,
 } from "@shared/components/search/search.component";
-import { UtilsService, PostsLayoutConfig, PostsLayoutResult } from "@shared/utils/utils.service";
+import { UtilsService, PostsLayoutResult } from "@shared/utils/utils.service";
 
 @Component({
   selector: "app-section-detail",
@@ -87,7 +87,8 @@ export default class SectionDetailComponent implements OnInit {
     debounceTime: 500,
     minCharacters: 1,
     maxWidth: "350px",
-    showOnMobile: true, // Permitir búsqueda en móvil para secciones
+    showOnMobile: true,
+    showOnDesktop: false,
   };
 
   constructor() {
@@ -139,8 +140,8 @@ export default class SectionDetailComponent implements OnInit {
   }
 
   detectDevice() {
-    const [isMobile] = this.utilsService.detectDevice();
-    this.isMobile = isMobile;
+    const [isMobile, isTablet] = this.utilsService.detectDevice();
+    this.isMobile = isMobile || isTablet;
   }
 
   /**

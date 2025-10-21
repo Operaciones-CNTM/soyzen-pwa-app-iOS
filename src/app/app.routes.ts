@@ -8,6 +8,7 @@ import { errorRoutes } from './pages/error/error.routes';
 import { paywallResolver } from './pages/paywall/resolvers/paywall.resolver';
 import { userDataGuard } from '@shared/guards/user-data.guard';
 import { selectedPlanGuard } from './pages/paywall/guards/selected-plan.guard';
+import { menuResolver } from './pages/home/header/resolvers/menu.resolver';
 
 export const routes: Routes = [
 
@@ -149,12 +150,14 @@ export const routes: Routes = [
   },
   {
     path:'home',
+    resolve: {
+      menu: menuResolver,
+    },
     loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
     children:[
       {
         path:'',
         loadComponent: () => import('./pages/home/home.component'),
-       
       },
       {
         path:'section/:slug',
@@ -177,20 +180,32 @@ export const routes: Routes = [
   },
   {
     path:'home',
+    resolve: {
+      menu: menuResolver,
+    },
     children:[  { path: ':category/:subCategory/:slug', component: PlayerComponent },]
   },
   {
     path:'alta',
-    loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent)
+    loadComponent: () => import('./pages/alta-bitel/alta-bitel.component').then(m => m.AltaBitelPageComponent),
+    resolve: {
+      menu: menuResolver,
+    }
   },
       
   {
     path:'baja',
-    loadComponent: () => import('./pages/baja-bitel/baja-bitel.component').then(m => m.BajaBitelPageComponent)
+    loadComponent: () => import('./pages/baja-bitel/baja-bitel.component').then(m => m.BajaBitelPageComponent),
+    resolve: {
+      menu: menuResolver,
+    }
   },
   {
     path:'',
     loadComponent: () => import('./shared/components/layout/base_layout/base_layout.component'),
+    resolve: {
+      menu: menuResolver,
+    },
     children:[
       {
         path:'programa/:slug',
