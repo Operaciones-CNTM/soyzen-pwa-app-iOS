@@ -1,0 +1,41 @@
+<button class="hamburger-button" (click)="toggleMenu()" [class.is-active]="isMenuOpen()">
+  <div class="hamburger-box">
+    <div class="hamburger-inner"></div>
+  </div>
+</button>
+
+@if (menu()) {
+  
+  <div class="mobile-menu-overlay" [class.is-open]="isMenuOpen()">
+    @if(isGuestOrRegistered) {
+      <app-headband></app-headband>
+    }
+    <div class="menu-mobile">
+      <div class="menu-header">
+        <img src="assets/images/logoSZ-positivoZeni.png" alt="Soy Zen Logo" class="menu-logo">
+      </div>
+
+      <ul class="mobile-menu-list">
+        @for (item of menu(); track $index) {
+          <li class="mobile-menu-item">
+            <button class="main-item" (click)="toggleSubmenu($index)">
+              <span>{{ item.name }}</span>
+              <mat-icon class="arrow" [class.rotated]="expandedIndex() === $index" svgIcon="my-arrow-down"></mat-icon>
+            </button>
+
+            <div class="submenu-container" [class.is-expanded]="expandedIndex() === $index">
+              <ul class="mobile-submenu-list">
+                @for (subitem of item.menuCategories; track subitem.category.slug) {
+                  <li class="mobile-submenu-item" 
+                      [routerLink]="getCategoryRoute(subitem.category.slug)"
+                      (click)="toggleMenu()"> {{ subitem.category.name }}
+                  </li>
+                }
+              </ul>
+            </div>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+}

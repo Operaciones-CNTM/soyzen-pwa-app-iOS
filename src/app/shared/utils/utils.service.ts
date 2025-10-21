@@ -45,8 +45,6 @@ const LAYOUT_CONFIG = {
 })
 export class UtilsService {
 
-  constructor() { }
-
   /**
    * Detecta el tipo de dispositivo basándose en el user agent y el ancho de pantalla
    * @returns [isMobile, isTablet, isDesktop]
@@ -61,12 +59,12 @@ export class UtilsService {
     
     // Detección por ancho de pantalla (breakpoints comunes)
     const isMobileScreen = screenWidth < 768;
-    const isTabletScreen = screenWidth >= 768 && screenWidth < 1024;
-    const isDesktopScreen = screenWidth >= 1024;
+    const isTabletScreen = screenWidth >= 768 && screenWidth < 1280;
+    const isDesktopScreen = screenWidth >= 1280;
 
     // Lógica combinada
-    let isMobile = isMobileAgent || (isMobileScreen && !isTabletAgent);
-    let isTablet = isTabletAgent || (isTabletScreen && !isMobileAgent);
+    const isMobile = isMobileAgent || (isMobileScreen && !isTabletAgent);
+    const isTablet = isTabletAgent || (isTabletScreen && !isMobileAgent);
     let isDesktop = !isMobile && !isTablet && isDesktopScreen;
 
     // Asegurar que al menos uno sea true
