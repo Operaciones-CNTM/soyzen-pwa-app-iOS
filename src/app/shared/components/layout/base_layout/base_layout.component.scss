@@ -3,3 +3,7 @@
   height: 100%;
   grid-template-rows: max-content max-content auto max-content;
 }
+
+.main {
+  margin-top: var(--all-header-height);
+}
