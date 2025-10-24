@@ -8,6 +8,7 @@ import { Post } from '@interfaces/post';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { OperatorEnum } from '@shared/enums/operators.enums';
 import { AuthSocialDto } from '@interfaces/auth-social.dto';
+import { UrlParamManagerService } from '../../services/url-param-manager.service';
 
 export enum Roles {
   GUEST = "guest",
@@ -36,6 +37,7 @@ export class AuthService {
   private _snackBar = inject(MatSnackBar);
   private token = localStorage.getItem("token");
   private _user = signal<any>(null);
+  private readonly urlParamManagerService = inject(UrlParamManagerService);
 
   #authData = signal<AuthServiceData>({
     loading: false,
@@ -135,6 +137,11 @@ export class AuthService {
   signup(data: any) {
     this.#authData.update((value) => ({ ...value, loading: true }));
     data = { ...data };
+    const promotion = this.urlParamManagerService.bp;
+
+    if (promotion) {
+      data = { ...data, promotion };
+    }
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(
       tap(() => {
         this.#authData.update((value) => ({ ...value, loading: false }));
@@ -276,6 +283,11 @@ export class AuthService {
   signupOnboarding(data: any) {
     this.#authData.update((value) => ({ ...value, loading: true }));
     data = { ...data };
+    const promotion = this.urlParamManagerService.bp;
+
+    if (promotion) {
+      data = { ...data, promotion };
+    }
     return this.http
       .post<UserAuth>(`${this.urlApi}/users/onboarding`, data)
       .pipe(
@@ -343,6 +355,12 @@ export class AuthService {
   stripeSubscription(data: any, countryCode: string) {
     const params = new HttpParams().append('country', countryCode);
     this.#authData.update(value => ({ ...value, loading: true }));
+    const promotion = this.urlParamManagerService.bp;
+
+    if (promotion) {
+      data = { ...data, promotion };
+    }
+    
     return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data, {params}).pipe(
       tap({
         next: () => {
@@ -362,6 +380,11 @@ export class AuthService {
   userSubscription(operator: string, data: any) {
     // Verificar si hay un token en localStorage y agregarlo a la cabecera
     const authToken = localStorage.getItem("token");
+    const promotion = this.urlParamManagerService.bp;
+
+    if (promotion) {
+      data = { ...data, promotion };
+    }
 
     if (authToken) {
       // Si hay token, agregar la cabecera de autorización
