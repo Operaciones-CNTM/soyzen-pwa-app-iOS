@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -48,6 +48,7 @@ export class PlayerComponent {
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
+  readonly role = signal<string | null>(localStorage.getItem("role"));
   constructor(private route: ActivatedRoute,private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
@@ -100,7 +101,10 @@ export class PlayerComponent {
     });
   }
   isUnLock(item:any){
-
     return this.authservice.isUnLock(item);
+  }
+
+  get isSubscriber(): boolean {
+    return this.role() === Roles.SUBSCRIBE;
   }
 }

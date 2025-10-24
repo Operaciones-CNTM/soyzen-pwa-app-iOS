@@ -1,8 +1,9 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, signal } from '@angular/core';
 import HeaderComponent from '../../../../pages/home/header/header.component';
 import { FooterComponent } from '../footer/footer.component';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
+import { Roles } from '@shared/services/auth.service';
 
 @Component({
   selector: 'app-base-layout',
@@ -18,11 +19,13 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class BaseLayoutComponent implements OnInit { 
+  readonly role = signal<string | null>(localStorage.getItem("role"));
   currentComponentName: string | null = null; // Almacenar el nombre del componente actual
 
-  constructor(private router: Router, private activatedRoute: ActivatedRoute) {}
+  constructor(private activatedRoute: ActivatedRoute) {}
+
   ngOnInit(){
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe(() => {
       this.getComponentName()
     })
   }
@@ -39,5 +42,9 @@ export default class BaseLayoutComponent implements OnInit {
       }
       route = route.firstChild;
     }
+  }
+
+  get isSubscriber(): boolean {
+    return this.role() === Roles.SUBSCRIBE;
   }
 }

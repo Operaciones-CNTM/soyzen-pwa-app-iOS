@@ -12,6 +12,6 @@
   </div>
   <div *ngIf="type=='blog'">
       <app-header></app-header>
-         <app-post [next]="next" [prev]="prev" [setItem]="setItem"></app-post>
+      <app-post [next]="next" [prev]="prev" [setItem]="setItem" [class.subscriber]="isSubscriber"></app-post>
       <app-footer></app-footer>
 </div>
