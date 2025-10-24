@@ -7,7 +7,7 @@ import VideoplayerComponent from '../videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../audio-player/audio-player.component';
 import { SectionService } from '@services/section.service';
 import { Post } from '@interfaces/post';
-import { AuthService } from '@services/auth.service';
+import { AuthService, Roles } from '@services/auth.service';
 import PostComponent from '../post/post.component';
 import HeaderComponent from '../home/header/header.component';
 import { FooterComponent } from '@shared/components/layout/footer/footer.component';
