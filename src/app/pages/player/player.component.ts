@@ -1,16 +1,17 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, inject, signal } from '@angular/core';
+import { ChangeDetectorRef, Component, NO_ERRORS_SCHEMA, OnInit, inject } from '@angular/core';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import VideoplayerComponent from '../videoplayer/videoplayer.component';
 import AudioPlayerComponent from '../audio-player/audio-player.component';
 import { SectionService } from '@services/section.service';
 import { Post } from '@interfaces/post';
-import { AuthService, Roles } from '@services/auth.service';
+import { AuthService } from '@services/auth.service';
 import PostComponent from '../post/post.component';
 import HeaderComponent from '../home/header/header.component';
 import { FooterComponent } from '@shared/components/layout/footer/footer.component';
+import { RoleService } from '../../services/role.service';
 @Component({
   selector: 'app-player',
   standalone: true,
@@ -29,9 +30,11 @@ import { FooterComponent } from '@shared/components/layout/footer/footer.compone
   templateUrl: './player.component.html',
   styleUrl: './player.component.scss'
 })
-export class PlayerComponent {
+export class PlayerComponent implements OnInit {
   private sectionService = inject(SectionService);
   private authservice = inject(AuthService);
+  readonly roleService = inject(RoleService);
+
   isVideo: boolean = false;
   isAudio: boolean = false;
   slug: string = '';
@@ -48,11 +51,10 @@ export class PlayerComponent {
   isMobile: boolean = false;
   isTablet: boolean = false;
   isDesktop: boolean = false;
-  readonly role = signal<string | null>(localStorage.getItem("role"));
+
   constructor(private route: ActivatedRoute,private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-   
     this.route.params.subscribe(params => {
       this.detectDevice()
       this.slug = params['slug'];  // Aquí capturamos el slug de la URL
@@ -65,6 +67,7 @@ export class PlayerComponent {
       this.router.events.subscribe();
     });
   }
+
   detectDevice() {
     const userAgent = navigator.userAgent;
 
@@ -72,6 +75,7 @@ export class PlayerComponent {
     this.isTablet = /iPad|Tablet/i.test(userAgent);
     this.isDesktop = !this.isMobile && !this.isTablet;
   }
+
   onChanges(){
     this.detectDevice()
   }
@@ -100,11 +104,8 @@ export class PlayerComponent {
       this.cdr.detectChanges();
     });
   }
+
   isUnLock(item:any){
     return this.authservice.isUnLock(item);
-  }
-
-  get isSubscriber(): boolean {
-    return this.role() === Roles.SUBSCRIBE;
   }
 }

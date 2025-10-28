@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { ConfigGlobalService } from '../../shared/services/config-global.service';
 import { TypeConfigGlobal, SubscriptionConfigResponse } from '../../shared/interfaces/config-global.interface';
 import HeaderComponent from '../home/header/header.component';
-import { Roles } from '@shared/services/auth.service';
+import { RoleService } from '../../services/role.service';
 @Component({
   selector: 'app-alta-bitel-page',
   standalone: true,
@@ -15,7 +15,7 @@ import { Roles } from '@shared/services/auth.service';
 export class AltaBitelPageComponent implements OnInit {
   private configGlobalService = inject(ConfigGlobalService);
   private router = inject(Router);
-  readonly role = signal<string | null>(localStorage.getItem("role"));
+  readonly roleService = inject(RoleService);
   
   // Signals para manejar los datos
   subscriptionConfig = signal<SubscriptionConfigResponse | null>(null);
@@ -73,9 +73,5 @@ export class AltaBitelPageComponent implements OnInit {
   onPorAhoraNo() {
     // Navigate back to home or previous page
     this.router.navigate(['/home']);
-  }
-
-  get isSubscriber(): boolean {
-    return this.role() === Roles.SUBSCRIBE;
   }
 }
