@@ -1,8 +1,9 @@
+import { RoleService } from './../../../../services/role.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import HeaderComponent from '../../../../pages/home/header/header.component';
 import { FooterComponent } from '../footer/footer.component';
-import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 @Component({
   selector: 'app-base-layout',
@@ -18,11 +19,15 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class BaseLayoutComponent implements OnInit { 
+
   currentComponentName: string | null = null; // Almacenar el nombre del componente actual
 
-  constructor(private router: Router, private activatedRoute: ActivatedRoute) {}
+  readonly roleService = inject(RoleService);
+
+  constructor(private activatedRoute: ActivatedRoute) {}
+
   ngOnInit(){
-    this.activatedRoute.params.subscribe(params => {
+    this.activatedRoute.params.subscribe(() => {
       this.getComponentName()
     })
   }

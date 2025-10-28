@@ -6,4 +6,8 @@
 
 .main {
   margin-top: var(--all-header-height);
+
+  &.subscriber {
+    margin-top: var(--all-header-height-subscriber);
+  }
 }
