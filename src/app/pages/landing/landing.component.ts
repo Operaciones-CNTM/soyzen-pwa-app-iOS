@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, inject, signal, ChangeDetectorRef }
 import { Router, RouterModule } from '@angular/router';
 import { AppComponent } from '../../app.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { RoleService } from '../../services/role.service';
+import { Roles } from '@shared/services/auth.service';
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -21,6 +23,7 @@ export class LandingComponent {
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   clevertapService = inject(ClevertapService);
+  private readonly roleService = inject(RoleService);
   
 constructor(
   private appComponent: AppComponent,
@@ -38,7 +41,7 @@ constructor(
 }
   gotToHome(){
 
-    localStorage.setItem('role', 'guest');
+    this.roleService.role = Roles.GUEST;
     this.router.navigateByUrl('/home').then(() => {
       window.location.reload();
     });
