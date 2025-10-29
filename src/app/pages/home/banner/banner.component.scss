@@ -330,7 +330,7 @@ line-height: 32px; /* 177.778% */
         border-radius: 8px;
         border: 2px solid white;
         overflow: hidden;
-        background-image: url('/assets/images/daily-web.jpeg');
+        background-image: url('/assets/images/daily-web.webp');
         background-size: cover;
         background-position: center;
       }
@@ -411,7 +411,7 @@ line-height: 32px; /* 177.778% */
   aspect-ratio: 3/4;
   border-radius: 12px;
   border: 1px solid rgba(159, 164, 174, 0.50);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('/assets/images/daily-web.jpeg') lightgray 50% / cover no-repeat;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('/assets/images/daily-web.webp') lightgray 50% / cover no-repeat;
   margin: 16px;
   position: relative;
 
