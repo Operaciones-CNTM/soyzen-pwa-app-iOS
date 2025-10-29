@@ -9,6 +9,7 @@ import { AuthService, AuthServiceData, LinkServiceData, Roles } from '@services/
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { RoleService } from '../../../services/role.service';
 @Injectable({
   providedIn: 'root'
 })
@@ -35,6 +36,7 @@ export class ModalSubscribeAlertComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
   private _snackBar = inject(MatSnackBar);
+  private readonly roleService = inject(RoleService);
   public linkData = computed<LinkServiceData>(()=> this.authService.linkData());
   constructor(private http: HttpClient){}
 
@@ -49,11 +51,6 @@ export class ModalSubscribeAlertComponent {
     this.detectDevice()
   }
 
-  ngAfterViewInit(): void {
-    // this.authService.getCancelar()
-    
-    
-  }
   // linkData().link?.link 
   exitSubscribe(){
     const phone = localStorage.getItem('phone');
@@ -87,8 +84,7 @@ export class ModalSubscribeAlertComponent {
         localStorage.clear();
         // window.open(`${link}`, "_blank");
         this.router.navigate(['/'])
-        localStorage.setItem('role', 'guest');
-
+        this.roleService.role = Roles.GUEST;
       }else{
         this._snackBar.open(data.msj, '', {
           duration:5000,

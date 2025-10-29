@@ -7,6 +7,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { environment } from '../../../environments/environment';
 import { UserAuth } from '../../shared/interfaces/user-request.interface';
 import { tap } from 'rxjs';
+import { RoleService } from '../../services/role.service';
 
 
 @Component({
@@ -17,6 +18,7 @@ import { tap } from 'rxjs';
 })
 export class PhoneNumberComponent implements OnInit {
   private authService = inject(AuthService);
+  private readonly roleService = inject(RoleService);
 
   phoneNumber: string | null = null;
   private _snackBar = inject(MatSnackBar);
@@ -101,7 +103,7 @@ export class PhoneNumberComponent implements OnInit {
             // 7GCBH18T
             localStorage.setItem('name', response.data.name);
             localStorage.setItem('email', response.data.email);
-            localStorage.setItem('role', response.data?.tier?.name)
+            this.roleService.role = response.data?.tier?.name;
             localStorage.setItem('userId', response.data.id.toString())
             // llevarlo al home con permisos actualizados 
             this.router.navigate(['/home']); // Redirigir al usuario a una página después de agregar el número

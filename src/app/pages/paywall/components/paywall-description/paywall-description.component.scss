@@ -14,7 +14,7 @@
       rgba(42, 84, 73, 0.9) 61.34%,
       rgba(8, 30, 24, 0.9) 91.8%
     ),
-    url("/assets/images/bg_paywall.png") lightgray 50% / cover no-repeat;
+    url("/assets/images/bg_paywall.webp") lightgray 50% / cover no-repeat;
 
   .header {
     margin-bottom: 0;
@@ -136,7 +136,7 @@
           rgba(42, 84, 73, 0.9) 61.34%,
           rgba(8, 30, 24, 0.9) 91.8%
         ),
-        url("/assets/images/bg_paywall.png") lightgray 50% / cover no-repeat;
+        url("/assets/images/bg_paywall.webp") lightgray 50% / cover no-repeat;
       z-index: 0;
       // Cubrir desde el top de la página hasta donde terminen los beneficios
       height: 100%; // Usar un porcentaje de la ventana
