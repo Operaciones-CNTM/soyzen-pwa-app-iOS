@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef, inject, signal, ComponentRef } from '@angular/core';
 import { MatDivider } from '@angular/material/divider';
 import { RouterModule, Router, ActivatedRoute } from '@angular/router';
 import { AuthService, Roles } from '@services/auth.service';
@@ -12,6 +12,8 @@ import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-she
 import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
 import { DailyMotivationService } from '@services/daily-motivation.service';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { Overlay, OverlayRef } from '@angular/cdk/overlay';
+import { ComponentPortal } from '@angular/cdk/portal';
 
 @Component({
   selector: 'app-banner',
@@ -21,8 +23,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
     MatDivider,
     RouterModule,
     MatIconModule,
-    MatDialogModule,
-    PreviewMobileComponent
+    MatDialogModule
   ],
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.scss','./banner-mobile.component.scss'],
@@ -33,7 +34,6 @@ export class BannerComponent implements OnInit {
   public role = localStorage.getItem('role');
   public name = localStorage.getItem('name');
   public programSlug= localStorage.getItem('programSlug');
-  showPreview = false;
   quote: string = '';
   backgroundImage: string = '';
   clevertapService = inject(ClevertapService);
@@ -41,13 +41,17 @@ export class BannerComponent implements OnInit {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public roleUser = signal<string | null>('');
+  private overlayRef: OverlayRef | null = null;
+  private previewComponentRef: ComponentRef<PreviewMobileComponent> | null = null;
+
   constructor(
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
     private route: ActivatedRoute,
     private router: Router,
     private dailyMotivationService: DailyMotivationService,
-    private cdr: ChangeDetectorRef
+    private cdr: ChangeDetectorRef,
+    private overlay: Overlay
   ) {}
 
   ngOnInit() {
@@ -95,7 +99,7 @@ export class BannerComponent implements OnInit {
   onShare() {
     this.sendEventClevertap();
     if (this.isMobile()) {
-      this.showPreview = true;
+      this.openPreviewMobile();
     } else {
       this.dialog.open(ShareDialogComponent, {
         width: '600px',
@@ -106,6 +110,42 @@ export class BannerComponent implements OnInit {
         disableClose: false,
         data: { quote: '"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."' }
       });
+    }
+  }
+
+  private openPreviewMobile() {
+    // Crear overlay sin backdrop, posicionado globalmente
+    this.overlayRef = this.overlay.create({
+      hasBackdrop: false,
+      positionStrategy: this.overlay.position().global(),
+      scrollStrategy: this.overlay.scrollStrategies.block(),
+      panelClass: 'preview-mobile-overlay-pane'
+    });
+
+    // Crear el portal del componente
+    const previewPortal = new ComponentPortal(PreviewMobileComponent);
+    this.previewComponentRef = this.overlayRef.attach(previewPortal);
+
+    // Pasar los datos al componente
+    this.previewComponentRef.instance.quote = this.quote;
+    this.previewComponentRef.instance.backgroundImage = this.backgroundImage;
+
+    // Escuchar el evento de cierre
+    this.previewComponentRef.instance.close.subscribe(() => {
+      this.closePreviewMobile();
+    });
+
+    // Escuchar el evento de compartir
+    this.previewComponentRef.instance.share.subscribe(() => {
+      this.openShareSheet();
+    });
+  }
+
+  private closePreviewMobile() {
+    if (this.overlayRef) {
+      this.overlayRef.dispose();
+      this.overlayRef = null;
+      this.previewComponentRef = null;
     }
   }
 

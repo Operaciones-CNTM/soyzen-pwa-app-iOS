@@ -5,3 +5,14 @@ app-post {
         margin-top: var(--all-header-height-subscriber);
     }
 }
+
+
+@media (max-width: 768px) {
+  app-post {
+    margin-top: var(--all-header-height-mobile);
+
+    &.subscriber {
+      margin-top: var(--all-header-height-subscriber-mobile);
+    }
+  }
+}
