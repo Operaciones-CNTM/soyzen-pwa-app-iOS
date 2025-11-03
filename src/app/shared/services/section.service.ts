@@ -78,7 +78,7 @@ export class SectionService {
   public sectionData = computed(() => this.#sectionData());
 
   constructor() {
-    this.getSections()
+    // this.getSections()
     // this.filterSections(2)
   }
 
