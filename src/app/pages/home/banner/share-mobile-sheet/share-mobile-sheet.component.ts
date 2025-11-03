@@ -1274,7 +1274,7 @@ export class ShareMobileSheetComponent {
         backgroundImage: this.data.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
       };
 
-      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      const dataUrl = await this.imageGenerator.generateImage(imageData);
       
       // Compartir la imagen usando Web Share API (o descargar como respaldo)
       await this.imageGenerator.shareImage(
