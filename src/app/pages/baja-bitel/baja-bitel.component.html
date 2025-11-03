@@ -1,5 +1,5 @@
 <app-header></app-header>
-<div class="baja-bitel-page">
+<div class="baja-bitel-page" [class.subscriber]="roleService.isSubscriber">
   <app-alta-bitel 
     type="baja"
     [contentTitle]="subscriptionConfig()?.title"

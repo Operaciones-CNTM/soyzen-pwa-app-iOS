@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { ConfigGlobalService } from '../../shared/services/config-global.service';
 import { TypeConfigGlobal, SubscriptionConfigResponse } from '../../shared/interfaces/config-global.interface';
 import HeaderComponent from '../home/header/header.component';
+import { RoleService } from '../../services/role.service';
 @Component({
   selector: 'app-alta-bitel-page',
   standalone: true,
@@ -14,6 +15,7 @@ import HeaderComponent from '../home/header/header.component';
 export class AltaBitelPageComponent implements OnInit {
   private configGlobalService = inject(ConfigGlobalService);
   private router = inject(Router);
+  readonly roleService = inject(RoleService);
   
   // Signals para manejar los datos
   subscriptionConfig = signal<SubscriptionConfigResponse | null>(null);

@@ -18,6 +18,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 import { OperatorEnum } from '@shared/enums/operators.enums';
 import { TermConditionsOperatorComponent } from '@shared/components/term-conditions-operator/term-conditions-operator.component';
 import { PAYMENT_CARD, PAYMENT_DIGITEL, PAYMENT_METHODS_ALL, PAYMENT_MOVISTAR } from '@shared/constants/paywall.const';
+import { RoleService } from '../../../services/role.service';
 @Component({
   selector: 'app-operator',
   standalone: true,
@@ -45,6 +46,7 @@ export default class OperatorComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
   clevertapService = inject(ClevertapService);
+  private readonly roleService = inject(RoleService);
   @ViewChild('modalTerm') modalInfo!: TemplateRef<any>;
   private  _bottomSheet = inject(MatBottomSheet);
   operador:any
@@ -228,7 +230,7 @@ export default class OperatorComponent {
           localStorage.setItem('name', JSON.parse(JSON.stringify(response)).firstname);
      
           localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
-          localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name);
+          this.roleService.role = JSON.parse(JSON.stringify(response))?.tier?.name;
           localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString());
           if (!this.token) {
             localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);

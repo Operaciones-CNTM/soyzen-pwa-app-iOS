@@ -37,6 +37,7 @@ export default class HeaderComponent implements OnInit {
 
   readonly role = signal<string | null>(localStorage.getItem("role"));
   readonly isMobile = signal<boolean>(false);
+  readonly headerScrolled = signal<boolean>(false);
 
   // Configuración del nuevo componente de búsqueda
   searchConfig: SearchConfig = {
@@ -56,6 +57,11 @@ export default class HeaderComponent implements OnInit {
   onResize() {
     const [isMobile, isTablet] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile || isTablet);
+  }
+
+  @HostListener('window:scroll', ['$event'])
+  onWindowScroll() {
+    this.headerScrolled.set(window.pageYOffset > 0);
   }
 
   get isGuestOrRegistered(): boolean {

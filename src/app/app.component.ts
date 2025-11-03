@@ -1,5 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from "@angular/core";
-import { Router, RouterOutlet, NavigationEnd } from "@angular/router";
+import { Router, RouterOutlet, NavigationEnd, ActivatedRoute, NavigationStart, UrlTree } from "@angular/router";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CommonModule } from "@angular/common";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
@@ -7,6 +7,7 @@ import { ClickTrackingService } from "@shared/services/click-tracking.service";
 import { PwaNotificationComponent } from "@shared/components/pwa-notification/pwa-notification.component";
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
+import { UrlParamManagerService } from "./services/url-param-manager.service";
 
 @Component({
   selector: "app-root",
@@ -18,10 +19,12 @@ import { filter } from "rxjs/operators";
 })
 export class AppComponent implements OnInit {
   title = "soyZen";
-  public servicioAuth = inject(UserServiceService);
-  private tryAndBuyService = inject(TryAndBuyService);
-  private clickTrackingService = inject(ClickTrackingService);
-  private router = inject(Router);
+  public readonly servicioAuth = inject(UserServiceService);
+  private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly clickTrackingService = inject(ClickTrackingService);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly urlParamManagerService = inject(UrlParamManagerService);
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
@@ -44,6 +47,8 @@ export class AppComponent implements OnInit {
         const navigationEvent = event as NavigationEnd;
         this.clickTrackingService.checkRouteAndCleanup(navigationEvent.urlAfterRedirects);
       });
+    
+    this.parameterBP();
   }
 
   /*ngOnInit() {
@@ -90,5 +95,34 @@ export class AppComponent implements OnInit {
   // Getter para exponer el observable del servicio
   public get tryAndBuy$() {
     return this.tryAndBuyService.tryAndBuy$;
+  }
+
+  /**
+   * Gestiona el parámetro 'bp' en la URL para preservarlo durante la navegación.
+   */
+  private parameterBP(): void {
+    this.activatedRoute.queryParams.subscribe(params => {
+      const bpFromUrl = params['bp'];
+      if (bpFromUrl) {
+        this.urlParamManagerService.bp = bpFromUrl;
+      }
+    });
+
+    this.router.events.pipe(
+      filter(event => event instanceof NavigationStart)
+    ).subscribe((event: any) => {
+      const bpToPreserve = this.urlParamManagerService.bp;
+      
+      if (bpToPreserve) {
+        const targetUrlTree: UrlTree = this.router.parseUrl(event.url);
+        const bpInTargetUrl = targetUrlTree.queryParams['bp'];
+
+        if (!bpInTargetUrl) {
+          targetUrlTree.queryParams = { ...targetUrlTree.queryParams, bp: bpToPreserve };
+
+          this.router.navigateByUrl(targetUrlTree);
+        }
+      }
+    });
   }
 }

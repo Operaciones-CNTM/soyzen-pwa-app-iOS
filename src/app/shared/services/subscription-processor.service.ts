@@ -5,6 +5,7 @@ import { map, catchError } from 'rxjs';
 import { FormGroup } from '@angular/forms';
 import { AuthService } from './auth.service';
 import { LocationService } from './location.service';
+import { RoleService } from '../../services/role.service';
 
 /**
  * Datos necesarios para procesar una suscripción
@@ -54,6 +55,7 @@ export class SubscriptionProcessorService {
   private authService = inject(AuthService);
   private router = inject(Router);
   private locationService = inject(LocationService);
+  private readonly roleService = inject(RoleService);
 
   countryCode = signal<string>('null');
 
@@ -174,7 +176,7 @@ export class SubscriptionProcessorService {
   private saveUserData(response: any, context: SubscriptionContext, config: SubscriptionConfig): void {
     localStorage.setItem('name', response.firstname);
     localStorage.setItem('email', response.email);
-    localStorage.setItem('role', response?.tier?.name);
+    this.roleService.role = response?.tier?.name;
     localStorage.setItem('userId', response.id.toString());
     
     if (!context.hasToken) {

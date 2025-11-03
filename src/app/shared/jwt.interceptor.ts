@@ -1,20 +1,22 @@
-import { authGuard } from './guards/auth.guard';
+
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { tap, catchError, throwError } from 'rxjs';
-import { AuthService } from './services/auth.service';
+import { AuthService, Roles } from './services/auth.service';
+import { RoleService } from '../services/role.service';
 
 export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   const authService = inject(AuthService);
+  const roleService = inject(RoleService);
   const authToken = localStorage.getItem('token');
   
   // Si no hay token, asegurar que el rol sea 'guest'
   if (!authToken) {
-    localStorage.setItem('role', 'guest');
+    roleService.role = Roles.GUEST;
   } else {
     // Si hay token, mantener el rol actual o establecer 'guest' si no existe
-    const role = localStorage.getItem('role') || 'guest';
-    localStorage.setItem('role', role);
+    const role = localStorage.getItem('role') || Roles.GUEST;
+    roleService.role = role;
   }
 
   const token = authToken

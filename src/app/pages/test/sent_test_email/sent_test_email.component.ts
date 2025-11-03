@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal, computed } from '@angular/core';
+import { Component, inject, signal, computed } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -7,6 +7,7 @@ import { AuthService } from '@services/auth.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { tap } from 'rxjs';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { RoleService } from '../../../services/role.service';
 
 @Component({
   selector: 'app-sent-test-email',
@@ -29,6 +30,7 @@ export default class SentTestEmailComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
   private _snackBar = inject(MatSnackBar);
+  private readonly roleService = inject(RoleService);
   public errMessage = signal<string | null>(null);
   public resumenData = signal<any>(null);
   errorEmail:any
@@ -181,7 +183,7 @@ clevertapService = inject(ClevertapService);
           localStorage.setItem('name', JSON.parse(JSON.stringify(response)).name);
           localStorage.setItem('token', JSON.parse(JSON.stringify(response)).token);
           localStorage.setItem('email', JSON.parse(JSON.stringify(response)).email);
-          localStorage.setItem('role', JSON.parse(JSON.stringify(response))?.tier?.name)
+          this.roleService.role = JSON.parse(JSON.stringify(response))?.tier?.name;
           localStorage.setItem('userId', JSON.parse(JSON.stringify(response)).id.toString())
           const objeto = this.interest.reduce<Record<string, string>>((acc, valor) => {
             acc[valor] = valor;

@@ -107,7 +107,7 @@ export class LocationService {
       const overrideCountryName = this.getCountryNameFromCode(this.DEV_COUNTRY_OVERRIDE);
       const isVE = this.DEV_COUNTRY_OVERRIDE === 'VE';
       
-      console.log('🧪 Usando país override para desarrollo:', overrideCountryName, '(' + this.DEV_COUNTRY_OVERRIDE + ')');
+      //console.log('🧪 Usando país override para desarrollo:', overrideCountryName, '(' + this.DEV_COUNTRY_OVERRIDE + ')');
       
       this._isVenezuela.next(isVE);
       this._countryName.next(overrideCountryName);
@@ -135,7 +135,7 @@ export class LocationService {
       .pipe(
         timeout(8000), // Aumentar timeout a 8 segundos
         map(response => {
-          console.log('📡 Respuesta de API de geolocalización:', response);
+          //console.log('📡 Respuesta de API de geolocalización:', response);
           
           let isVE = true;
           let countryName = 'Venezuela';
@@ -146,15 +146,15 @@ export class LocationService {
             countryName = response.country_name || 'Desconocido';
             countryCode = response.country_code;
             
-            console.log('✅ País detectado por API:', countryName, '(' + countryCode + ')');
+            //console.log('✅ País detectado por API:', countryName, '(' + countryCode + ')');
             
             this._isVenezuela.next(isVE);
             this._countryName.next(countryName);
             this._countryCode.next(countryCode);
             this.locationChecked = true;
-          } else {
+          }/* else {
             console.warn('⚠️ Respuesta de API inválida, usando Venezuela por defecto');
-          }
+          }*/
           
           return { isVenezuela: isVE, countryName, countryCode };
         }),
@@ -171,13 +171,13 @@ export class LocationService {
   }
 
   getIpInfo(): Observable<IpInfo> {
-    console.log('🌍 Intentando detección de país con ipapi.co...');
+    //console.log('🌍 Intentando detección de país con ipapi.co...');
     
     // Primero intentar con ipapi.co
     return this.http.get<IpInfo>('https://ipapi.co/json/').pipe(
       catchError(error => {
-        console.warn('⚠️ Error con ipapi.co:', error);
-        console.log('🔄 Intentando con ipinfo.io...');
+        //console.warn('⚠️ Error con ipapi.co:', error);
+        //console.log('🔄 Intentando con ipinfo.io...');
         
         // Segundo intento con ipinfo.io (formato diferente)
         return this.http.get<any>('https://ipinfo.io/json').pipe(
@@ -191,8 +191,8 @@ export class LocationService {
             } as IpInfo;
           }),
           catchError(error2 => {
-            console.warn('⚠️ Error con ipinfo.io:', error2);
-            console.log('🔄 Intentando con ip-api.com...');
+            //console.warn('⚠️ Error con ipinfo.io:', error2);
+            //console.log('🔄 Intentando con ip-api.com...');
             
             // Tercer intento con ip-api.com
             return this.http.get<any>('http://ip-api.com/json').pipe(
