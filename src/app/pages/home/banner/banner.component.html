@@ -63,11 +63,3 @@
 
 
 
-<!-- Preview Modal para móvil -->
-<app-preview-mobile 
-  *ngIf="showPreview" 
-  [quote]="quote"
-  [backgroundImage]="backgroundImage"
-  (close)="showPreview = false"
-  (share)="openShareSheet()"
-></app-preview-mobile>
