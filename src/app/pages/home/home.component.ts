@@ -143,7 +143,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
 
   ngOnInit(){
     this.detectDevice();
-    this.loadSectionData();
+    // this.loadSectionData();
     this.setHomeSEO();
      
     localStorage.setItem('goback','home')
