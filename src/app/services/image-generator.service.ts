@@ -189,6 +189,8 @@ export class ImageGeneratorService {
         cacheBust: true,
         pixelRatio: 1,
         quality: 1.0,
+        skipFonts: false,
+        fontEmbedCSS: this.fontStyles, // Usar solo las fuentes locales definidas
         fetchRequestInit: {
           mode: 'cors',
           cache: 'no-cache',
