@@ -304,20 +304,26 @@ export class ImageGeneratorService {
     // Ruta al logo PNG de alta resolución
     const logoPngPath = 'assets/images/logoSZ-positivoZeni.png';
     
-    // Usar las dimensiones originales del logo (441 × 96)
-    // Esto permite que el logo se muestre a su resolución original
-    const logoOriginalWidth = 441;
-    const logoOriginalHeight = 96;
+    // Dimensiones según Figma (360x480) escaladas a 1080x1920
+    // Factor de escala: 3x (1080/360)
+    const scale = width / 360;
     
-    // Calcular el tamaño adecuado para el contenedor del logo
-    // Mantenemos la proporción pero ajustamos según el tamaño de la imagen
-    const logoContainerWidth = Math.round(width * 0.42); // 42% del ancho total
-    const logoContainerHeight = Math.round(logoContainerWidth * (logoOriginalHeight/logoOriginalWidth));
+    // Logo según Figma: 146x32
+    const logoWidth = 146 * scale;
+    const logoHeight = 32 * scale;
     
-    // Tamaño de fuente para la cita, basado en la resolución
-    const quoteFontSize = 48;
-    const authorFontSize = 32;
-    const paddingSize = 60;
+    // Tamaños según Figma escalados
+    const quoteFontSize = 28 * scale; // 28px * 3 = 84px
+    const authorFontSize = Math.round(quoteFontSize * 0.7); // ~60px
+    
+    // Padding según Figma: 40px 29px 32px 29px (top right bottom left)
+    const paddingTop = 40 * scale;
+    const paddingRight = 29 * scale;
+    const paddingBottom = 32 * scale;
+    const paddingLeft = 29 * scale;
+    
+    // Gap entre logo y texto según Figma: 48px
+    const logoTextGap = 48 * scale;
     
     // Crear el HTML directamente
     container.innerHTML = `
@@ -340,10 +346,7 @@ export class ImageGeneratorService {
           height: 100%;
           ${isExternalImage 
             ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
-            : `background-image: url('${backgroundUrl}');
-               background-position: center;
-               background-repeat: no-repeat;
-               background-color: #1a2a5a; /* Color de fondo para áreas no cubiertas */`
+            : `background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${backgroundUrl}') lightgray 50% / cover no-repeat;`
           }
           position: relative;
         }
@@ -353,8 +356,17 @@ export class ImageGeneratorService {
           left: 0;
           width: 100%;
           height: 100%;
-          object-fit: cover; /* Equivalente a background-size: cover */
-          object-position: center; /* Equivalente a background-position: center */
+          object-fit: cover;
+          object-position: center;
+        }
+        .background-overlay {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
+          z-index: 1;
         }
         .overlay {
           position: absolute;
@@ -362,9 +374,8 @@ export class ImageGeneratorService {
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
           z-index: 1;
-          display: none; /* Ocultar el overlay por defecto */
         }
         .content {
           position: absolute;
@@ -376,14 +387,14 @@ export class ImageGeneratorService {
           flex-direction: column;
           justify-content: center;
           align-items: center;
-          padding: ${paddingSize}px;
+          padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
           box-sizing: border-box;
           z-index: 2;
         }
         .logo-container {
-          margin-bottom: ${paddingSize}px;
-          width: ${logoContainerWidth}px;
-          height: ${logoContainerHeight}px;
+          margin-bottom: ${logoTextGap}px;
+          width: ${logoWidth}px;
+          height: ${logoHeight}px;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -404,8 +415,8 @@ export class ImageGeneratorService {
           line-height: 1.4;
           text-align: center;
           max-width: 90%;
-          margin-bottom: ${Math.round(paddingSize/2)}px;
-          text-shadow: ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/200), 4)}px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
+          margin-bottom: 16px;
+          text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
           letter-spacing: 0.02em;
         }
         .author {
@@ -413,14 +424,15 @@ export class ImageGeneratorService {
           font-size: ${authorFontSize}px;
           font-weight: normal;
           text-align: center;
-          text-shadow: ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/400), 2)}px ${Math.max(Math.round(width/200), 4)}px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
+          text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
           letter-spacing: 0.01em;
         }
       </style>
       <div class="soyzen-image-container">
         <div class="background-container">
           ${isExternalImage 
-            ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />`
+            ? `<img src="${backgroundUrl}" alt="Background" class="background-img" crossorigin="anonymous" />
+               <div class="background-overlay"></div>`
             : ''
           }
           <div class="overlay"></div>
@@ -434,12 +446,6 @@ export class ImageGeneratorService {
         </div>
       </div>
     `;
-    
-    // Ocultar el overlay para que no se muestre sobre la imagen
-    const overlay = container.querySelector('.overlay') as HTMLElement;
-    if (overlay) {
-      overlay.style.display = 'none';
-    }
     
     return container;
   }
@@ -656,16 +662,18 @@ export class ImageGeneratorService {
   ): Promise<void> {
     try {
       const logo = await this.loadLogoImage();
-      const logoWidth = width * 0.42; // 42% del ancho
-      const logoHeight = logoWidth * (96 / 441); // Mantener proporción original
+      const scale = width / 360;
+      const logoWidth = 146 * scale;
+      const logoHeight = 32 * scale;
       const logoX = (width - logoWidth) / 2;
       const logoY = height * 0.25 - logoHeight / 2;
       
       ctx.drawImage(logo, logoX, logoY, logoWidth, logoHeight);
     } catch (error) {
       // Fallback: texto
+      const scale = width / 360;
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = `bold 56px 'Helvetica Neue', Arial, sans-serif`;
+      ctx.font = `bold ${28 * scale}px 'Helvetica Neue', Arial, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('SOY ZEN', width / 2, height * 0.25);
@@ -681,7 +689,8 @@ export class ImageGeneratorService {
     width: number,
     height: number
   ): void {
-    const fontSize = 48;
+    const scale = width / 360;
+    const fontSize = 28 * scale;
     const lineHeight = Math.round(fontSize * 1.3);
     
     ctx.fillStyle = '#FFFFFF';
@@ -708,7 +717,8 @@ export class ImageGeneratorService {
     width: number,
     height: number
   ): void {
-    const fontSize = 32;
+    const scale = width / 360;
+    const fontSize = Math.round(28 * scale * 0.7);
     
     ctx.fillStyle = '#FFFFFF';
     ctx.font = `normal ${fontSize}px 'Helvetica Neue', Arial, sans-serif`;
