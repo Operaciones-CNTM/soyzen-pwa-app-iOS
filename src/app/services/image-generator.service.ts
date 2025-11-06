@@ -346,7 +346,7 @@ export class ImageGeneratorService {
           height: 100%;
           ${isExternalImage 
             ? '' /* No usar background-image para imágenes externas, usaremos un img en su lugar */
-            : `background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('${backgroundUrl}') lightgray 50% / cover no-repeat;`
+            : `background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.45) 70%), url('${backgroundUrl}') lightgray 50% / cover no-repeat;`
           }
           position: relative;
         }
@@ -365,7 +365,7 @@ export class ImageGeneratorService {
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.45) 70%);
           z-index: 1;
         }
         .overlay {
@@ -374,7 +374,7 @@ export class ImageGeneratorService {
           left: 0;
           width: 100%;
           height: 100%;
-          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%);
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.45) 70%);
           z-index: 1;
         }
         .content {
@@ -496,10 +496,10 @@ export class ImageGeneratorService {
       
       const img = new Image();
       
-      img.onload = () => {
+      /*img.onload = () => {
         console.info('Imagen cargada exitosamente:', url);
         resolve(true);
-      };
+      };*/
       
       img.onerror = (error) => {
         console.error('Error al cargar la imagen:', url, error);
