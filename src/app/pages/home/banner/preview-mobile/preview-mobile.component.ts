@@ -1,9 +1,15 @@
-import { Component, EventEmitter, Input, Output, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
+
+export interface PreviewMobileData {
+  quote: string;
+  backgroundImage: string;
+}
 
 @Component({
   selector: 'app-preview-mobile',
@@ -13,16 +19,18 @@ import { ImageGeneratorService, ImageData } from '../../../../services/image-gen
   styleUrls: ['./preview-mobile.component.scss']
 })
 export class PreviewMobileComponent implements OnInit, OnDestroy {
-  @Input() quote: string = '';
-  @Input() backgroundImage: string = '';
-  @Output() close = new EventEmitter<void>();
-  @Output() share = new EventEmitter<void>();
-  @Output() copyLink = new EventEmitter<void>();
+  quote: string;
+  backgroundImage: string;
 
   constructor(
     private snackBar: MatSnackBar,
-    private imageGenerator: ImageGeneratorService
-  ) {}
+    private imageGenerator: ImageGeneratorService,
+    public dialogRef: MatDialogRef<PreviewMobileComponent>,
+    @Inject(MAT_DIALOG_DATA) public data: PreviewMobileData
+  ) {
+    this.quote = data.quote;
+    this.backgroundImage = data.backgroundImage;
+  }
 
   ngOnInit(): void {
     // Deshabilitar scroll en el body cuando el componente se inicializa
@@ -69,13 +77,13 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
   }
 
   onClose() {
-    this.close.emit();
+    this.dialogRef.close();
   }
 
   /**
    * Crea y comparte una imagen para Instagram
    */
-  async createAndDownloadForInstagram() {
+  async createAndDownload() {
     try {
       // Verificar que tenemos los datos necesarios
       if (!this.quote) {
@@ -97,12 +105,15 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
       };
       
       // Generación y compartir en secuencia directa para mantener el contexto del evento de usuario
-      const dataUrl = await this.imageGenerator.generateImage(imageData, 'instagram');
+      const dataUrl = await this.imageGenerator.generateImage(imageData);
       await this.imageGenerator.shareImage(
         dataUrl, 
-        'soyzen-instagram.jpg',
+        `soyzen-${Date.now()}.jpg`,
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
+      
+      // Cerrar el dialog y notificar que se compartió
+      // this.dialogRef.close({ action: 'share' });
       
     } catch (error) {
       console.error('Error al crear o compartir imagen:', error);
@@ -144,9 +155,6 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
           panelClass: ['mobile-snackbar', 'bottom-snackbar'],
           viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
         });
-        
-        // Emitir evento
-        this.copyLink.emit();
       })
       .catch(err => {
         console.error('Error al copiar el enlace:', err);

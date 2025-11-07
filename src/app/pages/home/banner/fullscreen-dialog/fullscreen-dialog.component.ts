@@ -117,11 +117,11 @@ export class FullscreenDialogComponent implements OnInit {
         backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
       };
       
-      // Eliminar todos los logs y operaciones innecesarias entre el clic y compartir
+      // Generar y compartir la imagen en PNG de alta calidad
       const dataUrl = await this.imageGenerator.generateImage(imageData);
       await this.imageGenerator.shareImage(
         dataUrl, 
-        'soyzen-quote.jpg',
+        'soyzen-quote.png',
         '¡He creado esta imagen inspiradora con SoyZen!'
       );
     } catch (error) {

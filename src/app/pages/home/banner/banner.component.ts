@@ -21,8 +21,7 @@ import { ClevertapService } from '@shared/services/clevertap.service';
     MatDivider,
     RouterModule,
     MatIconModule,
-    MatDialogModule,
-    PreviewMobileComponent
+    MatDialogModule
   ],
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.scss','./banner-mobile.component.scss'],
@@ -33,7 +32,6 @@ export class BannerComponent implements OnInit {
   public role = localStorage.getItem('role');
   public name = localStorage.getItem('name');
   public programSlug= localStorage.getItem('programSlug');
-  showPreview = false;
   quote: string = '';
   backgroundImage: string = '';
   clevertapService = inject(ClevertapService);
@@ -41,6 +39,7 @@ export class BannerComponent implements OnInit {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public roleUser = signal<string | null>('');
+
   constructor(
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
@@ -95,7 +94,26 @@ export class BannerComponent implements OnInit {
   onShare() {
     this.sendEventClevertap();
     if (this.isMobile()) {
-      this.showPreview = true;
+      const dialogRef = this.dialog.open(PreviewMobileComponent, {
+        maxWidth: '100vw',
+        maxHeight: '100vh',
+        height: '100%',
+        width: '100%',
+        panelClass: 'preview-mobile-dialog',
+        hasBackdrop: false,
+        autoFocus: false,
+        disableClose: false,
+        data: {
+          quote: this.quote,
+          backgroundImage: this.backgroundImage
+        }
+      });
+
+      dialogRef.afterClosed().subscribe(result => {
+        if (result?.action === 'share') {
+          this.openShareSheet();
+        }
+      });
     } else {
       this.dialog.open(ShareDialogComponent, {
         width: '600px',
