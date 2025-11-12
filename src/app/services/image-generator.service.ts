@@ -438,7 +438,7 @@ export class ImageGeneratorService {
           <div class="overlay"></div>
           <div class="content">
             <div class="logo-container">
-              <img src="${logoPngPath}" alt="Soy Zen" class="logo-img">
+              <img src="${logoPngPath}" alt="Soy Zen" class="logo-img" crossorigin="anonymous">
             </div>
             <div class="quote">"${data.quote}"</div>
             ${data.author ? `<div class="author">${data.author}</div>` : ''}
