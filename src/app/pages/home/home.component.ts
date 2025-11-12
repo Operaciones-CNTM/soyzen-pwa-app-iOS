@@ -19,7 +19,6 @@ import { Title, Meta } from '@angular/platform-browser';
 import { MatIconModule } from '@angular/material/icon';
 import { SkeletonSectionComponent } from '@shared/components/skeleton_section/skeleton_section.component';
 import { CollaboratorsComponent } from './components/collaborators/collaborators.component';
-import { BannerComponent } from './banner/banner.component';
 import { SectionService, SectionServiceData } from '@services/section.service';
 import { SectionHomeComponent } from './components/section_home/section_home.component';
 import { environment } from '../../../environments/environment';
@@ -34,6 +33,7 @@ import { Swiper } from 'swiper';
 import { LocationService } from '../../shared/services/location.service';
 import { SearchComponent, SearchConfig } from '@shared/components/search/search.component';
 import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
+import { WelcomeBannerComponent } from './components/welcome-banner/welcome-banner.component';
 
 @Component({
   selector: 'app-home',
@@ -45,12 +45,12 @@ import { DigitalLibraryComponent } from './components/digital_library/digital_li
     MatIconModule,
     SkeletonSectionComponent,
     CollaboratorsComponent,
-    BannerComponent,
     SectionHomeComponent,
     CardComponent,
     CardArticleComponent,
     SearchComponent,
     DigitalLibraryComponent,
+    WelcomeBannerComponent,
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss','./home-mobile.component.scss'],
