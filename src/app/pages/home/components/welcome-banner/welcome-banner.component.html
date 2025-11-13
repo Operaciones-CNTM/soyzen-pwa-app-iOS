@@ -1,6 +1,26 @@
 @if(role == roles.GUEST){
   <div class="bg-onboarding">
-    <div id="center" class="flex flex-row items-center justify-center">
+    <div class="bg-images">
+      <swiper-container
+        slides-per-view="1"
+        speed="500"
+        loop="true"
+        autoPlay="true"
+        freemode="true"
+        class="overflow-auto"
+      >
+        <swiper-slide>
+          <img src="/assets/images/onboarding/onboarding-1.webp" alt="Onboarding 1"/>
+        </swiper-slide>
+        <swiper-slide>
+          <img src="/assets/images/onboarding/onboarding-2.webp" alt="Onboarding 2" />
+        </swiper-slide>
+        <swiper-slide>
+          <img src="/assets/images/onboarding/onboarding-3.webp" alt="Onboarding 3" />
+        </swiper-slide>
+      </swiper-container>
+    </div>
+    <div class="text-button-container">
       <div class="text-content">
         <h3 class="text-banner">
           <span class="text-highlight">Tu bienestar empieza ahora.</span> <br/> <br/>
