@@ -1,21 +1,50 @@
 .bg-onboarding {
-  background: #FFF url('/assets/images/bg-ongoarding.webp') center center / cover no-repeat;
+  background: #FFF url('/assets/images/onboarding/bg-onboarding.webp') center center / cover no-repeat;
   display: flex;
-  align-items: center;
   justify-content: center;
   padding: 0;
   height: calc(100vh - var(--all-header-height));
+  flex-direction: row;
+  gap: 26px;
 
-  #center {
+  .bg-images {
+    swiper-container {
+      padding: 0;
+      margin: 0;
+      width: 614px;
+      height: calc(100vh - var(--all-header-height) - 65px);
+      max-height: 691px;
+      border-radius: 0 0 50px 50px;
+      overflow: hidden;
+    }
+
+    swiper-slide {
+      padding: 0;
+      margin: 0;
+      width: 100% !important; 
+      height: 100% !important;
+    }
+
+    swiper-slide img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+  }
+
+  .text-button-container {
     display: flex;
-    height: 300px;
+    flex-direction: column;
+    //height: 300px;
     padding: 0;
-    margin: 0 auto;
-    justify-content: center;
+    margin: 0;
+    //justify-content: center;
     align-items: center;
-    align-self: stretch;
-    width: 100%;
-    gap: 60px;
+    align-self: center;
+    //width: fit-content;
+    gap: 30px;
 
     .text-content {
       //width: 431px;
@@ -46,7 +75,7 @@
 
     button {
       display: flex;
-      width: 205px;
+      width: fit-content;
       height: 40px;
       padding: 10px 15px 10px 16px;
       justify-content: center;
