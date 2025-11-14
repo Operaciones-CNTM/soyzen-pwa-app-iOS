@@ -30,6 +30,6 @@ export class WelcomeBannerComponent {
   }
 
   get hasProgram(): boolean {
-    return !!this.programSlug && this.programSlug !='null';
+    return this.roleService.isSubscriberOrRegistered && !!this.programSlug && this.programSlug !='null';
   }
 } 

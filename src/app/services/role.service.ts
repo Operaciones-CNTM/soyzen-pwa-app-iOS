@@ -7,7 +7,7 @@ const ROLE_KEY = 'role';
   providedIn: 'root'
 })
 export class RoleService {
-  private readonly _role = signal<string | null>(localStorage.getItem("role"));
+  private readonly _role = signal<string | null>(localStorage.getItem(ROLE_KEY));
 
   constructor() {
     this.eventListenerStorage();
@@ -41,6 +41,10 @@ export class RoleService {
 
   get isGuestOrRegistered(): boolean {
     return this.isGuest || this.isRegister;
+  }
+
+  get isSubscriberOrRegistered(): boolean {
+    return this.isSubscriber || this.isRegister;
   }
 
   private eventListenerStorage(): void {
