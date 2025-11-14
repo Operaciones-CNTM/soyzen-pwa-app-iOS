@@ -1,8 +1,19 @@
 <div class="onboarding" [class.subscriber]="roleService.isSubscriber">
     <div class="video-container">
-      <video autoplay muted loop class="video-banner">
-        <source src="assets/player/onboarding/onboarding-1.mp4" type="video/mp4"/>
-        Tu navegador no soporta la reproducción de videos.
+      <video
+          class="video-banner"
+          poster="assets/images/onboarding/poster-image.webp"
+          preload="metadata"
+
+          playsinline
+
+          [autoplay]="true"
+          [muted]="true"
+          [loop]="true"
+      >
+          <source src="assets/player/onboarding/onboarding-1.webm" type="video/webm"/>
+          <source src="assets/player/onboarding/onboarding-1.mp4" type="video/mp4"/>
+          Tu navegador no soporta la reproducción de videos.
       </video>
     </div>
     <div class="bg-onboarding">
