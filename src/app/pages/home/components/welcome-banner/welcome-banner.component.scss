@@ -1,287 +1,101 @@
-.landing-guest{
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/home.webp') lightgray center center / cover no-repeat;
-  background-position: center 70%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  min-height: 300px;
+.onboarding {
+  height: calc(100vh - var(--all-header-height));
 
-  #center {
-    display: flex;
-    height: 300px;
-    padding: 0;
-    max-width: 1000px;
-    margin: 0 auto;
-    justify-content: center;
-    align-items: center;
-    align-self: stretch;
+  &.subscriber {
+    height: calc(100vh - var(--all-header-height-subscriber));
+  }
+
+  .video-container {
+    height: calc(50%);
     width: 100%;
-    gap: 60px;
 
-    .text-content {
-      width: 431px;
-      max-width: 431px;
-    }
-
-    .text-banner {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      font-size: 28px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      margin: 0;
-    }
-
-    .text-highlight {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      font-size: 28px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-    }
-
-    button {
-      display: flex;
-      width: 300px;
-      height: 42px;
-      padding: 10px 20px 10px 24px;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-      margin-left: 0;
-      border-radius: 8px;
+    .video-banner {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      object-position: center;
     }
   }
-}
 
-.ftSizemobile{
-  font-size: 52px;
-}
-
-.landing-freemium{
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/zen_backnew.webp') lightgray center center / cover no-repeat;
-  background-position: center 70%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  min-height: 300px;
-
-  #center {
+  .bg-onboarding {
+    background: #fff url("/assets/images/onboarding/bg-onboarding.webp") center
+      center / cover no-repeat;
     display: flex;
-    height: 300px;
-    padding: 0;
-    max-width: 1000px;
-    margin: 0 auto;
     justify-content: center;
-    align-items: center;
-    align-self: stretch;
-    width: 100%;
-    gap: 100px;
-
-    .text-content {
-      width: 431px;
-      max-width: 431px;
-    }
-
-    .text-banner {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      font-size: 36px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      margin: 0;
-    }
-
-    .text-highlight {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      font-size: 36px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-    }
-
-    .text-description {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      font-family: "Noto Sans";
-      font-size: 24px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-      margin-top: 10px;
-    }
-
-    button {
-      display: flex;
-      width: 300px;
-      height: 42px;
-      padding: 10px 20px 10px 24px;
-      justify-content: center;
-      align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-      margin-left: 0;
-      border-radius: 8px;
-    }
-  }
-
-  *{
-    color: white;
-  }
-
-  mat-divider{
-    border-top-color: rgba(255, 255, 255, 0.205) !important
-  }
-
-  #see-program{
-    font-weight: 600 !important;
-    padding: 16px 63px 16px 63px;
-    border-radius: 8px;
-  }
-}
-
-.paddinslt{
-  padding-left: 16.5px !important;
-  padding-right: 16.5px !important;
-}
-
-.paddinsjl{
-  padding-left: 16.5px !important;
-}
-
-.fontLetra{
-  font-weight: 300;
-}
-
-.landing-subscribe-event{
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/zen_backnew.webp') lightgray center center / cover no-repeat;
-  background-position: center 70%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  min-height: 300px;
-
-  #center {
-    display: flex;
-    height: 300px;
     padding: 0;
-    max-width: 1000px;
-    margin: 0 auto;
-    justify-content: center;
-    align-items: center;
-    align-self: stretch;
-    width: 100%;
-    gap: 100px;
+    height: 50%;
+    flex-direction: row;
 
-    .text-content {
-      width: 431px;
-      max-width: 431px;
-    }
-
-    .text-banner {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      font-size: 36px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      margin: 0;
-    }
-
-    .text-highlight {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      font-size: 36px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-    }
-
-    .text-description {
-      color: var(--White, #FFF);
-      font-feature-settings: 'liga' off, 'clig' off;
-      text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-      font-family: "Noto Sans";
-      font-size: 24px;
-      font-style: normal;
-      font-weight: 500;
-      line-height: normal;
-      margin-top: 10px;
-    }
-
-    button {
+    .text-button-container {
       display: flex;
-      width: 300px;
-      height: 42px;
-      padding: 10px 20px 10px 24px;
-      justify-content: center;
+      flex-direction: column;
+      padding: 0;
+      margin: 0;
       align-items: center;
-      gap: 10px;
-      font-weight: 600;
-      white-space: nowrap;
-      margin-left: 0;
-      border-radius: 8px;
+      align-self: center;
+      gap: 27px;
+
+      .text-content {
+        //width: 431px;
+        display: flex;
+        flex-direction: column;
+        width: fit-content;
+        gap: 28px;
+      }
+
+      .title-banner {
+        color: #004f49;
+        text-align: center;
+        font-feature-settings: "liga" off, "clig" off;
+        font-family: "Magistral Honesty";
+        font-size: 32px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 28px; /* 87.5% */
+      }
+
+      .text-banner {
+        color: #004f49;
+        text-align: center;
+        font-feature-settings: "liga" off, "clig" off;
+        font-family: "Noto Sans";
+        font-size: 25px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 28px;
+      }
+
+      .text-highlight {
+        color: #004f49;
+        text-align: center;
+        font-feature-settings: "liga" off, "clig" off;
+        font-family: "Noto Sans";
+        font-size: 25px;
+        font-style: normal;
+        font-weight: 600;
+        line-height: 28px; /* 112% */
+      }
+
+      button {
+        display: flex;
+        width: fit-content;
+        height: 40px;
+        padding: 10px 15px 10px 16px;
+        justify-content: center;
+        align-items: center;
+        flex-shrink: 0;
+        border-radius: 25px;
+        background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+
+        color: white;
+        text-align: center;
+        font-family: "Noto Sans";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 700;
+        line-height: 19.6px; /* 122.5% */
+        letter-spacing: 0.32px;
+      }
     }
   }
-
-  *{
-    color: white;
-  }
-
-  mat-divider{
-    border-top-color: rgba(255, 255, 255, 0.205) !important
-  }
-
-  #see-program{
-    font-weight: 600 !important;
-    padding: 16px 63px 16px 63px;
-    border-radius: 8px;
-  }
 }
-
-/* Estilo para el saludo simple cuando el usuario no es GUEST ni REGISTER */
-.flex.items-center.min-h-\[300px\] {
-  background-color: #f8f8f8;
-  border-bottom: 1px solid #eaeaea;
-  align-items: flex-start;
-  padding-top: 40px;
-}
-
-.wdt639{
-  width: 639px;
-}
-
-.fontTa{
-  color: var(--White, #FFF);
-  text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-  font-size: 52px;
-  font-style: normal;
-  font-weight: 300;
-  line-height: normal;
-}
-
-.fontTa2{
-  color: var(--White, #FFF);
-  text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-  font-size: 18px;
-  font-style: normal;
-  font-weight: 600;
-  line-height: 32px;
-} 
