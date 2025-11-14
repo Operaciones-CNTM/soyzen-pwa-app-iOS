@@ -1,6 +1,5 @@
-
-@media (width < 768px) {
-  .onboarding {
+.onboarding {
+  &.mobile {
     height: calc(100vh - var(--all-header-height-mobile));
 
     &.subscriber {
@@ -12,8 +11,7 @@
         gap: 20px;
 
         .text-content {
-          //width: 431px;
-          max-width: 273px;
+          max-width: 280px;
         }
 
         .title-banner {

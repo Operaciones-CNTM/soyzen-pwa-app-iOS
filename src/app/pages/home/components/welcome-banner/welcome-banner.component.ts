@@ -1,5 +1,6 @@
+import { UtilsService } from './../../../../shared/utils/utils.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { RoleService } from '../../../../services/role.service';
 
@@ -17,8 +18,16 @@ import { RoleService } from '../../../../services/role.service';
 })
 export class WelcomeBannerComponent {
   readonly roleService = inject(RoleService);
-  
+  readonly utilsService = inject(UtilsService);
+
+  isMobile = signal<boolean>(false);
   programSlug = localStorage.getItem('programSlug');
+
+  @HostListener("window:resize")
+  onResize(): void {
+    const [isMobile, isTable] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile || isTable);
+  }
 
   get hasProgram(): boolean {
     return !!this.programSlug && this.programSlug !='null';
