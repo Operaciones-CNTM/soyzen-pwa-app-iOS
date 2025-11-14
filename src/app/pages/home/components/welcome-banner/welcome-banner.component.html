@@ -1,68 +1,33 @@
-@if(role == roles.GUEST){
-  <div class="bg-onboarding">
-    <div class="bg-images">
-      <swiper-container
-        slides-per-view="1"
-        speed="500"
-        loop="true"
-        autoPlay="true"
-        freemode="true"
-      >
-        <swiper-slide>
-          <img src="/assets/images/onboarding/onboarding-1.webp" alt="Onboarding 1"/>
-        </swiper-slide>
-        <swiper-slide>
-          <img src="/assets/images/onboarding/onboarding-2.webp" alt="Onboarding 2" />
-        </swiper-slide>
-        <swiper-slide>
-          <img src="/assets/images/onboarding/onboarding-3.webp" alt="Onboarding 3" />
-        </swiper-slide>
-      </swiper-container>
+<div class="onboarding" [class.subscriber]="roleService.isSubscriber">
+    <div class="video-container">
+      <video autoplay muted loop class="video-banner">
+        <source src="assets/player/onboarding/onboarding-1.mp4" type="video/mp4"/>
+        Tu navegador no soporta la reproducción de videos.
+      </video>
     </div>
-    <div class="text-button-container">
-      <div class="text-content">
-        <h3 class="text-banner">
-          <span class="text-highlight">Tu bienestar empieza ahora.</span> <br/> <br/>
-
-          <span class="text-highlight">Haz clic</span> y obtén tu programa de 5 días <span class="text-highlight">GRATIS.</span> <br/> <br/>
-
-          <span class="text-highlight">¡Es la dosis de autocuidado que te mereces!</span>
-        </h3>
+    <div class="bg-onboarding">
+      <div class="text-button-container">
+        <div class="text-content">
+          <h2 class="title-banner">
+            @if(hasProgram) {
+              Continua tu camino
+            } @else {
+              Tu bienestar empieza ahora.
+            }
+          </h2>
+          <h3 class="text-banner">
+             @if(hasProgram) {
+              Bienestar en acción, <span class="text-highlight">explora tu programa</span>
+            } @else {
+              <span class="text-highlight">Haz clic</span> y obtén tu programa de 5 días <span class="text-highlight">GRATIS.</span>
+            }
+          </h3>
+        </div>
+        @if(hasProgram) {
+          <button [routerLink]="['/programa',programSlug]">Ver programa</button>
+        } @else {
+          <button [routerLink]="['/test-constructor']">Comenzar mi camino</button>
+        }
       </div>
-      <button [routerLink]="['/test-constructor']">Comenzar mi camino</button>
     </div>
   </div>
-}
-@else if(role == roles.REGISTER ){
-  <div class="landing-freemium">
-    <div id="center" class="flex flex-row items-center justify-center">
-      <div class="text-content">
-        <h3 class="text-banner">
-          <span class="text-highlight">Programa de 5 días</span>
-        </h3>
-        <p class="text-description">Ya puedes disfrutar de tu programa personalizado.</p>
-      </div>
-      <button class="btn-white !text-[16px] !font-semibold" id="see-program" [routerLink]="programSlug && programSlug !='null' ? ['/programa',programSlug] : ['../test-constructor']">Ver Programa</button>
-    </div>
-  </div>
-}
-@else if(role == roles.SUBSCRIBE){
-  <div class="landing-subscribe-event">
-    <div id="center" class="flex flex-row items-center justify-center">
-      <div class="text-content">
-        <h3 class="text-banner">
-          <span class="text-highlight">Programa de 5 días</span>
-        </h3>
-        <p class="text-description">Ya puedes disfrutar de tu programa personalizado.</p>
-      </div>
-      <button class="btn-white !text-[16px] !font-semibold" id="see-program" [routerLink]="programSlug && programSlug !='null' ? ['/programa',programSlug] : ['../test-constructor']">Ver Programa</button>
-    </div>
-  </div>
-}
-@else {
-  <!--LO DEJAMOS COMENTADO HASTA QUE TERMINE EL EVENTO-->
-  <!-- <div class="flex items-center ml-[14px] mt-[35px] min-h-[300px] py-4">
-    <span class="!font-semibold text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px] paddinsjl">Hola</span>
-    <span class="!font-normal text-[24px] leading-[32px] sm:text-[28px] sm:leading-[32px]" *ngIf="name && name!='null'">, {{name}}</span>
-  </div> -->
-} 

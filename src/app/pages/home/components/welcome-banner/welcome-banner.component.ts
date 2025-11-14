@@ -1,15 +1,13 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MatDividerModule } from '@angular/material/divider';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { Roles } from '@services/auth.service';
+import { RoleService } from '../../../../services/role.service';
 
 @Component({
   selector: 'app-welcome-banner',
   standalone: true,
   imports: [
     CommonModule,
-    MatDividerModule,
     RouterModule
   ],
   templateUrl: './welcome-banner.component.html',
@@ -18,12 +16,11 @@ import { Roles } from '@services/auth.service';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class WelcomeBannerComponent {
-  public roles = Roles;
-  public role = localStorage.getItem('role');
-  public name = localStorage.getItem('name');
-  public programSlug = localStorage.getItem('programSlug');
+  readonly roleService = inject(RoleService);
+  
+  programSlug = localStorage.getItem('programSlug');
 
-  openLink() {
-    window.open('https://www.eventbrite.com/e/encuentro-soy-zen-tickets-1030729532747', '_blank');
+  get hasProgram(): boolean {
+    return !!this.programSlug && this.programSlug !='null';
   }
 } 
