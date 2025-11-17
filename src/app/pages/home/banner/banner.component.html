@@ -1,6 +1,6 @@
-<section class="motivation">
+<section class="motivation" [ngStyle]="backgroundOrBackgroundImage">
   <img src="assets/images/logoSZWhite.svg" alt="Soy Zen">
-  <h2 class="motivation-quote">"{{ quote }}"</h2>
+  <h2 class="motivation-quote">"{{ quote() }}"</h2>
   <div class="share-buttons">
     <button class="btn" id="share" (click)="onShare()">
       Compartir

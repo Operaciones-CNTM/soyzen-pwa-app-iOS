@@ -5,7 +5,8 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 // Interfaz para los datos de la imagen
 export interface ImageData {
   quote: string;
-  backgroundImage: string;
+  backgroundImage?: string;
+  background?: string;
   author?: string;
 }
 
@@ -127,7 +128,7 @@ export class ImageGeneratorService {
    */
   async generateImage(data: ImageData): Promise<string> {
     // Determinar si necesitamos usar el método de respaldo (Canvas)
-    const shouldUseFallback = this.shouldUseFallbackMethod(data.backgroundImage);
+    const shouldUseFallback = this.shouldUseFallbackMethod(data.backgroundImage ?? '');
     
     if (shouldUseFallback) {
       return this.generateFallbackImage(data);

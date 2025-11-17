@@ -1,7 +1,9 @@
-<div class="fullscreen-dialog" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
+<div class="fullscreen-dialog" [ngStyle]="backgroundOrBackgroundImage"
+
+>
   <div class="dialog-content">
     <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
-    <h2 class="motivation-quote">"{{quote}}"</h2>
+    <h2 class="motivation-quote">"{{quote()}}"</h2>
 
     <button class="close-preview" (click)="closeAndNavigate()">
       <mat-icon svgIcon="my-cancel"></mat-icon>
