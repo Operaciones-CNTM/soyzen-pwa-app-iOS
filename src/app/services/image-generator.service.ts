@@ -71,9 +71,65 @@ export class ImageGeneratorService {
   `;
 
   constructor(
-    private http: HttpClient,
     private snackBar: MatSnackBar
   ) { }
+
+   /**
+   * Crea y comparte una imagen para Instagram
+   */
+  async createAndDownload(imageData: ImageData) {
+    try {
+      this.snackBar.open("Preparando imagen", "", {
+        duration: 2000,
+        verticalPosition: "bottom",
+        horizontalPosition: "center",
+        panelClass: ["mobile-snackbar", "bottom-snackbar"],
+      });
+
+      let dataUrl = '';
+
+      if(imageData.background) {
+        dataUrl = await this.generateImageWithBackground(imageData);
+      } /*else if (imageData.backgroundImage) {
+        dataUrl = await this.generateImage(imageData);
+      }*/
+      else {
+        imageData.background = DEFAULT_BACKGROUND;
+        dataUrl = await this.generateImageWithBackground(imageData);
+      }
+
+      await this.shareImage(
+        dataUrl,
+        `soyzen-${Date.now()}.jpg`,
+        "¡He creado esta imagen inspiradora con SoyZen!"
+      );
+    } catch (error) {
+      console.error("Error al crear o compartir imagen:", error);
+
+      // Mostrar mensaje de error específico según el tipo de error
+      let errorMessage = "No se pudo crear la imagen para compartir";
+
+      if (error instanceof Error) {
+        if (
+          error.message.includes("no soporta") ||
+          error.message.includes("no permite")
+        ) {
+          errorMessage = error.message;
+        } else if (error.name === "NotAllowedError") {
+          errorMessage =
+            "Para compartir, debes hacer clic directamente en el botón de compartir";
+        }
+      }
+
+      this.snackBar.open(errorMessage, "OK", {
+        duration: 3000,
+        verticalPosition: "bottom",
+        horizontalPosition: "center",
+        panelClass: ["mobile-snackbar", "bottom-snackbar"],
+        viewContainerRef: undefined, // Forzar que se muestre en el contenedor raíz
+      });
+    }
+  }
 
   /**
    * Genera una imagen a partir de los datos proporcionados
@@ -371,10 +427,10 @@ export class ImageGeneratorService {
         .slogan {
           color: white;
           font-size: ${sloganFontSize}px;
-          font-family: "Noto Sans";
+          font-family: "Noto Sans", sans-serif;
           font-style: italic;
           font-weight: normal;
-          font-weight: 600;
+          font-weight: 700;
           text-align: center;
           max-width: 90%;
           margin-bottom: 16px;

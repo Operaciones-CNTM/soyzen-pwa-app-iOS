@@ -123,55 +123,13 @@ export class FullscreenDialogComponent implements OnInit {
    * Crea y comparte una imagen
    */
   async createAndShareImage() {
-    try {
-      // Verificar que tenemos los datos necesarios
-      if (!this.quote) {
-        throw new Error('No hay datos suficientes para generar la imagen');
-      }
-      
-      // Mostrar indicador de carga
-      this.snackBar.open('Preparando imagen...', '', {
-        duration: 2000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
-      
-      // Generar y compartir la imagen en secuencia directa
-      const imageData: ImageData = {
-        quote: this.quote() || DEFAULT_QUOTE,
-        background: this.background() || DEFAULT_BACKGROUND,
-        // backgroundImage: this.background() || 'assets/images/backgrounds/default-bg.jpg'
-      };
-      
-      // Generar y compartir la imagen en PNG de alta calidad
-      const dataUrl = await this.imageGenerator.generateImage(imageData);
-      await this.imageGenerator.shareImage(
-        dataUrl, 
-        'soyzen-quote.png',
-        '¡He creado esta imagen inspiradora con SoyZen!'
-      );
-    } catch (error) {
-      console.error('Error al crear o compartir imagen:', error);
-      
-      // Mostrar mensaje de error específico según el tipo de error
-      let errorMessage = 'No se pudo crear la imagen para compartir';
-      
-      if (error instanceof Error) {
-        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
-          errorMessage = error.message;
-        } else if (error.name === 'NotAllowedError') {
-          errorMessage = 'Error al compartir: intenta presionar el botón directamente';
-        }
-      }
-      
-      this.snackBar.open(errorMessage, 'OK', {
-        duration: 3000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
-    }
+    const imageData: ImageData = {
+      quote: this.quote() || DEFAULT_QUOTE,
+      background: this.background(),
+      // backgroundImage: this.backgroundImage()
+    };
+
+    await this.imageGenerator.createAndDownload(imageData);
   }
 
   /**
