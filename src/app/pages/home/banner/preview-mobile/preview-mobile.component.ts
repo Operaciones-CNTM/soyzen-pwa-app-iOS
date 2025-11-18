@@ -9,7 +9,7 @@ import {
   ImageData,
 } from "../../../../services/image-generator.service";
 import { SLOGAN } from "@shared/constants/general.const";
-import { DEFAULT_BACKGROUND } from "../banner.component";
+import { DEFAULT_BACKGROUND, DEFAULT_QUOTE } from "../banner.component";
 
 export interface PreviewMobileData {
   quote: string;
@@ -94,82 +94,17 @@ export class PreviewMobileComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * Crea y comparte una imagen para Instagram
-   */
-  async createAndDownload() {
-    try {
-      if (!this.quote) {
-        throw new Error("No hay datos suficientes para generar la imagen");
-      }
-
-      this.snackBar.open("Preparando imagen", "", {
-        duration: 2000,
-        verticalPosition: "bottom",
-        horizontalPosition: "center",
-        panelClass: ["mobile-snackbar", "bottom-snackbar"],
-      });
-
-      let dataUrl = '';
-
-      if(this.background()) {
-        const imageData: ImageData = {
-          quote: this.quote(),
-          background: this.background(), 
-        };
-
-        dataUrl = await this.imageGenerator.generateImageWithBackground(imageData);
-      } /*else if (this.backgroundImage()) {
-        // Generar la imagen sin awaits adicionales entre el clic y la función share
-        const imageData: ImageData = {
-          quote: this.quote(),
-          backgroundImage:
-            this.backgroundImage() || "assets/images/backgrounds/default-bg.jpg",
-        };
-        
-        // Generación y compartir en secuencia directa para mantener el contexto del evento de usuario
-        dataUrl = await this.imageGenerator.generateImage(imageData);
-      }*/
-      else {
-        const imageData: ImageData = {
-          quote: this.quote(),
-          background: DEFAULT_BACKGROUND,
-        };
-
-        dataUrl = await this.imageGenerator.generateImageWithBackground(imageData);
-      }
-
-      await this.imageGenerator.shareImage(
-        dataUrl,
-        `soyzen-${Date.now()}.jpg`,
-        "¡He creado esta imagen inspiradora con SoyZen!"
-      );
-    } catch (error) {
-      console.error("Error al crear o compartir imagen:", error);
-
-      // Mostrar mensaje de error específico según el tipo de error
-      let errorMessage = "No se pudo crear la imagen para compartir";
-
-      if (error instanceof Error) {
-        if (
-          error.message.includes("no soporta") ||
-          error.message.includes("no permite")
-        ) {
-          errorMessage = error.message;
-        } else if (error.name === "NotAllowedError") {
-          errorMessage =
-            "Para compartir, debes hacer clic directamente en el botón de compartir";
-        }
-      }
-
-      this.snackBar.open(errorMessage, "OK", {
-        duration: 3000,
-        verticalPosition: "bottom",
-        horizontalPosition: "center",
-        panelClass: ["mobile-snackbar", "bottom-snackbar"],
-        viewContainerRef: undefined, // Forzar que se muestre en el contenedor raíz
-      });
+     * Crea y comparte una imagen
+     */
+    async createAndDownload() {
+      const imageData: ImageData = {
+        quote: this.quote() || DEFAULT_QUOTE,
+        background: this.background(),
+        // backgroundImage: this.backgroundImage()
+      };
+  
+      await this.imageGenerator.createAndDownload(imageData);
     }
-  }
 
   onCopyLink() {
     // Obtener la URL base y construir la URL específica
