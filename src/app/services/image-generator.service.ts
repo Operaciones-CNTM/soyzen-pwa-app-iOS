@@ -143,6 +143,48 @@ export class ImageGeneratorService {
   }
 
   /**
+   * Genera una imagen con un fondo de color sólido (más rápido y simple)
+   * @param data Datos para generar la imagen
+   * @returns Promise con la URL de datos de la imagen generada
+   */
+  async generateImageWithBackground(data: ImageData): Promise<string> {
+    const WIDTH = 1080;
+    const HEIGHT = 1920;
+    
+    // Crear y añadir contenedor al DOM
+    const container = this.createImageContainerWithSolidBackground(data, WIDTH, HEIGHT);
+    document.body.appendChild(container);
+    
+    try {
+      // Esperar a que se carguen las fuentes
+      await new Promise(resolve => setTimeout(resolve, 500));
+      
+      // Generar imagen
+      const htmlToImage = await import('html-to-image');
+      const targetElement = container.querySelector('.soyzen-image-container') as HTMLElement;
+      
+      if (!targetElement) {
+        throw new Error('No se encontró el elemento contenedor');
+      }
+      
+      const imageUrl = await htmlToImage.toPng(targetElement, {
+        width: WIDTH,
+        height: HEIGHT,
+        cacheBust: true,
+        pixelRatio: 1,
+        quality: 1.0,
+        skipFonts: false,
+        fontEmbedCSS: this.fontStyles
+      });
+      
+      return imageUrl;
+    } finally {
+      // Limpiar el DOM siempre
+      document.body.removeChild(container);
+    }
+  }
+
+  /**
    * Determina si se debe usar el método de respaldo
    */
   private shouldUseFallbackMethod(backgroundImage: string): boolean {
@@ -280,6 +322,123 @@ export class ImageGeneratorService {
   }
   
   
+  /**
+   * Crea un contenedor HTML con fondo de color sólido
+   * @param data Datos para generar la imagen
+   * @param width Ancho del contenedor
+   * @param height Alto del contenedor
+   * @returns Elemento HTML con la imagen
+   */
+  private createImageContainerWithSolidBackground(data: ImageData, width: number, height: number): HTMLElement {
+    const container = document.createElement('div');
+    container.style.position = 'fixed';
+    container.style.top = '-9999px';
+    container.style.left = '-9999px';
+    container.style.width = `${width}px`;
+    container.style.height = `${height}px`;
+    
+    // Usar el color de fondo proporcionado o uno por defecto
+    const backgroundColor = data.background || '#1a2a5a';
+    
+    const scale = width / 360;
+    const logoWidth = 146 * scale;
+    const logoHeight = 32 * scale;
+    const quoteFontSize = 28 * scale;
+    const authorFontSize = Math.round(quoteFontSize * 0.7);
+    const paddingTop = 40 * scale;
+    const paddingRight = 29 * scale;
+    const paddingBottom = 32 * scale;
+    const paddingLeft = 29 * scale;
+    const logoTextGap = 48 * scale;
+    const logoPngPath = 'assets/images/logoSZ-positivoZeni.png';
+    
+    container.innerHTML = `
+      <style>
+        ${this.fontStyles}
+        
+        .soyzen-image-container {
+          width: ${width}px;
+          height: ${height}px;
+          position: relative;
+          font-family: 'Helvetica Neue', Arial, sans-serif;
+          background: ${backgroundColor};
+          -webkit-font-smoothing: antialiased;
+          -moz-osx-font-smoothing: grayscale;
+          text-rendering: optimizeLegibility;
+          overflow: hidden;
+        }
+        .background-container {
+          width: 100%;
+          height: 100%;
+          position: relative;
+        }
+        .content {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          align-items: center;
+          padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
+          box-sizing: border-box;
+          z-index: 2;
+        }
+        .logo-container {
+          margin-bottom: ${logoTextGap}px;
+          width: ${logoWidth}px;
+          height: ${logoHeight}px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+        .logo-img {
+          width: 100%;
+          height: auto;
+          object-fit: contain;
+          image-rendering: -webkit-optimize-contrast;
+          image-rendering: crisp-edges;
+          filter: drop-shadow(0px 0px 10px rgba(0, 0, 0, 0.7));
+        }
+        .quote {
+          color: white;
+          font-size: ${quoteFontSize}px;
+          font-style: italic;
+          font-weight: normal;
+          line-height: 1.4;
+          text-align: center;
+          max-width: 90%;
+          margin-bottom: 16px;
+          text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
+          letter-spacing: 0.02em;
+        }
+        .author {
+          color: white;
+          font-size: ${authorFontSize}px;
+          font-weight: normal;
+          text-align: center;
+          text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
+          letter-spacing: 0.01em;
+        }
+      </style>
+      <div class="soyzen-image-container">
+        <div class="background-container">
+          <div class="content">
+            <div class="logo-container">
+              <img src="${logoPngPath}" alt="Soy Zen" class="logo-img" crossorigin="anonymous">
+            </div>
+            <div class="quote">"${data.quote}"</div>
+            ${data.author ? `<div class="author">${data.author}</div>` : ''}
+          </div>
+        </div>
+      </div>
+    `;
+    
+    return container;
+  }
+
   /**
    * Crea el contenedor HTML para la imagen en alta definición
    * @param data Datos para generar la imagen

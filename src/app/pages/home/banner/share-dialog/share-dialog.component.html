@@ -11,7 +11,7 @@
       <mat-icon svgIcon="my-link"></mat-icon>
       <input type="text" [value]="shareUrl" readonly class="share-link" #linkInput>
     </div>
-    <button class="copy-button" (click)="copyLink()">
+    <button class="copy-btn" (click)="copyLink()">
       {{ copySuccess ? 'Copiado!' : 'Copiar Enlace' }}
     </button>
   </div>

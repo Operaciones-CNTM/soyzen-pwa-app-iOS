@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: center;
   gap: 25px;
-  padding: 60px 0px;
+  padding: 61px 0 60px 0;
   width: 100%;
 
   img {
@@ -16,7 +16,7 @@
   .motivation-quote {
     width: 100%;
     max-width: 711px;
-    color: white;
+    color: var(--white);
     text-align: center;
     font-feature-settings: "liga" off, "clig" off;
     font-family: "Noto Sans";
@@ -30,32 +30,5 @@
     display: flex;
     gap: 10px;
     justify-content: center;
-
-    .btn {
-      display: flex;
-      height: 40px;
-      padding: 8px 16px;
-      align-items: center;
-      gap: 8px;
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.16);
-      border: none;
-      cursor: pointer;
-      transition: background 0.3s;
-
-      font-feature-settings: 'liga' off, 'clig' off;
-      font-family: "Noto Sans";
-      color: white;
-      text-align: center;
-      font-size: 14px;
-      font-style: normal;
-      font-weight: 700;
-      line-height: normal;
-      letter-spacing: 0.14px;
-
-      &:hover {
-        background: rgba(0, 0, 0, 0.6);
-      }
-    }
   }
 }

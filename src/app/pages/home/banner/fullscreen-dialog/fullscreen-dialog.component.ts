@@ -10,7 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ShareDialogComponent } from '../share-dialog/share-dialog.component';
 import { UtilsService } from '@shared/utils/utils.service';
 import { DEFAULT_BACKGROUND, DEFAULT_QUOTE } from '../banner.component';
-
+import { SLOGAN } from '@shared/constants/general.const';
 export interface FullscreenDialogData {
   quote: string;
   backgroundImage: string;
@@ -33,6 +33,7 @@ export class FullscreenDialogComponent implements OnInit {
 
   private readonly utilsService = inject(UtilsService);
 
+  slogan = signal<string>(SLOGAN);
   quote = signal<string>('');
   background = signal<string | undefined>('');
   // backgroundImage = signal<string>('');
@@ -225,13 +226,6 @@ export class FullscreenDialogComponent implements OnInit {
       })
       .catch(err => {
         console.error('No se pudo copiar el enlace:', err);
-        // this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-        //   duration: 3000,
-        //   verticalPosition: 'bottom',
-        //   horizontalPosition: 'center',
-        //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
-        //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
-        // });
       });
   }
 } 
