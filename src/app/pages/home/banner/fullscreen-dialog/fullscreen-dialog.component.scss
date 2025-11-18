@@ -24,8 +24,6 @@
   gap: 72px;
   
   @media (width < 768px) {
-    justify-content: start;
-    margin-top: 283px;
     gap: 75px;
   }
 }
@@ -71,6 +69,10 @@
   font-weight: 600;
   line-height: normal;
   letter-spacing: 0.22px;
+
+  @media (width < 768px) {
+    margin-bottom: 4.5px;
+  }
 }
 
 .motivation-quote {

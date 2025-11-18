@@ -16,85 +16,6 @@ export interface ImageData {
   providedIn: 'root'
 })
 export class ImageGeneratorService {
-  // Logo en base64 para evitar problemas de CORS
-  private readonly logoBase64 = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNDAgODAiPjxzdHlsZT4uc3Qwe2ZpbGw6I2ZmZn08L3N0eWxlPjxwYXRoIGNsYXNzPSJzdDAiIGQ9Ik01MS40IDI5LjRjLTMuMSAwLTUuNyAyLjQtNS43IDUuNCAwIDMgMi42IDUuNCA1LjcgNS44czUuNy0yLjQgNS43LTUuNGMwLTMtMi42LTUuNC01LjRtNDEuMSAxMC43Yy0zLjEgMC01LjcgMi40LTUuNyA1LjQgMCAzIDIuNiA1LjQgNS43IDUuNHM1LjctMi40IDUuNy01LjRjMC0zLTIuNi01LjQtNS43LTUuNHptMTMwLjggMjkuNGMtOC4zIDAtMTUgNi43LTE1IDE1LjEgMCA4LjMgNi43IDE1LjEgMTUgMTUuMSA4LjMgMCAxNS02LjcgMTUtMTUuMSAwLTguMy02LjctMTUuMS0xNS0xNS4xem0tNjQuNSAwYy04LjMgMC0xNSA2LjctMTUgMTUuMSAwIDQuOCAyLjIgOSA1LjcgMTEuOGwyLjctNC44Yy0yLjQtMS45LTMuOS00LjktMy45LTguMyAwLTUuOCA0LjctMTAuNSAxMC41LTEwLjVzMTAuNSA0LjcgMTAuNSAxMC41YzAgMy4zLTEuNiA2LjMtNC4xIDguMmwyLjcgNC44YzMuNi0yLjggNS45LTcuMSA1LjktMTIgMC04LjMtNi43LTE1LjEtMTUtMTUuMXptNTAuNiAwYy04LjMgMC0xNSA2LjctMTUgMTUuMSAwIDguMyA2LjcgMTUuMSAxNSAxNS4xIDMuNyAwIDcuMS0xLjQgOS43LTMuOGwtMi45LTRjLTEuOCAxLjItMy45IDEuOS02LjIgMS45LTUuOCAwLTEwLjUtNC43LTEwLjUtMTAuNXM0LjctMTAuNSAxMC41LTEwLjVjMi4zIDAgNC40LjggNi4xIDIuMWwyLjktNC4xYy0yLjYtMi4zLTUuOS0zLjMtOS42LTMuM3ptMjguNCAyMC4yYzAgMy0yLjQgNS40LTUuNCA1LjRzLTUuNC0yLjQtNS40LTUuNGMwLTMgMi40LTUuNCA1LjQtNS40LjcgMCAxLjMuMSAxLjkuM2wtMyA0LjdoNi4zYy4yLjEuMi4zLjIuNHptNTggNWMtLjIgMC0uMy0uMi0uMy0uM3YtOS42YzAtLjIuMi0uMy4zLS4zaDcuM2MuNiAwIDEuMS0uNSAxLjEtMS4xcy0uNS0xLjEtMS4xLTEuMWgtNy4zYy0uMiAwLS4zLS4yLS4zLS4zVjMzLjJjMC0uMi4yLS4zLjMtLjNoOC43Yy42IDAgMS4xLS41IDEuMS0xLjFzLS41LTEuMS0xLjEtMS4xaC05LjhjLTEuNCAwLTIuNSAxLjEtMi41IDIuNXYxOS41YzAgMS40IDEuMSAyLjUgMi41IDIuNWg5LjhjLjYgMCAxLjEtLjUgMS4xLTEuMXMtLjUtMS4xLTEuMS0xLjFoLTguN3ptLTEzLjkgMGMtLjYgMC0xLjEtLjUtMS4xLTEuMVYzMi44YzAtLjYuNS0xLjEgMS4xLTEuMXMxLjEuNSAxLjEgMS4xdjIxLjIgMy0uMS0xLjF6bS0xNC43LTEuMWMwIC42LS41IDEuMS0xLjEgMS4xcy0xLjEtLjUtMS4xLTEuMVYzNS40YzAtLjItLjItLjMtLjMtLjNoLTQuNWMtLjYgMC0xLjEtLjUtMS4xLTEuMXMuNS0xLjEgMS4xLTEuMWg0LjVjMS40IDAgMi41IDEuMSAyLjUgMi41djE5LjJ6bS0yNS41LjhjLTMuOCAwLTcuMy0xLjYtOS45LTQuMi0uNC0uNC0uNC0xLjEgMC0xLjZzMS4xLS40IDEuNiAwYzIuMSAyLjEgNSAzLjQgOC4yIDMuNCAxLjcgMCAzLjMtLjQgNC44LTEuMS41LS4zIDEuMi0uMSAxLjQuNC4zLjUtLjEgMS4yLS40IDEuNS0xLjggMS0zLjcgMS42LTUuNyAxLjZ6Ii8+PC9zdmc+';
-
-  // Plantilla HTML para la imagen
-  private readonly imageTemplate = `
-    <div class="soyzen-image-container">
-      <div class="background-container">
-        <div class="content">
-          <div class="logo">SOY ZEN</div>
-          <div class="quote">"{quote}"</div>
-          <div class="author" style="display: {authorDisplay};">{author}</div>
-        </div>
-      </div>
-    </div>
-  `;
-
-  // Estilos CSS para la imagen (Instagram Stories: 1080x1920)
-  private readonly imageStyles = `
-    .soyzen-image-container {
-      width: 1080px;
-      height: 1920px;
-      position: relative;
-      font-family: 'Helvetica Neue', Arial, sans-serif;
-    }
-    .background-container {
-      width: 100%;
-      height: 100%;
-      background-image: url('{backgroundImage}');
-      background-size: cover;
-      background-position: center;
-      position: relative;
-    }
-    .overlay {
-      display: none;
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0%, rgba(0, 0, 0, 0.8) 70%);
-      z-index: 1;
-    }
-    .content {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      padding: 40px;
-      box-sizing: border-box;
-    }
-    .logo {
-      color: white;
-      font-size: 64px;
-      font-weight: bold;
-      margin-bottom: 48px;
-      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
-    }
-    .quote {
-      color: white;
-      font-size: 48px;
-      font-style: italic;
-      text-align: center;
-      max-width: 80%;
-      margin-bottom: 24px;
-      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
-    }
-    .author {
-      color: white;
-      font-size: 32px;
-      text-align: center;
-      text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
-    }
-  `;
-
   // Estilos para las fuentes locales
   private readonly fontStyles = `
     @font-face {
@@ -117,6 +38,35 @@ export class ImageGeneratorService {
       font-weight: normal;
       font-style: italic;
       font-display: swap;
+    }
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("/assets/font/NotoSans-Thin.ttf") format("truetype");
+      font-weight: 100;
+    }
+
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("/assets/font/NotoSans-Light.ttf") format("truetype");
+      font-weight: 300;
+    }
+
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("/assets/font/NotoSans-Regular.ttf") format("truetype");
+      font-weight: 400;
+    }
+
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("/assets/font/NotoSans-Medium.ttf") format("truetype");
+      font-weight: 500;
+    }
+
+    @font-face {
+      font-family: "Noto Sans";
+      src: url("/assets/font/NotoSans-Bold.ttf") format("truetype");
+      font-weight: 700;
     }
   `;
 
@@ -421,9 +371,10 @@ export class ImageGeneratorService {
         .slogan {
           color: white;
           font-size: ${sloganFontSize}px;
+          font-family: "Noto Sans";
           font-style: italic;
           font-weight: normal;
-          ont-weight: 600;
+          font-weight: 600;
           text-align: center;
           max-width: 90%;
           margin-bottom: 16px;
