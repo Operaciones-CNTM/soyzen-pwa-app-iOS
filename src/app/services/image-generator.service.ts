@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
+import { SLOGAN } from '@shared/constants/general.const';
+import { DEFAULT_BACKGROUND } from '../pages/home/banner/banner.component';
 
 // Interfaz para los datos de la imagen
 export interface ImageData {
@@ -338,12 +340,13 @@ export class ImageGeneratorService {
     container.style.height = `${height}px`;
     
     // Usar el color de fondo proporcionado o uno por defecto
-    const backgroundColor = data.background || '#1a2a5a';
+    const backgroundColor = data.background || DEFAULT_BACKGROUND;
     
     const scale = width / 360;
     const logoWidth = 146 * scale;
     const logoHeight = 32 * scale;
-    const quoteFontSize = 28 * scale;
+    const quoteFontSize = 30 * scale;
+    const sloganFontSize = 18 * scale;
     const authorFontSize = Math.round(quoteFontSize * 0.7);
     const paddingTop = 40 * scale;
     const paddingRight = 29 * scale;
@@ -408,6 +411,19 @@ export class ImageGeneratorService {
           font-style: italic;
           font-weight: normal;
           line-height: 1.4;
+          ont-weight: 400;
+          text-align: center;
+          max-width: 90%;
+          margin-bottom: 16px;
+          text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
+          letter-spacing: 0.02em;
+        }
+        .slogan {
+          color: white;
+          font-size: ${sloganFontSize}px;
+          font-style: italic;
+          font-weight: normal;
+          ont-weight: 600;
           text-align: center;
           max-width: 90%;
           margin-bottom: 16px;
@@ -430,6 +446,7 @@ export class ImageGeneratorService {
               <img src="${logoPngPath}" alt="Soy Zen" class="logo-img" crossorigin="anonymous">
             </div>
             <div class="quote">"${data.quote}"</div>
+            <div class="slogan">${SLOGAN}</div>
             ${data.author ? `<div class="author">${data.author}</div>` : ''}
           </div>
         </div>
