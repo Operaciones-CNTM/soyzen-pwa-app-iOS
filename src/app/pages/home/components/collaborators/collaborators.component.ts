@@ -3,7 +3,10 @@ import {
   ChangeDetectionStrategy,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
+  HostListener,
+  inject,
   Input,
+  OnInit,
   signal,
 } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
@@ -11,6 +14,7 @@ import { RouterModule } from "@angular/router";
 import { SectionPost } from "@interfaces/section_post";
 import { environment } from "../../../../../environments/environment";
 import { BannerComponent } from "../../banner/banner.component";
+import { UtilsService } from "@shared/utils/utils.service";
 
 @Component({
   selector: "app-collaborators",
@@ -24,17 +28,26 @@ import { BannerComponent } from "../../banner/banner.component";
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class CollaboratorsComponent {
+export class CollaboratorsComponent implements OnInit {
   @Input({ required: true }) set setSection(section: SectionPost) {
     this.section.set(section);
-    // (this.section()!.type == this.type_test.multiple || this.section()?.type == this.type_test.select_icon) && (this.multiList = this.test()!.answers);
-    // this.section()!.type == this.type_test.range && this.setRangeValues();
-    // this.section()!.type == this.type_test.select_single && (this.select.set(this.test()!.answers[0].id));
   }
+
+  private readonly utilsService = inject(UtilsService);
+
   public section = signal<SectionPost | null>(null);
   private urlMedia = environment.urlMedia;
+  isMobile = signal<boolean>(false);
 
-  public width: number = window.innerWidth;
+  ngOnInit() {
+    this.onResize();
+  }
+
+  @HostListener("window:resize")
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
 
   getImg(url: string) {
     return `${this.urlMedia}${url}`;

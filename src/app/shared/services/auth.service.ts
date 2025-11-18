@@ -94,30 +94,26 @@ export class AuthService {
   }
 
   loginSocial(data: AuthSocialDto) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
-    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
-      tap((data: UserAuth) => {
-        this.#authData.update((value) => ({
-          ...value,
-          userAuth: data,
-          loading: false,
-          role: data.tier.name,
-        }));
+    this.#authData.update(value => ({ ...value, loading: true }));
+    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data)
+      .pipe(
+        tap((data: UserAuth) => {
+          this.#authData.update(value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
+          );
+          if (data?.tier?.name != 'guest') {
+            localStorage.setItem('token', data.token);
+          }
 
-        if (data?.tier?.name != "guest") {
-          localStorage.setItem("token", data.token);
-        }
-
-        localStorage.setItem("name", data.firstname);
-        localStorage.setItem("programSlug", data.programSlug);
-        localStorage.setItem("email", data.email);
-        if (data.phone && data.email.includes(data.phone)) {
-          localStorage.setItem("phone", data.phone);
-        }
-        localStorage.setItem("role", data?.tier?.name);
-        localStorage.setItem("userId", data.id.toString());
-      })
-    );
+          localStorage.setItem('name', data.firstname);
+          localStorage.setItem('programSlug', data.programSlug);
+          localStorage.setItem('email', data.email);
+          if (data.phone && data.email.includes(data.phone)) {
+            localStorage.setItem('phone', data.phone);
+          }
+          localStorage.setItem('role', data?.tier?.name)
+          localStorage.setItem('userId', data.id.toString())
+        })
+      )
   }
 
   logout() {
@@ -520,12 +516,12 @@ export class AuthService {
   }
 
   setGuestRoleAndClearLocalStorage(): void {
-    localStorage.setItem("role", "guest");
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("email");
-    localStorage.removeItem("token");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userSignIn");
-    localStorage.removeItem("name");
+    localStorage.setItem('role', 'guest');
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('email');
+    localStorage.removeItem('token');
+    localStorage.removeItem('userId');
+    localStorage.removeItem('userSignIn');
+    localStorage.removeItem('name');
   }
 }

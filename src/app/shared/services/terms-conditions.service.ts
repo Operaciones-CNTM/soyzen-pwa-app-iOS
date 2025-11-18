@@ -19,7 +19,10 @@ export class TermConditionsService {
         }
         return this.getDefaultMessage();
       }
-    );
+    ).catch((error) => {
+      console.error('Error fetching content for type', type, error);
+      return this.getDefaultMessage();
+    });
   }
 
   isValidContent(content: string | null | undefined): boolean {

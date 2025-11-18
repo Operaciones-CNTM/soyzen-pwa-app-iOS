@@ -76,7 +76,6 @@ export default class LoginComponent implements AfterViewChecked {
   public phoneInvalidError = signal<boolean>(false);
   public phoneMessageError = signal<string>("");
   clevertapService = inject(ClevertapService);
-
   // Variables para loading de botones sociales
   googleLoading = false;
   facebookLoading = false;

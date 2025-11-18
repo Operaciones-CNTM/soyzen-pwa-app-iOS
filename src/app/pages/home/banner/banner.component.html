@@ -1,65 +1,13 @@
-@if(role == roles.GUEST){
-  <!-- <div class="landing-guest">
-    <div id="center">
-      <h1 class=" text-[46px] leading-[54.48px] sm:text-[28px] sm:leading-[70.82px] sm:font-light md:text-[52px] ftSizemobile fontLetra " >¡Bienvenido a Soy Zen!</h1>
-
-      <h3 class="font-semibold text-[16px] leading-[24px] sm:text-[20px] md:text-[18px] sm:leading-[32px] sm:font-semibold marginMobile font-[600]" >Realiza nuestro test y obtén un programa especial de 5 días.</h3>
-
-      <button class="btn-white !text-[16px] mt-3" [routerLink]="['/test-constructor']" >Comenzar mi camino</button>
-    </div>
-  </div> -->
-
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
-    <div class="banner-content">
-      <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"{{quote}}"</h2>
-      <div class="share-buttons">
-        <button class="share-btn" id="share" (click)="onShare()">
-          Compartir
-          <mat-icon svgIcon="my-share-android"></mat-icon>
-        </button>
-        <button class="expand-btn" id="ampliar" (click)="openFullscreen()">
-          <mat-icon svgIcon="my-expand"></mat-icon>
-        </button>
-      </div>
-    </div>
+<section class="motivation" [ngStyle]="backgroundOrBackgroundImage">
+  <img src="assets/images/logoSZWhite.svg" alt="Soy Zen">
+  <h2 class="motivation-quote">"{{ quote() }}"</h2>
+  <div class="share-buttons">
+    <button class="btn-translucent" id="share" (click)="onShare()">
+      Compartir
+      <mat-icon svgIcon="my-share-android"></mat-icon>
+    </button>
+    <button class="btn-translucent" id="ampliar" (click)="openFullscreen()">
+      <mat-icon svgIcon="my-expand"></mat-icon>
+    </button>
   </div>
-}
-@else if(role == roles.REGISTER){
-  <!-- <div class="landing-freemium">... </div> -->
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
-    <div class="banner-content">
-      <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"{{quote}}"</h2>
-      <div class="share-buttons">
-        <button class="share-btn" id="share" (click)="onShare()">
-          Compartir
-          <mat-icon svgIcon="my-share-android"></mat-icon>
-        </button>
-        <button class="expand-btn" id="ampliar" (click)="openFullscreen()">
-          <mat-icon svgIcon="my-expand"></mat-icon>
-        </button>
-      </div>
-    </div>
-  </div>
-}
-@else {
-  <div class="daily-motivation-banner" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
-    <div class="banner-content">
-      <div class="motivation-tag">Motivación Diaria</div>
-      <h2 class="motivation-quote">"{{quote}}"</h2>
-      <div class="share-buttons">
-        <button class="share-btn" id="share" (click)="onShare()">
-          Compartir
-          <mat-icon svgIcon="my-share-android"></mat-icon>
-        </button>
-        <button class="expand-btn" id="ampliar" (click)="openFullscreen()">
-          <mat-icon svgIcon="my-expand"></mat-icon>
-        </button>
-      </div>
-    </div>
-  </div>
-}
-
-
-
+</section>
