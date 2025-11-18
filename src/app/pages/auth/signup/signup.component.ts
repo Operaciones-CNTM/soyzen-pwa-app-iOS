@@ -52,7 +52,6 @@ export default class SignupComponent implements AfterViewInit {
   errorEmail: any;
   public authData = this.authService.authData;
   passwordVisible = false;
-
   // Variables para loading de botones sociales
   googleLoading = false;
   facebookLoading = false;

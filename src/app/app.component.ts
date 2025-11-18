@@ -57,7 +57,6 @@ export class AppComponent implements OnInit {
     window.addEventListener("resize", () => {
       this.width = window.innerWidth;
     });
-
     // Escuchar cada vez que se navega a una nueva ruta
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
@@ -93,7 +92,6 @@ export class AppComponent implements OnInit {
     // Esta función se puede llamar desde la UI para pedir permisos
     this.requestNotificationPermission();
   }
-
   // Getter para exponer el observable del servicio
   public get tryAndBuy$() {
     return this.tryAndBuyService.tryAndBuy$;

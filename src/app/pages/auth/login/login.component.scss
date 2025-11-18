@@ -128,6 +128,38 @@
         flex-direction: column;
         gap: 5px;
       }
+
+      input::placeholder {
+        color:  #D0D9D7;
+        font-family: "Noto Sans";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+      }
+    }
+
+    h1{
+      color: #fff;
+      font-size: 24px;    
+    }
+
+    h4{
+      color: #fff;
+    }
+
+    h5 {
+      color: #fff;
+    }
+
+    .forgot-password {
+      color: #fff;
+      text-align: center;
+      font-family: "Noto Sans";
+      font-size: 12px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
     }
 
     h1 {

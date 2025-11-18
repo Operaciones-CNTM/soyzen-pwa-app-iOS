@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from "@angular/core";
+import { Component, inject, input, OnInit, signal } from "@angular/core";
 import { TypeConfigGlobal } from "@shared/interfaces/config-global.interface";
 import { TermConditionsService } from "@shared/services/terms-conditions.service";
 
@@ -9,7 +9,7 @@ import { TermConditionsService } from "@shared/services/terms-conditions.service
   templateUrl: "./term-conditions.component.html",
   styleUrl: "./term-conditions.component.scss",
 })
-export class TermConditionsComponent {
+export class TermConditionsComponent implements OnInit {
   title = input<string>("Términos y Condiciones");
   type = input<TypeConfigGlobal>(TypeConfigGlobal.TermsAndConditions);
 
@@ -18,16 +18,13 @@ export class TermConditionsComponent {
   content = signal<string>("");
   loading = signal<boolean>(true);
   error = signal<boolean>(false);
-
-  constructor() {
-    effect(() => {
-      const currentType = this.type();
-      this.loadContent(currentType);
-    });
+  
+  ngOnInit(): void {
+    this.loadContent();
   }
 
-  private loadContent(currentType: TypeConfigGlobal) {
-    this.termConditionsService.getContent(currentType).then((content: string) => {
+  private loadContent() {
+    this.termConditionsService.getContent(this.type()).then((content: string) => {
       this.loading.set(false);
       this.error.set(false);
       this.content.set(content);

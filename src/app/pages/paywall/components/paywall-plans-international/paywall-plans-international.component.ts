@@ -36,7 +36,7 @@ export class PaywallPlansInternationalComponent implements OnInit {
   planSelected = output<Plan>();
   private paymentService = inject(PaymentService);
   private utilsService = inject(UtilsService);
-
+  
   isMobile = signal(false);
   plans = signal<any[]>([]);
 
@@ -45,7 +45,7 @@ export class PaywallPlansInternationalComponent implements OnInit {
     this.loadStripeProducts();
   }
 
-  @HostListener("window:resize", ["$event"])
+  @HostListener('window:resize', ['$event'])
   onResize() {
     this.updateDeviceInfo();
   }
@@ -54,6 +54,7 @@ export class PaywallPlansInternationalComponent implements OnInit {
     const [isMobile] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile);
   }
+
 
   private loadStripeProducts(): void {
     this.paymentService.getStripeProducts().subscribe({
@@ -100,7 +101,6 @@ export class PaywallPlansInternationalComponent implements OnInit {
         this.planSelected.emit(currentPlans[0]);
       }
     }
-
     // Update the signal with the modified plans
     this.plans.set([...currentPlans]);
   }
