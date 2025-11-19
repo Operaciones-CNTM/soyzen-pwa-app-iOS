@@ -1,5 +1,4 @@
 .fullscreen-dialog {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.00) 0%, rgba(0, 0, 0, 0.80) 70%), url('/assets/images/daily-web.webp') lightgray 50% / cover no-repeat;
   height: 100vh;
   width: 100vw;
   display: flex;
@@ -10,24 +9,22 @@
   position: fixed;
   top: 0;
   left: 0;
-  background-position: center !important;
-  background-size: cover !important;
 }
 
 .dialog-content {
   text-align: center;
-  color: white;
+  color: var(--white);
   padding: 0;
-  max-width: 800px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 100%;
   width: 100%;
-  @media (width < 620px) {
-    justify-content: start;
-    margin-top: 283px;
+  gap: 72px;
+  
+  @media (width < 768px) {
+    gap: 75px;
   }
 }
 
@@ -35,101 +32,67 @@
   width: 183.111px;
   height: 40px;
   flex-shrink: 0;
-  margin-bottom: 72px;
   display: block;
   margin-left: auto;
   margin-right: auto;
-
-  // @media (width < 620px) {
-  //   margin-bottom: 104px;
-  // }
 }
 
-.close-button {
+.btn-close {
   position: absolute;
-  top: 16px;
-  right: 16px;
-  border: none;
-  padding: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  padding: 5px;
+  top: 50px;
+  right: 80px;
   width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: transparent;
-  color: white;
 
-  @media (width < 620px) {
-    background: rgba(0, 0, 0, 0.50);
-    color: white;
+  mat-icon {
+    width: fit-content;
+    height: fit-content;
+    flex-shrink: 0;
+  }
+
+  @media (width < 768px) {
+    padding: 3px;
+    width: 32px;
+    height: 32px;
+    top: 45px;
+    right: 17px;
   }
 }
 
-.close-preview {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  background: transparent;
-  border: none;
-  padding: 8px;
-  color: white;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 50px;
-  height: 50px;
+.slogan {
+  color: var(--white);
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: "Noto Sans";
+  font-size: 22px;
+  font-style: italic;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0.22px;
 
-  mat-icon {
-    width: 32px;
-    height: 32px;
+  @media (width < 768px) {
+    margin-bottom: 4.5px;
   }
 }
 
 .motivation-quote {
-  color: var(--White, #FFF);
+  color: var(--white);
   text-align: center;
-  font-family: "Helvetica", sans-serif;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Helvetica;
   font-size: 36px;
-  font-style: italic !important;
+  font-style: italic;
   font-weight: 400;
-  line-height: 48px; /* 133.333% */
+  line-height: 48px;
   letter-spacing: 1.44px;
-  width: 601px;
-  margin-bottom: 40px;
+  max-width: 744px;
 
-  @media (width < 620px) {
+  @media (width < 768px) {
     width: 90%;
     padding: 0 20px;
-    text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica";
-    font-size: 32px;
-    font-style: italic;
-    font-weight: 400;
-    line-height: 40px; /* 125% */
-    // margin-top: 52px;
-    // margin-bottom: 192px;
+    font-size: 30px;
+    line-height: 40px;
   }
-}
-
-.share-btn {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 auto;
-  background: rgba(0, 0, 0, 0.50);
-  border: none;
-  color: white;
-  padding: 8px 16px;
-  border-radius: 8px;
-  cursor: pointer;
-
-  // @media (width < 620px) {
-  //   margin-top: 192px;
-  // }
 }
 
 // Estilos para el diálogo de compartir

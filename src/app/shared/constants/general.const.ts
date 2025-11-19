@@ -1,0 +1,1 @@
+export const SLOGAN = "Tu oasis de paz";

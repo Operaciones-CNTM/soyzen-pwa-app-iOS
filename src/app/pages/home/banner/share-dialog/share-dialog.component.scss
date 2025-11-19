@@ -6,8 +6,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 10px;
-  background: #FFF;
+  background: var(--white);
   border-radius: 24px !important;
   overflow: hidden;
   position: relative;
@@ -17,12 +16,17 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 24px;
+  margin-bottom: 8px;
 
   h2 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 500;
+    color: var(--dark-gray);
+    text-align: center;
+    font-feature-settings: 'liga' off, 'clig' off;
+    font-family: "Noto Sans";
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 38px;
   }
 
   button {
@@ -55,7 +59,7 @@
   }
 
   span {
-    color: var(--DarkGrey, #373A40);
+    color: var(--dark-gray);
     text-align: center;
     font-size: 12px;
     font-weight: 500;
@@ -63,13 +67,15 @@
 }
 
 .subtitle {
-  color: var(--Grey2, #686D76);
+  color: var(--gray2);
   text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: "Noto Sans";
   font-size: 14px;
   font-style: normal;
   font-weight: 500;
-  line-height: 22px; /* 157.143% */
-  margin-bottom: 24px;
+  line-height: 22px;
+  margin-bottom: 32px;
 }
 
 .link-container {
@@ -102,7 +108,7 @@
     padding: 8px 40px 8px 12px;
     border: 1px solid #ddd;
     border-radius: 8px;
-    color: var(--Grey2, #686D76);
+    color: var(--gray2);
     font-size: 14px;
     font-style: normal;
     font-weight: 400;
@@ -110,19 +116,18 @@
   }
 }
 
-.copy-button {
+.copy-btn {
   display: flex;
   width: 160px;
   height: 40px;
   padding: 10px 0;
   justify-content: center;
   align-items: center;
-  gap: 10px;
-  background: var(--BrunswickGreen-SZ, #2A5449);
+  background: var(--green);
   border: none;
   border-radius: 8px;
-  cursor: pointer;
-  color: var(--White, #FFF);
+
+  color: var(--white);
   text-align: center;
   font-size: 14px;
   font-style: normal;
@@ -132,11 +137,11 @@
   transition: background 0.3s ease;
 
   &:hover {
-    background: darken(#2A5449, 5%);
+    background: color-mix(in srgb, var(--green), black 15%);
   }
 
   &.copied {
-    background: var(--BrunswickGreen-SZ, #2A5449);
+    background: var(--green);
   }
 }
 
@@ -157,7 +162,7 @@
   mat-icon {
     width: 32px;
     height: 32px;
-    color: var(--DarkGrey, #373A40);
+    color: var(--dark-gray);
   }
 }
 
@@ -168,7 +173,7 @@
   transform: translateX(-50%) translateY(20px);
   opacity: 0;
   transition: all 0.3s ease;
-  color: var(--BrunswickGreen-SZ, #2A5449);
+  color: var(--green);
   font-size: 14px;
   font-weight: 500;
   pointer-events: none;

@@ -1,92 +1,17 @@
-@media (width < 620px)  , (max-device-width: 620px){
- 
-    .ftSizemobile{
-        font-size: 28px;
-    }
-    .landing-guest{
-        background-image: url('/assets/images/homeMobile2.webp');
-        min-height: 300px;
-        padding-top: 64px;
-        padding-bottom: 40px;
-        padding-left: 16.5px;
-        padding-right: 16.5px;
+@media (width < 768px), (max-device-width: 768px){
+  .motivation {
+    gap: 20px;
+    padding: 46px 0 34px 0;
 
+    img {
+      width: 105px;
+      height: 23px;
     }
 
-    // .landing-subscribe-event{
-    //     background-image: url('/assets/images/home_movile.jpeg');
-    //     min-height: 300px;
-    //     padding-top: 64px;
-    //     padding-bottom: 40px;
-    //     padding-left: 16.5px;
-    //     padding-right: 16.5px;
-
-    // }
-    .marginMobile{
-        padding-right: 5rem;
+    .motivation-quote {
+      max-width: 334px;
+      font-size: 22px;
+      line-height: normal;
     }
-    .paddinslt{
-        padding-left: 0 !important;
-    }
-    .fontLetra{
-        font-weight: 500;
-      }
-
-      #see-program{
-    
-        border-radius: 8px !important;
-      }
-      .py-16 {
-        padding-top: 0.5rem;
-        padding-bottom: 2rem;
-        }
-
-        .landing-subscribe-event{
-            padding: 20px !important;
-            // background-image: url('/assets/images/home_movile.jpeg') !important;
-            background: linear-gradient(0deg, rgba(0, 0, 0, 0.32) 0%, rgba(0, 0, 0, 0.32) 100%), url('/assets/images/home_movile.jpeg') lightgray 50% / cover no-repeat;
-            min-height: 300px;
-            padding: 62px 17px !important;
-          }
-          .wdt639{
-            width: 275px;
-          }
-
-          .fontTa{
-    
-            font-size: 28px;
-            font-weight: 500;
-            line-height: 38.14px;
-            text-align: left;
-
-          }
-          .fontTa2{
-            color: var(--White, #FFF);
-
-            text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-
-            font-size: 16px;
-            font-style: normal;
-            font-weight: 600;
-            line-height: 22px; /* 137.5% */
-          }
-
-          .daily-motivation-banner {
-            min-height: 300px;
-          }
-
-          .motivation-quote {
-            font-size: 24px;
-            padding: 0 10px;
-          }
-
-          .share-buttons {
-            flex-direction: row;
-            gap: 8px;
-          }
-
-          .share-btn, .expand-btn {
-            padding: 6px 16px;
-            font-size: 14px;
-          }
+  }
 }

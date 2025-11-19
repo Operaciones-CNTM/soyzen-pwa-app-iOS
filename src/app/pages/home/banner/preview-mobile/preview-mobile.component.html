@@ -6,18 +6,18 @@
         <mat-icon svgIcon="my-cancelClosito"></mat-icon>
       </button>
     </div>
-    <div class="preview-image" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
+    <div class="preview-image" [ngStyle]="backgroundOrBackgroundImage">
       <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
-      <p class="quote">"{{quote}}"</p>
+      <h2 class="quote">"{{ quote() }}"</h2>
+      <h3 class="slogan">{{ slogan() }}</h3>
     </div>
     <div class="preview-footer">
-   
       <div class="action-buttons">
-        <button class="copy-link-btn" (click)="onCopyLink()">
+        <button class="btn-translucent" (click)="onCopyLink()">
           Copiar enlace
           <mat-icon svgIcon="my-icoLinkWhite"></mat-icon>
         </button>
-        <button class="share-btn white" (click)="createAndDownload()">
+        <button class="btn-white" id="share" (click)="createAndDownload()">
           Compartir
           <mat-icon svgIcon="my-share-androidBlack"></mat-icon>
         </button>

@@ -121,7 +121,6 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
       const swiperEl = document.querySelector("swiper-container");
       if (swiperEl) {
         const initialSlideIndex = this.plans().length > 1 ? 1 : 0;
-
         const swiperParams = {
           slidesPerView: "auto",
           spaceBetween: 16,

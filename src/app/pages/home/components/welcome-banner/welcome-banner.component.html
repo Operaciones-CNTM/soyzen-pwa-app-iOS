@@ -1,4 +1,4 @@
-<div class="onboarding" [class.mobile]="isMobile()" [class.subscriber]="roleService.isSubscriber">
+<section class="onboarding" [class.mobile]="isMobile()" [class.subscriber]="roleService.isSubscriber">
     <div class="video-container">
       <video
           class="video-banner"
@@ -35,10 +35,10 @@
           </h3>
         </div>
         @if(hasProgram) {
-          <button [routerLink]="['/programa',programSlug]">Ver programa</button>
+          <button [routerLink]="['/programa',programSlug]">Ver más</button>
         } @else {
           <button [routerLink]="['/test-constructor']">Comenzar mi camino</button>
         }
       </div>
     </div>
-  </div>
+  </section>
