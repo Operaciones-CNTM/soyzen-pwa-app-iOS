@@ -9,36 +9,38 @@
 }
 
 @media (width < 768px), (max-device-width: 768px) {
-  .bg-onboarding {
-    .text-button-container {
-      gap: 20px;
+  .onboarding {
+    .bg-onboarding {
+      .text-button-container {
+        gap: 20px;
 
-      .text-content {
-        max-width: 280px;
-      }
+        .text-content {
+          max-width: 280px;
+        }
 
-      .title-banner {
-        font-size: 22px;
-        font-weight: 400;
-        line-height: 15px;
-      }
+        .title-banner {
+          font-size: 22px;
+          font-weight: 400;
+          line-height: 15px;
+        }
 
-      .text-banner {
-        font-size: 18px;
-        font-weight: 500;
-      }
+        .text-banner {
+          font-size: 18px;
+          font-weight: 500;
+        }
 
-      .text-highlight {
-        font-size: 18px;
-        font-weight: 700;
-      }
+        .text-highlight {
+          font-size: 18px;
+          font-weight: 700;
+        }
 
-      button {
-        padding: 10px 17px 10px 18px;
-        min-width: 188px;
+        button {
+          padding: 10px 17px 10px 18px;
+          min-width: 188px;
 
-        font-size: 14px;
-        letter-spacing: 0.28px;
+          font-size: 14px;
+          letter-spacing: 0.28px;
+        }
       }
     }
   }
