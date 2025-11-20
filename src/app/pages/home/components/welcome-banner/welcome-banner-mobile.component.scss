@@ -5,7 +5,11 @@
     &.subscriber {
       height: calc(100vh - var(--all-header-height-subscriber-mobile));
     }
+  }
+}
 
+@media (width < 768px), (max-device-width: 768px) {
+  .onboarding {
     .bg-onboarding {
       .text-button-container {
         gap: 20px;
