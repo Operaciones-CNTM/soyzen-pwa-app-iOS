@@ -105,7 +105,7 @@ export class ShareMobileSheetComponent {
         };
         
         // Probar con ruta absoluta
-        const absolutePath = window.location.origin + '/assets/images/logoSZWhite.svg';
+        const absolutePath = window.location.origin + 'assets/images/logo.webp';
         alternativeLogoImg.src = absolutePath;
       };
       
@@ -128,7 +128,7 @@ export class ShareMobileSheetComponent {
       };
       
       // Usar la ruta correcta para el logo
-      const logoPath = 'assets/images/logoSZWhite.svg';
+      const logoPath = 'assets/images/logo.webp';
       logoImg.src = logoPath;
     });
   }
@@ -318,7 +318,7 @@ export class ShareMobileSheetComponent {
           // Convertir el canvas a una imagen y resolver
           this.canvasToImage(canvas, resolve);
         };
-        logoImg.src = 'assets/images/logoSZWhite.svg';
+        logoImg.src = 'assets/images/logo.webp';
         
         // Establecer un tiempo límite para la carga del logo
         setTimeout(() => {
