@@ -2,7 +2,9 @@
   <!-- Header estilo operator.component -->
   <header class="header">
     <div class="header-left">
-      <img *ngIf="isDigitel || isMovistar" [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}" [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'" [alt]="isDigitel ? 'Digitel' : 'Movistar'">
+      <img *ngIf="isDigitel || isMovistar" [ngClass]="{'logo-digitel': isDigitel, 'logo-movistar': isMovistar}"
+        [src]="isDigitel ? '/assets/images/digitel.png' : '/assets/images/logo-movistarNew.svg'"
+        [alt]="isDigitel ? 'Digitel' : 'Movistar'">
     </div>
     <button class="btn-close" [routerLink]="['/home']">
       <mat-icon svgIcon="my-cancelBaja"></mat-icon>
@@ -14,7 +16,7 @@
     <div class="banner-content">
       <!-- Logo central reemplazando título y subtítulo -->
       <div class="central-logo">
-        <img src="assets/images/logoSZWhite.svg" alt="SoyZen Logo" class="central-logo-img">
+        <img src="assets/images/logo.webp" alt="SoyZen Logo" class="central-logo-img">
       </div>
     </div>
   </div>
@@ -30,4 +32,4 @@
     </button>
     <button class="modal-button cancel butonwei" [routerLink]="['/home']" [disabled]="isLoading">Volver</button>
   </div>
-</div> 
+</div>
