@@ -369,7 +369,7 @@ export class ImageGeneratorService {
     const paddingRight = 29 * scale;
     const paddingBottom = 32 * scale;
     const paddingLeft = 29 * scale;
-    const logoTextGap = 48 * scale;
+    const gap = 48 * scale;
     const logoPngPath = "assets/images/logoSZ-positivoZeni.png";
 
     container.innerHTML = `
@@ -403,11 +403,11 @@ export class ImageGeneratorService {
             justify-content: center;
             align-items: center;
             padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
+            gap: ${gap}px;
             box-sizing: border-box;
             z-index: 2;
           }
           .logo-container {
-            margin-bottom: ${logoTextGap}px;
             width: ${logoWidth}px;
             height: ${logoHeight}px;
             display: flex;
@@ -425,12 +425,10 @@ export class ImageGeneratorService {
             color: white;
             font-size: ${quoteFontSize}px;
             font-style: italic;
-            font-weight: normal;
+            font-weight: 400;
             line-height: 1.4;
-            ont-weight: 400;
             text-align: center;
             max-width: 90%;
-            margin-bottom: 16px;
             letter-spacing: 0.02em;
           }
           .slogan {
@@ -438,11 +436,9 @@ export class ImageGeneratorService {
             font-size: ${sloganFontSize}px;
             font-family: "Noto Sans", sans-serif;
             font-style: italic;
-            font-weight: normal;
             font-weight: 700;
             text-align: center;
             max-width: 90%;
-            margin-bottom: 16px;
             letter-spacing: 0.02em;
           }
           .author {
@@ -522,7 +518,7 @@ export class ImageGeneratorService {
     const paddingLeft = 29 * scale;
 
     // Gap entre logo y texto según Figma: 48px
-    const logoTextGap = 48 * scale;
+    const gap = 48 * scale;
 
     // Crear el HTML directamente
     container.innerHTML = `
@@ -588,11 +584,11 @@ export class ImageGeneratorService {
           justify-content: center;
           align-items: center;
           padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
+          gap: ${gap}px;
           box-sizing: border-box;
           z-index: 2;
         }
         .logo-container {
-          margin-bottom: ${logoTextGap}px;
           width: ${logoWidth}px;
           height: ${logoHeight}px;
           display: flex;
@@ -615,7 +611,6 @@ export class ImageGeneratorService {
           line-height: 1.4;
           text-align: center;
           max-width: 90%;
-          margin-bottom: 16px;
           text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 0, 0, 0.7);
           letter-spacing: 0.02em;
         }
