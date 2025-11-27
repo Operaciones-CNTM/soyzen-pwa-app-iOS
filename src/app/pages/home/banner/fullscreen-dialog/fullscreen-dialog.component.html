@@ -1,14 +1,15 @@
-<div class="fullscreen-dialog" [ngStyle]="{'background-image': ' url(' + backgroundImage + ')'}">
+<div class="fullscreen-dialog" [ngStyle]="backgroundOrBackgroundImage">
+  <button class="btn-translucent btn-close" (click)="closeAndNavigate()">
+    <mat-icon svgIcon="my-cancel"></mat-icon>
+  </button>
   <div class="dialog-content">
-    <img src="assets/images/logoSZWhite.svg" alt="Soy Zen" class="logo">
-    <h2 class="motivation-quote">"{{quote}}"</h2>
+    <img srcset="/assets/images/logo.webp" alt="SoyZen" class="logo" />
+    <h2 class="motivation-quote">"{{ quote() }}"</h2>
+    <h3 class="slogan">{{ slogan() }}</h3>
 
-    <button class="close-preview" (click)="closeAndNavigate()">
-      <mat-icon svgIcon="my-cancel"></mat-icon>
-    </button>
-    <button id="share" class="share-btn" (click)="handleShare()">
+    <button id="share" class="btn-translucent" (click)="handleShare()">
       Compartir
       <mat-icon svgIcon="my-share-android"></mat-icon>
     </button>
   </div>
-</div> 
+</div>

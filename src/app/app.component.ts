@@ -8,6 +8,7 @@ import { PwaNotificationComponent } from "@shared/components/pwa-notification/pw
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
+import packageJson from "../../package.json"
 
 @Component({
   selector: "app-root",
@@ -28,6 +29,7 @@ export class AppComponent implements OnInit {
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
+    console.info(`Versión ${packageJson.version}`);
     // Registrar todos los íconos SVG
     this.iconService.registerIcons();
 

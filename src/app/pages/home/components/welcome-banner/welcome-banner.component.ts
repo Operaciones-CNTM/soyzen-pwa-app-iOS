@@ -1,15 +1,14 @@
+import { UtilsService } from './../../../../shared/utils/utils.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
-import { MatDividerModule } from '@angular/material/divider';
+import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, HostListener, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
-import { Roles } from '@services/auth.service';
+import { RoleService } from '../../../../services/role.service';
 
 @Component({
   selector: 'app-welcome-banner',
   standalone: true,
   imports: [
     CommonModule,
-    MatDividerModule,
     RouterModule
   ],
   templateUrl: './welcome-banner.component.html',
@@ -18,12 +17,19 @@ import { Roles } from '@services/auth.service';
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })
 export class WelcomeBannerComponent {
-  public roles = Roles;
-  public role = localStorage.getItem('role');
-  public name = localStorage.getItem('name');
-  public programSlug = localStorage.getItem('programSlug');
+  readonly roleService = inject(RoleService);
+  readonly utilsService = inject(UtilsService);
 
-  openLink() {
-    window.open('https://www.eventbrite.com/e/encuentro-soy-zen-tickets-1030729532747', '_blank');
+  isMobile = signal<boolean>(false);
+  programSlug = localStorage.getItem('programSlug');
+
+  @HostListener("window:resize")
+  onResize(): void {
+    const [isMobile, isTable] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile || isTable);
+  }
+
+  get hasProgram(): boolean {
+    return this.roleService.isSubscriberOrRegistered && !!this.programSlug && this.programSlug !='null';
   }
 } 

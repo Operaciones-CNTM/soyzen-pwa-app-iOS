@@ -3,9 +3,10 @@
   --light-green: #dae3e4;
   --beige: #a39a7b;
   --gray: #9fa4ae;
+  --gray2: #686d76;
   --gray3: #464c55;
   --gray7: #f3f4f5;
-  --gray8: #6F797A;
+  --gray8: #6f797a;
   --dark-gray: #373a40;
   --light-gray: #edeef1;
   ---disable-text: #c7cacf;
@@ -312,12 +313,12 @@ p {
 .btn {
   background: none;
   border: none;
-  font-weight: 500;
-  font-size: 14px;
-  color: var(--green);
   padding: 6px 25px;
   width: max-content;
   height: max-content;
+
+  color: var(--green);
+
   &:focus-visible {
     outline: none;
   }
@@ -362,6 +363,56 @@ p {
     color: white;
     backdrop-filter: blur(10px);
     background-color: rgba($color: #fff, $alpha: 0.3);
+  }
+
+  &-white {
+    background: var(--white);
+    display: flex;
+    height: 40px;
+    padding: 8px 16px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    border: 1px solid var(--white);
+
+    font-feature-settings: "liga" off, "clig" off;
+    font-family: "Noto Sans";
+    text-align: center;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+    letter-spacing: 0.14px;
+
+    &:hover {
+      background: color-mix(in srgb, var(--white), black 15%);
+    }
+  }
+
+  &-translucent {
+    display: flex;
+    height: 40px;
+    padding: 8px 16px;
+    align-items: center;
+    gap: 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.16);
+    border: none;
+    transition: background 0.3s; 
+
+    color: var(--white);
+    font-feature-settings: "liga" off, "clig" off;
+    font-family: "Noto Sans";
+    text-align: center;
+    font-style: normal;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: normal;
+    letter-spacing: 0.14px;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
   }
 
   &-border {

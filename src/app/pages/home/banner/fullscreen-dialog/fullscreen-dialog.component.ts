@@ -1,4 +1,4 @@
-import { Component, Inject, EventEmitter, Output, OnInit } from '@angular/core';
+import { Component, HostListener, inject, Inject, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,14 @@ import { DailyMotivationService } from '@services/daily-motivation.service';
 import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ShareDialogComponent } from '../share-dialog/share-dialog.component';
+import { UtilsService } from '@shared/utils/utils.service';
+import { DEFAULT_BACKGROUND, DEFAULT_QUOTE } from '../banner.component';
+import { SLOGAN } from '@shared/constants/general.const';
+export interface FullscreenDialogData {
+  quote: string;
+  backgroundImage: string;
+  background: string;
+}
 
 @Component({
   selector: 'app-fullscreen-dialog',
@@ -22,14 +30,18 @@ import { ShareDialogComponent } from '../share-dialog/share-dialog.component';
   styleUrls: ['./fullscreen-dialog.component.scss']
 })
 export class FullscreenDialogComponent implements OnInit {
-  @Output() onShare = new EventEmitter<void>();
-  quote: string = '';
-  backgroundImage: string = '';
-  isMobile: boolean = false;
+
+  private readonly utilsService = inject(UtilsService);
+
+  slogan = signal<string>(SLOGAN);
+  quote = signal<string>('');
+  background = signal<string | undefined>('');
+  // backgroundImage = signal<string>('');
+  isMobile = signal<boolean>(false);
 
   constructor(
     public dialogRef: MatDialogRef<FullscreenDialogComponent>,
-    @Inject(MAT_DIALOG_DATA) public data: { quote: string, backgroundImage: string },
+    @Inject(MAT_DIALOG_DATA) public data: FullscreenDialogData,
     private router: Router,
     private dailyMotivationService: DailyMotivationService,
     private imageGenerator: ImageGeneratorService,
@@ -43,34 +55,47 @@ export class FullscreenDialogComponent implements OnInit {
     this.dialogRef.afterClosed().subscribe(() => {
       document.body.style.overflow = 'auto';
     });
-
-    // Detectar si es dispositivo móvil
-    this.isMobile = this.detectMobile();
   }
 
-  /**
-   * Detecta si el dispositivo es móvil
-   * @returns true si es móvil, false si es desktop
-   */
-  private detectMobile(): boolean {
-    const userAgent = navigator.userAgent || navigator.vendor;
-    return /android|webos|iphone|ipad|ipod|blackberry|iemobile|opera mini/i.test(userAgent.toLowerCase());
+  @HostListener("window:resize")
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
   }
 
   ngOnInit() {
-    this.quote = this.data.quote;
-    this.backgroundImage = this.data.backgroundImage;
-    this.loadDailyMotivation();
+    this.onResize();
+    this.quote.set(this.data.quote);
+    this.background.set(this.data.background);
+    // this.backgroundImage.set(this.data.backgroundImage);
+    if (!this.data.quote || !this.data.background) {
+      this.loadDailyMotivation();
+    }
+  }
+
+  get backgroundOrBackgroundImage() {
+    if (this.background()) {
+      return {'background': this.background()};
+    }
+
+    /*if (this.backgroundImage()) {
+      return {'background-image': ' url(' + this.backgroundImage() + ')'}
+    }*/
+
+    return {'background': DEFAULT_BACKGROUND};
   }
 
   loadDailyMotivation() {
     this.dailyMotivationService.getDailyMotivation().subscribe({
       next: (response) => {
-        this.quote = response.phrase.content;
-        this.backgroundImage = response.image.imageUrl;
+        this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
+        this.background.set(response?.background?.color);
+        // this.backgroundImage.set(response.image.imageUrl);
       },
       error: (error) => {
         console.error('Error loading daily motivation:', error);
+        this.quote.set(DEFAULT_QUOTE);
+        // this.backgroundImage.set('assets/images/backgrounds/default-bg.jpg');
       }
     });
   }
@@ -86,65 +111,25 @@ export class FullscreenDialogComponent implements OnInit {
    * En desktop: Muestra un diálogo para copiar el enlace
    */
   handleShare() {
-    if (this.isMobile) {
+    if (this.isMobile()) {
       this.createAndShareImage();
-    } else {
-      this.openShareDialog();
+      return;
     }
+    
+    this.openShareDialog();
   }
 
   /**
    * Crea y comparte una imagen
    */
   async createAndShareImage() {
-    try {
-      // Verificar que tenemos los datos necesarios
-      if (!this.quote) {
-        throw new Error('No hay datos suficientes para generar la imagen');
-      }
-      
-      // Mostrar indicador de carga
-      this.snackBar.open('Preparando imagen...', '', {
-        duration: 2000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
-      
-      // Generar y compartir la imagen en secuencia directa
-      const imageData: ImageData = {
-        quote: this.quote,
-        backgroundImage: this.backgroundImage || 'assets/images/backgrounds/default-bg.jpg'
-      };
-      
-      // Generar y compartir la imagen en PNG de alta calidad
-      const dataUrl = await this.imageGenerator.generateImage(imageData);
-      await this.imageGenerator.shareImage(
-        dataUrl, 
-        'soyzen-quote.png',
-        '¡He creado esta imagen inspiradora con SoyZen!'
-      );
-    } catch (error) {
-      console.error('Error al crear o compartir imagen:', error);
-      
-      // Mostrar mensaje de error específico según el tipo de error
-      let errorMessage = 'No se pudo crear la imagen para compartir';
-      
-      if (error instanceof Error) {
-        if (error.message.includes('no soporta') || error.message.includes('no permite')) {
-          errorMessage = error.message;
-        } else if (error.name === 'NotAllowedError') {
-          errorMessage = 'Error al compartir: intenta presionar el botón directamente';
-        }
-      }
-      
-      this.snackBar.open(errorMessage, 'OK', {
-        duration: 3000,
-        verticalPosition: 'bottom',
-        horizontalPosition: 'center',
-        panelClass: ['mobile-snackbar', 'bottom-snackbar']
-      });
-    }
+    const imageData: ImageData = {
+      quote: this.quote() || DEFAULT_QUOTE,
+      background: this.background(),
+      // backgroundImage: this.backgroundImage()
+    };
+
+    await this.imageGenerator.createAndDownload(imageData);
   }
 
   /**
@@ -165,8 +150,9 @@ export class FullscreenDialogComponent implements OnInit {
         disableClose: false,
         autoFocus: false,
         data: {
-          quote: this.quote,
-          backgroundImage: this.backgroundImage
+          quote: this.quote(),
+          background: this.background(),
+          // backgroundImage: this.backgroundImage
         }
       });
     } catch (error) {
@@ -198,13 +184,6 @@ export class FullscreenDialogComponent implements OnInit {
       })
       .catch(err => {
         console.error('No se pudo copiar el enlace:', err);
-        // this.snackBar.open('No se pudo copiar el enlace', 'OK', {
-        //   duration: 3000,
-        //   verticalPosition: 'bottom',
-        //   horizontalPosition: 'center',
-        //   panelClass: ['mobile-snackbar', 'bottom-snackbar'],
-        //   viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
-        // });
       });
   }
 } 
