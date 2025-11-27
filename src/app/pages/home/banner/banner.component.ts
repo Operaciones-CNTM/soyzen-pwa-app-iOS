@@ -1,8 +1,7 @@
+import { UtilsService } from './../../../shared/utils/utils.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, OnInit, ChangeDetectorRef, inject, signal } from '@angular/core';
-import { MatDivider } from '@angular/material/divider';
-import { RouterModule, Router, ActivatedRoute } from '@angular/router';
-import { AuthService, Roles } from '@services/auth.service';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal, HostListener } from '@angular/core';
+import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FullscreenDialogComponent } from './fullscreen-dialog/fullscreen-dialog.component';
@@ -11,14 +10,15 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-sheet.component';
 import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
 import { DailyMotivationService } from '@services/daily-motivation.service';
-import { ClevertapService } from '@shared/services/clevertap.service';
+
+export const DEFAULT_BACKGROUND = 'linear-gradient(90deg, #103450 0%, #2A5449 100%)';
+export const DEFAULT_QUOTE = 'Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad.';
 
 @Component({
   selector: 'app-banner',
   standalone: true,
   imports: [
     CommonModule,
-    MatDivider,
     RouterModule,
     MatIconModule,
     MatDialogModule
@@ -28,52 +28,62 @@ import { ClevertapService } from '@shared/services/clevertap.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BannerComponent implements OnInit {
-  public roles = Roles;
-  public role = localStorage.getItem('role');
-  public name = localStorage.getItem('name');
-  public programSlug= localStorage.getItem('programSlug');
-  quote: string = '';
-  backgroundImage: string = '';
-  clevertapService = inject(ClevertapService);
-  private authService = inject(AuthService);
-  public email = signal<string | null>('');
-  public phone = signal<string | null>('');
-  public roleUser = signal<string | null>('');
 
+  private readonly utilsService = inject(UtilsService);
+
+  isMobile = signal<boolean>(false);
+  quote = signal<string>(DEFAULT_QUOTE);
+  background = signal<string | undefined>(undefined);
+  // backgroundImage = signal<string>('');
+  
   constructor(
     private dialog: MatDialog,
     private bottomSheet: MatBottomSheet,
-    private route: ActivatedRoute,
     private router: Router,
-    private dailyMotivationService: DailyMotivationService,
-    private cdr: ChangeDetectorRef
+    private dailyMotivationService: DailyMotivationService
   ) {}
 
   ngOnInit() {
+    this.onResize();
     this.loadDailyMotivation();
     if (this.router.url === '/motivacion-diaria') {
       this.openFullscreen();
     }
-    this.email.set(localStorage.getItem('email'));
-    this.roleUser.set( localStorage.getItem('role'));
-    this.phone.set(localStorage.getItem('phone'));
+  }
+
+  @HostListener("window:resize")
+  onResize() {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+
+  get backgroundOrBackgroundImage() {
+    if (this.background()) {
+      return {'background': this.background()};
+    }
+
+    /*if (this.backgroundImage()) {
+      return {'background-image': ' url(' + this.backgroundImage() + ')'}
+    }*/
+
+    return {'background': DEFAULT_BACKGROUND};
   }
 
   loadDailyMotivation() {
     this.dailyMotivationService.getDailyMotivation().subscribe({
       next: (response) => {
-        this.quote = response.phrase.content;
-        this.backgroundImage = response.image.imageUrl;
-        this.cdr.detectChanges();
+        this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
+        this.background.set(response?.background?.color);
+        // this.backgroundImage.set(response.image.imageUrl);
       },
       error: (error) => {
         console.error('Error loading daily motivation:', error);
-        this.cdr.detectChanges();
+        this.quote.set(DEFAULT_QUOTE);
       }
     });
   }
 
-  openFullscreen(quote?: string) {
+  openFullscreen() {
     this.dialog.open(FullscreenDialogComponent, {
       maxWidth: '100vw',
       maxHeight: '100vh',
@@ -81,18 +91,14 @@ export class BannerComponent implements OnInit {
       width: '100%',
       panelClass: 'fullscreen-dialog-container',
       data: { 
-        quote: this.quote,
-        backgroundImage: this.backgroundImage
+        quote: this.quote(),
+        background: this.background()
+        // backgroundImage: this.backgroundImage()
       }
     });
   }
 
-  openLink(){
-    window.open("https://5i2obl45shl.typeform.com/to/n61HEIqH?typeform-source=www.google.com", "_blank");
-  }
-
   onShare() {
-    this.sendEventClevertap();
     if (this.isMobile()) {
       const dialogRef = this.dialog.open(PreviewMobileComponent, {
         maxWidth: '100vw',
@@ -104,8 +110,9 @@ export class BannerComponent implements OnInit {
         autoFocus: false,
         disableClose: false,
         data: {
-          quote: this.quote,
-          backgroundImage: this.backgroundImage
+          quote: this.quote(),
+          background: this.background()
+          // backgroundImage: this.backgroundImage()
         }
       });
 
@@ -130,25 +137,10 @@ export class BannerComponent implements OnInit {
   openShareSheet() {
     this.bottomSheet.open(ShareMobileSheetComponent, {
       data: {
-        quote: this.quote,
-        backgroundImage: this.backgroundImage
+        quote: this.quote(),
+        background: this.background()
+        // backgroundImage: this.backgroundImage()
       }
     });
-  }
-
-  private isMobile(): boolean {
-    return window.innerWidth < 768;
-  }
-
-  sendEventClevertap(){
-    const userId= this.phone() ?? this.email()
-    const dataClevertap = {
-      timestamp: new Date(),
-      user_id: userId ?? '',
-      device_type: this.clevertapService.detectDevice(),
-      user_subscription: this.roleUser() ?? 'guest',
-      phrase: this.quote
-    }
-    this.clevertapService.sendEvent("quotes", dataClevertap);
   }
 }

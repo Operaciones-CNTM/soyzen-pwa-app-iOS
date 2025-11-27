@@ -10,18 +10,17 @@
     justify-content: space-around;
     margin: auto;
     gap: 15px;
-
   }
 
-  .content-collab{
+  .content-collab {
     display: grid;
     justify-items: center;
     gap: 35px;
-    .avatar{
+    .avatar {
       width: 160px;
       height: 160px;
       overflow: hidden;
-      img{
+      img {
         width: 100%;
         height: 100%;
         object-fit: cover;
@@ -32,17 +31,18 @@
       -ms-border-radius: 50%;
       -o-border-radius: 50%;
     }
-    h3{
+    h3 {
       text-align: center;
     }
   }
 }
 
-::ng-deep{
+.swiper-wrapper {
+  justify-content: center !important;
+}
 
-  .swiper{
-    justify-content: space-around !important;
-    max-width: 900px !important;
-    margin: auto !important;
-  }
+.swiper {
+  justify-content: space-around !important;
+  max-width: 900px !important;
+  margin: auto !important;
 }

@@ -1,186 +1,47 @@
-@media (width < 620px), (max-device-width: 620px){
-  .ftSizemobile{
-    font-size: 28px;
+.onboarding {
+  &.mobile {
+    height: calc(100vh - var(--all-header-height-mobile));
+
+    &.subscriber {
+      height: calc(100vh - var(--all-header-height-subscriber-mobile));
+    }
   }
-  
-  .landing-guest{
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/homeMobile2.webp') lightgray center center / cover no-repeat;
-    background-position: center 40%;
-    min-height: 300px;
-    justify-content: center;
-    
-    #center {
-      height: auto;
-      padding: 20px 16.5px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      
-      .text-content {
-        width: 313px;
-        max-width: 313px;
-        text-align: center;
-      }
-      
-      .text-banner {
-        font-size: 26px;
-        line-height: 34px;
-      }
-      
-      .text-highlight {
-        font-size: 26px;
-        line-height: 34px;
-      }
-      
-      button {
-        width: 313px;
-        max-width: 313px;
-        margin-top: 10px;
-        border-radius: 8px;
+}
+
+@media (width < 768px), (max-device-width: 768px) {
+  .onboarding {
+    .bg-onboarding {
+      .text-button-container {
+        gap: 20px;
+
+        .text-content {
+          max-width: 280px;
+        }
+
+        .title-banner {
+          font-size: 22px;
+          font-weight: 400;
+          line-height: 15px;
+        }
+
+        .text-banner {
+          font-size: 18px;
+          font-weight: 500;
+        }
+
+        .text-highlight {
+          font-size: 18px;
+          font-weight: 700;
+        }
+
+        button {
+          padding: 10px 17px 10px 18px;
+          min-width: 188px;
+
+          font-size: 14px;
+          letter-spacing: 0.28px;
+        }
       }
     }
   }
-
-  .landing-freemium {
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/zensubscribemovile.jpeg') lightgray center center / cover no-repeat;
-    background-position: center 40%;
-    
-    #center {
-      height: auto;
-      padding: 20px 16.5px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      
-      .text-content {
-        width: 313px;
-        max-width: 313px;
-        text-align: center;
-      }
-      
-      .text-banner {
-        font-size: 28px;
-        line-height: 36px;
-      }
-      
-      .text-highlight {
-        font-size: 28px;
-        line-height: 36px;
-      }
-      
-      .text-description {
-        color: var(--White, #FFF);
-        text-align: center;
-        font-feature-settings: 'liga' off, 'clig' off;
-        text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-        font-size: 16px;
-        font-style: normal;
-        font-weight: 600;
-        line-height: 22px;
-      }
-      
-      button {
-        width: 313px;
-        max-width: 313px;
-        margin-top: 10px;
-        border-radius: 8px;
-      }
-    }
-  }
-  
-  .landing-subscribe-event {
-    background: linear-gradient(0deg, rgba(0, 0, 0, 0.30) 0%, rgba(0, 0, 0, 0.30) 100%), url('/assets/images/zensubscribemovile.jpeg') lightgray center center / cover no-repeat;
-    background-position: center 40%;
-    
-    #center {
-      height: auto;
-      padding: 20px 16.5px;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 20px;
-      
-      .text-content {
-        width: 313px;
-        max-width: 313px;
-        text-align: center;
-      }
-      
-      .text-banner {
-        font-size: 28px;
-        line-height: 36px;
-      }
-      
-      .text-highlight {
-        font-size: 28px;
-        line-height: 36px;
-      }
-      
-      .text-description {
-        color: var(--White, #FFF);
-        text-align: center;
-        font-feature-settings: 'liga' off, 'clig' off;
-        text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-        font-size: 16px;
-        font-style: normal;
-        font-weight: 600;
-        line-height: 22px;
-      }
-      
-      button {
-        width: 313px;
-        max-width: 313px;
-        margin-top: 10px;
-        border-radius: 8px;
-      }
-    }
-  }
-
-  .marginMobile{
-    padding-right: 5rem;
-  }
-  
-  .paddinslt{
-    padding-left: 0 !important;
-  }
-  
-  .fontLetra{
-    font-weight: 500;
-  }
-
-  #see-program{
-    border-radius: 8px !important;
-  }
-  
-  .py-16 {
-    padding-top: 0.5rem;
-    padding-bottom: 2rem;
-  }
-  
-  .wdt639{
-    width: 275px;
-  }
-
-  .fontTa{
-    font-size: 28px;
-    font-weight: 500;
-    line-height: 38.14px;
-    text-align: left;
-  }
-  
-  .fontTa2{
-    color: var(--White, #FFF);
-    text-shadow: 0px 2px 6px rgba(0, 0, 0, 0.25);
-    font-size: 16px;
-    font-style: normal;
-    font-weight: 600;
-    line-height: 22px;
-  }
-
-  .btn-white{
-    padding: 10px 50px !important;
-    border-radius: 8px !important;
-  }
-} 
+}
