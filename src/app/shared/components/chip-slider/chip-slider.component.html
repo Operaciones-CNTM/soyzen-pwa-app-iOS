@@ -7,7 +7,7 @@
             @for (item of items(); track $index) {
             @if (!hideUnselected() || !selectedId() || selectedId() === item.id) {
             <mat-chip-row [id]="idPrefix() + '-' + item.id" [class.selected]="selectedId() === item.id"
-                [style]="getChipStyle(item.id)" (click)="onSelect(item.id)">
+                [style]="getChipStyle()" (click)="onSelect(item.id)">
                 @if (selectedId() === item.id && item.id === null && hideUnselected()) {
                 <mat-icon matChipRemove class="material-symbols-rounded font-extralight close-x"
                     (click)="onRemove($event)">close</mat-icon>

@@ -14,11 +14,6 @@ swiper-slide {
         margin: 0 !important;
     }
 
-    .mat-mdc-standard-chip.mdc-evolution-chip--with-trailing-action .mdc-evolution-chip__action--primary {
-        padding-left: auto;
-        padding-right: auto;
-    }
-
     // Target the individual chips
     .mat-mdc-standard-chip {
         // Layout
@@ -141,6 +136,12 @@ swiper-slide {
     // Reset margins on chips if Material adds them
     .mdc-evolution-chip-set .mdc-evolution-chip {
         margin: 0 !important;
+    }
+
+    // Override Material's default padding for chips with trailing action (close icon)
+    .mat-mdc-standard-chip.mdc-evolution-chip--with-trailing-action .mdc-evolution-chip__action--primary {
+        padding-left: inherit !important;
+        padding-right: inherit !important;
     }
 }
 

@@ -46,7 +46,7 @@ export class ChipSliderComponent implements AfterViewInit {
     this.remove.emit();
   }
 
-  getChipStyle(itemId: number) {
+  getChipStyle() {
     const color = this.color();
     if (color) {
       return { '--chip-color': color };
