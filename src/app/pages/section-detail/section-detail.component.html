@@ -9,13 +9,13 @@
     <img class="justify-self-center" width="80" height="80" [srcset]="getImg(sectionData().iconSection)"
       alt="{{ sectionData().nameSection }} " />
     }
-    <span class="text-[24px] leading-[32px] font-medium text-center mtb">
+    <span class="text-[24px] leading-[32px] font-medium text-center">
       {{ sectionData().nameSection }}
     </span>
     <div class="max-w-[392px] m-auto w-full mb-[40px]">
       <app-search [config]="searchConfig" />
     </div>
-    <section class="filter-option m-auto mb-[35px]">
+    <section class="filter-option m-auto mb-[47px]">
       <app-chip-slider [items]="sectionData().subcategoriesDetail" [selectedId]="subcategorySelect()"
         [color]="sectionData().colorSection || '#9180A0'" (select)="selectSubCategory($event)"
         (remove)="removeFilter()" />
