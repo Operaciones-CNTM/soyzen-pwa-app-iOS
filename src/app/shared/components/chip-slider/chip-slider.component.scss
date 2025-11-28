@@ -2,72 +2,150 @@ swiper-slide {
     margin: 0px;
     margin-left: 0px;
     margin-right: 0px;
-    width: auto !important;
+    width: 100% !important;
 }
 
 ::ng-deep {
+
+    // Target the chip set container to add gap and centering
+    .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+        justify-content: center;
+        gap: 12px !important;
+        margin: 0 !important;
+    }
+
+    .mat-mdc-standard-chip.mdc-evolution-chip--with-trailing-action .mdc-evolution-chip__action--primary {
+        padding-left: auto;
+        padding-right: auto;
+    }
+
+    // Target the individual chips
     .mat-mdc-standard-chip {
-        background: white;
-        outline: 1px solid var(--green);
-        border-radius: 6px !important;
-    }
+        // Layout
+        display: flex !important;
+        height: 40px !important;
+        padding: 0 16px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
 
-    .mat-mdc-chip-action-label {
-        font-size: 16px !important;
-        font-weight: 600 !important;
-        color: var(--green) !important;
-    }
+        // Borders & Background - Default state (no transition here)
+        border-radius: 25px !important;
+        border: 1px solid var(--green) !important;
+        background: var(--white) !important;
 
-    .selected.mat-mdc-standard-chip {
-        background-color: var(--green) !important;
-    }
+        // Remove default outline
+        outline: none !important;
 
-    .selected .mat-mdc-chip-action-label {
-        color: white !important;
-        font-weight: 500 !important;
-    }
-
-    .selected mat-icon {
-        color: white !important;
-    }
-
-    /* Subcategory specific styles */
-    .subccategory {
-        .selected.mat-mdc-standard-chip {
-            background-color: var(--light-green) !important;
-        }
-
-        .selected .mat-mdc-chip-action-label {
+        // Text Styles - Default state
+        span {
             color: var(--green) !important;
+            text-align: center;
+            font-family: "Noto Sans" !important;
+            font-size: 16px !important;
+            font-style: normal;
+            font-weight: 600 !important;
+            line-height: normal;
+            letter-spacing: 0.16px !important;
+            font-feature-settings: 'liga' off, 'clig' off;
         }
 
-        .selected mat-icon {
+        // Icon Styles - Default state
+        mat-icon {
+            width: 18.72px !important;
+            height: 18px !important;
+            font-size: 18px !important;
             color: var(--green) !important;
+            margin-right: 0 !important;
+        }
+
+        // Hover State - WITH faster transition (same colors as selected)
+        &:hover:not(.selected) {
+            background-color: var(--green) !important;
+            transition: all 0.2s ease-in-out !important;
+
+            span {
+                color: var(--white) !important;
+            }
+
+            mat-icon {
+                color: var(--white) !important;
+            }
+        }
+
+        // Selected State - NO transition (immediate change)
+        &.selected {
+            background-color: var(--green) !important;
+            border-color: var(--green) !important;
+
+            span {
+                color: var(--white) !important;
+            }
+
+            mat-icon {
+                color: var(--white) !important;
+            }
+        }
+
+        // Support for custom colors via CSS variable
+        &[style*="--chip-color"] {
+            border-color: var(--chip-color) !important;
+
+            span {
+                color: var(--chip-color) !important;
+            }
+
+            mat-icon {
+                color: var(--chip-color) !important;
+            }
+
+            // Hover with custom color (same as selected)
+            &:hover:not(.selected) {
+                background-color: var(--chip-color) !important;
+                transition: all 0.2s ease-in-out !important;
+
+                span {
+                    color: var(--white) !important;
+                }
+
+                mat-icon {
+                    color: var(--white) !important;
+                }
+            }
+
+            // Selected with custom color
+            &.selected {
+                background-color: var(--chip-color) !important;
+                border-color: var(--chip-color) !important;
+
+                span {
+                    color: var(--white) !important;
+                }
+
+                mat-icon {
+                    color: var(--white) !important;
+                }
+            }
+        }
+
+        // Remove focus overlay
+        .mat-mdc-chip-focus-overlay {
+            background-color: transparent !important;
+        }
+
+        // Ensure remove icon is visible
+        .mat-mdc-chip-remove {
+            opacity: 1 !important;
         }
     }
 
-    .mat-mdc-chip-focus-overlay {
-        background-color: transparent !important;
-    }
-
-    .mat-mdc-chip-remove {
-        opacity: 1 !important;
-    }
-
+    // Reset margins on chips if Material adds them
     .mdc-evolution-chip-set .mdc-evolution-chip {
-        margin-left: 16.5px !important;
-    }
-
-    .mdc-evolution-chip-set__chips:last-child {
-        margin-right: 15.6px !important;
-    }
-
-    .mdc-evolution-chip-set__chips {
-        margin-left: 0px !important;
+        margin: 0 !important;
     }
 }
 
-.closeWhite {
+.close-x {
     font-size: 18.72px;
     font-weight: 400;
+    padding: 0 !important;
 }

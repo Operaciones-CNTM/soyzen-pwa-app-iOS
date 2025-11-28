@@ -6,12 +6,12 @@
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
-    <section class="filter-option paddinslt">
+    <section class="filter-option">
       <app-chip-slider [items]="sectionData().categorias" [selectedId]="sectionData().idCategoryHomeFilter"
         idPrefix="chip-category" [hideUnselected]="true" (select)="selectSection($event)" (remove)="removeFilter()" />
 
       <app-chip-slider [items]="sectionData().subcategories" [selectedId]="sectionData().idSubCategoryHomeFilter"
-        idPrefix="chip-subcategory" containerClass="subccategory pt-2" (select)="selectSubCategory($event)"
+        idPrefix="chip-subcategory" containerClass="subccategory" (select)="selectSubCategory($event)"
         (remove)="removeSubCategory()" />
     </section>
 

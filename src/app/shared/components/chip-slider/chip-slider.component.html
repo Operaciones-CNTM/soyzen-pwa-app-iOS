@@ -9,15 +9,15 @@
             <mat-chip-row [id]="idPrefix() + '-' + item.id" [class.selected]="selectedId() === item.id"
                 [style]="getChipStyle(item.id)" (click)="onSelect(item.id)">
                 @if (selectedId() === item.id && item.id === null && hideUnselected()) {
-                <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite"
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight close-x"
                     (click)="onRemove($event)">close</mat-icon>
                 }
 
-                <span [style]="getTextStyle(item.id)">{{ item.name }}</span>
+                <span class="chip-label">{{ item.name }}</span>
 
                 @if (selectedId() === item.id && item.id !== null) {
-                <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite"
-                    [style]="getIconStyle(item.id)" (click)="onRemove($event)">close</mat-icon>
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight close-x"
+                    (click)="onRemove($event)">close</mat-icon>
                 }
             </mat-chip-row>
             }

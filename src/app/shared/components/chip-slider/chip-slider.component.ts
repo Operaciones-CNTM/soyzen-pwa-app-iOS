@@ -47,40 +47,10 @@ export class ChipSliderComponent implements AfterViewInit {
   }
 
   getChipStyle(itemId: number) {
-    const selected = this.selectedId() === itemId;
     const color = this.color();
-
-    if (!color) return {}; // Use default styles (Home)
-
-    // Section Detail styles
-    const borderColor = color;
-    const bgColor = selected ? (color ? color : '#9180A0') : 'white';
-
-    return {
-      'outline': `1px solid ${borderColor} !important`,
-      'background-color': `${bgColor} !important`
-    };
-  }
-
-  getTextStyle(itemId: number) {
-    const selected = this.selectedId() === itemId;
-    const color = this.color();
-
-    if (!color) return {}; // Use default styles
-
-    return {
-      color: selected ? 'white !important' : (color ? `${color} !important` : '#9180A0')
-    };
-  }
-
-  getIconStyle(itemId: number) {
-    const selected = this.selectedId() === itemId;
-    const color = this.color();
-
-    if (!color) return {};
-
-    return {
-      color: selected ? 'white !important' : `${color} !important`
-    };
+    if (color) {
+      return { '--chip-color': color };
+    }
+    return {};
   }
 }

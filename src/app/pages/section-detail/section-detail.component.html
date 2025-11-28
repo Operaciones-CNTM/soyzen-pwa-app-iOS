@@ -17,7 +17,8 @@
     </div>
     <section class="filter-option m-auto mb-[35px]">
       <app-chip-slider [items]="sectionData().subcategoriesDetail" [selectedId]="subcategorySelect()"
-        [color]="sectionData().colorSection" (select)="selectSubCategory($event)" (remove)="removeFilter()" />
+        [color]="sectionData().colorSection || '#9180A0'" (select)="selectSubCategory($event)"
+        (remove)="removeFilter()" />
     </section>
     @if (!sectionData().sectionDetail && sectionData().postsDetail.length === 0)
     {
