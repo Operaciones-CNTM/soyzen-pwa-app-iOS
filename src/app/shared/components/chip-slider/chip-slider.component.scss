@@ -1,0 +1,73 @@
+swiper-slide {
+    margin: 0px;
+    margin-left: 0px;
+    margin-right: 0px;
+    width: auto !important;
+}
+
+::ng-deep {
+    .mat-mdc-standard-chip {
+        background: white;
+        outline: 1px solid var(--green);
+        border-radius: 6px !important;
+    }
+
+    .mat-mdc-chip-action-label {
+        font-size: 16px !important;
+        font-weight: 600 !important;
+        color: var(--green) !important;
+    }
+
+    .selected.mat-mdc-standard-chip {
+        background-color: var(--green) !important;
+    }
+
+    .selected .mat-mdc-chip-action-label {
+        color: white !important;
+        font-weight: 500 !important;
+    }
+
+    .selected mat-icon {
+        color: white !important;
+    }
+
+    /* Subcategory specific styles */
+    .subccategory {
+        .selected.mat-mdc-standard-chip {
+            background-color: var(--light-green) !important;
+        }
+
+        .selected .mat-mdc-chip-action-label {
+            color: var(--green) !important;
+        }
+
+        .selected mat-icon {
+            color: var(--green) !important;
+        }
+    }
+
+    .mat-mdc-chip-focus-overlay {
+        background-color: transparent !important;
+    }
+
+    .mat-mdc-chip-remove {
+        opacity: 1 !important;
+    }
+
+    .mdc-evolution-chip-set .mdc-evolution-chip {
+        margin-left: 16.5px !important;
+    }
+
+    .mdc-evolution-chip-set__chips:last-child {
+        margin-right: 15.6px !important;
+    }
+
+    .mdc-evolution-chip-set__chips {
+        margin-left: 0px !important;
+    }
+}
+
+.closeWhite {
+    font-size: 18.72px;
+    font-weight: 400;
+}

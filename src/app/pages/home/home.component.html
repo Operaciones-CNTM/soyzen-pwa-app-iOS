@@ -1,158 +1,69 @@
 <div class="temp-home animate__animated animate__fadeIn">
-  <app-welcome-banner/>
+  <app-welcome-banner />
   <div class="body-home">
 
-    <app-search [config]="searchConfig"/>
+    <app-search [config]="searchConfig" />
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
     <section class="filter-option paddinslt">
-      <swiper-container
-      #swiper
-        slides-per-view="auto"
-        speed="500"
-        loop="false"
-        freemode="true"
-        class="overflow-auto"
-        free-mode="true"
-        long-swipes="true"
-        [class.max-w-min]="sectionData().idCategoryHomeFilter"
-        long-swipes-ratio="0.1"
-        long-swipes-ms="300"
-        touch-ratio="1.5"
-        threshold="10"
-        draggable="true"
-        init="false"
-      >
-        <swiper-slide>
-          <mat-chip-listbox #chipListTop>
-            @for (filter_option of sectionData().categorias; track $index) {
-              @if (!sectionData().idCategoryHomeFilter || sectionData().idCategoryHomeFilter === filter_option.id) {
-                <mat-chip-row
-                  [id]="'chip-category-' + filter_option.id"
-                  [class.selected]="sectionData().idCategoryHomeFilter === filter_option.id"
-                  (click)="selectSection(filter_option.id)"
-                >
-                  @if (sectionData().idCategoryHomeFilter === filter_option.id && filter_option.id === null) {
-                    <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
-                  }
+      <app-chip-slider [items]="sectionData().categorias" [selectedId]="sectionData().idCategoryHomeFilter"
+        idPrefix="chip-category" [hideUnselected]="true" (select)="selectSection($event)" (remove)="removeFilter()" />
 
-                  {{ filter_option.name }}
-
-                  @if(sectionData().idCategoryHomeFilter === filter_option.id && filter_option.id !== null){
-                    <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
-                  }
-                </mat-chip-row>
-              }
-            }
-          </mat-chip-listbox>
-        </swiper-slide>
-      </swiper-container>
-
-      <swiper-container
-        slides-per-view="auto"
-        speed="500"
-        loop="false"
-        freemode="true"
-        class="overflow-auto subccategory pt-2"
-        free-mode="true"
-        long-swipes="true"
-        long-swipes-ratio="0.1"
-        long-swipes-ms="300"
-        touch-ratio="1.5"
-        threshold="10"
-        draggable="true"
-      >
-      <!--filtrado por subcategorias-->
-        <swiper-slide>
-          <mat-chip-listbox #chipListBottom>
-            @for (filter_option of sectionData().subcategories; track $index) {
-              <mat-chip-row
-                [id]="'chip-subcategory-' + filter_option.id"
-                [class.selected]="sectionData().idSubCategoryHomeFilter === filter_option.id"
-                (click)="selectSubCategory(filter_option.id)" >
-                @if (sectionData().idCategoryHomeFilter === filter_option.id && !filter_option.id) {
-                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeFilter()">close</mat-icon>
-                }
-                {{ filter_option.name }} 
-                @if(sectionData().idSubCategoryHomeFilter === filter_option.id && filter_option.id){
-                  <mat-icon matChipRemove class="material-symbols-rounded font-extralight closeWhite" (click)="removeSubCategory()">close</mat-icon>
-                }
-              </mat-chip-row>
-            }
-          </mat-chip-listbox>
-        </swiper-slide>
-      </swiper-container>
+      <app-chip-slider [items]="sectionData().subcategories" [selectedId]="sectionData().idSubCategoryHomeFilter"
+        idPrefix="chip-subcategory" containerClass="subccategory pt-2" (select)="selectSubCategory($event)"
+        (remove)="removeSubCategory()" />
     </section>
 
     @for (item of sectionData().sections; track $index) {
-      @if(item?.type === 1){
-        @defer(on viewport){
-          <app-section-home [section]="item" [epomScriptLoaded]="false"/>
-        }@placeholder (minimum 1s) {
-          <app-skeleton-section class="overflow-hidden" />
-        }
-      }
-      @else if(item?.type === 2){
-        @defer(on viewport){
-          <app-collaborators [setSection]="item" />
-        }@placeholder (minimum 0.5s) {
-          <app-skeleton-section class="overflow-hidden" />
-        }
-      }
+    @if(item?.type === 1){
+    @defer(on viewport){
+    <app-section-home [section]="item" [epomScriptLoaded]="false" />
+    }@placeholder (minimum 1s) {
+    <app-skeleton-section class="overflow-hidden" />
+    }
+    }
+    @else if(item?.type === 2){
+    @defer(on viewport){
+    <app-collaborators [setSection]="item" />
+    }@placeholder (minimum 0.5s) {
+    <app-skeleton-section class="overflow-hidden" />
+    }
+    }
     }
     <!--paginacion-->
     @if (sectionData().posts.length > 0) {
-      <div class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
-        <div class="content-list-cards">
-          @for (item of sectionData().posts; track $index) {
-            @if (item.postType.name !== 'blog') {
-              <app-card
-                [setPosts]="sectionData().posts!"
-                [index]="$index"
-                isList="true"
-                [isLock]="!isUnLock(item)"
-                [titleSection]="sectionData().nameSection"
-                [textColor]="
+    <div class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
+      <div class="content-list-cards">
+        @for (item of sectionData().posts; track $index) {
+        @if (item.postType.name !== 'blog') {
+        <app-card [setPosts]="sectionData().posts!" [index]="$index" isList="true" [isLock]="!isUnLock(item)"
+          [titleSection]="sectionData().nameSection" [textColor]="
                   sectionData().sectionDetail?.color === '' ||
                   !sectionData().sectionDetail?.color
                     ? '#373A40'
                     : sectionData().sectionDetail?.color
-                "
-                [setPost]="item"
-              />
-            }
-         
-            @if (item.postType.name === 'blog') {
-              <app-card-article
-                isList="true"
-                [category]="item.category ? item.category.name! : ''"
-                [idPost]="item.id"
-                [slug]="item.slug"
-                [time]="item.duration!"
-                [title]="item.title!"
-                [url_img]="item.postDetail!.thumbnail"
-                [user]="item.user!"
-                [isLock]="!isUnLock(item)"
-                [setPosts]="sectionData().posts!"
-                [setPost]="item"
-                [type]="item.postType ? item.postType.name! : ''"
-              />
-            }
-          }
-        </div>
+                " [setPost]="item" />
+        }
 
-        <!-- Botón de cargar más -->
-        @if (showLoadMoreButton) {
-          <div class="grid place-content-center p-4">
-            <button
-              class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8"
-              (click)="loadpaginate()">
-              Ver más
-            </button>
-          </div>
+        @if (item.postType.name === 'blog') {
+        <app-card-article isList="true" [category]="item.category ? item.category.name! : ''" [idPost]="item.id"
+          [slug]="item.slug" [time]="item.duration!" [title]="item.title!" [url_img]="item.postDetail!.thumbnail"
+          [user]="item.user!" [isLock]="!isUnLock(item)" [setPosts]="sectionData().posts!" [setPost]="item"
+          [type]="item.postType ? item.postType.name! : ''" />
+        }
         }
       </div>
+
+      <!-- Botón de cargar más -->
+      @if (showLoadMoreButton) {
+      <div class="grid place-content-center p-4">
+        <button class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8" (click)="loadpaginate()">
+          Ver más
+        </button>
+      </div>
+      }
+    </div>
     }
     <app-digital-library />
   </div>
