@@ -1,0 +1,27 @@
+<swiper-container #swiper init="false" slides-per-view="auto" speed="500" loop="false" freemode="true"
+    [class]="'overflow-auto ' + containerClass()" free-mode="true" long-swipes="true"
+    [class.max-w-min]="hideUnselected() && selectedId()" long-swipes-ratio="0.1" long-swipes-ms="300" touch-ratio="1.5"
+    threshold="10" draggable="true">
+    <swiper-slide>
+        <mat-chip-listbox>
+            @for (item of items(); track $index) {
+            @if (!hideUnselected() || !selectedId() || selectedId() === item.id) {
+            <mat-chip-row [id]="idPrefix() + '-' + item.id" [class.selected]="selectedId() === item.id"
+                [style]="getChipStyle()" (click)="onSelect(item.id)">
+                @if (selectedId() === item.id && item.id === null && hideUnselected()) {
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight close-x"
+                    (click)="onRemove($event)">close</mat-icon>
+                }
+
+                <span class="chip-label">{{ item.name }}</span>
+
+                @if (selectedId() === item.id && item.id !== null) {
+                <mat-icon matChipRemove class="material-symbols-rounded font-extralight close-x"
+                    (click)="onRemove($event)">close</mat-icon>
+                }
+            </mat-chip-row>
+            }
+            }
+        </mat-chip-listbox>
+    </swiper-slide>
+</swiper-container>

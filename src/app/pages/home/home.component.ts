@@ -34,6 +34,7 @@ import { LocationService } from '../../shared/services/location.service';
 import { SearchComponent, SearchConfig } from '@shared/components/search/search.component';
 import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
 import { WelcomeBannerComponent } from './components/welcome-banner/welcome-banner.component';
+import { ChipSliderComponent } from '@shared/components/chip-slider/chip-slider.component';
 
 @Component({
   selector: 'app-home',
@@ -51,6 +52,7 @@ import { WelcomeBannerComponent } from './components/welcome-banner/welcome-bann
     SearchComponent,
     DigitalLibraryComponent,
     WelcomeBannerComponent,
+    ChipSliderComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss','./home-mobile.component.scss'],
