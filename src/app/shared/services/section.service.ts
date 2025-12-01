@@ -2,10 +2,11 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { environment } from '../../../environments/environment';
-import { Observable, tap, catchError, retry, of, throwError } from 'rxjs';
+import { Observable, tap, catchError, retry, of, throwError, Subject, switchMap, forkJoin } from 'rxjs';
 import {  SectionPost } from '@interfaces/section_post';
 import { Post } from '@interfaces/post';
 import { SectionDetail } from '@interfaces/section_detail';
+import { UtilsService } from '@shared/utils/utils.service';
 
 
 export interface SectionServiceData {
@@ -43,9 +44,10 @@ export interface Advertisement {
 })
 export class SectionService {
 
-  private http = inject(HttpClient);
-  private router = inject(Router);
-  private urlApi = environment.apiUrl;
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly utilsService = inject(UtilsService);
+  private readonly urlApi = environment.apiUrl;
 
   private optAll = {
     name:"Todas",
@@ -77,10 +79,105 @@ export class SectionService {
 
   public sectionData = computed(() => this.#sectionData());
 
+  // Subject único para manejar TODAS las peticiones de datos (getSections y filterSections)
+  // Esto asegura que cualquier nueva petición cancele la anterior, sin importar el tipo
+  private dataRequest$ = new Subject<{ type: 'all' | 'filter'; id?: any; idSub?: any }>();
+
   constructor() {
-    // this.getSections()
-    // this.filterSections(2)
+   this.dataSectionRequestSubscribe();
   }
+
+  get perPage(){
+    const [isMobile] = this.utilsService.detectDevice();
+    return isMobile ? 8 : 12;
+  }
+
+  // Configurar el manejo de TODAS las peticiones con switchMap
+  // Esto cancela automáticamente cualquier petición anterior cuando llega una nueva
+  private dataSectionRequestSubscribe(): void {
+    this.dataRequest$.pipe(
+      switchMap(({ type, id, idSub }) => {
+        if (type === 'all') {
+          return this.getSectionsRequest();
+        } 
+        else {
+          return this.getFilterCategorySubcategoryRequest(id, idSub);
+        }
+      })
+    ).subscribe();
+  }
+
+  // Petición para obtener todas las secciones
+  private getSectionsRequest(){
+    return this.http.get<any>(`${this.urlApi}/sections`).pipe(
+      tap(value => 
+        this.#sectionData.update(data => ({
+          ...data, 
+          sections: value.sections, 
+          categorias: [this.optAll, ...value.categories]
+        }))
+      ),
+      catchError((error) => {
+        if (error.status === 401) {
+          this.router.navigate(['/auth/login']);
+        }
+        console.error('Error en getSections:', error);
+        return of(null);
+      })
+    );
+  }
+
+  // Petición para filtrar por categoría/subcategoría
+  private getFilterCategorySubcategoryRequest(id:string, idSub:string){
+    const url = idSub ? 
+      `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${this.perPage}` :
+      `${this.urlApi}/sections/filter-by-category?category=${id}`;
+
+    // Hacer ambas peticiones en paralelo con forkJoin
+    // Si se cancela, se cancelan AMBAS peticiones
+    return forkJoin({
+      subcategories: this.http.get<any>(`${this.urlApi}/subcategories/category/${id}`),
+      data: this.http.get<any>(url)
+    }).pipe(
+      tap(({ subcategories, data: value }) => {
+        // Actualizar subcategorías
+        this.#sectionData.update(state => ({...state, subcategories}));
+
+        // Actualizar datos según el tipo de petición
+        if(idSub) {
+          if(!this.#sectionData().page || this.#sectionData().page === 1) {
+            this.#sectionData.update(state => ({
+              ...state, 
+              page: 1,
+              posts: value.content,
+              total: value.total,
+              sections: []
+            }));
+            this.#sectionData.update(state => ({...state, page: 2}));
+          } else {
+            this.#sectionData.update(state => ({
+              ...state,
+              posts: [...state.posts, ...value.content],
+              page: state.page! + 1,
+              sections: []
+            }));
+          }
+        } else {
+          this.#sectionData.update(state => ({
+            ...state,
+            sections: value.sections,
+            posts: [],
+            page: 1,
+            total: 0
+          }));
+        }
+      }),
+      catchError(error => {
+        console.error('Error en filterSections:', error);
+        return of(null);
+      })
+    );
+  } 
 
   searchPosts(search:string, category:string | null = null){
 
@@ -100,17 +197,8 @@ export class SectionService {
   }
 
   getSections(){
-    this.http.get<any>(`${this.urlApi}/sections`).pipe(
-      tap(
-        value => this.#sectionData.update(data=> ({...data, sections:value.sections, categorias:[this.optAll,...value.categories]}))
-      ),
-      catchError((error) => {
-        if (error.status === 401) {
-          this.router.navigate(['/auth/login']);
-        }
-        return throwError(() => error);
-      })
-    ).subscribe();
+    // Emitir al Subject único, cancelará cualquier petición anterior (filter o all)
+    this.dataRequest$.next({ type: 'all' });
   }
 
   getAdvertisementBySectionAndCountry(sectionId: number, countryCode: string): Observable<Advertisement> {
@@ -142,46 +230,8 @@ export class SectionService {
   }
 
   filterSections(id:any, idSub:any = null) {
-    this.getSubCategories2(id);
-    
-    const isMobile = window.innerWidth <= 768;
-    const perPage = isMobile ? 8 : 12;
-    
-    const url = idSub ? 
-      `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${perPage}` :
-      `${this.urlApi}/sections/filter-by-category?category=${id}`;
-
-    this.http.get<any>(url).pipe(
-      tap(value => {
-        if(idSub) {
-          if(!this.#sectionData().page || this.#sectionData().page === 1) {
-            this.#sectionData.update(data => ({
-              ...data, 
-              page: 1,
-              posts: value.content,
-              total: value.total,
-              sections: []
-            }));
-            this.#sectionData.update(data => ({...data, page: 2}));
-          } else {
-            this.#sectionData.update(data => ({
-              ...data,
-              posts: [...data.posts, ...value.content],
-              page: data.page! + 1,
-              sections: []
-            }));
-          }
-        } else {
-          this.#sectionData.update(data => ({
-            ...data,
-            sections: value.sections,
-            posts: [],
-            page: 1,
-            total: 0
-          }));
-        }
-      })
-    ).subscribe();
+    // Emitir al Subject único, cancelará cualquier petición anterior (filter o all)
+    this.dataRequest$.next({ type: 'filter', id, idSub });
   }
 
   getPost(id:any){
@@ -317,14 +367,10 @@ export class SectionService {
   }
 
   getPostDetail(id: any) {
-    const isMobile = window.innerWidth <= 768;
-    const perPage = isMobile ? 8 : 12;
-
     const currentPage = this.#sectionData().pageDetail ?? 1;
 
-    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
+    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${this.perPage}`).pipe(
       tap((value) => {
-        
         if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
           // Primera carga
           this.#sectionData.update(data => ({
