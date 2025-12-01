@@ -6,6 +6,7 @@ import { Observable, tap, catchError, retry, of, throwError, Subject, switchMap,
 import {  SectionPost } from '@interfaces/section_post';
 import { Post } from '@interfaces/post';
 import { SectionDetail } from '@interfaces/section_detail';
+import { UtilsService } from '@shared/utils/utils.service';
 
 
 export interface SectionServiceData {
@@ -43,9 +44,10 @@ export interface Advertisement {
 })
 export class SectionService {
 
-  private http = inject(HttpClient);
-  private router = inject(Router);
-  private urlApi = environment.apiUrl;
+  private readonly http = inject(HttpClient);
+  private readonly router = inject(Router);
+  private readonly utilsService = inject(UtilsService);
+  private readonly urlApi = environment.apiUrl;
 
   private optAll = {
     name:"Todas",
@@ -85,6 +87,11 @@ export class SectionService {
    this.dataSectionRequestSubscribe();
   }
 
+  get perPage(){
+    const [isMobile] = this.utilsService.detectDevice();
+    return isMobile ? 8 : 12;
+  }
+
   // Configurar el manejo de TODAS las peticiones con switchMap
   // Esto cancela automáticamente cualquier petición anterior cuando llega una nueva
   private dataSectionRequestSubscribe(): void {
@@ -122,10 +129,8 @@ export class SectionService {
 
   // Petición para filtrar por categoría/subcategoría
   private getFilterCategorySubcategoryRequest(id:string, idSub:string){
-    const isMobile = window.innerWidth <= 768;
-    const perPage = isMobile ? 8 : 12;
     const url = idSub ? 
-      `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${perPage}` :
+      `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${this.perPage}` :
       `${this.urlApi}/sections/filter-by-category?category=${id}`;
 
     // Hacer ambas peticiones en paralelo con forkJoin
@@ -362,14 +367,10 @@ export class SectionService {
   }
 
   getPostDetail(id: any) {
-    const isMobile = window.innerWidth <= 768;
-    const perPage = isMobile ? 8 : 12;
-
     const currentPage = this.#sectionData().pageDetail ?? 1;
 
-    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${perPage}`).pipe(
+    this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${this.perPage}`).pipe(
       tap((value) => {
-        
         if(!this.#sectionData().pageDetail || this.#sectionData().pageDetail === 1) {
           // Primera carga
           this.#sectionData.update(data => ({
