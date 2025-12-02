@@ -368,6 +368,83 @@ body.bottom-sheet-open {
   }
 }
 
+// Estilos para snackbars personalizados del SnackbarService
+.success-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #2A5449 !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    color: white !important;
+  }
+  
+  .mat-mdc-snack-bar-action {
+    .mdc-button {
+      color: white !important;
+      font-weight: bold !important;
+    }
+  }
+}
+
+.error-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #F44336 !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    color: white !important;
+  }
+  
+  .mat-mdc-snack-bar-action {
+    .mdc-button {
+      color: white !important;
+      font-weight: bold !important;
+    }
+  }
+}
+
+.info-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #2196F3 !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    color: white !important;
+  }
+  
+  .mat-mdc-snack-bar-action {
+    .mdc-button {
+      color: white !important;
+      font-weight: bold !important;
+    }
+  }
+}
+
+.alert-snackbar {
+  .mdc-snackbar__surface {
+    background-color: #FF9800 !important;
+    color: white !important;
+    border-radius: 8px !important;
+  }
+  
+  .mat-mdc-snack-bar-label {
+    color: white !important;
+  }
+  
+  .mat-mdc-snack-bar-action {
+    .mdc-button {
+      color: white !important;
+      font-weight: bold !important;
+    }
+  }
+}
+
 
 // Estilos para el bottom sheet a pantalla completa
 // .mat-bottom-sheet-container-medium.fullscreen-bottom-sheet {

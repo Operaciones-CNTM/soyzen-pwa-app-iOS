@@ -21,8 +21,8 @@ import { OnlyNumberDirective } from "@shared/directives/only-number.directive";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CountriesService, Country } from "@shared/services/countries.service";
 import { LocationService } from "@shared/services/location.service";
-import { MatSnackBar } from "@angular/material/snack-bar";
-import { Observable } from "rxjs";
+import { SnackbarService } from "@shared/services/snackbar.service";
+import { Observable, firstValueFrom } from "rxjs";
 import {
   DateAdapter,
   MAT_DATE_FORMATS,
@@ -38,6 +38,7 @@ import {
   MY_DATE_FORMATS,
 } from "@shared/customs/custom-date.adapter";
 import { PERU, VENEZUELA } from "@shared/constants/countries.const";
+import { AuthService } from "@shared/services/auth.service";
 
 // Inicializar los plugins de dayjs
 dayjs.extend(customParseFormat);
@@ -79,9 +80,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private phonePrefix = "";
   private phoneNumber = "";
   private userService = inject(UserServiceService);
+  private authService = inject(AuthService);
   private countriesService = inject(CountriesService);
   private locationService = inject(LocationService);
-  private snackBar = inject(MatSnackBar);
+  private snackbarService = inject(SnackbarService);
 
   // Propiedades para el selector de país
   public countries$!: Observable<Country[]>;
@@ -119,8 +121,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   public hasFormChanges = signal<boolean>(false);
 
   ngOnInit() {
-    this.profileForm.valueChanges.subscribe((value) => {
-      console.log("valueChanges", value);
+    this.profileForm.valueChanges.subscribe(() => {
       this.checkFormChanges();
     });
 
@@ -201,7 +202,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       this.profileForm.get("email")?.enable();
     }
 
-    if (this.userData.user.phone) {
+    if (this.userData.user.phone && this.authService.isSubscribed()) {
       this.profileForm.get("country")?.disable();
       this.profileForm.get("phonePrefix")?.disable();
       this.profileForm.get("phone")?.disable();
@@ -246,11 +247,12 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         }
 
         const updateData: Partial<UserAuth> = {
-          firstname: this.profileForm.value.firstname || "",
-          lastname: this.profileForm.value.lastname || "",
-          birthdate: birthdate,
-          gender: this.profileForm.value.gender || "",
-          phone: this.buildPhoneNumber(),
+          firstname:
+            this.profileForm.value.firstname || this.userData.user.firstname,
+          lastname:
+            this.profileForm.value.lastname || this.userData.user.lastname,
+          birthdate: birthdate || this.userData.user.birthdate,
+          gender: this.profileForm.value.gender || this.userData.user.gender,
         };
 
         if (this.profileForm.get("email")?.enabled) {
@@ -258,45 +260,68 @@ export class ProfileFormComponent implements OnInit, OnChanges {
             this.profileForm.value.email || this.userData.user.email;
         }
 
-        let response;
-
-        // Si hay archivo de avatar, usar el método con imagen
-        if (this.avatarFile) {
-          response = await this.userService
-            .updateUserWithImage(
-              this.userData.user.id,
-              updateData,
-              this.avatarFile
-            )
-            .toPromise();
-        } else {
-          // Si no hay archivo, usar el método normal
-          response = await this.userService
-            .updateUser(this.userData.user.id, updateData)
-            .toPromise();
+        if (this.profileForm.get("phone")?.enabled) {
+          updateData.phone = this.buildPhoneNumber();
         }
 
-        if (response) {
-          this.snackBar.open("Perfil actualizado exitosamente", "Cerrar", {
-            duration: 3000,
-            horizontalPosition: "center",
-            verticalPosition: "bottom",
-            panelClass: ["bottom-snackbar"],
-          });
+        // Crear array de promesas para ejecutar en paralelo
+        const promises: Promise<unknown>[] = [];
 
-          // Actualizar el formulario con los nuevos datos
-          this.userData.user = response;
-          // this.loadProfile.emit(); // No hace falta notificar que se vuelvan a consultar los datos
+        // Agregar promesa de actualización de datos si hay cambios
+        if (this.hasFormChanges()) {
+          promises.push(
+            firstValueFrom(
+              this.userService.updateUser(this.userData.user.id, updateData)
+            )
+              .then((response) => {
+                if (response) {
+                  this.userData.user = response;
+                  this.snackbarService.success(
+                    "Datos actualizados correctamente"
+                  );
+                }
+              })
+              .catch((error) => {
+                console.error("Error al actualizar los datos:", error);
+                this.snackbarService.error("Error al actualizar los datos");
+              })
+          );
+        }
+
+        // Agregar promesa de actualización de imagen si hay archivo
+        if (this.hasFormChanges() && this.avatarFile) {
+          promises.push(
+            firstValueFrom(
+              this.userService.updateUserWithImage(
+                this.userData.user.id,
+                {}, // Enviar objeto vacío ya que solo actualizamos la imagen
+                this.avatarFile
+              )
+            )
+              .then((response) => {
+                if (response) {
+                  this.userData.user = response;
+                  this.snackbarService.success(
+                    "Imagen actualizada correctamente"
+                  );
+                }
+              })
+              .catch((error) => {
+                console.error("Error al actualizar la imagen:", error);
+                this.snackbarService.error("Error al actualizar la imagen");
+              })
+          );
+        }
+
+        // Ejecutar todas las promesas en paralelo
+        if (promises.length > 0) {
+          await Promise.all(promises);
+          // Resetear el estado del formulario
           this.hasFormChanges.set(false);
         }
       } catch (error) {
-        console.error("Error al actualizar el perfil:", error);
-        this.snackBar.open("Error al actualizar el perfil", "Cerrar", {
-          duration: 3000,
-          horizontalPosition: "center",
-          verticalPosition: "bottom",
-          panelClass: ["bottom-snackbar"],
-        });
+        console.error("Error inesperado al actualizar el perfil:", error);
+        this.snackbarService.error("Error inesperado al actualizar el perfil");
       }
     }
   }
