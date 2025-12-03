@@ -5,6 +5,16 @@
   app-search {
     width: 100%;
   }
+
+  .filter-option {
+      padding: 27px 0 25px 0;
+      //width: 100vw;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      justify-content: center;
+      align-items: center;
+    }
 }
 
 .btn-boton-logo {
