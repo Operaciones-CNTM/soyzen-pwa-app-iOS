@@ -14,6 +14,7 @@ import {
   MatChipsModule,
 } from "@angular/material/chips";
 import { SubscriptionStatusComponent } from "./components/subscription-status/subscription-status.component";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
 
 @Component({
   selector: "app-profile",
@@ -25,6 +26,7 @@ import { SubscriptionStatusComponent } from "./components/subscription-status/su
     SubscriptionStatusComponent,
     AsyncPipe,
     MatChipsModule,
+    MatProgressSpinner,
   ],
   templateUrl: "./profile.component.html",
   styleUrl: "./profile.component.scss",
@@ -34,7 +36,7 @@ export default class ProfileComponent implements OnInit {
 
   private userService = inject(UserServiceService);
   private countriesService = inject(CountriesService);
-  
+
   userId = localStorage.getItem("userId") ?? "0";
   user$!: Observable<{ user: UserAuth; stripePayment: StripePayment }>;
   countries$!: Observable<Country[]>;
