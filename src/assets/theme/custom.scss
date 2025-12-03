@@ -1,5 +1,6 @@
 :root {
   --green: #2a5449;
+  --green-gradient: linear-gradient(90deg, #335F54 0%, #C3BDA6 100%);
   --light-green: #dae3e4;
   --beige: #a39a7b;
   --gray: #9fa4ae;
@@ -22,6 +23,8 @@
   --all-header-height-subscriber: 80px;
   --all-header-height-mobile: 97px;
   --all-header-height-subscriber-mobile: 65px;
+
+  --mdc-circular-progress-active-indicator-color: var(--green);
 }
 
 $font-url-thin: "../font/NotoSans-Thin.ttf";

@@ -1,5 +1,5 @@
 .headband-header {
-  background: linear-gradient(90deg, #335F54 0%, #C3BDA6 100%);
+  background: var(--green-gradient);
   padding: 1rem;
   padding-top: max(1rem, env(safe-area-inset-top));
   width: 375px;
@@ -12,7 +12,7 @@
   width: 100%;
 
   p {
-    color: #FFF;
+    color: var(--white);
     text-align: center;
     font-family: "Noto Sans";
     font-size: 14px;

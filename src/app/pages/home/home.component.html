@@ -11,7 +11,7 @@
         idPrefix="chip-category" [hideUnselected]="true" (select)="selectSection($event)" (remove)="removeFilter()" />
 
       <app-chip-slider [items]="sectionData().subcategories" [selectedId]="sectionData().idSubCategoryHomeFilter"
-        idPrefix="chip-subcategory" containerClass="subccategory" (select)="selectSubCategory($event)"
+        idPrefix="chip-subcategory" (select)="selectSubCategory($event)"
         (remove)="removeSubCategory()" />
     </section>
 
