@@ -7,7 +7,6 @@ import {
   transition,
   animate,
 } from "@angular/animations";
-import packageJson from "../../../../../package.json";
 
 @Component({
   selector: "app-update-notification",
@@ -46,5 +45,5 @@ import packageJson from "../../../../../package.json";
   ],
 })
 export class UpdateNotificationComponent {
-  message = `Nueva versión ${packageJson.version} 🌿`;
+  message = `Nueva versión 🌿`;
 }
