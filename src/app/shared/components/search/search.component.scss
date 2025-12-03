@@ -7,14 +7,14 @@
 .input-rounded {
   min-width: 253px;
   padding: 12px 25px;
-  border-radius: 16px;
   outline: none;
   background: #F4F4F4;
   box-shadow: 0 2px 16px 2px rgba(99, 86, 143, 0.05);
+  -o-border-radius: 16px;
   -webkit-border-radius: 16px;
   -moz-border-radius: 16px;
   -ms-border-radius: 16px;
-  -o-border-radius: 16px;
+  border-radius: 16px;
 }
 
 .input-icon {
@@ -71,11 +71,11 @@
     gap: 10px;
     background: white;
     outline: 1.5px solid #E0E2E7;
-    border-radius: 10px;
     -webkit-border-radius: 10px;
     -moz-border-radius: 10px;
     -ms-border-radius: 10px;
     -o-border-radius: 10px;
+    border-radius: 10px;
   }
 
   .item-result {
@@ -95,21 +95,21 @@
         height: 100%;
         object-fit: cover;
       }
-      border-radius: 10px;
       -webkit-border-radius: 10px;
       -moz-border-radius: 10px;
       -ms-border-radius: 10px;
       -o-border-radius: 10px;
+      border-radius: 10px;
     }
 
     &:hover {
       background: rgb(247, 244, 244);
     }
-    transition: all 0.2s ease-in-out;
     -webkit-transition: all 0.2s ease-in-out;
     -moz-transition: all 0.2s ease-in-out;
     -ms-transition: all 0.2s ease-in-out;
     -o-transition: all 0.2s ease-in-out;
+    transition: all 0.2s ease-in-out;
   }
 }
 
