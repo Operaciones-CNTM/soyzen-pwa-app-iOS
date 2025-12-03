@@ -90,6 +90,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   public selectedCountry = signal<string>("VE"); // Using ISO2 codes now
   public selectedCountryData = signal<Country | null>(null);
   public codePhoneList = signal<{ code: string; value: string }[]>([]);
+  isSaving = signal<boolean>(false);
 
   // Fecha máxima seleccionable (hoy)
   maxDate: Date = new Date();
@@ -236,7 +237,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   async onSubmit() {
+    if (this.isSaving()) return;
+
     if (this.profileForm.valid) {
+      this.isSaving.set(true);
       try {
         const birthDateStr = this.profileForm.get("birthdate")?.value;
         let birthdate = "";
@@ -322,6 +326,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       } catch (error) {
         console.error("Error inesperado al actualizar el perfil:", error);
         this.snackbarService.error("Error inesperado al actualizar el perfil");
+      } finally {
+        this.isSaving.set(false);
       }
     }
   }

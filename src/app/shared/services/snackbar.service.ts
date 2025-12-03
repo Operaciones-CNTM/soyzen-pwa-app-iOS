@@ -1,8 +1,10 @@
-import { Injectable, inject } from '@angular/core';
-import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
+import { Injectable, inject } from "@angular/core";
+import { MatSnackBar, MatSnackBarConfig } from "@angular/material/snack-bar";
+
+const DEFAULT_ACTION = "×";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class SnackbarService {
   private snackBar = inject(MatSnackBar);
@@ -13,8 +15,8 @@ export class SnackbarService {
   private getBaseConfig(): MatSnackBarConfig {
     return {
       duration: 3000,
-      horizontalPosition: 'center',
-      verticalPosition: 'bottom',
+      horizontalPosition: "center",
+      verticalPosition: "bottom",
     };
   }
 
@@ -24,7 +26,7 @@ export class SnackbarService {
    * @param action Texto del botón de acción (opcional)
    * @param config Configuración adicional (opcional)
    */
-  custom(message: string, action: string = 'Cerrar', config?: MatSnackBarConfig) {
+  custom(message: string, action = DEFAULT_ACTION, config?: MatSnackBarConfig) {
     const finalConfig = {
       ...this.getBaseConfig(),
       ...config,
@@ -39,10 +41,14 @@ export class SnackbarService {
    * @param action Texto del botón de acción (opcional)
    * @param config Configuración adicional (opcional)
    */
-  success(message: string, action: string = 'Cerrar', config?: MatSnackBarConfig) {
+  success(
+    message: string,
+    action = DEFAULT_ACTION,
+    config?: MatSnackBarConfig
+  ) {
     const finalConfig = {
       ...this.getBaseConfig(),
-      panelClass: ['success-snackbar', 'bottom-snackbar'],
+      panelClass: ["success-snackbar", "bottom-snackbar"],
       ...config,
     };
 
@@ -55,10 +61,10 @@ export class SnackbarService {
    * @param action Texto del botón de acción (opcional)
    * @param config Configuración adicional (opcional)
    */
-  error(message: string, action: string = 'Cerrar', config?: MatSnackBarConfig) {
+  error(message: string, action = DEFAULT_ACTION, config?: MatSnackBarConfig) {
     const finalConfig = {
       ...this.getBaseConfig(),
-      panelClass: ['error-snackbar', 'bottom-snackbar'],
+      panelClass: ["error-snackbar", "bottom-snackbar"],
       ...config,
     };
 
@@ -71,10 +77,10 @@ export class SnackbarService {
    * @param action Texto del botón de acción (opcional)
    * @param config Configuración adicional (opcional)
    */
-  info(message: string, action: string = 'Cerrar', config?: MatSnackBarConfig) {
+  info(message: string, action = DEFAULT_ACTION, config?: MatSnackBarConfig) {
     const finalConfig = {
       ...this.getBaseConfig(),
-      panelClass: ['info-snackbar', 'bottom-snackbar'],
+      panelClass: ["info-snackbar", "bottom-snackbar"],
       ...config,
     };
 
@@ -87,10 +93,10 @@ export class SnackbarService {
    * @param action Texto del botón de acción (opcional)
    * @param config Configuración adicional (opcional)
    */
-  alert(message: string, action: string = 'Cerrar', config?: MatSnackBarConfig) {
+  alert(message: string, action = DEFAULT_ACTION, config?: MatSnackBarConfig) {
     const finalConfig = {
       ...this.getBaseConfig(),
-      panelClass: ['alert-snackbar', 'bottom-snackbar'],
+      panelClass: ["alert-snackbar", "bottom-snackbar"],
       ...config,
     };
 
