@@ -5,11 +5,11 @@
 
   ::ng-deep {
     .mat-mdc-dialog-container .mdc-dialog__surface {
-      border-radius: 0px !important;
       -webkit-border-radius: 0px !important;
       -moz-border-radius: 0px !important;
       -ms-border-radius: 0px !important;
       -o-border-radius: 0px !important;
+      border-radius: 0px !important;
     }
 
     swiper-slide {
@@ -30,6 +30,11 @@
     align-content: start;
     gap: 0px;
 
+    app-search {
+      padding: 31px 16px 0 16px;
+      justify-self: center;
+    }
+
     .filter-option {
       padding: 27px 0 25px 0;
       //width: 100vw;
@@ -48,11 +53,11 @@
 
   .content-ads {
     overflow: hidden;
-    border-radius: 10px;
     -webkit-border-radius: 10px;
     -moz-border-radius: 10px;
     -ms-border-radius: 10px;
     -o-border-radius: 10px;
+    border-radius: 10px;
   }
 }
 
@@ -85,22 +90,22 @@
 ::ng-deep {
   .mat-mdc-dialog-container:has(.body-alert) {
     overflow: hidden;
-    border-radius: 15px !important;
     -webkit-border-radius: 15px !important;
     -moz-border-radius: 15px !important;
     -ms-border-radius: 15px !important;
     -o-border-radius: 15px !important;
+    border-radius: 15px !important;
   }
 }
 
 
 .mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register) {
   padding: 0px !important;
-  border-radius: 20px !important;
   -webkit-border-radius: 20px !important;
   -moz-border-radius: 20px !important;
   -ms-border-radius: 20px !important;
   -o-border-radius: 20px !important;
+  border-radius: 20px !important;
 }
 
 .btn-boton-logo {

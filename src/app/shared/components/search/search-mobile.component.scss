@@ -16,7 +16,7 @@ only screen and (min-device-pixel-ratio: 3) {
     }
 }
 
-@media (width < 600px)  , (max-device-width: 600px){
+@media (width < 768px)  , (max-device-width: 768){
   .input-style {
     border: none;
     outline: none;
@@ -26,6 +26,7 @@ only screen and (min-device-pixel-ratio: 3) {
     padding: 0; /* Elimina cualquier padding por defecto */
     margin: 0; /* Elimina cualquier margin por defecto */
     color: inherit; /* Asegura que el color del texto sea el mismo */
+    min-width: auto;
 
     &:focus {
       border: none;

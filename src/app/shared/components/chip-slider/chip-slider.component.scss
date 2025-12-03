@@ -133,6 +133,11 @@ swiper-slide {
         }
     }
 
+    // Add spacing to the last chip
+    .mat-mdc-standard-chip:last-child {
+        margin-right: 16px !important;
+    }
+
     // Reset margins on chips if Material adds them
     .mdc-evolution-chip-set .mdc-evolution-chip {
         margin: 0 !important;
@@ -149,4 +154,14 @@ swiper-slide {
     font-size: 18.72px;
     font-weight: 400;
     padding: 0 !important;
+}
+
+@media (max-width: 768px) {
+    ::ng-deep {
+        // Target the chip set container to add gap and centering
+        .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+            margin-left: 16px !important;
+            padding-right: 22px !important;
+        }
+    }
 }
