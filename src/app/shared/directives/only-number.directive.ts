@@ -1,33 +1,39 @@
-import { Directive, ElementRef, HostListener, Input, OnChanges, SimpleChanges } from '@angular/core';
+import {
+  Directive,
+  ElementRef,
+  HostListener,
+  Input,
+  OnChanges,
+  SimpleChanges,
+} from "@angular/core";
 
 @Directive({
-  selector: '[onlyNumber]',
+  selector: "[onlyNumber]",
   standalone: true,
 })
 export class OnlyNumberDirective implements OnChanges {
-
   private hasDecimalPoint = false;
   private hasNegativeSign = false;
   private navigationKeys = [
-    'Backspace',
-    'Delete',
-    'Tab',
-    'Escape',
-    'Enter',
-    'Home',
-    'End',
-    'ArrowLeft',
-    'ArrowRight',
-    'Clear',
-    'Copy',
-    'Paste',
+    "Backspace",
+    "Delete",
+    "Tab",
+    "Escape",
+    "Enter",
+    "Home",
+    "End",
+    "ArrowLeft",
+    "ArrowRight",
+    "Clear",
+    "Copy",
+    "Paste",
   ];
 
   @Input() decimal = false;
-  @Input() decimalSeparator = '.';
+  @Input() decimalSeparator = ".";
   @Input() allowNegatives = false;
   @Input() allowPaste = true;
-  @Input() negativeSign = '-';
+  @Input() negativeSign = "-";
   @Input() min = -Infinity;
   @Input() max = Infinity;
   @Input() pattern?: string | RegExp;
@@ -39,22 +45,22 @@ export class OnlyNumberDirective implements OnChanges {
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['pattern']) {
+    if (changes["pattern"]) {
       this.regex = this.pattern ? RegExp(this.pattern) : null;
     }
 
-    if (changes['min']) {
+    if (changes["min"]) {
       const maybeMin = Number(this.min);
       this.min = isNaN(maybeMin) ? -Infinity : maybeMin;
     }
 
-    if (changes['max']) {
+    if (changes["max"]) {
       const maybeMax = Number(this.max);
       this.max = isNaN(maybeMax) ? Infinity : maybeMax;
     }
   }
 
-  @HostListener('beforeinput', ['$event'])
+  @HostListener("beforeinput", ["$event"])
   onBeforeInput(e: InputEvent): any {
     if (isNaN(Number(e.data))) {
       if (
@@ -68,24 +74,24 @@ export class OnlyNumberDirective implements OnChanges {
     }
   }
 
-  @HostListener('keydown', ['$event'])
+  @HostListener("keydown", ["$event"])
   onKeyDown(e: KeyboardEvent): any {
     if (
       this.navigationKeys.indexOf(e.key) > -1 || // Allow: navigation keys: backspace, delete, arrows etc.
-      ((e.key === 'a' || e.code === 'KeyA') && e.ctrlKey === true) || // Allow: Ctrl+A
-      ((e.key === 'c' || e.code === 'KeyC') && e.ctrlKey === true) || // Allow: Ctrl+C
-      ((e.key === 'v' || e.code === 'KeyV') && e.ctrlKey === true) || // Allow: Ctrl+V
-      ((e.key === 'x' || e.code === 'KeyX') && e.ctrlKey === true) || // Allow: Ctrl+X
-      ((e.key === 'a' || e.code === 'KeyA') && e.metaKey === true) || // Allow: Cmd+A (Mac)
-      ((e.key === 'c' || e.code === 'KeyC') && e.metaKey === true) || // Allow: Cmd+C (Mac)
-      ((e.key === 'v' || e.code === 'KeyV') && e.metaKey === true) || // Allow: Cmd+V (Mac)
-      ((e.key === 'x' || e.code === 'KeyX') && e.metaKey === true) // Allow: Cmd+X (Mac)
+      ((e.key === "a" || e.code === "KeyA") && e.ctrlKey === true) || // Allow: Ctrl+A
+      ((e.key === "c" || e.code === "KeyC") && e.ctrlKey === true) || // Allow: Ctrl+C
+      ((e.key === "v" || e.code === "KeyV") && e.ctrlKey === true) || // Allow: Ctrl+V
+      ((e.key === "x" || e.code === "KeyX") && e.ctrlKey === true) || // Allow: Ctrl+X
+      ((e.key === "a" || e.code === "KeyA") && e.metaKey === true) || // Allow: Cmd+A (Mac)
+      ((e.key === "c" || e.code === "KeyC") && e.metaKey === true) || // Allow: Cmd+C (Mac)
+      ((e.key === "v" || e.code === "KeyV") && e.metaKey === true) || // Allow: Cmd+V (Mac)
+      ((e.key === "x" || e.code === "KeyX") && e.metaKey === true) // Allow: Cmd+X (Mac)
     ) {
       // let it happen, don't do anything
       return;
     }
 
-    let newValue = '';
+    let newValue = "";
 
     if (this.decimal && e.key === this.decimalSeparator) {
       newValue = this.forecastValue(e.key);
@@ -114,7 +120,7 @@ export class OnlyNumberDirective implements OnChanges {
     }
 
     // Ensure that it is a number and stop the keypress
-    if (e.key === ' ' || isNaN(Number(e.key))) {
+    if (e.key === " " || isNaN(Number(e.key))) {
       e.preventDefault();
       return;
     }
@@ -134,18 +140,18 @@ export class OnlyNumberDirective implements OnChanges {
     }
   }
 
-  @HostListener('paste', ['$event'])
+  @HostListener("paste", ["$event"])
   onPaste(event: any): void {
     if (this.allowPaste === true) {
-      let pastedInput: string = '';
-      if ((window as { [key: string]: any })['clipboardData']) {
+      let pastedInput: string = "";
+      if ((window as { [key: string]: any })["clipboardData"]) {
         // Browser is IE
         pastedInput = (window as { [key: string]: any })[
-          'clipboardData'
-        ].getData('text');
+          "clipboardData"
+        ].getData("text");
       } else if (event.clipboardData && event.clipboardData.getData) {
         // Other browsers
-        pastedInput = event.clipboardData.getData('text/plain');
+        pastedInput = event.clipboardData.getData("text/plain");
       }
 
       this.pasteData(pastedInput);
@@ -157,9 +163,9 @@ export class OnlyNumberDirective implements OnChanges {
     }
   }
 
-  @HostListener('drop', ['$event'])
+  @HostListener("drop", ["$event"])
   onDrop(event: DragEvent): void {
-    const textData = event.dataTransfer?.getData('text') ?? '';
+    const textData = event.dataTransfer?.getData("text") ?? "";
     this.inputElement.focus();
     this.pasteData(textData);
     event.preventDefault();
@@ -174,7 +180,7 @@ export class OnlyNumberDirective implements OnChanges {
     ) {
       return;
     }
-    const pasted = document.execCommand('insertText', false, sanitizedContent);
+    const pasted = document.execCommand("insertText", false, sanitizedContent);
     if (!pasted) {
       if (this.inputElement.setRangeText) {
         const { selectionStart: start, selectionEnd: end } = this.inputElement;
@@ -182,16 +188,16 @@ export class OnlyNumberDirective implements OnChanges {
           sanitizedContent,
           start ?? 0,
           end ?? 0,
-          'end'
+          "end"
         );
         // Angular's Reactive Form relies on "input" event, but on Firefox, the setRangeText method doesn't trigger it
         // so we have to trigger it ourself.
         if (
-          typeof (window as { [key: string]: any })['InstallTrigger'] !==
-          'undefined'
+          typeof (window as { [key: string]: any })["InstallTrigger"] !==
+          "undefined"
         ) {
           this.inputElement.dispatchEvent(
-            new Event('input', { cancelable: true })
+            new Event("input", { cancelable: true })
           );
         }
       } else {
@@ -222,13 +228,13 @@ export class OnlyNumberDirective implements OnChanges {
     myField.focus();
     myField.setSelectionRange(pos, pos);
 
-    this.triggerEvent(myField, 'input');
+    this.triggerEvent(myField, "input");
   }
 
   private triggerEvent(el: HTMLInputElement, type: string): void {
-    if ('createEvent' in document) {
+    if ("createEvent" in document) {
       // modern browsers, IE9+
-      const e = document.createEvent('HTMLEvents');
+      const e = document.createEvent("HTMLEvents");
       e.initEvent(type, false, true);
       el.dispatchEvent(e);
     }
@@ -236,26 +242,28 @@ export class OnlyNumberDirective implements OnChanges {
   // end stack overflow code
 
   private sanitizeInput(input: string): string {
-    let result = '';
+    let result = "";
     let regex;
     if (this.decimal && this.isValidDecimal(input)) {
       regex = new RegExp(
         `${this.getNegativeSignRegExp()}[^0-9${this.decimalSeparator}]`,
-        'g'
+        "g"
       );
     } else {
-      regex = new RegExp(`${this.getNegativeSignRegExp()}[^0-9]`, 'g');
+      regex = new RegExp(`${this.getNegativeSignRegExp()}[^0-9]`, "g");
     }
-    result = input.replace(regex, '');
+    result = input.replace(regex, "");
 
     const maxLength = this.inputElement.maxLength;
     if (maxLength > 0) {
       // the input element has maxLength limit
+      const selectionLength = this.getSelection().length;
       const allowedLength =
         maxLength -
-        this.inputElement.value.length +
+        (this.inputElement.value.length - selectionLength) +
         (result.includes(`${this.negativeSign}`) ? 1 : 0);
-      result = allowedLength > 0 ? result.substring(0, allowedLength) : '';
+
+      result = allowedLength > 0 ? result.substring(0, allowedLength) : "";
     }
     return result;
   }
@@ -264,7 +272,7 @@ export class OnlyNumberDirective implements OnChanges {
     return this.allowNegatives &&
       (!this.hasNegativeSign || this.getSelection().includes(this.negativeSign))
       ? `(?!^${this.negativeSign})`
-      : '';
+      : "";
   }
 
   private isValidDecimal(string: string): boolean {
