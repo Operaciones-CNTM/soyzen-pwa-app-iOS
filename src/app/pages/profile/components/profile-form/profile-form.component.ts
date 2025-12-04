@@ -39,6 +39,7 @@ import {
 } from "@shared/customs/custom-date.adapter";
 import { PERU, VENEZUELA } from "@shared/constants/countries.const";
 import { AuthService } from "@shared/services/auth.service";
+import { HttpErrorResponse } from "@angular/common/http";
 
 // Inicializar los plugins de dayjs
 dayjs.extend(customParseFormat);
@@ -287,7 +288,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
               })
               .catch((error) => {
                 console.error("Error al actualizar los datos:", error);
-                this.snackbarService.error("Error al actualizar los datos");
+                this.handleError(error);
               })
           );
         }
@@ -312,7 +313,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
               })
               .catch((error) => {
                 console.error("Error al actualizar la imagen:", error);
-                this.snackbarService.error("Error al actualizar la imagen");
+                this.handleError(error);
               })
           );
         }
@@ -629,5 +630,20 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     return this.selectedCountry() === VENEZUELA.code
       ? VENEZUELA.prefixNumber
       : PERU.prefixNumber;
+  }
+
+  /**
+   * Maneja los errores ocurridos durante la actualización de una opción de menú.
+   * @param error Error ocurrido
+   * @param menu Datos de la opción de menú que causó el error
+   */
+  private handleError(error: HttpErrorResponse): void {
+    let message = `Error actualizando el perfil del usuario ${this.userData?.user?.name}`;
+
+    if (error?.error?.statusCode === 409) {
+      message = error?.error.message;
+    }
+
+    this.snackbarService.error(message);
   }
 }
