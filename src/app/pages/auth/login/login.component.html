@@ -80,7 +80,7 @@
       <button class="btn-green" id="btn-signup" [ngClass]="form.invalid ? 'desa' : '' " (click)="login()">
         Ingresar
         @if (authData().loading) {
-        <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+          <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
         }
       </button>
 
