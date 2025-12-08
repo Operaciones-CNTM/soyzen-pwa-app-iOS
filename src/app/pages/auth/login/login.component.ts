@@ -5,20 +5,18 @@ import {
   ChangeDetectorRef,
   Component,
   inject,
+  OnInit,
   signal,
 } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
-import { MatBottomSheet } from "@angular/material/bottom-sheet";
 import { Router, RouterModule } from "@angular/router";
 import { AuthService } from "@services/auth.service";
 import { MatSelectModule } from "@angular/material/select";
 import { MatInputModule } from "@angular/material/input";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { OnlyNumberDirective } from "@shared/directives/only-number.directive";
-import { MatSnackBar } from "@angular/material/snack-bar";
-import { ClevertapService } from "@shared/services/clevertap.service";
 import { ModalService } from "@shared/services/modal.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
 import { LocationService } from "@shared/services/location.service";
@@ -26,6 +24,7 @@ import {
   COUNTRIES,
   COUNTRIES_BY_VALUE,
 } from "@shared/constants/countries.const";
+import { SnackbarService } from "@shared/services/snackbar.service";
 
 enum TypeLogin {
   email,
@@ -57,57 +56,47 @@ enum Country {
   styleUrls: ["./login.component.scss", "./login-mobile.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class LoginComponent implements AfterViewChecked {
+export default class LoginComponent implements OnInit, AfterViewChecked {
+  private readonly snackbarService = inject(SnackbarService);
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
   private firebaseAuthService = inject(FirebaseAuthService);
   private locationService = inject(LocationService);
   private cdr = inject(ChangeDetectorRef);
-  public authData = this.authService.authData;
-  private _snackBar = inject(MatSnackBar);
   private modalService = inject(ModalService);
+  authData = this.authService.authData;
   passwordVisible = false;
-  public typeLogin = signal<TypeLogin>(TypeLogin.email);
-  public typesLogin = TypeLogin;
-  public selectedCountry = signal<Country>(Country.venezuela);
-  public countries = Country;
-  public countriesList = COUNTRIES;
-  public codePhoneList = signal<any[]>([]);
-  public errorType = signal<number | null>(null);
-  public phoneNotRegisteredError = signal<boolean>(false);
-  public phoneInvalidError = signal<boolean>(false);
-  public phoneMessageError = signal<string>("");
-  clevertapService = inject(ClevertapService);
+  typeLogin = signal<TypeLogin>(TypeLogin.email);
+  typesLogin = TypeLogin;
+  selectedCountry = signal<Country>(Country.venezuela);
+  countries = Country;
+  countriesList = COUNTRIES;
+  codePhoneList = signal<any[]>([]);
+  phoneNotRegisteredError = signal<boolean>(false);
+  phoneInvalidError = signal<boolean>(false);
+  phoneMessageError = signal<string>("");
   // Variables para loading de botones sociales
   googleLoading = false;
   facebookLoading = false;
-  public form = this.formBuilder.group({
+  form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
     password: [null, Validators.required],
   });
 
-  public formNumber = this.formBuilder.group({
+  formNumber = this.formBuilder.group({
     code: [""],
     phone: [null, [Validators.required]],
   });
 
-  private _bottomSheet = inject(MatBottomSheet);
-
   selectedOperator: TypeLogin | null = null;
-  private formInitialized = false;
 
   constructor() {
-    // Inicializar el formulario con valores predeterminados
-    this.formNumber = this.formBuilder.group({
-      code: [""],
-      phone: [null, [Validators.required]],
-    });
-
     // Detectar país automáticamente
     this.detectCountry();
+  }
 
-    // Limpiar errores del backend cuando el usuario modifica el campo de teléfono
+  ngOnInit(): void {
     this.formNumber.get("phone")?.valueChanges.subscribe(() => {
       this.clearBackendErrors();
     });
@@ -115,6 +104,23 @@ export default class LoginComponent implements AfterViewChecked {
     this.formNumber.get("code")?.valueChanges.subscribe(() => {
       this.clearBackendErrors();
     });
+
+    this.form.valueChanges.subscribe(() => {
+      const emailControl = this.form.get("email");
+      const passwordControl = this.form.get("password");
+
+      if (emailControl?.hasError("invalidCredentials")) {
+        emailControl.updateValueAndValidity({ emitEvent: false });
+      }
+      if (passwordControl?.hasError("invalidCredentials")) {
+        passwordControl.updateValueAndValidity({ emitEvent: false });
+      }
+    });
+  }
+
+  ngAfterViewChecked(): void {
+    // Solo actualizamos los códigos disponibles, no forzamos valores
+    this.updatePhoneCodes();
   }
 
   private clearBackendErrors(): void {
@@ -123,18 +129,12 @@ export default class LoginComponent implements AfterViewChecked {
     this.phoneMessageError.set("");
   }
 
-  ngAfterViewChecked(): void {
-    // Solo actualizamos los códigos disponibles, no forzamos valores
-    this.updatePhoneCodes();
-  }
-
   get emailFormHasError() {
     return (
       this.getTypeError("email", "required") ||
       this.getTypeError("password", "required") ||
       this.getTypeError("email", "email") ||
-      this.errorType() === 1 ||
-      this.errorType() === 2
+      this.getTypeError("email", "invalidCredentials")
     );
   }
 
@@ -263,39 +263,26 @@ export default class LoginComponent implements AfterViewChecked {
             if (response.phone) {
               dataLogin.Phone = `+${response.phone}`;
             }
-
-            this.clevertapService.sendEventLogin(dataLogin);
-
-            const dataClevertap = {
-              timestamp: new Date(),
-              user_id: response.email,
-              device_type: this.clevertapService.detectDevice(),
-              user_subscription: response.tier.name ?? "",
-            };
-
-            this.clevertapService.sendEvent("Login", dataClevertap);
           } else {
-            this._snackBar.open("Usuario Inactivo", "", {
-              duration: 6000,
-              horizontalPosition: "left",
-              verticalPosition: "bottom",
-              panelClass: "snack-red",
-            });
+            this.snackbarService.error("Usuario Inactivo");
             localStorage.clear();
           }
         },
         error: ({ error }) => {
           this.authService.finalLoading();
 
-          if (!error?.message) {
-            this.errorType.set(1);
+          if (error.statusCode === 401) {
+            this.form.get("email")?.setErrors({ invalidCredentials: true });
+            this.form.get("password")?.setErrors({ invalidCredentials: true });
+            this.form.markAllAsTouched();
             return;
           }
 
-          (error.message == "Invalid email" ||
-            error.message == "User not found") &&
-            this.errorType.set(1);
-          error.message == "Invalid credentials" && this.errorType.set(2);
+          console.error(error);
+          this.snackbarService.error(
+            "Ha ocurrido un error inesperado, por favor intente más tarde."
+          );
+          return;
         },
         complete: () => {
           this.authService.finalLoading();
@@ -335,17 +322,6 @@ export default class LoginComponent implements AfterViewChecked {
             if (response.phone) {
               dataLogin.Phone = `+${response.phone}`;
             }
-
-            this.clevertapService.sendEventLogin(dataLogin);
-
-            const dataClevertap = {
-              timestamp: new Date(),
-              user_id: response.phone,
-              device_type: this.clevertapService.detectDevice(),
-              user_subscription: response.tier.name ?? "",
-            };
-
-            this.clevertapService.sendEvent("Login", dataClevertap);
           },
           error: ({ error }) => {
             this.authService.finalLoading();
@@ -579,12 +555,7 @@ export default class LoginComponent implements AfterViewChecked {
       }
 
       console.error("Error en autenticación con Google:", error);
-      this._snackBar.open("Error al iniciar sesión con Google", "", {
-        duration: 5000,
-        horizontalPosition: "left",
-        verticalPosition: "bottom",
-        panelClass: "snack-red",
-      });
+      this.snackbarService.error("Error al iniciar sesión con Google");
     }
   }
 
@@ -604,12 +575,7 @@ export default class LoginComponent implements AfterViewChecked {
       }
 
       console.error("Error en autenticación con Facebook:", error);
-      this._snackBar.open("Error al iniciar sesión con Facebook", "", {
-        duration: 5000,
-        horizontalPosition: "left",
-        verticalPosition: "bottom",
-        panelClass: "snack-red",
-      });
+      this.snackbarService.error("Error al iniciar sesión con Facebook");
     }
   }
 }

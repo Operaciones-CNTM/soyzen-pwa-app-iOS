@@ -50,45 +50,27 @@
     @if(typeLogin() === typesLogin.email){
     <form class="form" [formGroup]="form">
       <div class="form-group input-icon-right mb-[16px]">
-        <input type="text" class="input" [class.input-error]="getInputError('email') || errorType() === 1"
+        <input type="text" class="input" [class.input-error]="getInputError('email')"
           formControlName="email" placeholder="Email">
         <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email"
-          [class.colorIcon]="getInputError('email') ||  errorType() === 1"></mat-icon>
+          [class.colorIcon]="getInputError('email')"></mat-icon>
       </div>
 
       <div class="form-group input-icon-right {{emailFormHasError ? 'mb-[55px]' : 'mb-[25px]'}}">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"
-          [class.input-error]="getInputError('password') || errorType() === 2" formControlName="password"
+          [class.input-error]="getInputError('password')" formControlName="password"
           placeholder="Contraseña">
         <mat-icon (click)="togglePasswordVisibility()"
           class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
           [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
-          [class.colorIcon]="getInputError('password') || errorType() === 2"></mat-icon>
+          [class.colorIcon]="getInputError('password')"></mat-icon>
         <div>
-
-          <!-- @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
-              <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Campo requerido.</span> </span>
-            }@else {
-              <span *ngIf="errorType() == 1" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Ha ocurrido un error.</span> </span>
-              <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span>
-              <span *ngIf="getTypeError('email', 'email') || errorType() == 1" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Correo inválido. Intenta nuevamente.</span> </span>
-            } -->
 
           @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
           <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Campo
               requerido.</span> </span>
-          }@else {
-          <!-- <span *ngIf="errorType() == 2" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  Contraseña inválida. Intenta nuevamente.</span> </span> -->
-          @if(errorType() === 1){
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
-              inválido. Intenta nuevamente.</span> </span>
-          }@else if(errorType() === 2){
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Contraseña
-              inválida. Intenta nuevamente.</span> </span>
-          }@else if(getTypeError('email', 'email') || errorType() === 1){
-          <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Correo
-              inválido. Intenta nuevamente.</span> </span>
-          }
+          } @else if (form.get('email')?.hasError('invalidCredentials') || form.get('password')?.hasError('invalidCredentials')) {
+            <span class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text"> Credenciales inválidas.</span> </span>
           }
 
         </div>
