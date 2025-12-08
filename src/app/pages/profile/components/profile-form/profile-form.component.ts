@@ -282,7 +282,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
                 if (response) {
                   this.userData.user = response;
                   this.snackbarService.success(
-                    "Datos actualizados correctamente"
+                    "Perfil actualizado exitosamente."
                   );
                 }
               })

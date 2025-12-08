@@ -1,0 +1,11 @@
+<div class="custom-snackbar" [class]="'custom-snackbar--' + data.type">
+  <span class="custom-snackbar__message">{{ data.message }}</span>
+  <button
+    mat-icon-button
+    class="custom-snackbar__close"
+    (click)="close()"
+    aria-label="Cerrar"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
