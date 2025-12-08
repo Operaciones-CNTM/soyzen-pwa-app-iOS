@@ -339,6 +339,8 @@ body.bottom-sheet-open {
   left: 50% !important;
 
   &.mat-mdc-snack-bar-container {
+    margin: 0 !important;
+    
     .mdc-snackbar__surface {
       background-color: transparent !important;
       box-shadow: none !important;
