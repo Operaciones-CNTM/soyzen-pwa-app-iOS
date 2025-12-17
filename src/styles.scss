@@ -192,44 +192,6 @@ body.no-scroll {
   }
 }
 
-// Forzar posición del SnackBar global
-.mat-mdc-snack-bar-container {
-  &.mat-mdc-snack-bar-center {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    margin-bottom: 20px !important;
-    z-index: 10000 !important;
-  }
-}
-
-// Clase específica para forzar la posición del SnackBar en la parte inferior
-.bottom-snackbar {
-  position: fixed !important;
-  z-index: 10000 !important;
-  bottom: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  margin: 0 auto !important;
-  margin-bottom: 20px !important;
-  width: auto !important;
-  max-width: 90% !important;
-}
-
-// Sobrescribir estilos del overlay para el SnackBar
-.cdk-overlay-container .cdk-global-overlay-wrapper .bottom-snackbar {
-  position: fixed !important;
-  bottom: 0 !important;
-  z-index: 10000 !important;
-}
-
-// Sobrescribir la posición del SnackBar en el DOM
-body > .cdk-overlay-container .bottom-snackbar {
-  position: fixed !important;
-  bottom: 0 !important;
-  z-index: 10000 !important;
-}
 
 // Estilos específicos para el SnackBar en el componente FullscreenDialog
 app-fullscreen-dialog {
@@ -365,6 +327,31 @@ body.bottom-sheet-open {
   
   .mat-mdc-snack-bar-actions {
     display: none !important;
+  }
+}
+
+// Estilos globales para snackbars personalizados con componente custom
+
+.custom-snackbar-container {
+  position: fixed !important;
+  bottom: 8px !important;
+  transform: translateX(-50%) !important;
+  left: 50% !important;
+
+  &.mat-mdc-snack-bar-container {
+    margin: 0 !important;
+    
+    .mdc-snackbar__surface {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 8px !important;
+      margin: 0 !important;
+    }
+    
+    .mat-mdc-snack-bar-label {
+      padding: 0 !important;
+      margin: 0 !important;
+    }
   }
 }
 

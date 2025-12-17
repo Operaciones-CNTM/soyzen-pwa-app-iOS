@@ -1,14 +1,15 @@
 .onboarding {
   &.mobile {
-    height: calc(100vh - var(--all-header-height-mobile));
+    height: calc(100dvh - var(--all-header-height-mobile));
 
     &.subscriber {
-      height: calc(100vh - var(--all-header-height-subscriber-mobile));
+      height: calc(100dvh - var(--all-header-height-subscriber-mobile));
     }
   }
 }
 
-@media (width < 768px), (max-device-width: 768px) {
+@media (width < 768px),
+(max-device-width: 768px) {
   .onboarding {
     .bg-onboarding {
       .text-button-container {

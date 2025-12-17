@@ -1,0 +1,91 @@
+.custom-snackbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  // gap: 8px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  // min-width: 280px;
+  // max-width: 500px;
+  box-shadow: 0px 3px 5px -1px rgba(0, 0, 0, 0.2),
+              0px 6px 10px 0px rgba(0, 0, 0, 0.14),
+              0px 1px 18px 0px rgba(0, 0, 0, 0.12);
+
+  &__message {
+    flex: 1;
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  &__close {
+    flex-shrink: 0;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: -8px -8px -8px 0;
+    padding: 0 !important;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      line-height: 20px;
+    }
+  }
+
+  // Variantes de color
+  &--success {
+    background-color: var(--green);
+    color: white;
+
+    .custom-snackbar__close {
+      color: white;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  &--error {
+    background-color: var(--red);
+    color: white;
+
+    .custom-snackbar__close {
+      color: white;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  &--info {
+    background-color: var(--blue);
+    color: white;
+
+    .custom-snackbar__close {
+      color: white;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+
+  &--alert {
+    background-color: var(--gold);
+    color: white;
+
+    .custom-snackbar__close {
+      color: white;
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+      }
+    }
+  }
+}

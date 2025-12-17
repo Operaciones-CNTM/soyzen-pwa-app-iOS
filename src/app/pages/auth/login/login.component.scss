@@ -496,6 +496,19 @@
 .desa {
   cursor: not-allowed;
 }
+.btn-green {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+}
 .btn-green:hover {
   box-shadow: 0 0 5px #2a5449;
 }

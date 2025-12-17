@@ -29,6 +29,7 @@ import {
   SearchConfig,
 } from "@shared/components/search/search.component";
 import { UtilsService, PostsLayoutResult } from "@shared/utils/utils.service";
+import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.component";
 
 @Component({
   selector: "app-section-detail",
@@ -42,6 +43,7 @@ import { UtilsService, PostsLayoutResult } from "@shared/utils/utils.service";
     CardArticleComponent,
     SkeletonSectionComponent,
     SearchComponent,
+    ChipSliderComponent
   ],
   templateUrl: "./section-detail.component.html",
   styleUrls: [
