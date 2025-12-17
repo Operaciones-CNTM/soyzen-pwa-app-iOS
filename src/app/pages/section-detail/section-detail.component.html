@@ -1,84 +1,24 @@
- <div class="temp-yoga">
+<div class="temp-yoga">
   <div class="grid p-0">
     <button class="btn" routerLink="/home">
-      <mat-icon
-        class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]"
-      >
+      <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]">
         arrow_back
       </mat-icon>
     </button>
     @if (sectionData()) { @if (sectionData().iconSection) {
-    <img
-      class="justify-self-center"
-      width="80"
-      height="80"
-      [srcset]="getImg(sectionData().iconSection)"
-      alt="{{ sectionData().nameSection }} "
-    />
+    <img class="justify-self-center" width="80" height="80" [srcset]="getImg(sectionData().iconSection)"
+      alt="{{ sectionData().nameSection }} " />
     }
-    <span class="text-[24px] leading-[32px] font-medium text-center mtb">
+    <span class="text-[24px] leading-[32px] font-medium text-center">
       {{ sectionData().nameSection }}
     </span>
-    <div class="max-w-[392px] m-auto w-full mb-[40px]">
+    <div class="max-w-[392px] m-auto w-full mb-[40px] mt-[15px]">
       <app-search [config]="searchConfig" />
     </div>
-    <section class="filter-option m-auto mb-[35px]">
-      <swiper-container
-        slides-per-view="auto"
-        speed="500"
-        loop="false"
-        freemode="true"
-        class="overflow-auto"
-        free-mode="true"
-        long-swipes="true"
-        long-swipes-ratio="0.1"
-        long-swipes-ms="300"
-        touch-ratio="1.5"
-        threshold="10"
-        draggable="true"
-      >
-        <swiper-slide>
-          <mat-chip-listbox>
-            <!--Filtrado de posts-->
-            @for (filter_option of sectionData().subcategoriesDetail; track
-            $index) {
-            <mat-chip-row
-              [style]="{
-              'outline':'1px solid '+sectionData().colorSection+' !important',
-              'background-color': subcategorySelect() === filter_option.id ? sectionData().colorSection ? sectionData().colorSection+' !important' : '#9180A0'+' !important' : 'white',
-              }"
-              (click)="selectSubCategory(filter_option.id)"
-            >
-              <span
-                [style]="{
-                  color:
-                    subcategorySelect() === filter_option.id
-                      ? 'white !important'
-                      : sectionData().colorSection
-                      ? sectionData().colorSection + ' !important'
-                      : '#9180A0'
-                }"
-                >{{ filter_option?.name }}</span
-              >
-              @if(filter_option.id && subcategorySelect() === filter_option.id){
-              <mat-icon
-                [style]="{
-                  color:
-                    subcategorySelect() === filter_option.id
-                      ? 'white !important'
-                      : sectionData().colorSection + ' !important'
-                }"
-                matChipRemove
-                class="material-symbols-rounded font-extralight closeWhite"
-                (click)="removeFilter()"
-                >close</mat-icon
-              >
-              }
-            </mat-chip-row>
-            }
-          </mat-chip-listbox>
-        </swiper-slide>
-      </swiper-container>
+    <section class="filter-option m-auto mb-[47px]">
+      <app-chip-slider [items]="sectionData().subcategoriesDetail" [selectedId]="subcategorySelect()"
+        [color]="sectionData().colorSection || '#9180A0'" (select)="selectSubCategory($event)"
+        (remove)="removeFilter()" />
     </section>
     @if (!sectionData().sectionDetail && sectionData().postsDetail.length === 0)
     {
@@ -90,15 +30,9 @@
     }@placeholder (minimum 0.5s) {
     <app-skeleton-section class="overflow-hidden" />
     } } @else if (item.type === sectionDetailType.TEXT ) {
-    <div
-      class="section-text text-magistral"
-      [innerHTML]="transform(item.content!)"
-    ></div>
+    <div class="section-text text-magistral" [innerHTML]="transform(item.content!)"></div>
     }@else {
-    <div
-      class="section-info-init"
-      [style]="{ background: getBgByUrl(item.background) }"
-    >
+    <div class="section-info-init" [style]="{ background: getBgByUrl(item.background) }">
       <div class="info" [innerHTML]="transform(item.content!)"></div>
       <div class="img">
         <img [srcset]="getImg(item.image)" alt="soyzen" />
@@ -111,38 +45,20 @@
       <div class="content-list-cards">
         @for (item of sectionData().postsDetail; track $index) { @if
         (item.postType.name !== 'blog') {
-        <app-card
-          [setPosts]="sectionData().postsDetail!"
-          [index]="$index"
-          isList="true"
-          [titleSection]="sectionData().nameSection"
-          [textColor]="sectionData().sectionDetail?.color || '#373A40'"
-          [setPost]="item"
-          [slug]="item.slug"
-        />
+        <app-card [setPosts]="sectionData().postsDetail!" [index]="$index" isList="true"
+          [titleSection]="sectionData().nameSection" [textColor]="sectionData().sectionDetail?.color || '#373A40'"
+          [setPost]="item" [slug]="item.slug" />
         } @if (item.postType.name == 'blog') {
-        <app-card-article
-          isList="true"
-          [category]="item.category ? item.category.name! : ''"
-          [idPost]="item.id"
-          [time]="item.duration!"
-          [title]="item.title!"
-          [slug]="item.slug"
-          [url_img]="item.postDetail!.thumbnail"
-          [user]="item.user!"
-          [setPost]="item"
-          [type]="item.postType ? item.postType.name! : ''"
-          [isLock]="isUnLock(item)"
-        />
+        <app-card-article isList="true" [category]="item.category ? item.category.name! : ''" [idPost]="item.id"
+          [time]="item.duration!" [title]="item.title!" [slug]="item.slug" [url_img]="item.postDetail!.thumbnail"
+          [user]="item.user!" [setPost]="item" [type]="item.postType ? item.postType.name! : ''"
+          [isLock]="isUnLock(item)" />
         } }
       </div>
       <!-- Ver más button -->
       @if (showLoadMoreButton2) {
       <div class="grid place-content-center p-4">
-        <button
-          class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8"
-          (click)="loadpaginate()"
-        >
+        <button class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8" (click)="loadpaginate()">
           Ver más
         </button>
       </div>

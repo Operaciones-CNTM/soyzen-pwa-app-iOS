@@ -1,0 +1,166 @@
+swiper-slide {
+    margin: 0px;
+    margin-left: 0px;
+    margin-right: 0px;
+}
+
+::ng-deep {
+
+    // Target the chip set container to add gap and centering
+    .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+        justify-content: center;
+        gap: 12px !important;
+        margin: 0 !important;
+    }
+
+    // Target the individual chips
+    .mat-mdc-standard-chip {
+        // Layout
+        display: flex !important;
+        height: 40px !important;
+        padding: 0 16px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+
+        // Borders & Background - Default state (no transition here)
+        border-radius: 25px !important;
+        border: 1px solid var(--green) !important;
+        background: var(--white) !important;
+
+        // Remove default outline
+        outline: none !important;
+
+        // Text Styles - Default state
+        span {
+            color: var(--green) !important;
+            text-align: center;
+            font-family: "Noto Sans" !important;
+            font-size: 16px !important;
+            font-style: normal;
+            font-weight: 600 !important;
+            line-height: normal;
+            letter-spacing: 0.16px !important;
+            font-feature-settings: 'liga' off, 'clig' off;
+        }
+
+        // Icon Styles - Default state
+        mat-icon {
+            width: 18.72px !important;
+            height: 18px !important;
+            font-size: 18px !important;
+            color: var(--green) !important;
+            margin-right: 0 !important;
+        }
+
+        // Hover State - WITH faster transition (same colors as selected)
+        &:hover:not(.selected) {
+            background-color: var(--green) !important;
+            transition: all 0.2s ease-in-out !important;
+
+            span {
+                color: var(--white) !important;
+            }
+
+            mat-icon {
+                color: var(--white) !important;
+            }
+        }
+
+        // Selected State - NO transition (immediate change)
+        &.selected {
+            background-color: var(--green) !important;
+            border-color: var(--green) !important;
+
+            span {
+                color: var(--white) !important;
+            }
+
+            mat-icon {
+                color: var(--white) !important;
+            }
+        }
+
+        // Support for custom colors via CSS variable
+        &[style*="--chip-color"] {
+            border-color: var(--chip-color) !important;
+
+            span {
+                color: var(--chip-color) !important;
+            }
+
+            mat-icon {
+                color: var(--chip-color) !important;
+            }
+
+            // Hover with custom color (same as selected)
+            &:hover:not(.selected) {
+                background-color: var(--chip-color) !important;
+                transition: all 0.2s ease-in-out !important;
+
+                span {
+                    color: var(--white) !important;
+                }
+
+                mat-icon {
+                    color: var(--white) !important;
+                }
+            }
+
+            // Selected with custom color
+            &.selected {
+                background-color: var(--chip-color) !important;
+                border-color: var(--chip-color) !important;
+
+                span {
+                    color: var(--white) !important;
+                }
+
+                mat-icon {
+                    color: var(--white) !important;
+                }
+            }
+        }
+
+        // Remove focus overlay
+        .mat-mdc-chip-focus-overlay {
+            background-color: transparent !important;
+        }
+
+        // Ensure remove icon is visible
+        .mat-mdc-chip-remove {
+            opacity: 1 !important;
+        }
+    }
+
+    // Add spacing to the last chip
+    .mat-mdc-standard-chip:last-child {
+        margin-right: 16px !important;
+    }
+
+    // Reset margins on chips if Material adds them
+    .mdc-evolution-chip-set .mdc-evolution-chip {
+        margin: 0 !important;
+    }
+
+    // Override Material's default padding for chips with trailing action (close icon)
+    .mat-mdc-standard-chip.mdc-evolution-chip--with-trailing-action .mdc-evolution-chip__action--primary {
+        padding-left: inherit !important;
+        padding-right: inherit !important;
+    }
+}
+
+.close-x {
+    font-size: 18.72px;
+    font-weight: 400;
+    padding: 0 !important;
+}
+
+@media (max-width: 768px) {
+    ::ng-deep {
+        // Target the chip set container to add gap and centering
+        .mat-mdc-chip-set .mdc-evolution-chip-set__chips {
+            margin-left: 16px !important;
+            padding-right: 22px !important;
+        }
+    }
+}

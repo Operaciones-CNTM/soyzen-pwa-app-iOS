@@ -1,4 +1,8 @@
 @media (width < 600px)  , (max-device-width: 600px){
+  .filter-option {
+      padding: 30px 0px !important;
+    }
+
   .modal-filter{
     z-index: 99;
     position: fixed;
