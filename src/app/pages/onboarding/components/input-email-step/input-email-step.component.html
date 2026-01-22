@@ -43,19 +43,12 @@
         </div>
       }
 
-      <div class="input-email-step__footer">
-        @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
-          <button type="button" class="input-email-step__button-back" (click)="onBackClick()">
-            <img src="/assets/images/onboarding/row.svg" alt="Back" class="input-email-step__button-icon-back" />
-            {{ step().metadata.previous_button_text || 'Anterior' }}
-          </button>
-        }
-
-        <button type="submit" class="input-email-step__button" [disabled]="isInvalid()">
-          {{ step().metadata.next_button_text || 'Continuar' }}
-          <img src="/assets/images/onboarding/row.svg" alt="Next" class="input-email-step__button-icon" />
-        </button>
-      </div>
+      <app-onboarding-navigation 
+        [step]="step()" 
+        [nextDisabled]="isInvalid()" 
+        [isSubmit]="true"
+        (back)="onBackClick()" 
+      />
     </form>
   </div>
 </div>

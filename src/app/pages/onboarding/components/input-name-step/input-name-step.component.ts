@@ -9,17 +9,16 @@ import {
   signal,
 } from "@angular/core";
 import { OnboardingStep } from "../../models/onboarding-step.model";
-import { OnboardingStateService } from "../../services/onboarding-state.service";
+import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-input-name-step",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OnboardingNavigationComponent],
   templateUrl: "./input-name-step.component.html",
   styleUrl: "./input-name-step.component.scss",
 })
 export class InputNameStepComponent implements OnInit {
-  readonly onboardingState = inject(OnboardingStateService);
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
   readonly submit = output<{ textValue: string }>();

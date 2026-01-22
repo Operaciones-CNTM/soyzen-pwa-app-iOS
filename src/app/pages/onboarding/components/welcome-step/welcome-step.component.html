@@ -21,16 +21,9 @@
     }
   </div>
 
-    <div class="welcome-step__footer">
-      @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
-        <button type="button" class="welcome-step__button-back" (click)="onBack()">
-          <img src="/assets/images/onboarding/row.svg" alt="Back" class="welcome-step__button-icon-back" />
-          {{ step().metadata.previous_button_text || 'Anterior' }}
-        </button>
-      }
-      <button type="button" class="welcome-step__button" (click)="onContinue()">
-        {{ step().metadata.next_button_text || 'Continuar' }}
-        <img src="/assets/images/onboarding/row.svg" alt="Next" class="welcome-step__button-icon" />
-      </button>
-    </div>
+    <app-onboarding-navigation 
+      [step]="step()" 
+      (next)="onContinue()" 
+      (back)="onBack()" 
+    />
 </div>

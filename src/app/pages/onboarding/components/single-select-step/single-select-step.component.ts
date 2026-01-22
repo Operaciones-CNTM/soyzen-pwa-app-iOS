@@ -11,17 +11,16 @@ import {
   OnboardingOption,
   OnboardingStep,
 } from "../../models/onboarding-step.model";
-import { OnboardingStateService } from "../../services/onboarding-state.service";
+import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-single-select-step",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OnboardingNavigationComponent],
   templateUrl: "./single-select-step.component.html",
   styleUrl: "./single-select-step.component.scss",
 })
 export class SingleSelectStepComponent implements OnInit {
-  readonly onboardingState = inject(OnboardingStateService);
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionId = input<number | null>(null);

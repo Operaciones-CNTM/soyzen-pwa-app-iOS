@@ -9,17 +9,16 @@ import {
   signal,
 } from "@angular/core";
 import { OnboardingStep } from "../../models/onboarding-step.model";
-import { OnboardingStateService } from "../../services/onboarding-state.service";
+import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-info-input-email-step",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OnboardingNavigationComponent],
   templateUrl: "./info-input-email-step.component.html",
   styleUrl: "./info-input-email-step.component.scss",
 })
 export class InfoInputEmailStepComponent implements OnInit {
-  readonly onboardingState = inject(OnboardingStateService);
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
   readonly submit = output<{ textValue: string }>();

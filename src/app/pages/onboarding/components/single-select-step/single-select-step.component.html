@@ -34,17 +34,11 @@
       </div>
     }
 
-    <div class="single-select-step__footer">
-      @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
-        <button type="button" class="single-select-step__button-back" (click)="onBack()">
-          <img src="/assets/images/onboarding/row.svg" alt="Back" class="single-select-step__button-icon-back" />
-          {{ step().metadata.previous_button_text || 'Anterior' }}
-        </button>
-      }
-      <button type="button" class="single-select-step__button" [disabled]="!selectedId()" (click)="onSubmit()">
-        {{ step().metadata.next_button_text || 'Continuar' }}
-        <img src="/assets/images/onboarding/row.svg" alt="Next" class="single-select-step__button-icon" />
-      </button>
-    </div>
+    <app-onboarding-navigation 
+      [step]="step()" 
+      [nextDisabled]="!selectedId()" 
+      (next)="onSubmit()" 
+      (back)="onBack()" 
+    />
   </div>
 </div>

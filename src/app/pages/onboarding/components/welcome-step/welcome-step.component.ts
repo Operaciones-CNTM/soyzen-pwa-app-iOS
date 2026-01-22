@@ -1,17 +1,16 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, input, output } from "@angular/core";
+import { Component, input, output } from "@angular/core";
 import { OnboardingStep } from "../../models/onboarding-step.model";
-import { OnboardingStateService } from "../../services/onboarding-state.service";
+import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-welcome-step",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, OnboardingNavigationComponent],
   templateUrl: "./welcome-step.component.html",
   styleUrl: "./welcome-step.component.scss",
 })
 export class WelcomeStepComponent {
-  readonly onboardingState = inject(OnboardingStateService);
   readonly step = input.required<OnboardingStep>();
   readonly submit = output<void>();
   readonly back = output<void>();
