@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, input, output } from '@angular/core';
 import { OnboardingStep } from '../../models/onboarding-step.model';
 
 @Component({
@@ -10,5 +10,15 @@ import { OnboardingStep } from '../../models/onboarding-step.model';
   styleUrl: './info-step.component.scss',
 })
 export class InfoStepComponent {
-  @Input() step!: OnboardingStep;
+  readonly step = input.required<OnboardingStep>();
+  readonly proceed = output<void>();
+  readonly back = output<void>();
+
+  onNextClick(): void {
+    this.proceed.emit();
+  }
+
+  onBackClick(): void {
+    this.back.emit();
+  }
 }

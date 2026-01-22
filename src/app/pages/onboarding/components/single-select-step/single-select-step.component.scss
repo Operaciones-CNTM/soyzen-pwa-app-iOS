@@ -1,1 +1,90 @@
-/* Estilos del paso de selección simple. Se definirán según Figma. */
+.single-select-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.single-select-step__header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.single-select-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.single-select-step__logo-mark {
+  font-size: 20px;
+}
+
+.single-select-step__body {
+  text-align: left;
+}
+
+.single-select-step__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.single-select-step__subtitle {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.single-select-step__options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.single-select-step__option {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #cbd5f1;
+  background-color: #ffffff;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.single-select-step__option--selected {
+  border-color: #047857;
+  background-color: #e0f2f1;
+}
+
+.single-select-step__error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.single-select-step__footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.single-select-step__button {
+  min-width: 140px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #047857;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.single-select-step__button:hover {
+  background-color: #065f46;
+}

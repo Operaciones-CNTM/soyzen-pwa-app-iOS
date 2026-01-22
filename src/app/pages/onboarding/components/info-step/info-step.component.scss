@@ -1,1 +1,81 @@
-/* Estilos del paso informativo. Se definirán según Figma. */
+.info-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.info-step__header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.info-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.info-step__logo-mark {
+  font-size: 20px;
+}
+
+.info-step__body {
+  text-align: left;
+}
+
+.info-step__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 12px;
+}
+
+.info-step__card-title {
+  margin: 0 0 8px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.info-step__card-text {
+  margin: 0 0 16px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.info-step__subtitle {
+  margin: 0;
+  font-size: 14px;
+  color: #64748b;
+}
+
+.info-step__footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.info-step__button {
+  min-width: 140px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #047857;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.info-step__button--secondary {
+  background-color: transparent;
+  color: #64748b;
+}
+
+.info-step__button:hover {
+  background-color: #065f46;
+}

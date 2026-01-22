@@ -1,5 +1,5 @@
-import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, OnInit, input, output, signal } from '@angular/core';
 import { OnboardingOption, OnboardingStep } from '../../models/onboarding-step.model';
 
 @Component({
@@ -9,11 +9,37 @@ import { OnboardingOption, OnboardingStep } from '../../models/onboarding-step.m
   templateUrl: './single-select-step.component.html',
   styleUrl: './single-select-step.component.scss',
 })
-export class SingleSelectStepComponent {
-  @Input() step!: OnboardingStep;
-  @Input() options: OnboardingOption[] = [];
-  @Input() initialOptionId: number | null = null;
-  @Output() submit = new EventEmitter<{ optionId: number }>();
+export class SingleSelectStepComponent implements OnInit {
+  readonly step = input.required<OnboardingStep>();
+  readonly options = input<OnboardingOption[]>([]);
+  readonly initialOptionId = input<number | null>(null);
+  readonly submit = output<{ optionId: number }>();
 
-  // La lógica de selección simple se añadirá más adelante.
+  readonly selectedId = signal<number | null>(null);
+  readonly showErrors = signal(false);
+
+  ngOnInit(): void {
+    this.selectedId.set(this.initialOptionId());
+  }
+
+  onSelect(id: number): void {
+    this.selectedId.set(id);
+  }
+
+  onSubmit(): void {
+    this.showErrors.set(true);
+
+    const step = this.step();
+    const selected = this.selectedId();
+
+    if (step.isRequired && !selected) {
+      return;
+    }
+
+    if (!selected) {
+      return;
+    }
+
+    this.submit.emit({ optionId: selected });
+  }
 }

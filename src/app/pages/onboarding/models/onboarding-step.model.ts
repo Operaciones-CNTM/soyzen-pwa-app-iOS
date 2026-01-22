@@ -12,6 +12,12 @@ export interface OnboardingStepMetadata {
   card_input_label?: string;
   card_input_placeholder?: string;
   card_input_helper?: string;
+  // Campos específicos para el paso de conclusión / CTA
+  card_title_try_and_buy?: string;
+  card_text_try_and_buy?: string;
+  button_try_and_buy?: string;
+  button_home_try_and_buy?: string;
+  button_home?: string;
   next_button_text?: string;
   previous_button_text?: string;
   regex?: string;

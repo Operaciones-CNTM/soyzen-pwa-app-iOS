@@ -1,2 +1,45 @@
-<!-- Template pendiente de diseño en Figma -->
-<p>Input Name Step – UI pendiente.</p>
+<div class="input-name-step">
+  <div class="input-name-step__header">
+    <div class="input-name-step__logo">
+      <span class="input-name-step__logo-mark">🍃</span>
+      <span class="input-name-step__logo-text">Soy Zen</span>
+    </div>
+  </div>
+
+  <div class="input-name-step__body">
+    <h1 class="input-name-step__title">{{ step().metadata.title }}</h1>
+
+    <p class="input-name-step__subtitle">
+      {{ step().metadata.subtitle }}
+    </p>
+
+    <form (ngSubmit)="onSubmit()" novalidate>
+      <label class="input-name-step__label">
+        {{ step().metadata.input_label }}
+        <input
+          type="text"
+          class="input-name-step__input"
+          [placeholder]="step().metadata.placeholder || step().metadata.input_placeholder"
+          [value]="name()"
+          (input)="onInput($any($event.target).value)"
+        />
+      </label>
+
+      @if (showErrors() && isInvalid()) {
+        <div class="input-name-step__error">
+          @if (hasRequiredError()) {
+            <span>Este campo es obligatorio.</span>
+          } @else if (hasPatternError()) {
+            <span>Por favor ingresa un nombre válido.</span>
+          }
+        </div>
+      }
+
+      <div class="input-name-step__footer">
+        <button type="submit" class="input-name-step__button">
+          {{ step.metadata.next_button_text || 'Continuar' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

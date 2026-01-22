@@ -1,2 +1,54 @@
-<!-- Template pendiente de diseño en Figma -->
-<p>Conclusion Step – UI pendiente.</p>
+<div class="conclusion">
+  @if (summary() && metadata() as md) {
+    <div class="conclusion__header">
+      <p class="conclusion__eyebrow">Onboarding</p>
+      <h1 class="conclusion__title">{{ title() }}</h1>
+
+      @if (subtitle() || subtitle2()) {
+        <p class="conclusion__subtitle">
+          {{ subtitle() }}
+          @if (subtitle2()) {
+            <br />
+            {{ subtitle2() }}
+          }
+        </p>
+      }
+    </div>
+
+    @if (hasTryAndBuyCard()) {
+      <div class="conclusion__program">
+        <h2 class="conclusion__program-title">{{ cardTitleTryAndBuy() }}</h2>
+        <p class="conclusion__program-text">{{ cardTextTryAndBuy() }}</p>
+      </div>
+    }
+
+    <div class="conclusion__userinfo">
+      <p class="conclusion__label">{{ 'email' }}</p>
+      <p class="conclusion__email">{{ summary()!.email }}</p>
+    </div>
+
+    <div class="conclusion__actions">
+      @if (buttonTryAndBuyLabel()) {
+        <button
+          type="button"
+          class="conclusion__button conclusion__button--primary"
+          (click)="onStartTrialClick()"
+        >
+          {{ buttonTryAndBuyLabel() }}
+        </button>
+      }
+
+      @if (buttonHomeTryAndBuyLabel()) {
+        <button
+          type="button"
+          class="conclusion__button conclusion__button--secondary"
+          (click)="onGoHomeClick()"
+        >
+          {{ buttonHomeTryAndBuyLabel() }}
+        </button>
+      }
+    </div>
+  } @else {
+    <p>Cargando resumen...</p>
+  }
+</div>

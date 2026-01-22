@@ -1,1 +1,100 @@
-/* Estilos del paso de correo electrónico. Se definirán según Figma. */
+.input-email-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.input-email-step__header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.input-email-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.input-email-step__logo-mark {
+  font-size: 20px;
+}
+
+.input-email-step__body {
+  text-align: left;
+}
+
+.input-email-step__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.input-email-step__subtitle {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.input-email-step__subtitle--secondary {
+  margin-top: 8px;
+}
+
+.input-email-step__label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.input-email-step__input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5f1;
+  font-size: 14px;
+}
+
+.input-email-step__input:focus {
+  outline: none;
+  border-color: #047857;
+  box-shadow: 0 0 0 1px #04785733;
+}
+
+.input-email-step__error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.input-email-step__footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.input-email-step__button {
+  min-width: 140px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #047857;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.input-email-step__button--secondary {
+  background-color: transparent;
+  color: #64748b;
+}
+
+.input-email-step__button:hover {
+  background-color: #065f46;
+}

@@ -1,1 +1,90 @@
-/* Estilos del paso de selección múltiple. Se definirán según Figma. */
+.multi-select-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.multi-select-step__header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.multi-select-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.multi-select-step__logo-mark {
+  font-size: 20px;
+}
+
+.multi-select-step__body {
+  text-align: left;
+}
+
+.multi-select-step__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.multi-select-step__subtitle {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.multi-select-step__options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.multi-select-step__option {
+  width: 100%;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid #cbd5f1;
+  background-color: #ffffff;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.multi-select-step__option--selected {
+  border-color: #047857;
+  background-color: #e0f2f1;
+}
+
+.multi-select-step__error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.multi-select-step__footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.multi-select-step__button {
+  min-width: 140px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #047857;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.multi-select-step__button:hover {
+  background-color: #065f46;
+}

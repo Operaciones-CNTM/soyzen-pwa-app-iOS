@@ -1,1 +1,90 @@
-/* Estilos del paso de nombre. Se definirán según Figma. */
+.input-name-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.input-name-step__header {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.input-name-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #0f172a;
+}
+
+.input-name-step__logo-mark {
+  font-size: 20px;
+}
+
+.input-name-step__body {
+  text-align: left;
+}
+
+.input-name-step__title {
+  font-size: 24px;
+  font-weight: 700;
+  color: #0f172a;
+  margin: 0 0 8px;
+}
+
+.input-name-step__subtitle {
+  margin: 0 0 20px;
+  font-size: 15px;
+  line-height: 1.6;
+  color: #475569;
+}
+
+.input-name-step__label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.input-name-step__input {
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid #cbd5f1;
+  font-size: 14px;
+}
+
+.input-name-step__input:focus {
+  outline: none;
+  border-color: #047857;
+  box-shadow: 0 0 0 1px #04785733;
+}
+
+.input-name-step__error {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #b91c1c;
+}
+
+.input-name-step__footer {
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.input-name-step__button {
+  min-width: 140px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: none;
+  background-color: #047857;
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.input-name-step__button:hover {
+  background-color: #065f46;
+}

@@ -93,4 +93,26 @@ export class OnboardingApiService {
       { headers },
     );
   }
+
+  /**
+   * Marca el onboarding como abandonado.
+   *
+   * Endpoint planificado en onboarding-frontend-plan.md:
+   * PUT /api/v1/onboarding/{onboardingId}/exit
+   */
+  exit(
+    onboardingId: number,
+    sessionId?: string | null,
+  ): Observable<{ onboardingId: number; status: string }> {
+    let headers = new HttpHeaders();
+    if (sessionId) {
+      headers = headers.set('X-Onboarding-Session', sessionId);
+    }
+
+    return this.http.put<{ onboardingId: number; status: string }>(
+      `${this.baseUrl}/${onboardingId}/exit`,
+      {},
+      { headers },
+    );
+  }
 }

@@ -1,2 +1,40 @@
-<!-- Template pendiente de diseño en Figma -->
-<p>Info Select Step – UI pendiente.</p>
+<div class="info-select-step">
+  <div class="info-select-step__header">
+    <div class="info-select-step__logo">
+      <span class="info-select-step__logo-mark">🍃</span>
+      <span class="info-select-step__logo-text">Soy Zen</span>
+    </div>
+  </div>
+
+  <div class="info-select-step__body">
+    <h1 class="info-select-step__title">{{ step().metadata.title }}</h1>
+
+    @if (step().metadata.card_text) {
+      <p class="info-select-step__card-text">
+        {{ step().metadata.card_text }}
+      </p>
+    }
+
+    @if (step().metadata.subtitle) {
+      <p class="info-select-step__subtitle">
+        {{ step().metadata.subtitle }}
+      </p>
+    }
+  </div>
+
+  <div class="info-select-step__footer">
+    @if (step().metadata.previous_button_text) {
+      <button
+        type="button"
+        class="info-select-step__button info-select-step__button--secondary"
+        (click)="onBackClick()"
+      >
+        {{ step().metadata.preview_button_text || 'Anterior' }}
+      </button>
+    }
+
+    <button type="button" class="info-select-step__button" (click)="onNextClick()">
+      {{ step().metadata.next_button_text || 'Continuar' }}
+    </button>
+  </div>
+</div>
