@@ -5,6 +5,7 @@ import { PlayerComponent } from './pages/player/player.component';
 import { BannerComponent } from './pages/home/banner/banner.component';
 import { SocialRedirectGuard } from './shared/guards/social-redirect.guard';
 import { errorRoutes } from './pages/error/error.routes';
+import { onboardingRoutes } from './pages/onboarding/onboarding.routes';
 import { paywallResolver } from './pages/paywall/resolvers/paywall.resolver';
 import { userDataGuard } from '@shared/guards/user-data.guard';
 import { selectedPlanGuard } from './pages/paywall/guards/selected-plan.guard';
@@ -247,6 +248,7 @@ export const routes: Routes = [
       ...errorRoutes,
     ]
   },
+  ...onboardingRoutes,
   {
     path: 'motivacion-diaria',
     component: BannerComponent,
