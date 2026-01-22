@@ -90,3 +90,21 @@ export interface OnboardingCompleteResponse {
   email: string;
   program?: OnboardingProgramSummary | null;
 }
+
+export interface OnboardingNavigation {
+  index: number;
+  total: number;
+  hasPrevious: boolean;
+  hasNext: boolean;
+}
+
+export interface OnboardingCurrentStepResponse {
+  onboardingId: number;
+  uuidSession: string;
+  totalStepsEstimated: number;
+  progress: OnboardingProgress;
+  step: OnboardingStep;
+  options: OnboardingOption[];
+  response: OnboardingStepResponse | null;
+  navigation: OnboardingNavigation;
+}

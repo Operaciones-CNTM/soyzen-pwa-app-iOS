@@ -29,18 +29,16 @@
   </div>
 
   <div class="info-step__footer">
-    @if (step().metadata.previous_button_text) {
-      <button
-        type="button"
-        class="info-step__button info-step__button--secondary"
-        (click)="onBackClick()"
-      >
-        {{ step().metadata.previous_button_text }}
+    @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
+      <button type="button" class="info-step__button-back" (click)="onBackClick()">
+        <img src="/assets/images/onboarding/row.svg" alt="Back" class="info-step__button-icon-back" />
+        {{ step().metadata.previous_button_text || 'Anterior' }}
       </button>
     }
 
     <button type="button" class="info-step__button" (click)="onNextClick()">
       {{ step().metadata.next_button_text || 'Continuar' }}
+      <img src="/assets/images/onboarding/row.svg" alt="Next" class="info-step__button-icon" />
     </button>
   </div>
 </div>

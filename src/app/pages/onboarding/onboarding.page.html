@@ -4,7 +4,7 @@
   </button>
 
   <div class="onboarding-center">
-    @if (currentStep() as step) {
+    @if (currentStep(); as step) {
       <div
         class="onboarding-center__wrapper"
         [class.onboarding-center__wrapper--blocked]="isLoading() || isSubmitting()"
@@ -15,39 +15,43 @@
             <app-welcome-step
               [step]="step"
               (submit)="onWelcomeSubmit()"
+              (back)="onInfoStepBack()"
             />
           }
 
           @case (StepReference.INPUT_NAME) {
             <app-input-name-step
               [step]="step"
-              [initialValue]="getResponseText(step.id)"
+              [initialValue]="currentTextResponse()"
               (submit)="onInputNameSubmit($event.textValue)"
+              (back)="onInfoStepBack()"
             />
           }
 
           @case (StepReference.SINGLE_SELECT) {
             <app-single-select-step
               [step]="step"
-              [options]="getOptions(step.id)"
-              [initialOptionId]="getSelectedOptionId(step.id)"
+              [options]="currentOptions()"
+              [initialOptionId]="currentSelectedOptionId()"
               (submit)="onSingleSelectSubmit($event.optionId)"
+              (back)="onInfoStepBack()"
             />
           }
 
           @case (StepReference.MULTI_SELECT) {
             <app-multi-select-step
               [step]="step"
-              [options]="getOptions(step.id)"
-              [initialOptionIds]="getSelectedOptionIds(step.id)"
+              [options]="currentOptions()"
+              [initialOptionIds]="currentSelectedOptionIds()"
               (submit)="onMultiSelectSubmit($event.optionIds)"
+              (back)="onInfoStepBack()"
             />
           }
 
           @case (StepReference.INPUT_EMAIL) {
             <app-input-email-step
               [step]="step"
-              [initialValue]="getResponseText(step.id)"
+              [initialValue]="currentTextResponse()"
               (submit)="onInputEmailSubmit($event.textValue)"
               (back)="onInfoStepBack()"
             />
@@ -72,7 +76,7 @@
           @case (StepReference.INFO_INPUT_EMAIL) {
             <app-info-input-email-step
               [step]="step"
-              [initialValue]="getResponseText(step.id)"
+              [initialValue]="currentTextResponse()"
               (submit)="onInfoInputEmailSubmit($event.textValue)"
               (back)="onInfoInputEmailBack()"
             />

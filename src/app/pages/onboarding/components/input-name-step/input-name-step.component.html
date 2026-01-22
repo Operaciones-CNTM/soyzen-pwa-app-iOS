@@ -1,11 +1,4 @@
 <div class="input-name-step">
-  <div class="input-name-step__header">
-    <div class="input-name-step__logo">
-      <span class="input-name-step__logo-mark">🍃</span>
-      <span class="input-name-step__logo-text">Soy Zen</span>
-    </div>
-  </div>
-
   <div class="input-name-step__body">
     <h1 class="input-name-step__title">{{ step().metadata.title }}</h1>
 
@@ -36,8 +29,15 @@
       }
 
       <div class="input-name-step__footer">
-        <button type="submit" class="input-name-step__button">
-          {{ step.metadata.next_button_text || 'Continuar' }}
+        @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
+          <button type="button" class="input-name-step__button-back" (click)="onBack()">
+            <img src="/assets/images/onboarding/row.svg" alt="Back" class="input-name-step__button-icon-back" />
+            {{ step().metadata.previous_button_text || 'Anterior' }}
+          </button>
+        }
+        <button type="submit" class="input-name-step__button" [disabled]="isInvalid()">
+          {{ step().metadata.next_button_text || 'Continuar' }}
+          <img src="/assets/images/onboarding/row.svg" alt="Next" class="input-name-step__button-icon" />
         </button>
       </div>
     </form>

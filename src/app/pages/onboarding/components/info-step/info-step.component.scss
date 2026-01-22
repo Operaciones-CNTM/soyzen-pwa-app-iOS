@@ -6,7 +6,8 @@
 
 .info-step__header {
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .info-step__logo {
@@ -14,7 +15,7 @@
   align-items: center;
   gap: 8px;
   font-weight: 600;
-  color: #0f172a;
+  color: #e5e7eb;
 }
 
 .info-step__logo-mark {
@@ -26,56 +27,119 @@
 }
 
 .info-step__title {
-  font-size: 24px;
-  font-weight: 700;
-  color: #0f172a;
+  color: #004f49;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px; /* 160% */
+  align-self: stretch;
   margin: 0 0 12px;
 }
 
 .info-step__card-title {
   margin: 0 0 8px;
-  font-size: 18px;
+  font-size: 1.05rem;
   font-weight: 600;
-  color: #0f172a;
+  color: #e5e7eb;
 }
 
 .info-step__card-text {
   margin: 0 0 16px;
-  font-size: 15px;
+  font-size: 1rem;
   line-height: 1.6;
-  color: #475569;
+  color: #cbd5f5;
 }
 
 .info-step__subtitle {
+  color: #4a5565;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px; /* 150% */
   margin: 0;
-  font-size: 14px;
-  color: #64748b;
 }
 
 .info-step__footer {
   margin-top: 24px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
   gap: 12px;
 }
 
 .info-step__button {
-  min-width: 140px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  border: none;
-  background-color: #047857;
-  color: #ffffff;
-  font-weight: 600;
+  display: flex;
+  width: 122px;
+  height: 36px;
+  padding: 0 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 16px; 
+  border-radius: 8px;
+  background: #004F49;
+  color: #FFF;
+  text-align: center;
+  font-family: Inter;
   font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px; /* 142.857% */
+  letter-spacing: -0.15px;
+  border: none;
   cursor: pointer;
+  transition: all 120ms ease-out;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.75;
+    background: #2A5449;
+    cursor: not-allowed;
+  }
+
+  .info-step__button-icon {
+    width: 14px;
+    height: 14px;
+    filter: brightness(0) invert(1);
+  }
 }
 
-.info-step__button--secondary {
-  background-color: transparent;
-  color: #64748b;
-}
+.info-step__button-back {
+  display: flex;
+  width: 110px;
+  height: 36px;
+  padding: 0 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  border-radius: 8px;
+  border: 0.52px solid #E0E2E7;
+  background: #FFF;
+  color: #373A40;
+  text-align: center;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px; /* 142.857% */
+  letter-spacing: -0.15px;
+  cursor: pointer;
+  transition: all 120ms ease-out;
 
-.info-step__button:hover {
-  background-color: #065f46;
+  &:hover {
+    background: #f9fafb;
+  }
+
+  .info-step__button-icon-back {
+    width: 14px;
+    height: 14px;
+    transform: rotate(180deg);
+  }
 }

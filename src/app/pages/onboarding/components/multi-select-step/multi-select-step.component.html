@@ -35,8 +35,15 @@
     }
 
     <div class="multi-select-step__footer">
-      <button type="button" class="multi-select-step__button" (click)="onSubmit()">
-        {{ step.metadata.next_button_text || 'Continuar' }}
+      @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
+        <button type="button" class="multi-select-step__button-back" (click)="onBack()">
+          <img src="/assets/images/onboarding/row.svg" alt="Back" class="multi-select-step__button-icon-back" />
+          {{ step().metadata.previous_button_text || 'Anterior' }}
+        </button>
+      }
+      <button type="button" class="multi-select-step__button" [disabled]="selectedIds().size === 0" (click)="onSubmit()">
+        {{ step().metadata.next_button_text || 'Continuar' }}
+        <img src="/assets/images/onboarding/row.svg" alt="Next" class="multi-select-step__button-icon" />
       </button>
     </div>
   </div>

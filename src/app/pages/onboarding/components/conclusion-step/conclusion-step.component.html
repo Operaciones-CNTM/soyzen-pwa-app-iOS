@@ -1,5 +1,5 @@
 <div class="conclusion">
-  @if (summary() && metadata() as md) {
+  @if (summary() && metadata()) {
     <div class="conclusion__header">
       <p class="conclusion__eyebrow">Onboarding</p>
       <h1 class="conclusion__title">{{ title() }}</h1>
@@ -35,6 +35,7 @@
           (click)="onStartTrialClick()"
         >
           {{ buttonTryAndBuyLabel() }}
+          <img src="/assets/images/onboarding/row.svg" alt="Next" class="conclusion__button-icon" />
         </button>
       }
 

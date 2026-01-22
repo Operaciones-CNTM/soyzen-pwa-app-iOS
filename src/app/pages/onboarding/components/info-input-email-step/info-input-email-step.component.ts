@@ -1,21 +1,31 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, computed, input, output, signal } from '@angular/core';
-import { OnboardingStep } from '../../models/onboarding-step.model';
+import { CommonModule } from "@angular/common";
+import {
+  Component,
+  OnInit,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from "@angular/core";
+import { OnboardingStep } from "../../models/onboarding-step.model";
+import { OnboardingStateService } from "../../services/onboarding-state.service";
 
 @Component({
-  selector: 'app-info-input-email-step',
+  selector: "app-info-input-email-step",
   standalone: true,
   imports: [CommonModule],
-  templateUrl: './info-input-email-step.component.html',
-  styleUrl: './info-input-email-step.component.scss',
+  templateUrl: "./info-input-email-step.component.html",
+  styleUrl: "./info-input-email-step.component.scss",
 })
 export class InfoInputEmailStepComponent implements OnInit {
+  readonly onboardingState = inject(OnboardingStateService);
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
   readonly submit = output<{ textValue: string }>();
   readonly back = output<void>();
 
-  readonly email = signal('');
+  readonly email = signal("");
   readonly showErrors = signal(false);
   private readonly pattern = signal<RegExp | null>(null);
 
@@ -32,10 +42,12 @@ export class InfoInputEmailStepComponent implements OnInit {
     return !pattern.test(value);
   });
 
-  readonly isInvalid = computed(() => this.hasRequiredError() || this.hasPatternError());
+  readonly isInvalid = computed(
+    () => this.hasRequiredError() || this.hasPatternError()
+  );
 
   ngOnInit(): void {
-    const rawInitial = this.initialValue() ?? '';
+    const rawInitial = this.initialValue() ?? "";
     this.email.set(rawInitial);
 
     const pattern = this.buildPatternFromMetadata(this.step());
@@ -65,8 +77,8 @@ export class InfoInputEmailStepComponent implements OnInit {
 
     let source = raw.trim();
 
-    if (source.startsWith('/') && source.lastIndexOf('/') > 0) {
-      source = source.slice(1, source.lastIndexOf('/'));
+    if (source.startsWith("/") && source.lastIndexOf("/") > 0) {
+      source = source.slice(1, source.lastIndexOf("/"));
     }
 
     try {

@@ -1,16 +1,13 @@
 <div class="welcome-step">
   <div class="welcome-step__header">
-    <div class="welcome-step__logo">
-      <span class="welcome-step__logo-mark">🍃</span>
-      <span class="welcome-step__logo-text">Soy Zen</span>
-    </div>
+    <img
+      srcset="/assets/images/onboarding/welcome-logo.svg"
+      alt="Soy Zen"
+      class="welcome-step__logo"
+    />
   </div>
 
   <div class="welcome-step__body">
-    <div class="welcome-step__icon-circle">
-      <span class="welcome-step__icon">🍃</span>
-    </div>
-
     <h1 class="welcome-step__title">{{ step().metadata.title }}</h1>
 
     <p class="welcome-step__subtitle">
@@ -24,9 +21,16 @@
     }
   </div>
 
-  <div class="welcome-step__footer">
-    <button type="button" class="welcome-step__button" (click)="onContinue()">
-      {{ step.metadata.next_button_text || 'Continuar' }}
-    </button>
-  </div>
+    <div class="welcome-step__footer">
+      @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
+        <button type="button" class="welcome-step__button-back" (click)="onBack()">
+          <img src="/assets/images/onboarding/row.svg" alt="Back" class="welcome-step__button-icon-back" />
+          {{ step().metadata.previous_button_text || 'Anterior' }}
+        </button>
+      }
+      <button type="button" class="welcome-step__button" (click)="onContinue()">
+        {{ step().metadata.next_button_text || 'Continuar' }}
+        <img src="/assets/images/onboarding/row.svg" alt="Next" class="welcome-step__button-icon" />
+      </button>
+    </div>
 </div>

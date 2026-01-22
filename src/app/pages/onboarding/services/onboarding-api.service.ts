@@ -6,6 +6,7 @@ import {
   OnboardingCompleteResponse,
   OnboardingStartResponse,
   OnboardingStepsResponse,
+  OnboardingCurrentStepResponse,
 } from '../models/onboarding-step.model';
 
 @Injectable({
@@ -44,18 +45,65 @@ export class OnboardingApiService {
     );
   }
 
-  updateStep(
+  getCurrentStep(
     onboardingId: number,
-    stepId: number,
-    payload: unknown,
     sessionId?: string | null,
-  ): Observable<OnboardingStepsResponse> {
+  ): Observable<OnboardingCurrentStepResponse> {
     let headers = new HttpHeaders();
     if (sessionId) {
       headers = headers.set('X-Onboarding-Session', sessionId);
     }
 
-    return this.http.put<OnboardingStepsResponse>(
+    return this.http.get<OnboardingCurrentStepResponse>(
+      `${this.baseUrl}/${onboardingId}/steps/current`,
+      { headers },
+    );
+  }
+
+  getNextStep(
+    onboardingId: number,
+    stepId: number,
+    sessionId?: string | null,
+  ): Observable<OnboardingCurrentStepResponse> {
+    let headers = new HttpHeaders();
+    if (sessionId) {
+      headers = headers.set('X-Onboarding-Session', sessionId);
+    }
+
+    return this.http.get<OnboardingCurrentStepResponse>(
+      `${this.baseUrl}/${onboardingId}/steps/${stepId}/next`,
+      { headers },
+    );
+  }
+
+  getPreviousStep(
+    onboardingId: number,
+    stepId: number,
+    sessionId?: string | null,
+  ): Observable<OnboardingCurrentStepResponse> {
+    let headers = new HttpHeaders();
+    if (sessionId) {
+      headers = headers.set('X-Onboarding-Session', sessionId);
+    }
+
+    return this.http.get<OnboardingCurrentStepResponse>(
+      `${this.baseUrl}/${onboardingId}/steps/${stepId}/previous`,
+      { headers },
+    );
+  }
+
+  updateStep(
+    onboardingId: number,
+    stepId: number,
+    payload: unknown,
+    sessionId?: string | null,
+  ): Observable<OnboardingCurrentStepResponse> {
+    let headers = new HttpHeaders();
+    if (sessionId) {
+      headers = headers.set('X-Onboarding-Session', sessionId);
+    }
+
+    return this.http.put<OnboardingCurrentStepResponse>(
       `${this.baseUrl}/${onboardingId}/steps/${stepId}`,
       payload,
       { headers },

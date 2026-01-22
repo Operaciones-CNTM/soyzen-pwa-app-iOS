@@ -4,7 +4,10 @@ import { Router } from '@angular/router';
 import { LayoutStepComponent } from './components/layout-step/layout-step.component';
 import { OnboardingStateService } from './services/onboarding-state.service';
 import { OnboardingApiService } from './services/onboarding-api.service';
-import { OnboardingStep, OnboardingStepsResponse } from './models/onboarding-step.model';
+import {
+  OnboardingStep,
+  OnboardingCurrentStepResponse,
+} from './models/onboarding-step.model';
 import { OnboardingStepReference } from './models/onboarding-step-reference.enum';
 import { WelcomeStepComponent } from './components/welcome-step/welcome-step.component';
 import { InputNameStepComponent } from './components/input-name-step/input-name-step.component';
@@ -17,6 +20,7 @@ import { InfoInputEmailStepComponent } from './components/info-input-email-step/
 import { ConclusionStepComponent } from './components/conclusion-step/conclusion-step.component';
 
 const SESSION_STORAGE_KEY = 'soyzen_onboarding_session';
+const ONBOARDING_ID_STORAGE_KEY = 'soyzen_onboarding_id';
 
 @Component({
   selector: 'app-onboarding-page',
@@ -45,13 +49,11 @@ export class OnboardingPageComponent implements OnInit {
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
 
-  readonly steps = computed(() => this.onboardingState.steps());
-
-  readonly currentStep = computed<OnboardingStep | null>(() => {
-    const index = this.onboardingState.currentStepIndex();
-    const steps = this.steps();
-    return steps.length ? steps[index] ?? steps[0] : null;
-  });
+  readonly currentStep = computed<OnboardingStep | null>(() =>
+    this.onboardingState.currentStep(),
+  );
+  readonly currentOptions = computed(() => this.onboardingState.currentOptions());
+  readonly currentResponse = computed(() => this.onboardingState.currentResponse());
 
   readonly completionSummary = computed(() => this.onboardingState.completionSummary());
 
@@ -90,29 +92,21 @@ export class OnboardingPageComponent implements OnInit {
     this.bootstrapOnboarding();
   }
 
-  getResponseText(stepId: number): string | null {
-    const responses = this.onboardingState.responses();
-    const key = String(stepId);
-    return responses[key]?.textValue ?? null;
+  currentTextResponse(): string | null {
+    const r = this.onboardingState.currentResponse();
+    return r?.textValue ?? null;
   }
 
-  getOptions(stepId: number) {
-    const optionsByStep = this.onboardingState.optionsByStep();
-    return optionsByStep[String(stepId)] ?? [];
-  }
-
-  getSelectedOptionId(stepId: number): number | null {
-    const responses = this.onboardingState.responses();
-    const r = responses[String(stepId)];
+  currentSelectedOptionId(): number | null {
+    const r = this.onboardingState.currentResponse();
     if (!r) return null;
     if (typeof r.optionId === 'number') return r.optionId;
     if (Array.isArray(r.optionIds) && r.optionIds.length) return r.optionIds[0] ?? null;
     return null;
   }
 
-  getSelectedOptionIds(stepId: number): number[] {
-    const responses = this.onboardingState.responses();
-    const r = responses[String(stepId)];
+  currentSelectedOptionIds(): number[] {
+    const r = this.onboardingState.currentResponse();
     if (!r) return [];
     if (Array.isArray(r.optionIds)) return r.optionIds;
     if (typeof r.optionId === 'number') return [r.optionId];
@@ -156,7 +150,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   onInfoStepBack(): void {
-    this.onboardingState.goToPreviousStep();
+    this.loadPreviousStep();
   }
 
   onInfoSelectNext(): void {
@@ -166,7 +160,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   onInfoSelectBack(): void {
-    this.onboardingState.goToPreviousStep();
+    this.loadPreviousStep();
   }
 
   onInfoInputEmailSubmit(textValue: string): void {
@@ -176,7 +170,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   onInfoInputEmailBack(): void {
-    this.onboardingState.goToPreviousStep();
+    this.loadPreviousStep();
   }
 
   onConclusionStartTrial(): void {
@@ -197,6 +191,27 @@ export class OnboardingPageComponent implements OnInit {
     });
   }
 
+  private loadPreviousStep(): void {
+    const onboardingId = this.onboardingState.onboardingId();
+    const sessionId = this.onboardingState.uuidSession();
+    const step = this.currentStep();
+
+    if (!onboardingId || !step) return;
+
+    this.isLoading.set(true);
+    this.onboardingApi.getPreviousStep(onboardingId, step.id, sessionId).subscribe({
+      next: (response: OnboardingCurrentStepResponse) => {
+        this.isLoading.set(false);
+        this.errorMessage.set(null);
+        this.onboardingState.setCurrentStepResponse(response);
+      },
+      error: () => {
+        this.isLoading.set(false);
+        this.errorMessage.set('No hay más pasos anteriores en este flujo.');
+      },
+    });
+  }
+
   onConclusionGoHome(): void {
     this.onCloseOnboarding();
   }
@@ -206,15 +221,22 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   private bootstrapOnboarding(): void {
-    const onboardingId = this.onboardingState.onboardingId();
+    // Prioridad: estado en memoria → localStorage
+    const storedOnboardingIdRaw = localStorage.getItem(ONBOARDING_ID_STORAGE_KEY);
+    const storedOnboardingId = storedOnboardingIdRaw ? Number(storedOnboardingIdRaw) : null;
+
+    const onboardingId = this.onboardingState.onboardingId() ?? storedOnboardingId;
     const existingSession =
       this.onboardingState.uuidSession() || localStorage.getItem(SESSION_STORAGE_KEY);
 
+    // Si ya conocemos onboardingId (en memoria o localStorage),
+    // podemos ir directo al paso actual sin llamar a /start de nuevo.
     if (onboardingId) {
-      this.loadSteps(onboardingId, existingSession);
+      this.loadCurrentStep(onboardingId, existingSession);
       return;
     }
 
+    // No tenemos onboarding creado aún → llamamos a /start una sola vez.
     this.isLoading.set(true);
     this.onboardingApi.start(existingSession).subscribe({
       next: (startResponse) => {
@@ -222,27 +244,32 @@ export class OnboardingPageComponent implements OnInit {
         this.errorMessage.set(null);
         this.onboardingState.setStartResponse(startResponse);
         localStorage.setItem(SESSION_STORAGE_KEY, startResponse.uuidSession);
-        this.loadSteps(startResponse.onboardingId, startResponse.uuidSession);
+        localStorage.setItem(
+          ONBOARDING_ID_STORAGE_KEY,
+          String(startResponse.onboardingId),
+        );
+        this.loadCurrentStep(startResponse.onboardingId, startResponse.uuidSession);
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('Ha ocurrido un error al iniciar tu experiencia. Por favor, recarga la página.');
+        this.errorMessage.set(
+          'Ha ocurrido un error al iniciar tu experiencia. Por favor, recarga la página.',
+        );
       },
     });
   }
 
-  private loadSteps(onboardingId: number, sessionId: string | null): void {
+  private loadCurrentStep(onboardingId: number, sessionId: string | null): void {
     this.isLoading.set(true);
-    this.onboardingApi.getSteps(onboardingId, sessionId).subscribe({
-      next: (response: OnboardingStepsResponse) => {
+    this.onboardingApi.getCurrentStep(onboardingId, sessionId).subscribe({
+      next: (response: OnboardingCurrentStepResponse) => {
         this.isLoading.set(false);
         this.errorMessage.set(null);
-        this.onboardingState.setStepsResponse(response);
-        this.onboardingState.setCurrentStepIndex(0);
+        this.onboardingState.setCurrentStepResponse(response);
       },
       error: () => {
         this.isLoading.set(false);
-        this.errorMessage.set('No hemos podido cargar tus pasos de onboarding. Inténtalo de nuevo en unos momentos.');
+        this.errorMessage.set('No hemos podido cargar tu paso de onboarding. Inténtalo de nuevo en unos momentos.');
       },
     });
   }
@@ -255,11 +282,10 @@ export class OnboardingPageComponent implements OnInit {
 
     this.isSubmitting.set(true);
     this.onboardingApi.updateStep(onboardingId, step.id, payload, sessionId).subscribe({
-      next: (response: OnboardingStepsResponse) => {
+      next: (response: OnboardingCurrentStepResponse) => {
         this.isSubmitting.set(false);
         this.errorMessage.set(null);
-        this.onboardingState.setStepsResponse(response);
-        this.onboardingState.goToNextStep();
+        this.onboardingState.setCurrentStepResponse(response);
       },
       error: () => {
         this.isSubmitting.set(false);
