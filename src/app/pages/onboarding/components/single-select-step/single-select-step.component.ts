@@ -1,11 +1,11 @@
 import { CommonModule } from "@angular/common";
 import {
   Component,
-  OnInit,
-  inject,
+  effect,
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
 import {
   OnboardingOption,
@@ -20,12 +20,26 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
   templateUrl: "./single-select-step.component.html",
   styleUrl: "./single-select-step.component.scss",
 })
-export class SingleSelectStepComponent implements OnInit {
+export class SingleSelectStepComponent {
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionId = input<number | null>(null);
-  readonly submit = output<{ optionId: number }>();
+  readonly stepSubmit = output<{ optionId: number }>();
   readonly back = output<void>();
+
+  constructor() {
+    effect(
+      () => {
+        const val = this.initialOptionId();
+        untracked(() => {
+          if (this.selectedId() !== val) {
+            this.selectedId.set(val);
+          }
+        });
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   onBack(): void {
     this.back.emit();
@@ -33,10 +47,6 @@ export class SingleSelectStepComponent implements OnInit {
 
   readonly selectedId = signal<number | null>(null);
   readonly showErrors = signal(false);
-
-  ngOnInit(): void {
-    this.selectedId.set(this.initialOptionId());
-  }
 
   onSelect(id: number): void {
     this.selectedId.set(id);
@@ -56,6 +66,6 @@ export class SingleSelectStepComponent implements OnInit {
       return;
     }
 
-    this.submit.emit({ optionId: selected });
+    this.stepSubmit.emit({ optionId: selected });
   }
 }

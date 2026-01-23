@@ -1,7 +1,7 @@
 <div class="onboarding-navigation">
   <div class="onboarding-navigation__left">
     @if (onboardingState.navigation()?.hasPrevious || step().metadata.previous_button_text) {
-      <button type="button" class="onboarding-navigation__back" (click)="onBack()">
+      <button type="button" class="onboarding-navigation__back" (click)="onBack($event)">
         <img src="/assets/images/onboarding/row.svg" alt="Back" class="onboarding-navigation__icon-back" />
         {{ step().metadata.previous_button_text || 'Anterior' }}
       </button>
@@ -9,14 +9,16 @@
   </div>
 
   <div class="onboarding-navigation__right">
-    <button 
-      [type]="isSubmit() ? 'submit' : 'button'" 
-      class="onboarding-navigation__next" 
-      [disabled]="nextDisabled()" 
-      (click)="!isSubmit() && onNext()"
-    >
-      {{ step().metadata.next_button_text || 'Continuar' }}
-      <img src="/assets/images/onboarding/row.svg" alt="Next" class="onboarding-navigation__icon-next" />
-    </button>
+    @if (onboardingState.navigation()?.hasNext || step().metadata.next_button_text || isSubmit()) {
+      <button 
+        [type]="isSubmit() ? 'submit' : 'button'" 
+        class="onboarding-navigation__next" 
+        [disabled]="nextDisabled()" 
+        (click)="onNext($event)"
+      >
+        {{ step().metadata.next_button_text || 'Continuar' }}
+        <img src="/assets/images/onboarding/row.svg" alt="Next" class="onboarding-navigation__icon-next" />
+      </button>
+    }
   </div>
 </div>

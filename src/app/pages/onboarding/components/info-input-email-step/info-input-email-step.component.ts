@@ -3,26 +3,42 @@ import {
   Component,
   OnInit,
   computed,
-  inject,
+  effect,
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import { OnboardingStep } from "../../models/onboarding-step.model";
 import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-info-input-email-step",
   standalone: true,
-  imports: [CommonModule, OnboardingNavigationComponent],
+  imports: [CommonModule, FormsModule, OnboardingNavigationComponent],
   templateUrl: "./info-input-email-step.component.html",
   styleUrl: "./info-input-email-step.component.scss",
 })
 export class InfoInputEmailStepComponent implements OnInit {
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
-  readonly submit = output<{ textValue: string }>();
+  readonly stepSubmit = output<{ textValue: string }>();
   readonly back = output<void>();
+
+  constructor() {
+    effect(
+      () => {
+        const val = this.initialValue() ?? "";
+        untracked(() => {
+          if (this.email() !== val) {
+            this.email.set(val);
+          }
+        });
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   readonly email = signal("");
   readonly showErrors = signal(false);
@@ -46,9 +62,6 @@ export class InfoInputEmailStepComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    const rawInitial = this.initialValue() ?? "";
-    this.email.set(rawInitial);
-
     const pattern = this.buildPatternFromMetadata(this.step());
     this.pattern.set(pattern);
   }
@@ -67,7 +80,7 @@ export class InfoInputEmailStepComponent implements OnInit {
       return;
     }
 
-    this.submit.emit({ textValue: this.email().trim() });
+    this.stepSubmit.emit({ textValue: this.email().trim() });
   }
 
   private buildPatternFromMetadata(step: OnboardingStep): RegExp | null {

@@ -14,7 +14,7 @@
           @case (StepReference.WELCOME) {
             <app-welcome-step
               [step]="step"
-              (submit)="onWelcomeSubmit()"
+              (stepSubmit)="onWelcomeSubmit()"
               (back)="onInfoStepBack()"
             />
           }
@@ -23,7 +23,7 @@
             <app-input-name-step
               [step]="step"
               [initialValue]="currentTextResponse()"
-              (submit)="onInputNameSubmit($event.textValue)"
+              (stepSubmit)="onInputNameSubmit($event.textValue)"
               (back)="onInfoStepBack()"
             />
           }
@@ -33,7 +33,7 @@
               [step]="step"
               [options]="currentOptions()"
               [initialOptionId]="currentSelectedOptionId()"
-              (submit)="onSingleSelectSubmit($event.optionId)"
+              (stepSubmit)="onSingleSelectSubmit($event.optionId)"
               (back)="onInfoStepBack()"
             />
           }
@@ -43,7 +43,7 @@
               [step]="step"
               [options]="currentOptions()"
               [initialOptionIds]="currentSelectedOptionIds()"
-              (submit)="onMultiSelectSubmit($event.optionIds)"
+              (stepSubmit)="onMultiSelectSubmit($event.optionIds)"
               (back)="onInfoStepBack()"
             />
           }
@@ -52,7 +52,7 @@
             <app-input-email-step
               [step]="step"
               [initialValue]="currentTextResponse()"
-              (submit)="onInputEmailSubmit($event.textValue)"
+              (stepSubmit)="onInputEmailSubmit($event.textValue)"
               (back)="onInfoStepBack()"
             />
           }
@@ -77,7 +77,7 @@
             <app-info-input-email-step
               [step]="step"
               [initialValue]="currentTextResponse()"
-              (submit)="onInfoInputEmailSubmit($event.textValue)"
+              (stepSubmit)="onInfoInputEmailSubmit($event.textValue)"
               (back)="onInfoInputEmailBack()"
             />
           }

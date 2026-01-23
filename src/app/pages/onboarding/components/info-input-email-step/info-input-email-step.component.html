@@ -24,6 +24,7 @@
           [placeholder]="step().metadata.card_input_placeholder"
           [value]="email()"
           (input)="onInput($any($event.target).value)"
+          (keydown.enter)="onSubmit()"
         />
       </label>
 
@@ -46,7 +47,7 @@
       <app-onboarding-navigation 
         [step]="step()" 
         [nextDisabled]="isInvalid()" 
-        [isSubmit]="true"
+        (next)="onSubmit()"
         (back)="onBackClick()" 
       />
     </form>

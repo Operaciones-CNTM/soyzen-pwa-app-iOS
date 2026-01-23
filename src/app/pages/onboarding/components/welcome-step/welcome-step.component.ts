@@ -12,11 +12,11 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
 })
 export class WelcomeStepComponent {
   readonly step = input.required<OnboardingStep>();
-  readonly submit = output<void>();
+  readonly stepSubmit = output<void>();
   readonly back = output<void>();
 
   onContinue(): void {
-    this.submit.emit();
+    this.stepSubmit.emit();
   }
 
   onBack(): void {

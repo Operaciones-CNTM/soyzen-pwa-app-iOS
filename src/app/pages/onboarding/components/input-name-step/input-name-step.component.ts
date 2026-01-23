@@ -3,26 +3,42 @@ import {
   Component,
   OnInit,
   computed,
-  inject,
+  effect,
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
+import { FormsModule } from "@angular/forms";
 import { OnboardingStep } from "../../models/onboarding-step.model";
 import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
 @Component({
   selector: "app-input-name-step",
   standalone: true,
-  imports: [CommonModule, OnboardingNavigationComponent],
+  imports: [CommonModule, FormsModule, OnboardingNavigationComponent],
   templateUrl: "./input-name-step.component.html",
   styleUrl: "./input-name-step.component.scss",
 })
 export class InputNameStepComponent implements OnInit {
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
-  readonly submit = output<{ textValue: string }>();
+  readonly stepSubmit = output<{ textValue: string }>();
   readonly back = output<void>();
+
+  constructor() {
+    effect(
+      () => {
+        const val = this.initialValue() ?? "";
+        untracked(() => {
+          if (this.name() !== val) {
+            this.name.set(val);
+          }
+        });
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   onBack(): void {
     this.back.emit();
@@ -50,9 +66,6 @@ export class InputNameStepComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    const rawInitial = this.initialValue() ?? "";
-    this.name.set(rawInitial);
-
     const pattern = this.buildPatternFromMetadata(this.step());
     this.pattern.set(pattern);
   }
@@ -67,7 +80,7 @@ export class InputNameStepComponent implements OnInit {
       return;
     }
 
-    this.submit.emit({ textValue: this.name().trim() });
+    this.stepSubmit.emit({ textValue: this.name().trim() });
   }
 
   private buildPatternFromMetadata(step: OnboardingStep): RegExp | null {

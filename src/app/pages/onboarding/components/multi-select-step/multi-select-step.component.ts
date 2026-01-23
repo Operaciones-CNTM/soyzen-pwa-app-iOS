@@ -1,11 +1,11 @@
 import { CommonModule } from "@angular/common";
 import {
   Component,
-  OnInit,
-  inject,
+  effect,
   input,
   output,
   signal,
+  untracked,
 } from "@angular/core";
 import {
   OnboardingOption,
@@ -20,12 +20,29 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
   templateUrl: "./multi-select-step.component.html",
   styleUrl: "./multi-select-step.component.scss",
 })
-export class MultiSelectStepComponent implements OnInit {
+export class MultiSelectStepComponent {
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionIds = input<number[]>([]);
-  readonly submit = output<{ optionIds: number[] }>();
+  readonly stepSubmit = output<{ optionIds: number[] }>();
   readonly back = output<void>();
+
+  constructor() {
+    effect(
+      () => {
+        const val = this.initialOptionIds() ?? [];
+        untracked(() => {
+          const current = Array.from(this.selectedIds());
+          if (
+            JSON.stringify(current.sort()) !== JSON.stringify([...val].sort())
+          ) {
+            this.selectedIds.set(new Set(val));
+          }
+        });
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   onBack(): void {
     this.back.emit();
@@ -33,10 +50,6 @@ export class MultiSelectStepComponent implements OnInit {
 
   readonly selectedIds = signal<Set<number>>(new Set<number>());
   readonly showErrors = signal(false);
-
-  ngOnInit(): void {
-    this.selectedIds.set(new Set(this.initialOptionIds() ?? []));
-  }
 
   isSelected(id: number): boolean {
     return this.selectedIds().has(id);
@@ -63,6 +76,6 @@ export class MultiSelectStepComponent implements OnInit {
     }
 
     const optionIds = Array.from(selected);
-    this.submit.emit({ optionIds });
+    this.stepSubmit.emit({ optionIds });
   }
 }

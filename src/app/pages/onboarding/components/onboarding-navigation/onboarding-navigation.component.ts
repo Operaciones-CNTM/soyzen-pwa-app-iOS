@@ -20,11 +20,13 @@ export class OnboardingNavigationComponent {
   readonly next = output<void>();
   readonly back = output<void>();
 
-  onNext(): void {
+  onNext(event: Event): void {
+    event.preventDefault();
     this.next.emit();
   }
 
-  onBack(): void {
+  onBack(event: Event): void {
+    event.preventDefault();
     this.back.emit();
   }
 }
