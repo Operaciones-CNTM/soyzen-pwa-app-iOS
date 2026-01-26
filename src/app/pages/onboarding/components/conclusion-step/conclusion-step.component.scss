@@ -1,0 +1,139 @@
+.conclusion {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.conclusion__eyebrow {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+  margin: 0;
+}
+
+.conclusion__title {
+  color: #004f49;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px; /* 160% */
+  align-self: stretch;
+  margin: 0.25rem 0 0.5rem;
+}
+
+.conclusion__subtitle {
+  color: #4a5565;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px; /* 150% */
+  margin: 0;
+}
+
+.conclusion__program {
+  padding: 1rem;
+  border-radius: 0.75rem;
+  background: rgba(15, 23, 42, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.5);
+}
+
+.conclusion__program-title {
+  margin: 0 0 0.25rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: #e5e7eb;
+}
+
+.conclusion__program-text {
+  margin: 0;
+  font-size: 0.95rem;
+  color: #cbd5f5;
+}
+
+.conclusion__userinfo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.conclusion__label {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #9ca3af;
+}
+
+.conclusion__email {
+  margin: 0;
+  font-weight: 500;
+  color: #e5e7eb;
+}
+
+.conclusion__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.conclusion__button {
+  flex: 1 1 auto;
+  padding: 0.75rem 1rem;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.conclusion__button--primary {
+  display: flex;
+  width: 122px;
+  height: 36px;
+  padding: 0 16px;
+  justify-content: center;
+  align-items: center;
+  gap: 16px; 
+  border-radius: 8px;
+  background: #004F49;
+  color: #FFF;
+  text-align: center;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 20px; /* 142.857% */
+  letter-spacing: -0.15px;
+  border: none;
+  cursor: pointer;
+  transition: all 120ms ease-out;
+
+  &:hover:not(:disabled) {
+    opacity: 0.9;
+  }
+
+  &:disabled {
+    opacity: 0.75;
+    background: #2A5449;
+    cursor: not-allowed;
+  }
+
+  .conclusion__button-icon {
+    width: 14px;
+    height: 14px;
+    filter: brightness(0) invert(1);
+  }
+}
+
+.conclusion__button--secondary {
+  background: #f9fafb;
+  color: #111827;
+  border-color: rgba(148, 163, 184, 0.7);
+}

@@ -1,0 +1,36 @@
+<div class="info-step">
+  <div class="info-step__header">
+    <div class="info-step__logo">
+      <span class="info-step__logo-mark">🍃</span>
+      <span class="info-step__logo-text">Soy Zen</span>
+    </div>
+  </div>
+
+  <div class="info-step__body">
+    <h1 class="info-step__title">{{ step().metadata.title }}</h1>
+
+    @if (step().metadata.card_title) {
+      <h2 class="info-step__card-title">
+        {{ step().metadata.card_title }}
+      </h2>
+    }
+
+    @if (step().metadata.card_text) {
+      <p class="info-step__card-text">
+        {{ step().metadata.card_text }}
+      </p>
+    }
+
+    @if (step().metadata.subtitle) {
+      <p class="info-step__subtitle">
+        {{ step().metadata.subtitle }}
+      </p>
+    }
+  </div>
+
+  <app-onboarding-navigation 
+    [step]="step()" 
+    (next)="onNextClick()" 
+    (back)="onBackClick()" 
+  />
+</div>

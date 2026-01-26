@@ -1,0 +1,60 @@
+.info-select-step {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.info-select-step__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.info-select-step__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  color: #e5e7eb;
+}
+
+.info-select-step__logo-mark {
+  font-size: 20px;
+}
+
+.info-select-step__body {
+  text-align: left;
+}
+
+.info-select-step__title {
+  color: #004f49;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px; /* 160% */
+  align-self: stretch;
+  margin: 0 0 8px;
+}
+
+.info-select-step__card-text {
+  margin: 0 0 16px;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #cbd5f5;
+}
+
+.info-select-step__subtitle {
+  color: #4a5565;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px; /* 150% */
+  margin: 0;
+}
+

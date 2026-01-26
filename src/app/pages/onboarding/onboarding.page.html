@@ -1,0 +1,115 @@
+<div class="onboarding-backdrop">
+  <button class="onboarding-close" type="button" (click)="onCloseOnboarding()">
+    ✕
+  </button>
+
+  <div class="onboarding-center">
+    @if (currentStep(); as step) {
+      <div
+        class="onboarding-center__wrapper"
+        [class.onboarding-center__wrapper--blocked]="isLoading() || isSubmitting()"
+      >
+        <app-layout-step>
+          @switch (step.reference) {
+          @case (StepReference.WELCOME) {
+            <app-welcome-step
+              [step]="step"
+              (stepSubmit)="onWelcomeSubmit()"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.INPUT_NAME) {
+            <app-input-name-step
+              [step]="step"
+              [initialValue]="currentTextResponse()"
+              (stepSubmit)="onInputNameSubmit($event.textValue)"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.SINGLE_SELECT) {
+            <app-single-select-step
+              [step]="step"
+              [options]="currentOptions()"
+              [initialOptionId]="currentSelectedOptionId()"
+              (stepSubmit)="onSingleSelectSubmit($event.optionId)"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.MULTI_SELECT) {
+            <app-multi-select-step
+              [step]="step"
+              [options]="currentOptions()"
+              [initialOptionIds]="currentSelectedOptionIds()"
+              (stepSubmit)="onMultiSelectSubmit($event.optionIds)"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.INPUT_EMAIL) {
+            <app-input-email-step
+              [step]="step"
+              [initialValue]="currentTextResponse()"
+              (stepSubmit)="onInputEmailSubmit($event.textValue)"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.INFO) {
+            <app-info-step
+              [step]="step"
+              (proceed)="onInfoStepNext()"
+              (back)="onInfoStepBack()"
+            />
+          }
+
+          @case (StepReference.INFO_SELECT) {
+            <app-info-select-step
+              [step]="step"
+              (proceed)="onInfoSelectNext()"
+              (back)="onInfoSelectBack()"
+            />
+          }
+
+          @case (StepReference.INFO_INPUT_EMAIL) {
+            <app-info-input-email-step
+              [step]="step"
+              [initialValue]="currentTextResponse()"
+              (stepSubmit)="onInfoInputEmailSubmit($event.textValue)"
+              (back)="onInfoInputEmailBack()"
+            />
+          }
+
+          @case (StepReference.CONCLUSION) {
+            <app-conclusion-step
+              [summary]="completionSummary()"
+              [metadata]="step.metadata"
+              (startTrial)="onConclusionStartTrial()"
+              (goHome)="onConclusionGoHome()"
+            />
+          }
+
+          @default {
+            <!-- Otros steps se irán integrando progresivamente -->
+            <p>Tipo de paso aún no implementado.</p>
+          }
+        }
+      </app-layout-step>
+
+      @if (isLoading() || isSubmitting()) {
+        <div class="onboarding-loading">
+          <div class="onboarding-loading__spinner"></div>
+        </div>
+      }
+      </div>
+    }
+
+    @if (errorMessage()) {
+      <div class="onboarding-error">
+        {{ errorMessage() }}
+      </div>
+    }
+  </div>
+</div>
