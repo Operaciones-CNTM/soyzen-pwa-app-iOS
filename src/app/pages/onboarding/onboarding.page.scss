@@ -1,13 +1,13 @@
-/* Estilos generales del contenedor de onboarding ajustados al diseño SoyZen 2.0 (Figma). */
-
 :host {
   display: block;
 }
 
 .onboarding-backdrop {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  min-height: 100vh;
+  width: 100%;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   background-image: 
@@ -16,6 +16,7 @@
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
+  background-attachment: fixed;
 }
 
 .onboarding-center {

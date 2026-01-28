@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from "@angular/core";
 import {
   OnboardingCompleteResponse,
   OnboardingProgress,
@@ -10,16 +10,20 @@ import {
   OnboardingStepResponse,
   OnboardingCurrentStepResponse,
   OnboardingNavigation,
-} from '../models/onboarding-step.model';
+} from "../models/onboarding-step.model";
+import { AuthService } from "@shared/services/auth.service";
 
 @Injectable({
-  providedIn: 'root',
+  providedIn: "root",
 })
 export class OnboardingStateService {
+  private readonly authService: AuthService = inject(AuthService);
+
   // Identificadores básicos
   readonly onboardingId = signal<number | null>(null);
   readonly uuidSession = signal<string | null>(null);
   readonly isAuthenticated = signal<boolean>(false);
+  readonly isSubscribed = signal<boolean>(false);
 
   // Datos de pasos (modo lista completa, usado solo para /steps si se requiere)
   readonly steps = signal<OnboardingStep[]>([]);
@@ -41,26 +45,27 @@ export class OnboardingStateService {
   readonly completionSummary = signal<OnboardingCompleteResponse | null>(null);
 
   setStartResponse(start: OnboardingStartResponse): void {
+    this.updateAuthState();
     this.onboardingId.set(start.onboardingId);
     this.uuidSession.set(start.uuidSession);
-    this.isAuthenticated.set(start.isAuthenticated);
     this.totalStepsEstimated.set(start.totalStepsEstimated ?? 0);
   }
 
   setStepsResponse(response: OnboardingStepsResponse): void {
+    this.updateAuthState();
     this.onboardingId.set(response.onboardingId);
     this.uuidSession.set(response.uuidSession);
     this.totalStepsEstimated.set(response.totalStepsEstimated);
     this.progress.set(response.progress);
     this.steps.set(response.steps ?? []);
-    this.optionsByStep.set(response.optionsByStep ?? ({} as Record<string, OnboardingOption[]>));
+    this.optionsByStep.set(
+      response.optionsByStep ?? ({} as Record<string, OnboardingOption[]>)
+    );
     this.responses.set(response.responses ?? ({} as OnboardingResponsesMap));
-
-    // Por ahora dejamos que la pantalla decida el índice actual en base a `responses`.
-    // Más adelante se puede mover esa lógica aquí si es necesario.
   }
 
   setCurrentStepResponse(response: OnboardingCurrentStepResponse): void {
+    this.updateAuthState();
     this.onboardingId.set(response.onboardingId);
     this.uuidSession.set(response.uuidSession);
     this.totalStepsEstimated.set(response.totalStepsEstimated);
@@ -87,5 +92,10 @@ export class OnboardingStateService {
 
   setCompletionSummary(summary: OnboardingCompleteResponse): void {
     this.completionSummary.set(summary);
+  }
+
+  private updateAuthState(): void {
+    this.isAuthenticated.set(this.authService.isAuthenticated());
+    this.isSubscribed.set(this.authService.isSubscribed());
   }
 }

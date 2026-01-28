@@ -1,14 +1,14 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { catchError, tap, throwError } from 'rxjs';
-import { UserAuth } from '@interfaces/user-request.interface';
-import { Router } from '@angular/router';
-import { Post } from '@interfaces/post';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { OperatorEnum } from '@shared/enums/operators.enums';
-import { AuthSocialDto } from '@interfaces/auth-social.dto';
-import { UrlParamManagerService } from '../../services/url-param-manager.service';
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
+import { Injectable, computed, inject, signal } from "@angular/core";
+import { environment } from "../../../environments/environment";
+import { catchError, tap, throwError } from "rxjs";
+import { UserAuth } from "@interfaces/user-request.interface";
+import { Router } from "@angular/router";
+import { Post } from "@interfaces/post";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { OperatorEnum } from "@shared/enums/operators.enums";
+import { AuthSocialDto } from "@interfaces/auth-social.dto";
+import { UrlParamManagerService } from "../../services/url-param-manager.service";
 
 export enum Roles {
   GUEST = "guest",
@@ -94,26 +94,29 @@ export class AuthService {
   }
 
   loginSocial(data: AuthSocialDto) {
-    this.#authData.update(value => ({ ...value, loading: true }));
-    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data)
-      .pipe(
-        tap((data: UserAuth) => {
-          this.#authData.update(value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
-          );
-          if (data?.tier?.name != 'guest') {
-            localStorage.setItem('token', data.token);
-          }
+    this.#authData.update((value) => ({ ...value, loading: true }));
+    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
+      tap((data: UserAuth) => {
+        this.#authData.update((value) => ({
+          ...value,
+          userAuth: data,
+          loading: false,
+          role: data.tier.name,
+        }));
+        if (data?.tier?.name != "guest") {
+          localStorage.setItem("token", data.token);
+        }
 
-          localStorage.setItem('name', data.firstname);
-          localStorage.setItem('programSlug', data.programSlug);
-          localStorage.setItem('email', data.email);
-          if (data.phone && data.email.includes(data.phone)) {
-            localStorage.setItem('phone', data.phone);
-          }
-          localStorage.setItem('role', data?.tier?.name)
-          localStorage.setItem('userId', data.id.toString())
-        })
-      )
+        localStorage.setItem("name", data.firstname);
+        localStorage.setItem("programSlug", data.programSlug);
+        localStorage.setItem("email", data.email);
+        if (data.phone && data.email.includes(data.phone)) {
+          localStorage.setItem("phone", data.phone);
+        }
+        localStorage.setItem("role", data?.tier?.name);
+        localStorage.setItem("userId", data.id.toString());
+      })
+    );
   }
 
   logout() {
@@ -349,24 +352,26 @@ export class AuthService {
   }
 
   stripeSubscription(data: any, countryCode: string) {
-    const params = new HttpParams().append('country', countryCode);
-    this.#authData.update(value => ({ ...value, loading: true }));
+    const params = new HttpParams().append("country", countryCode);
+    this.#authData.update((value) => ({ ...value, loading: true }));
     const promotion = this.urlParamManagerService.bp;
 
     if (promotion) {
       data = { ...data, promotion };
     }
-    
-    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data, {params}).pipe(
-      tap({
-        next: () => {
-          this.#authData.update(value => ({ ...value, loading: false }));
-        },
-        error: () => {
-          this.#authData.update(value => ({ ...value, loading: false }));
-        }
-      })
-    );
+
+    return this.http
+      .post<any>(`${this.urlApi}/users/suscription/stripe`, data, { params })
+      .pipe(
+        tap({
+          next: () => {
+            this.#authData.update((value) => ({ ...value, loading: false }));
+          },
+          error: () => {
+            this.#authData.update((value) => ({ ...value, loading: false }));
+          },
+        })
+      );
   }
 
   getOperatorDetail(operator: string) {
@@ -500,6 +505,11 @@ export class AuthService {
     );
   }
 
+  isAuthenticated() {
+    const token = localStorage.getItem("token");
+    return !!token;
+  }
+
   isSubscribed() {
     const role = localStorage.getItem("role")?.toLowerCase();
     return role === Roles.SUBSCRIBE;
@@ -516,12 +526,12 @@ export class AuthService {
   }
 
   setGuestRoleAndClearLocalStorage(): void {
-    localStorage.setItem('role', 'guest');
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('email');
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userSignIn');
-    localStorage.removeItem('name');
+    localStorage.setItem("role", "guest");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("email");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userSignIn");
+    localStorage.removeItem("name");
   }
 }

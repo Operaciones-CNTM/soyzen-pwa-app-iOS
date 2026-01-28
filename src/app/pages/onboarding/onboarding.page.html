@@ -84,7 +84,7 @@
 
           @case (StepReference.CONCLUSION) {
             <app-conclusion-step
-              [summary]="completionSummary()"
+              [isSubscribed]="onboardingState.isSubscribed()"
               [metadata]="step.metadata"
               (startTrial)="onConclusionStartTrial()"
               (goHome)="onConclusionGoHome()"
