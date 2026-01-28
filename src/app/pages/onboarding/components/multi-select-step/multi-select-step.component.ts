@@ -27,29 +27,33 @@ export class MultiSelectStepComponent {
   readonly stepSubmit = output<{ optionIds: number[] }>();
   readonly back = output<void>();
 
+  readonly selectedIds = signal<Set<number>>(new Set<number>());
+  readonly showErrors = signal(false);
+
   constructor() {
-    effect(
+    /*effect(
       () => {
-        const val = this.initialOptionIds() ?? [];
-        untracked(() => {
-          const current = Array.from(this.selectedIds());
-          if (
-            JSON.stringify(current.sort()) !== JSON.stringify([...val].sort())
-          ) {
-            this.selectedIds.set(new Set(val));
-          }
-        });
+        const incomingIds = this.initialOptionIds() ?? [];
+
+        const currentSet = untracked(() => this.selectedIds());
+
+        const hasChanged =
+          incomingIds.length !== currentSet.size ||
+          incomingIds.some((id) => !currentSet.has(id));
+
+        if (hasChanged) {
+          untracked(() => {
+            this.selectedIds.set(new Set(incomingIds));
+          });
+        }
       },
       { allowSignalWrites: true }
-    );
+    );*/
   }
 
   onBack(): void {
     this.back.emit();
   }
-
-  readonly selectedIds = signal<Set<number>>(new Set<number>());
-  readonly showErrors = signal(false);
 
   isSelected(id: number): boolean {
     return this.selectedIds().has(id);

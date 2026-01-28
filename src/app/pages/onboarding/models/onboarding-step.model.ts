@@ -1,4 +1,4 @@
-import { OnboardingStepReference } from './onboarding-step-reference.enum';
+import { OnboardingStepReference } from "./onboarding-step-reference.enum";
 
 export interface OnboardingStepMetadata {
   title?: string;
@@ -27,22 +27,15 @@ export interface OnboardingStepMetadata {
 
 export interface OnboardingStep {
   id: number;
-  order: number | null;
   reference: OnboardingStepReference;
-  name: string;
   isRequired: boolean;
   isFinalQuestion: boolean;
-  active: boolean;
   metadata: OnboardingStepMetadata;
 }
 
 export interface OnboardingOption {
   id: number;
-  stepId: number;
   name: string;
-  order: number;
-  active: boolean;
-  programId?: number | null;
 }
 
 export interface OnboardingStepResponse {

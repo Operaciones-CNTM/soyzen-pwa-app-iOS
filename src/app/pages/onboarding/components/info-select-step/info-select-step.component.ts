@@ -1,5 +1,5 @@
 import { CommonModule } from "@angular/common";
-import { Component, inject, input, output } from "@angular/core";
+import { Component, input, output } from "@angular/core";
 import { OnboardingStep } from "../../models/onboarding-step.model";
 import { OnboardingNavigationComponent } from "../onboarding-navigation/onboarding-navigation.component";
 
