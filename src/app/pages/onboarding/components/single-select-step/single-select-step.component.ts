@@ -1,12 +1,5 @@
 import { CommonModule } from "@angular/common";
-import {
-  Component,
-  effect,
-  input,
-  output,
-  signal,
-  untracked,
-} from "@angular/core";
+import { Component, effect, input, output, signal } from "@angular/core";
 import {
   OnboardingOption,
   OnboardingStep,
@@ -33,12 +26,7 @@ export class SingleSelectStepComponent {
   constructor() {
     effect(
       () => {
-        const val = this.initialOptionId() ?? null;
-        untracked(() => {
-          if (this.selectedId() !== val) {
-            this.selectedId.set(val);
-          }
-        });
+        this.selectedId.set(this.initialOptionId() ?? null);
       },
       { allowSignalWrites: true }
     );

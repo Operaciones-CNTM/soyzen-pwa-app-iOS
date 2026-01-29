@@ -1,12 +1,5 @@
 import { CommonModule } from "@angular/common";
-import {
-  Component,
-  effect,
-  input,
-  output,
-  signal,
-  untracked,
-} from "@angular/core";
+import { Component, effect, input, output, signal } from "@angular/core";
 import {
   OnboardingOption,
   OnboardingStep,
@@ -31,24 +24,13 @@ export class MultiSelectStepComponent {
   readonly showErrors = signal(false);
 
   constructor() {
-    /*effect(
+    effect(
       () => {
-        const incomingIds = this.initialOptionIds() ?? [];
-
-        const currentSet = untracked(() => this.selectedIds());
-
-        const hasChanged =
-          incomingIds.length !== currentSet.size ||
-          incomingIds.some((id) => !currentSet.has(id));
-
-        if (hasChanged) {
-          untracked(() => {
-            this.selectedIds.set(new Set(incomingIds));
-          });
-        }
+        const incomingIds = this.initialOptionIds();
+        this.selectedIds.set(new Set(incomingIds ?? []));
       },
       { allowSignalWrites: true }
-    );*/
+    );
   }
 
   onBack(): void {
