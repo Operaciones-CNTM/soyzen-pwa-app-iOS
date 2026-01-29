@@ -1,4 +1,11 @@
-import { Component, OnInit, computed, effect, signal } from "@angular/core";
+import {
+  Component,
+  OnInit,
+  computed,
+  effect,
+  inject,
+  signal,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
 import { LayoutStepComponent } from "./components/layout-step/layout-step.component";
@@ -18,6 +25,8 @@ import { InfoSelectStepComponent } from "./components/info-select-step/info-sele
 import { InputEmailStepComponent } from "./components/input-email-step/input-email-step.component";
 import { InfoInputEmailStepComponent } from "./components/info-input-email-step/info-input-email-step.component";
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
+import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { toSignal } from "@angular/core/rxjs-interop";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -42,6 +51,10 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
   styleUrl: "./onboarding.page.scss",
 })
 export class OnboardingPageComponent implements OnInit {
+  private readonly tryAndBuyService = inject(TryAndBuyService);
+
+  readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
+
   // Exponer enum al template
   readonly StepReference = OnboardingStepReference;
 
@@ -98,6 +111,10 @@ export class OnboardingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.bootstrapOnboarding();
+  }
+
+  get isTryAndBuyActive(): boolean {
+    return this.tryAndBuy()?.active || false;
   }
 
   currentTextResponse(): string | null {
@@ -185,23 +202,39 @@ export class OnboardingPageComponent implements OnInit {
   onConclusionStartTrial(): void {
     const onboardingId = this.onboardingState.onboardingId();
     const sessionId = this.onboardingState.uuidSession();
-    if (!onboardingId) return;
+    if (onboardingId) {
+      this.isSubmitting.set(true);
+      this.onboardingApi
+        .markSubscriptionInterest(onboardingId, sessionId)
+        .subscribe({
+          next: () => {
+            this.isSubmitting.set(false);
+            this.errorMessage.set(null);
+          },
+          error: () => {
+            this.isSubmitting.set(false);
+            this.errorMessage.set(
+              "No hemos podido registrar tu interés en la suscripción. Inténtalo de nuevo más tarde."
+            );
+          },
+        });
+    }
 
-    this.isSubmitting.set(true);
-    this.onboardingApi
-      .markSubscriptionInterest(onboardingId, sessionId)
-      .subscribe({
-        next: () => {
-          this.isSubmitting.set(false);
-          this.errorMessage.set(null);
-        },
-        error: () => {
-          this.isSubmitting.set(false);
-          this.errorMessage.set(
-            "No hemos podido registrar tu interés en la suscripción. Inténtalo de nuevo más tarde."
-          );
-        },
-      });
+    this.goToTryAndBuyOrPaywall();
+  }
+
+  onConclusionGoHome(): void {
+    this.onCloseOnboarding();
+  }
+
+  onCloseOnboarding(): void {
+    this.router.navigate(["/home"]);
+  }
+
+  private goToTryAndBuyOrPaywall(): void {
+    this.router.navigate(
+      this.isTryAndBuyActive ? ["/auth/free-trial"] : ["/paywall"]
+    );
   }
 
   private loadPreviousStep(): void {
@@ -225,14 +258,6 @@ export class OnboardingPageComponent implements OnInit {
           this.errorMessage.set("No hay más pasos anteriores en este flujo.");
         },
       });
-  }
-
-  onConclusionGoHome(): void {
-    this.onCloseOnboarding();
-  }
-
-  onCloseOnboarding(): void {
-    this.router.navigate(["/home"]);
   }
 
   private bootstrapOnboarding(): void {
