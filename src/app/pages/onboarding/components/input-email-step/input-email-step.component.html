@@ -1,25 +1,28 @@
 <div class="input-email-step">
   <div class="input-email-step__header">
-    <div class="input-email-step__logo">
-      <span class="input-email-step__logo-mark">🍃</span>
-      <span class="input-email-step__logo-text">Soy Zen</span>
-    </div>
+    <img
+      srcset="/assets/images/onboarding/mail.svg"
+      alt="Mail"
+      class="input-email-step__logo"
+    />
   </div>
 
   <div class="input-email-step__body">
     <h1 class="input-email-step__title">{{ step().metadata.title }}</h1>
 
-    @if (step().metadata.subtitle) {
-      <p class="input-email-step__subtitle">
-        {{ step().metadata.subtitle }}
-      </p>
-    }
+    <div class="input-email-step__subtitles">
+      @if (step().metadata.subtitle) {
+        <p class="input-email-step__subtitle">
+          {{ step().metadata.subtitle }}
+        </p>
+      }
 
-    @if (step().metadata.subtitle_2) {
-      <p class="input-email-step__subtitle input-email-step__subtitle--secondary">
-        {{ step().metadata.subtitle_2 }}
-      </p>
-    }
+      @if (step().metadata.subtitle_2) {
+        <p class="input-email-step__subtitle">
+          {{ step().metadata.subtitle_2 }}
+        </p>
+      }
+    </div>
 
     <form (ngSubmit)="onSubmit()" novalidate>
       <label class="input-email-step__label">
@@ -44,12 +47,13 @@
         </div>
       }
 
-      <app-onboarding-navigation 
+      
+    </form>
+  </div>
+  <app-onboarding-navigation 
         [step]="step()" 
         [nextDisabled]="isInvalid()" 
         (next)="onSubmit()"
         (back)="onBackClick()" 
       />
-    </form>
-  </div>
 </div>

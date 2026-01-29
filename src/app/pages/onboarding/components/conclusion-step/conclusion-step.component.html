@@ -1,45 +1,50 @@
 <div class="conclusion">
-  @if (summary() && metadata()) {
     <div class="conclusion__header">
-      <p class="conclusion__eyebrow">Onboarding</p>
+      <img
+        srcset="/assets/images/onboarding/mail.svg"
+        alt="Mail"
+        class="conclusion__logo"
+      />
+
       <h1 class="conclusion__title">{{ title() }}</h1>
 
-      @if (subtitle() || subtitle2()) {
-        <p class="conclusion__subtitle">
-          {{ subtitle() }}
-          @if (subtitle2()) {
-            <br />
-            {{ subtitle2() }}
-          }
-        </p>
-      }
+      <p class="conclusion__subtitle">
+        {{ subtitle() }}
+      </p>
+
+      <span class="conclusion__subtitle-2">
+        {{ subtitle2() }}
+      </span>
     </div>
 
-    @if (hasTryAndBuyCard()) {
+    @if (!isSubscribed()) {
       <div class="conclusion__program">
         <h2 class="conclusion__program-title">{{ cardTitleTryAndBuy() }}</h2>
-        <p class="conclusion__program-text">{{ cardTextTryAndBuy() }}</p>
+        <div class="conclusion__program-content">
+          <img src="/assets/images/onboarding/sereno.svg" alt="Sereno" class="conclusion__program-icon" />
+          <p class="conclusion__program-text">{{ cardTextTryAndBuy() }}</p>
+        </div>
       </div>
     }
 
-    <div class="conclusion__userinfo">
-      <p class="conclusion__label">{{ 'email' }}</p>
-      <p class="conclusion__email">{{ summary()!.email }}</p>
-    </div>
-
     <div class="conclusion__actions">
-      @if (buttonTryAndBuyLabel()) {
+      @if (isSubscribed()) {
+        <button
+          type="button"
+          class="conclusion__button conclusion__button--primary"
+          (click)="onGoHomeClick()"
+        >
+          {{ buttonHomeLabel() }}
+        </button>
+      } @else {
         <button
           type="button"
           class="conclusion__button conclusion__button--primary"
           (click)="onStartTrialClick()"
         >
           {{ buttonTryAndBuyLabel() }}
-          <img src="/assets/images/onboarding/row.svg" alt="Next" class="conclusion__button-icon" />
         </button>
-      }
 
-      @if (buttonHomeTryAndBuyLabel()) {
         <button
           type="button"
           class="conclusion__button conclusion__button--secondary"
@@ -49,7 +54,5 @@
         </button>
       }
     </div>
-  } @else {
-    <p>Cargando resumen...</p>
-  }
+
 </div>

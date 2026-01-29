@@ -27,10 +27,13 @@ export class SingleSelectStepComponent {
   readonly stepSubmit = output<{ optionId: number }>();
   readonly back = output<void>();
 
+  readonly selectedId = signal<number | null>(null);
+  readonly showErrors = signal(false);
+
   constructor() {
     effect(
       () => {
-        const val = this.initialOptionId();
+        const val = this.initialOptionId() ?? null;
         untracked(() => {
           if (this.selectedId() !== val) {
             this.selectedId.set(val);
@@ -44,9 +47,6 @@ export class SingleSelectStepComponent {
   onBack(): void {
     this.back.emit();
   }
-
-  readonly selectedId = signal<number | null>(null);
-  readonly showErrors = signal(false);
 
   onSelect(id: number): void {
     this.selectedId.set(id);

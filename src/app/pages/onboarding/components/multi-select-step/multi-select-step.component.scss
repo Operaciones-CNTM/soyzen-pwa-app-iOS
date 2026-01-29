@@ -1,29 +1,12 @@
 .multi-select-step {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-
-.multi-select-step__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.multi-select-step__logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  color: #e5e7eb;
-}
-
-.multi-select-step__logo-mark {
-  font-size: 20px;
 }
 
 .multi-select-step__body {
-  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
 .multi-select-step__title {
@@ -36,45 +19,52 @@
   font-weight: 500;
   line-height: 32px; /* 160% */
   align-self: stretch;
-  margin: 0 0 8px;
 }
 
 .multi-select-step__subtitle {
-  color: #4a5565;
+  color: #4A5565;
   text-align: center;
+  align-self: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
   font-size: 16px;
   font-style: normal;
   font-weight: 400;
-  line-height: 24px; /* 150% */
-  margin: 0 0 20px;
+  line-height: 24px;
 }
 
 .multi-select-step__options {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 8px;
+  width: 100%;
 }
 
 .multi-select-step__option {
-  width: 100%;
-  padding: 10px 16px;
+  display: flex;
+  height: 48px;
+  padding: 8px 12px;
+  align-items: center;
+  align-self: stretch;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.45);
-  background: rgba(15, 23, 42, 0.85);
-  text-align: left;
-  font-size: 0.95rem;
-  color: #e5e7eb;
+  gap: 12px;
+
+  color: #0A0A0A;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+
   cursor: pointer;
-  transition: background-color 120ms ease-out, border-color 120ms ease-out, color 120ms ease-out, box-shadow 120ms ease-out;
+  transition: background-color 120ms ease-out, color 120ms ease-out, font-weight 100ms ease-out;
 }
 
 .multi-select-step__option--selected {
-  border-color: rgba(79, 70, 229, 0.85);
-  background: radial-gradient(circle at top left, rgba(79, 70, 229, 0.5), rgba(15, 118, 110, 0.7));
-  color: #f9fafb;
-  box-shadow: 0 10px 25px rgba(79, 70, 229, 0.55);
+  background: #004F49;
+  color: #FFF;
+  font-weight: 600;
 }
 
 .multi-select-step__error {
