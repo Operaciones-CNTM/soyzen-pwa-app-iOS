@@ -1,6 +1,5 @@
 import { inject, Injectable, signal } from "@angular/core";
 import {
-  OnboardingCompleteResponse,
   OnboardingProgress,
   OnboardingResponsesMap,
   OnboardingStartResponse,
@@ -40,9 +39,6 @@ export class OnboardingStateService {
   readonly currentOptions = signal<OnboardingOption[]>([]);
   readonly currentResponse = signal<OnboardingStepResponse | null>(null);
   readonly navigation = signal<OnboardingNavigation | null>(null);
-
-  // Datos de resumen final (después de /complete)
-  readonly completionSummary = signal<OnboardingCompleteResponse | null>(null);
 
   setStartResponse(start: OnboardingStartResponse): void {
     this.updateAuthState();
@@ -88,10 +84,6 @@ export class OnboardingStateService {
 
   goToPreviousStep(): void {
     this.setCurrentStepIndex(this.currentStepIndex() - 1);
-  }
-
-  setCompletionSummary(summary: OnboardingCompleteResponse): void {
-    this.completionSummary.set(summary);
   }
 
   private updateAuthState(): void {

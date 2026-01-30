@@ -89,6 +89,8 @@ export class AuthService {
         localStorage.setItem("role", data?.tier?.name);
 
         localStorage.setItem("userId", data.id.toString());
+
+        this.clearOnboardingStorage();
       })
     );
   }
@@ -115,6 +117,8 @@ export class AuthService {
         }
         localStorage.setItem("role", data?.tier?.name);
         localStorage.setItem("userId", data.id.toString());
+
+        this.clearOnboardingStorage();
       })
     );
   }
@@ -533,5 +537,11 @@ export class AuthService {
     localStorage.removeItem("userId");
     localStorage.removeItem("userSignIn");
     localStorage.removeItem("name");
+    this.clearOnboardingStorage();
+  }
+
+  clearOnboardingStorage(): void {
+    localStorage.removeItem("soyzen_onboarding_session");
+    localStorage.removeItem("soyzen_onboarding_id");
   }
 }

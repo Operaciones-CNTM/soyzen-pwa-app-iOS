@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  computed,
-  effect,
-  inject,
-  signal,
-} from "@angular/core";
+import { Component, OnInit, computed, inject, signal } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
 import { LayoutStepComponent } from "./components/layout-step/layout-step.component";
@@ -71,37 +64,6 @@ export class OnboardingPageComponent implements OnInit {
   readonly currentResponse = computed(() =>
     this.onboardingState.currentResponse()
   );
-
-  readonly completionSummary = computed(() =>
-    this.onboardingState.completionSummary()
-  );
-
-  // Cuando el paso actual es CONCLUSION y aún no tenemos resumen,
-  // llamamos al endpoint /complete para obtenerlo.
-  private readonly loadCompletionEffect = effect(() => {
-    const step = this.currentStep();
-    const summary = this.onboardingState.completionSummary();
-    const onboardingId = this.onboardingState.onboardingId();
-    const sessionId = this.onboardingState.uuidSession();
-
-    if (!step || step.reference !== OnboardingStepReference.CONCLUSION) return;
-    if (!onboardingId || summary) return;
-
-    this.isLoading.set(true);
-    this.onboardingApi.complete(onboardingId, sessionId).subscribe({
-      next: (completeResponse) => {
-        this.isLoading.set(false);
-        this.errorMessage.set(null);
-        this.onboardingState.setCompletionSummary(completeResponse);
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.errorMessage.set(
-          "Ha ocurrido un error al completar tu onboarding. Por favor, inténtalo de nuevo."
-        );
-      },
-    });
-  });
 
   constructor(
     readonly onboardingState: OnboardingStateService,

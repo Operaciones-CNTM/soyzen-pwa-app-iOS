@@ -16,6 +16,7 @@
           [class.multi-select-step__option--selected]="isSelected(option.id)"
           (click)="onToggle(option.id)"
         >
+          <span class="fake-checkbox"></span>
           {{ option.name }}
         </button>
       }

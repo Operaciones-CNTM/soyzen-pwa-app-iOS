@@ -1,58 +1,61 @@
 <div class="conclusion">
-    <div class="conclusion__header">
+  <div class="conclusion__header">
+    <img
+      srcset="/assets/images/onboarding/mail.svg"
+      alt="Mail"
+      class="conclusion__logo"
+    />
+
+    <h1 class="conclusion__title">{{ title() }}</h1>
+
+    <p class="conclusion__subtitle">
+      {{ subtitle() }}
+    </p>
+
+    <span class="conclusion__subtitle-2">
+      {{ subtitle2() }}
+    </span>
+  </div>
+
+  @if (!isSubscribed()) {
+  <div class="conclusion__program">
+    <h2 class="conclusion__program-title">{{ cardTitleTryAndBuy() }}</h2>
+    <div class="conclusion__program-content">
       <img
-        srcset="/assets/images/onboarding/mail.svg"
-        alt="Mail"
-        class="conclusion__logo"
+        src="/assets/images/onboarding/sereno.svg"
+        alt="Sereno"
+        class="conclusion__program-icon"
       />
-
-      <h1 class="conclusion__title">{{ title() }}</h1>
-
-      <p class="conclusion__subtitle">
-        {{ subtitle() }}
-      </p>
-
-      <span class="conclusion__subtitle-2">
-        {{ subtitle2() }}
-      </span>
+      <p class="conclusion__program-text">{{ cardTextTryAndBuy() }}</p>
     </div>
+  </div>
+  }
 
-    @if (!isSubscribed()) {
-      <div class="conclusion__program">
-        <h2 class="conclusion__program-title">{{ cardTitleTryAndBuy() }}</h2>
-        <div class="conclusion__program-content">
-          <img src="/assets/images/onboarding/sereno.svg" alt="Sereno" class="conclusion__program-icon" />
-          <p class="conclusion__program-text">{{ cardTextTryAndBuy() }}</p>
-        </div>
-      </div>
+  <div class="conclusion__actions">
+    @if (isSubscribed()) {
+    <button
+      type="button"
+      class="conclusion__button conclusion__button--primary"
+      (click)="onGoHomeClick()"
+    >
+      {{ buttonHomeLabel() }}
+    </button>
+    } @else {
+    <button
+      type="button"
+      class="conclusion__button conclusion__button--primary"
+      (click)="onStartTrialClick()"
+    >
+      {{ buttonTryAndBuyLabel() }}
+    </button>
+
+    <button
+      type="button"
+      class="conclusion__button conclusion__button--secondary"
+      (click)="onGoHomeClick()"
+    >
+      {{ buttonHomeTryAndBuyLabel() }}
+    </button>
     }
-
-    <div class="conclusion__actions">
-      @if (isSubscribed()) {
-        <button
-          type="button"
-          class="conclusion__button conclusion__button--primary"
-          (click)="onGoHomeClick()"
-        >
-          {{ buttonHomeLabel() }}
-        </button>
-      } @else {
-        <button
-          type="button"
-          class="conclusion__button conclusion__button--primary"
-          (click)="onStartTrialClick()"
-        >
-          {{ buttonTryAndBuyLabel() }}
-        </button>
-
-        <button
-          type="button"
-          class="conclusion__button conclusion__button--secondary"
-          (click)="onGoHomeClick()"
-        >
-          {{ buttonHomeTryAndBuyLabel() }}
-        </button>
-      }
-    </div>
-
+  </div>
 </div>
