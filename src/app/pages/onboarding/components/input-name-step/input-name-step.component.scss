@@ -96,3 +96,8 @@
   color: #fecaca;
 }
 
+@media (max-width: 768px) {
+  .input-name-step__body {
+    width: 328px;
+  }
+}

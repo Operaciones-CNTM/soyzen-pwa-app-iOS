@@ -21,11 +21,12 @@
 
 .onboarding-center {
   position: relative;
+  height: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 24px 16px;
+  // padding: 24px 16px;
   gap: 16px;
 }
 
@@ -77,8 +78,8 @@
 
 .onboarding-close {
   position: absolute;
-  top: 32px;
-  right: 32px;
+  top: 41px;
+  right: 50px;
   width: 36px;
   height: 36px;
   border-radius: 8px;
@@ -97,4 +98,13 @@
 .onboarding-close:hover {
   background: rgba(0, 0, 0, 0.80);
   transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .onboarding-close {
+    position: initial;
+    width: 32px;
+    height: 32px;
+    align-self: flex-end;
+  }
 }

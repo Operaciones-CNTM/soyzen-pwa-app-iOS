@@ -1,7 +1,5 @@
 <div class="onboarding-backdrop">
-  <button class="onboarding-close" type="button" (click)="onCloseOnboarding()">
-    ✕
-  </button>
+    <ng-container *ngTemplateOutlet="closeButton"></ng-container>
 
   <div class="onboarding-center">
     @if (currentStep(); as step) {
@@ -113,3 +111,9 @@
     }
   </div>
 </div>
+
+<ng-template #closeButton>
+  <button class="onboarding-close" type="button" (click)="onCloseOnboarding()">
+    ✕
+  </button>
+</ng-template>

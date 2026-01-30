@@ -123,3 +123,8 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
   color: #fecaca;
 }
 
+@media (max-width: 768px) {
+  .multi-select-step__body {
+    width: 328px;
+  }
+}

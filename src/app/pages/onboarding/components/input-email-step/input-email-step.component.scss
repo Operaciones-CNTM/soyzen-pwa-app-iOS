@@ -120,3 +120,8 @@
   color: #fecaca;
 }
 
+@media (max-width: 768px) {
+  .input-email-step__body {
+    width: 328px;
+  }
+}

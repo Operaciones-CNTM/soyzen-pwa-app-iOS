@@ -1,4 +1,11 @@
-import { Component, OnInit, computed, inject, signal } from "@angular/core";
+import {
+  Component,
+  HostListener,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from "@angular/core";
 import { CommonModule } from "@angular/common";
 import { Router } from "@angular/router";
 import { LayoutStepComponent } from "./components/layout-step/layout-step.component";
@@ -20,6 +27,7 @@ import { InfoInputEmailStepComponent } from "./components/info-input-email-step/
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { UtilsService } from "@shared/utils/utils.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -45,6 +53,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
 })
 export class OnboardingPageComponent implements OnInit {
   private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly utilsService = inject(UtilsService);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
 
@@ -65,6 +74,8 @@ export class OnboardingPageComponent implements OnInit {
     this.onboardingState.currentResponse()
   );
 
+  readonly isMobile = signal<boolean>(false);
+
   constructor(
     readonly onboardingState: OnboardingStateService,
     private readonly onboardingApi: OnboardingApiService,
@@ -73,6 +84,14 @@ export class OnboardingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.bootstrapOnboarding();
+    this.onResize();
+  }
+
+  @HostListener("window:resize", ["$event"])
+  onResize(): void {
+    const [isMobile] = this.utilsService.detectDevice();
+
+    this.isMobile.set(isMobile);
   }
 
   get isTryAndBuyActive(): boolean {
