@@ -1,7 +1,8 @@
 <div class="onboarding-backdrop">
-    <ng-container *ngTemplateOutlet="closeButton"></ng-container>
+  <ng-container *ngTemplateOutlet="closeButton"></ng-container>
 
   <div class="onboarding-center">
+    
     @if (currentStep(); as step) {
       <div
         class="onboarding-center__wrapper"
@@ -94,26 +95,30 @@
             <p>Tipo de paso aún no implementado.</p>
           }
         }
-      </app-layout-step>
+        </app-layout-step>
 
-      @if (isLoading() || isSubmitting()) {
-        <div class="onboarding-loading">
-          <div class="onboarding-loading__spinner"></div>
-        </div>
-      }
+        @if (isLoading() || isSubmitting()) {
+          <div class="onboarding-loading">
+            <div class="onboarding-loading__spinner"></div>
+          </div>
+        }
       </div>
+
+      @if (errorMessage()) {
+          <div class="onboarding-error">
+            {{ errorMessage() }}
+          </div>
+        }
     }
 
-    @if (errorMessage()) {
-      <div class="onboarding-error">
-        {{ errorMessage() }}
-      </div>
-    }
+    
   </div>
 </div>
 
 <ng-template #closeButton>
-  <button class="onboarding-close" type="button" (click)="onCloseOnboarding()">
-    ✕
-  </button>
+  <div class="onboarding-close">
+    <button class="onboarding-close__button" type="button" (click)="onCloseOnboarding()">
+      ✕
+    </button>
+  </div>
 </ng-template>

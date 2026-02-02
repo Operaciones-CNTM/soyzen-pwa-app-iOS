@@ -324,10 +324,11 @@ export class OnboardingPageComponent implements OnInit {
           this.errorMessage.set(null);
           this.onboardingState.setCurrentStepResponse(response);
         },
-        error: () => {
+        error: (error) => {
           this.isSubmitting.set(false);
           this.errorMessage.set(
-            "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
+            error.error.message ||
+              "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
           );
         },
       });
