@@ -1,4 +1,4 @@
-<div class="temp-post">
+<div class="temp-post" [class.subscriber]="roleService.isSubscriber">
   <div class="header-post">
     <img *ngIf="isMobile" [srcset]="getImgMobile(post()?.postDetail)" alt="SoyZen">
     <img *ngIf="isDesktop" [srcset]="getImgDesktop(post()?.postDetail)" alt="SoyZen">
@@ -42,28 +42,30 @@
         </div>
       </div>
 
-      <div style="display: none;">
-        <vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)">
-          <audio [vgMedia]="$any(myMedia)" #myMedia id="myMedia" preload="auto">
-            <source *ngIf="post()?.postDetail?.audioUrl" [src]="getImg2(post()?.postDetail?.audioUrl)" />
-          </audio>
-        </vg-player>
-      </div>
-
-      <div class="play_audio" *ngIf="post()?.postDetail?.audioUrl">
-        <button (click)="playPause()">
-          <mat-icon class="material-symbols-rounded font-extralight !h-[48px] !w-[48px] !text-[48px] text-green">
-            {{isPlaying() ?'pause_circle' : 'play_circle'}}
-          </mat-icon>
-        </button>
-
-        <div class="grid content-center">
-          <span class="text-[12px] leading-[16.34px] font-normal text-[#686D76]">
-            Lectura {{post()?.postDetail?.readingTime ? post()?.postDetail?.readingTime : extractAndRoundTime(post()?.duration)}}
-          </span>
-          <span class="text-[14px] leading-[24px] font-bold">REPRODUCIR AUDIO</span>
+      @if(post()?.postDetail?.audioUrl) {
+        <div style="display: none;">
+          <vg-player #videoPlayer (onPlayerReady)="onPlayerReady($event)">
+            <audio [vgMedia]="$any(myMedia)" #myMedia id="myMedia" preload="auto">
+              <source *ngIf="post()?.postDetail?.audioUrl" [src]="getImg2(post()?.postDetail?.audioUrl)" />
+            </audio>
+          </vg-player>
         </div>
-      </div>
+
+        <div class="play_audio">
+          <button (click)="playPause()">
+            <mat-icon class="material-symbols-rounded font-extralight !h-[48px] !w-[48px] !text-[48px] text-green">
+              {{isPlaying() ?'pause_circle' : 'play_circle'}}
+            </mat-icon>
+          </button>
+
+          <div class="grid content-center">
+            <span class="text-[12px] leading-[16.34px] font-normal text-[#686D76]">
+              Lectura {{post()?.postDetail?.readingTime ? post()?.postDetail?.readingTime : extractAndRoundTime(post()?.duration)}}
+            </span>
+            <span class="text-[14px] leading-[24px] font-bold">REPRODUCIR AUDIO</span>
+          </div>
+        </div>
+      }
 
       <p class="no-global-styles" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
 
@@ -120,8 +122,6 @@
         </div>
       </div>
     </div>
-    
-  
     
     <!-- Mensaje cuando no hay relacionados disponibles después de intentar cargar -->
     <div *ngIf="!loadingRelated && (!section || section.length === 0) && post() && post().category" class="section-interest">

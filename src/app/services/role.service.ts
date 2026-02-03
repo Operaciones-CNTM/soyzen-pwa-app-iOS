@@ -1,13 +1,15 @@
-import { Injectable, signal } from '@angular/core';
-import { Roles } from '@shared/services/auth.service';
+import { Injectable, signal } from "@angular/core";
+import { Roles } from "@shared/services/auth.service";
 
-const ROLE_KEY = 'role';  
+const ROLE_KEY = "role";
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class RoleService {
-  private readonly _role = signal<string | null>(localStorage.getItem(ROLE_KEY));
+  private readonly _role = signal<string | null>(
+    localStorage.getItem(ROLE_KEY)
+  );
 
   constructor() {
     this.eventListenerStorage();
@@ -48,7 +50,7 @@ export class RoleService {
   }
 
   private eventListenerStorage(): void {
-    window.addEventListener('storage', (evento) => {
+    window.addEventListener("storage", (evento) => {
       if (evento.storageArea === localStorage && evento.key === ROLE_KEY) {
         this.role = evento.newValue;
       }
