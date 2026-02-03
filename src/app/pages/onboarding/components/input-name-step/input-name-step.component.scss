@@ -19,7 +19,7 @@
 }
 
 .input-name-step__title {
-  color: #004f49;
+  color: var(--onboarding-primary);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
@@ -31,7 +31,7 @@
 }
 
 .input-name-step__subtitle {
-  color: #4a5565;
+  color: var(--onboarding-text-secondary);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
@@ -50,7 +50,7 @@
   flex-shrink: 0;
   align-self: stretch;
 
-  color: #0A0A0A;
+  color: var(--onboarding-text-primary);
   font-feature-settings: 'liga' off, 'clig' off;
 
   font-family: Inter;
@@ -68,12 +68,12 @@
   flex-shrink: 0;
   align-self: stretch;
   border-radius: 8px;
-  border: 0.524px solid #004F49;
-  background: #F3F3F5;
+  border: 0.524px solid var(--onboarding-primary);
+  background: var(--onboarding-background-input);
 }
 
 .input-name-step__input::placeholder {
-  color: #717182;
+  color: var(--onboarding-text-placeholder);
   font-feature-settings: 'liga' off, 'clig' off;
 
   font-family: Inter;
@@ -86,14 +86,14 @@
 
 .input-name-step__input:focus {
   outline: none;
-  border-color: #2a5449;
-  box-shadow: 0 0 0 0.5px #335F54;
+  border-color: var(--green);
+  box-shadow: 0 0 0 0.5px var(--onboarding-primary-hover);
 }
 
 .input-name-step__error {
   margin-top: 8px;
   font-size: 0.8rem;
-  color: #fecaca;
+  color: var(--onboarding-error-light);
 }
 
 @media (max-width: 768px) {

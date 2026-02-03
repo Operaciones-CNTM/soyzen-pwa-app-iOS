@@ -15,8 +15,8 @@
   align-items: center;
   gap: 16px; 
   border-radius: 8px;
-  background: #004F49;
-  color: #FFF;
+  background: var(--onboarding-primary);
+  color: var(--white);
   text-align: center;
   font-family: Inter;
   font-size: 14px;
@@ -34,7 +34,7 @@
 
   &:disabled {
     opacity: 0.75;
-    background: #2A5449;
+    background: var(--green);
     cursor: not-allowed;
   }
 
@@ -54,9 +54,9 @@
   align-items: center;
   gap: 16px;
   border-radius: 8px;
-  border: 0.52px solid #E0E2E7;
-  background: #FFF;
-  color: #373A40;
+  border: 0.52px solid var(--onboarding-border-medium);
+  background: var(--white);
+  color: var(--dark-gray);
   text-align: center;
   font-family: Inter;
   font-size: 14px;
@@ -68,7 +68,7 @@
   transition: all 120ms ease-out;
 
   &:hover {
-    background: #f9fafb;
+    background: var(--onboarding-background-hover);
   }
 
   .onboarding-navigation__icon-back {
