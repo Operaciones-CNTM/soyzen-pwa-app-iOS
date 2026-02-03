@@ -1,4 +1,12 @@
 @media (width < 800px) , (max-device-width: 800px){
+  .temp-post {
+    margin-top: var(--all-header-height-mobile);
+
+    &.subscriber {
+      margin-top: var(--all-header-height-subscriber-mobile);
+    }
+  }
+
   .body-post{
     max-width: 80% !important;
   }
