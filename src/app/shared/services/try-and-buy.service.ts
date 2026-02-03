@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { BehaviorSubject, Observable, tap } from "rxjs";
+import { BehaviorSubject, catchError, Observable, of, tap } from "rxjs";
 import { ConfigGlobalService } from "./config-global.service";
 import {
   ConfigGlobalDto,
@@ -42,10 +42,14 @@ export class TryAndBuyService {
     return this.getTryAndBuyConfig();
   }
 
-  getTryAndBuyConfig(): Observable<ConfigGlobalDto> {
-    return this.configGlobalService
-      .getByType(TypeConfigGlobal.TryAndBuy)
-      .pipe(tap((response: ConfigGlobalDto) => this.setResponse(response)));
+  getTryAndBuyConfig(): Observable<TryAndBuyType> {
+    return this.configGlobalService.getByType(TypeConfigGlobal.TryAndBuy).pipe(
+      tap((response: ConfigGlobalDto) => this.setResponse(response)),
+      catchError((err) => {
+        console.error("Error en try-and-buy:", err);
+        return of(null);
+      })
+    );
   }
 
   // Método para obtener el estado actual
