@@ -1,13 +1,13 @@
 <div class="onboarding-backdrop">
-  <ng-container *ngTemplateOutlet="closeButton"></ng-container>
+  <div class="onboarding-close">
+    <button class="onboarding-close__button" type="button" (click)="onCloseOnboarding()">
+      ✕
+    </button>
+  </div>
 
   <div class="onboarding-center">
-    
     @if (currentStep(); as step) {
-      <div
-        class="onboarding-center__wrapper"
-        [class.onboarding-center__wrapper--blocked]="isLoading() || isSubmitting()"
-      >
+      <div class="onboarding-center__wrapper">
         <app-layout-step>
           @switch (step.reference) {
           @case (StepReference.WELCOME) {
@@ -96,29 +96,19 @@
           }
         }
         </app-layout-step>
-
-        @if (isLoading() || isSubmitting()) {
-          <div class="onboarding-loading">
-            <div class="onboarding-loading__spinner"></div>
-          </div>
-        }
       </div>
 
       @if (errorMessage()) {
-          <div class="onboarding-error">
-            {{ errorMessage() }}
-          </div>
-        }
+        <div class="onboarding-error">
+          {{ errorMessage() }}
+        </div>
+      }
     }
 
-    
+    @if (isLoading() || isSubmitting()) {
+      <div class="onboarding-loading">
+        <div class="onboarding-loading__spinner"></div>
+      </div>
+    }
   </div>
 </div>
-
-<ng-template #closeButton>
-  <div class="onboarding-close">
-    <button class="onboarding-close__button" type="button" (click)="onCloseOnboarding()">
-      ✕
-    </button>
-  </div>
-</ng-template>
