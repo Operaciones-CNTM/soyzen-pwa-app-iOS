@@ -70,20 +70,6 @@ export interface OnboardingStepsResponse {
   responses: OnboardingResponsesMap;
 }
 
-export interface OnboardingProgramSummary {
-  id: number;
-  name: string;
-  resourceUrl: string;
-  comment: string;
-}
-
-export interface OnboardingCompleteResponse {
-  onboardingId: number;
-  name: string;
-  email: string;
-  program?: OnboardingProgramSummary | null;
-}
-
 export interface OnboardingNavigation {
   index: number;
   total: number;

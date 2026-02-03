@@ -1,3 +1,5 @@
+$icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='8' viewBox='0 0 11 8' fill='none'%3E%3Cpath d='M9.91446 0.583984L3.49976 6.99869L0.583984 4.08291' stroke='black' stroke-width='1.16631' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E";
+
 .multi-select-step {
   display: flex;
   flex-direction: column;
@@ -7,6 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
+  width: 385px;
 }
 
 .multi-select-step__title {
@@ -18,7 +21,8 @@
   font-style: normal;
   font-weight: 500;
   line-height: 32px; /* 160% */
-  align-self: stretch;
+  align-self: center;
+  max-width: 310px;
 }
 
 .multi-select-step__subtitle {
@@ -42,12 +46,14 @@
 
 .multi-select-step__option {
   display: flex;
-  height: 48px;
+  height: 40px;
   padding: 8px 12px;
   align-items: center;
   align-self: stretch;
   border-radius: 10px;
-  gap: 12px;
+  gap: 13px;
+  border: none;
+  background: transparent;
 
   color: #0A0A0A;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -59,12 +65,56 @@
 
   cursor: pointer;
   transition: background-color 120ms ease-out, color 120ms ease-out, font-weight 100ms ease-out;
+
+  .fake-checkbox {
+    width: 15.994px;
+    height: 15.994px;
+    flex-shrink: 0; // Para que no se deforme
+    border-radius: 4px;
+    border: 0.524px solid rgba(0, 0, 0, 0.10);
+    background: #F3F3F5;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 120ms ease-out;
+
+    // El SVG (invisible por defecto)
+    &::after {
+      content: "";
+      width: 11px;
+      height: 8px;
+      display: block;
+      opacity: 0;
+
+      -webkit-mask-image: url($icon-check);
+      mask-image: url($icon-check);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      background-color: #2A5449;
+
+      // transform: scale(0.5);
+      transition: all 120ms ease-out;
+    }
+  }
 }
 
 .multi-select-step__option--selected {
   background: #004F49;
   color: #FFF;
   font-weight: 600;
+
+  .fake-checkbox {
+    background: #FFF;
+    border-color: transparent;
+
+    &::after {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 .multi-select-step__error {
@@ -73,3 +123,8 @@
   color: #fecaca;
 }
 
+@media (max-width: 768px) {
+  .multi-select-step__body {
+    width: 328px;
+  }
+}

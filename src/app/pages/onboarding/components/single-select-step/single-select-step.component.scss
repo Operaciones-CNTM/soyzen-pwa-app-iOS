@@ -1,13 +1,13 @@
 .single-select-step {
   display: flex;
   flex-direction: column;
-  width: 450px;  
 }
 
 .single-select-step__body {
   display: flex;
   flex-direction: column;
   gap: 24px;
+  width: 385px;
 }
 
 .single-select-step__title {
@@ -76,3 +76,8 @@
   color: #fecaca;
 }
 
+@media (max-width: 768px) {
+  .single-select-step__body {
+    width: 328px;
+  }
+}

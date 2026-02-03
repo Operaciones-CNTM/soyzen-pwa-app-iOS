@@ -1,8 +1,8 @@
 import {
   Component,
+  HostListener,
   OnInit,
   computed,
-  effect,
   inject,
   signal,
 } from "@angular/core";
@@ -27,6 +27,7 @@ import { InfoInputEmailStepComponent } from "./components/info-input-email-step/
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { UtilsService } from "@shared/utils/utils.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -52,6 +53,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
 })
 export class OnboardingPageComponent implements OnInit {
   private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly utilsService = inject(UtilsService);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
 
@@ -72,36 +74,7 @@ export class OnboardingPageComponent implements OnInit {
     this.onboardingState.currentResponse()
   );
 
-  readonly completionSummary = computed(() =>
-    this.onboardingState.completionSummary()
-  );
-
-  // Cuando el paso actual es CONCLUSION y aún no tenemos resumen,
-  // llamamos al endpoint /complete para obtenerlo.
-  private readonly loadCompletionEffect = effect(() => {
-    const step = this.currentStep();
-    const summary = this.onboardingState.completionSummary();
-    const onboardingId = this.onboardingState.onboardingId();
-    const sessionId = this.onboardingState.uuidSession();
-
-    if (!step || step.reference !== OnboardingStepReference.CONCLUSION) return;
-    if (!onboardingId || summary) return;
-
-    this.isLoading.set(true);
-    this.onboardingApi.complete(onboardingId, sessionId).subscribe({
-      next: (completeResponse) => {
-        this.isLoading.set(false);
-        this.errorMessage.set(null);
-        this.onboardingState.setCompletionSummary(completeResponse);
-      },
-      error: () => {
-        this.isLoading.set(false);
-        this.errorMessage.set(
-          "Ha ocurrido un error al completar tu onboarding. Por favor, inténtalo de nuevo."
-        );
-      },
-    });
-  });
+  readonly isMobile = signal<boolean>(false);
 
   constructor(
     readonly onboardingState: OnboardingStateService,
@@ -111,6 +84,14 @@ export class OnboardingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.bootstrapOnboarding();
+    this.onResize();
+  }
+
+  @HostListener("window:resize", ["$event"])
+  onResize(): void {
+    const [isMobile] = this.utilsService.detectDevice();
+
+    this.isMobile.set(isMobile);
   }
 
   get isTryAndBuyActive(): boolean {
@@ -343,10 +324,11 @@ export class OnboardingPageComponent implements OnInit {
           this.errorMessage.set(null);
           this.onboardingState.setCurrentStepResponse(response);
         },
-        error: () => {
+        error: (error) => {
           this.isSubmitting.set(false);
           this.errorMessage.set(
-            "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
+            error.error.message ||
+              "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
           );
         },
       });

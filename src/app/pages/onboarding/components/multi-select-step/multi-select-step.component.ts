@@ -1,11 +1,11 @@
 import { CommonModule } from "@angular/common";
 import {
   Component,
-  effect,
   input,
+  OnChanges,
   output,
   signal,
-  untracked,
+  SimpleChanges,
 } from "@angular/core";
 import {
   OnboardingOption,
@@ -20,7 +20,7 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
   templateUrl: "./multi-select-step.component.html",
   styleUrl: "./multi-select-step.component.scss",
 })
-export class MultiSelectStepComponent {
+export class MultiSelectStepComponent implements OnChanges {
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionIds = input<number[]>([]);
@@ -30,25 +30,10 @@ export class MultiSelectStepComponent {
   readonly selectedIds = signal<Set<number>>(new Set<number>());
   readonly showErrors = signal(false);
 
-  constructor() {
-    /*effect(
-      () => {
-        const incomingIds = this.initialOptionIds() ?? [];
-
-        const currentSet = untracked(() => this.selectedIds());
-
-        const hasChanged =
-          incomingIds.length !== currentSet.size ||
-          incomingIds.some((id) => !currentSet.has(id));
-
-        if (hasChanged) {
-          untracked(() => {
-            this.selectedIds.set(new Set(incomingIds));
-          });
-        }
-      },
-      { allowSignalWrites: true }
-    );*/
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes["initialOptionIds"] && this.initialOptionIds().length > 0) {
+      this.selectedIds.set(new Set(this.initialOptionIds()));
+    }
   }
 
   onBack(): void {

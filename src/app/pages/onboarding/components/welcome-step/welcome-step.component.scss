@@ -22,7 +22,7 @@
   align-items: center;
   gap: 24px;
   align-self: stretch;
-  max-width: 385px;
+  width: 385px;
 }
 
 .welcome-step__title {
@@ -52,3 +52,8 @@
   }
 }
 
+@media (max-width: 768px) {
+  .welcome-step__body {
+    width: 328px;
+  }
+}
