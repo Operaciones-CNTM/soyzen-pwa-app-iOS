@@ -30,7 +30,6 @@ export class RoleService {
   }
 
   get isSubscriber(): boolean {
-    console.log(this.role);
     return this.role === Roles.SUBSCRIBE;
   }
 
