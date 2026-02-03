@@ -1,8 +1,0 @@
-<div class="card" [ngClass]="{'selected': feeling.selected}">
-  <!-- <mat-icon class="material-symbols-outlined check " > task_alt </mat-icon> -->
-  <img class="check" src="../../../../assets/images/check-circled-outline.svg" alt="check circle">
-
-  <img [src]="feeling?.img ? getImage(feeling?.img) : feeling?.url_img" alt="{{feeling.title}}">
-
-  <h2 class="capitalize"> {{feeling.title ?? feeling.content}} </h2>
-</div>
