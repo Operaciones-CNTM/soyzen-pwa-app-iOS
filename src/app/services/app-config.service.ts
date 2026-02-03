@@ -9,7 +9,7 @@ import { Observable, switchMap, map } from "rxjs";
 
 export interface InitialData {
   country: LocationData;
-  config: ConfigGlobalDto;
+  config: ConfigGlobalDto | null;
 }
 
 @Injectable({
@@ -25,7 +25,7 @@ export class AppConfigService {
     return this.locationService.checkLocation().pipe(
       switchMap((country: LocationData) =>
         this.tryAndBuyService.getTryAndBuyConfig().pipe(
-          map((config: ConfigGlobalDto) => {
+          map((config: ConfigGlobalDto | null) => {
             return { country, config };
           })
         )

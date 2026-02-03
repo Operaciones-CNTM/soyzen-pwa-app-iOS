@@ -45,12 +45,18 @@
 
 .temp-post{
   display: grid;
+  margin-top: var(--all-header-height);
+
+  &.subscriber {
+    margin-top: var(--all-header-height-subscriber);
+  }
 
   .header-post{
     display: grid;
     position: relative;
     min-height: 380px;
     align-content: space-between;
+
     img{
       z-index: -1;
       position: absolute;
