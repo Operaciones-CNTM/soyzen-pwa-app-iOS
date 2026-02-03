@@ -11,7 +11,7 @@
 }
 
 .single-select-step__title {
-  color: #004f49;
+  color: var(--onboarding-primary);
   text-align: center;
   align-self: center;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -24,7 +24,7 @@
 }
 
 .single-select-step__subtitle {
-  color: #4A5565;
+  color: var(--onboarding-text-secondary);
   text-align: center;
   align-self: center;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -51,7 +51,7 @@
   align-self: stretch;
   border-radius: 10px;
 
-  color: #0A0A0A;
+  color: var(--onboarding-text-primary);
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
   font-size: 14px;
@@ -64,16 +64,16 @@
 }
 
 .single-select-step__option--selected {
-  background: #004F49;
+  background: var(--onboarding-primary);
 
-  color: #FFF;
+  color: var(--white);
   font-weight: 600;
 }
 
 .single-select-step__error {
   margin-top: 8px;
   font-size: 0.8rem;
-  color: #fecaca;
+  color: var(--onboarding-error-light);
 }
 
 @media (max-width: 768px) {

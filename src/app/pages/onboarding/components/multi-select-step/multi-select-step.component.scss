@@ -13,7 +13,7 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
 }
 
 .multi-select-step__title {
-  color: #004f49;
+  color: var(--onboarding-primary);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
@@ -26,7 +26,7 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
 }
 
 .multi-select-step__subtitle {
-  color: #4A5565;
+  color: var(--onboarding-text-secondary);
   text-align: center;
   align-self: center;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -55,7 +55,7 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
   border: none;
   background: transparent;
 
-  color: #0A0A0A;
+  color: var(--onboarding-text-primary);
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
   font-size: 14px;
@@ -72,8 +72,8 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
     flex-shrink: 0; // Para que no se deforme
     border-radius: 4px;
     border: 0.524px solid rgba(0, 0, 0, 0.10);
-    background: #F3F3F5;
-    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    background: var(--onboarding-background-input);
+    box-shadow: var(--onboarding-shadow-sm);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -93,7 +93,7 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
       mask-repeat: no-repeat;
       -webkit-mask-position: center;
       mask-position: center;
-      background-color: #2A5449;
+      background-color: var(--green);
 
       // transform: scale(0.5);
       transition: all 120ms ease-out;
@@ -102,12 +102,12 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
 }
 
 .multi-select-step__option--selected {
-  background: #004F49;
-  color: #FFF;
+  background: var(--onboarding-primary);
+  color: var(--white);
   font-weight: 600;
 
   .fake-checkbox {
-    background: #FFF;
+    background: var(--white);
     border-color: transparent;
 
     &::after {
@@ -120,7 +120,7 @@ $icon-check: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width
 .multi-select-step__error {
   margin-top: 8px;
   font-size: 0.8rem;
-  color: #fecaca;
+  color: var(--onboarding-error-light);
 }
 
 @media (max-width: 768px) {

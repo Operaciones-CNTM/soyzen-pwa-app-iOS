@@ -8,9 +8,9 @@
   align-items: center;
   flex-shrink: 0;
   border-radius: 14px;
-  border: 0.524px solid rgba(42, 84, 73, 0.20);
-  background: rgba(255, 255, 255, 0.80);
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
+  border: 0.524px solid var(--onboarding-border-green-20);
+  background: var(--onboarding-background-white-80);
+  box-shadow: var(--onboarding-shadow-md);
   gap: 24px;
 }
 
@@ -38,7 +38,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #e5e7eb;
+  color: var(--onboarding-border-light);
 }
 
 .onboarding-card__steps {
@@ -52,11 +52,11 @@
   width: 7.993px;
   height: 7.993px;
   border-radius: 17586600px;
-  background: #e5e7eb;
+  background: var(--onboarding-border-light);
   transition: background-color 0.3s ease;
 
   &--active {
-    background: #004f49;
+    background: var(--onboarding-primary);
   }
 }
 

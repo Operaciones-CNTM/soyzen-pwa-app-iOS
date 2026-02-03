@@ -26,7 +26,7 @@
 }
 
 .welcome-step__title {
-  color: #004f49;
+  color: var(--onboarding-primary);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
@@ -38,7 +38,7 @@
 }
 
 .welcome-step__subtitle {
-  color: #4a5565;
+  color: var(--onboarding-text-secondary);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
   font-family: Inter;
