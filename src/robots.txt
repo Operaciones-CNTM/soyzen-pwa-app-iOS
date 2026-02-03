@@ -7,7 +7,7 @@ Allow: /home/yoga/hatha/tres-maneras-en-que-el-yoga-ayuda-a-reducir-la-a$
 Allow: /home/paz-mental/superacion-personal/fin-de-ano$
 Allow: /home/section/meditacion$
 Allow: /home/section/astrologia$
-Allow: /test-constructor$
+Allow: /onboarding$
 Allow: /auth/login$
 Allow: /auth/free-trial$
 

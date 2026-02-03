@@ -7,10 +7,12 @@
 <mat-menu class="menu-top-spacing" yPosition="above" #guestMenu="matMenu">
     @if (isSubscribed) {
         <div class="menu-container">
-            <div class="user-info">
-                <p>{{ name() }}</p>
-                <p class="email-phone">{{ email() ?? phone() ?? '' }}</p>
-            </div>
+            @if(name() || emailOrPhone) {
+                <div class="user-info">
+                    <p>{{ name() }}</p>
+                    <p class="email-phone">{{ emailOrPhone }}</p>
+                </div>
+            }
 
             <div class="btn-container">
                 <ng-container *ngTemplateOutlet="profileButton"></ng-container>
