@@ -13,15 +13,15 @@ import { LocationService } from "./location.service";
   providedIn: "root",
 })
 export class ConfigGlobalService {
-  private api = 'config-global';
-  private countryCode = signal<string>('VE');
+  private api = "config-global";
+  private countryCode = signal<string>("VE");
 
   constructor(
     private readonly http: HttpClient,
     private readonly locationService: LocationService
   ) {
     this.locationService.countryCode$.subscribe((code) => {
-      this.countryCode.set(code || 'VE');
+      this.countryCode.set(code || "VE");
     });
   }
 
@@ -33,15 +33,9 @@ export class ConfigGlobalService {
     );
   }
 
-  getSubscriptionConfig(type: TypeConfigGlobal): Observable<SubscriptionConfigResponse> {
-    return this.http.get<SubscriptionConfigResponse>(
-      `${environment.apiUrl}/${
-        this.api
-      }/type/${type}/country/${this.countryCode()}`
-    );
-  }
-
-  getSubscriptionSteps(type: TypeConfigGlobal): Observable<SubscriptionConfigResponse> {
+  getSubscriptionSteps(
+    type: TypeConfigGlobal
+  ): Observable<SubscriptionConfigResponse> {
     return this.http.get<SubscriptionConfigResponse>(
       `${environment.apiUrl}/${
         this.api

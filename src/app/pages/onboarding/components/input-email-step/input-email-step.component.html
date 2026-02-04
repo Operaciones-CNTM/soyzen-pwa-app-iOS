@@ -1,0 +1,59 @@
+<div class="input-email-step">
+  <div class="input-email-step__header">
+    <img
+      srcset="/assets/images/onboarding/mail.svg"
+      alt="Mail"
+      class="input-email-step__logo"
+    />
+  </div>
+
+  <div class="input-email-step__body">
+    <h1 class="input-email-step__title">{{ step().metadata.title }}</h1>
+
+    <div class="input-email-step__subtitles">
+      @if (step().metadata.subtitle) {
+        <p class="input-email-step__subtitle">
+          {{ step().metadata.subtitle }}
+        </p>
+      }
+
+      @if (step().metadata.subtitle_2) {
+        <p class="input-email-step__subtitle">
+          {{ step().metadata.subtitle_2 }}
+        </p>
+      }
+    </div>
+
+    <form (ngSubmit)="onSubmit()" novalidate>
+      <label class="input-email-step__label">
+        {{ step().metadata.input_label }}
+        <input
+          type="email"
+          class="input-email-step__input"
+          [placeholder]="step().metadata.input_placeholder"
+          [value]="email()"
+          (input)="onInput($any($event.target).value)"
+          (keydown.enter)="onSubmit()"
+        />
+      </label>
+
+      @if (showErrors() && isInvalid()) {
+        <div class="input-email-step__error">
+          @if (hasRequiredError()) {
+            <span>Este campo es obligatorio.</span>
+          } @else if (hasPatternError()) {
+            <span>Ingresa un correo electrónico válido.</span>
+          }
+        </div>
+      }
+
+      
+    </form>
+  </div>
+  <app-onboarding-navigation 
+        [step]="step()" 
+        [nextDisabled]="isInvalid()" 
+        (next)="onSubmit()"
+        (back)="onBackClick()" 
+      />
+</div>
