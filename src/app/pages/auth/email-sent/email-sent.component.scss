@@ -128,23 +128,6 @@
       text-align: center;
       align-self: center;
   
-    //   h1 {
-    //     color: #A83815;
-    //     font-family: "recoleta";
-    //     font-size: 36px;
-    //     font-style: normal;
-    //     font-weight: 700;
-    //     line-height: normal;
-    //   }
-  
-    //   h3 {
-    //     color: #444748;
-    //     font-size: 14px;
-    //     font-style: normal;
-    //     font-weight: 600;
-    //     line-height: normal;
-    //   }
-  
       h4 {
         font-family: "visby";
         font-size: 14px;
@@ -182,42 +165,8 @@
         margin: 10px 0px;
         display: grid;
         gap: 0px;
-  
-        // input.input {
-        //   border-radius: 999px;
-        //   background: #EBE7E7;
-        //   color: #444748;
-        //   padding: 13px 20.34px 12px;
-        //   font-size: 11px;
-        //   height: 48px;
-        //   font-style: normal;
-        //   font-weight: 400;
-        //   line-height: normal;
-        //   outline: none;
-        //   font-size: 16px;
-        //   font-style: normal;
-        //   font-weight: 400;
-        //   line-height: normal;
-        //   font-family: "Noto Sans";
-        //   color: #A23F00;
-        // }
-  
-        // input.input::placeholder {
-        //   color: #A23F00;
-        // }
-  
-        // #btn-signup {
-        //   border-radius: 999px;
-        //   color: #FFF;
-        //   font-size: 16px;
-        //   font-style: normal;
-        //   font-weight: 600;
-        //   line-height: normal;
-        //   height: 41px;
-        //   background-color: #EB6942;
-        // }
-  
-        #btn-signup {
+
+        #btn-signup, #btn-home {
           width: 100%;
           padding: 13px;
           display: flex;
@@ -342,6 +291,7 @@
   .bar{
     display:none;
   }
+
   .btn2{
     width: 100%;
     font-size: 14px;
@@ -349,8 +299,9 @@
     font-weight: 700;
     padding: 10px 117px 10px 115px;
   }
+
   .btn-grape{
-    background:  #EDE8DC;
+    background:  none;
     border-radius: 8px;
     color:  #2A5449;
     text-align: center;
@@ -360,6 +311,7 @@
     line-height: 19.6px; /* 140% */
     letter-spacing: 0.28px;
   }
+
   .textbox{
     width: 343px;
     margin-left: auto;

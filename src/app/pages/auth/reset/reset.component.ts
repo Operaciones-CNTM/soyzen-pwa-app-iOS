@@ -1,18 +1,13 @@
-import { Component, inject, OnInit } from "@angular/core";
+import { Component, inject, computed, signal } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { CommonModule, Location } from "@angular/common";
-import {
-  AbstractControlOptions,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
-import { AuthService } from '@services/auth.service';
-import { finalize } from "rxjs";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { AuthService } from "@services/auth.service";
+import { finalize, startWith } from "rxjs";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatSnackBar } from "@angular/material/snack-bar";
+import { toSignal } from "@angular/core/rxjs-interop";
 
 @Component({
   selector: "app-reset",
@@ -27,157 +22,103 @@ import { MatSnackBar } from "@angular/material/snack-bar";
   templateUrl: "./reset.component.html",
   styleUrls: ["./reset.component.scss"],
 })
-export default class ResetComponent implements OnInit {
-  passwordVisible = false;
-  confirmPasswordVisible = false;
-  passwordForm: FormGroup;
-  token!: string | null;
-  loading: boolean = false;
+export default class ResetComponent {
+  private readonly fb = inject(FormBuilder);
+  private readonly location = inject(Location);
+  private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly _snackBar = inject(MatSnackBar);
 
-  private _snackBar = inject(MatSnackBar);
-  private authService = inject(AuthService);
-  private router = inject(Router);
+  readonly passwordVisible = signal(false);
+  readonly loading = signal(false);
 
-  hasUpperLowerCaseValid = false;
-  hasMinLengthValid = false;
-  hasNoSpacesValid = false;
-  hasNumberValid = false;
+  readonly passwordForm = this.fb.nonNullable.group({
+    password: [
+      "",
+      [
+        Validators.required,
+        Validators.minLength(8),
+        Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)[A-Za-z\d.*\-/_]+$/),
+        Validators.pattern(/^\S*$/),
+      ],
+    ],
+  });
 
-  constructor(
-    private fb: FormBuilder,
-    private location: Location,
-    private activatedRoute: ActivatedRoute
-  ) {
-    this.passwordForm = this.fb.group(
-      {
-        password: [
-          "",
-          [
-            Validators.required,
-            Validators.minLength(8),
-            Validators.pattern(
-              "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)[A-Za-z\\d.*\\-_]+$"
-            ),
-            Validators.pattern("^\\S*$"), // Sin espacios en blanco.
-          ],
-        ],
-      
-      },
-   
-    );
-  }
+  private readonly queryParams = toSignal(this.activatedRoute.queryParamMap);
 
-  ngOnInit(): void {
-    this.activatedRoute.queryParamMap.subscribe((data) => {
-      if (data.get("token")) {
-        this.token = data.get("token");
-      }
-    });
-    // Suscribirse a los cambios del campo de la contraseña
-    this.passwordForm.get("password")?.valueChanges.subscribe(() => {
-      this.checkPasswordStrength();
-    });
-  }
+  readonly token = computed(() => this.queryParams()?.get("token"));
 
-  passwordsMatch(form: FormGroup) {
-    const password = form.get("password")?.value;
-    const confirmPassword = form.get("confirmPassword")?.value;
-    return password === confirmPassword ? null : { mismatch: true };
-  }
+  readonly onboarding = computed(
+    () => this.queryParams()?.get("onboarding") === "true"
+  );
+
+  readonly title = computed(() =>
+    this.onboarding() ? "Crear contraseña" : "Restablecer contraseña"
+  );
+
+  readonly buttonText = computed(() =>
+    this.onboarding() ? "Crear contraseña" : "Recuperar contraseña"
+  );
+
+  private readonly passwordValue = toSignal(
+    this.passwordForm.controls.password.valueChanges.pipe(
+      startWith(this.passwordForm.controls.password.value)
+    ),
+    { initialValue: "" }
+  );
+
+  readonly passwordStrength = computed(() => {
+    const val = this.passwordValue();
+    return {
+      hasUpperLowerCase: /[a-z]/.test(val) && /[A-Z]/.test(val),
+      hasMinLength: val.length >= 8,
+      hasNoSpaces: val.length > 0 && !/\s/.test(val),
+      hasNumber: /\d/.test(val),
+    };
+  });
 
   isPasswordValid() {
-    return this.passwordForm.controls["password"].valid;
+    return this.passwordForm.controls.password.valid;
   }
 
   togglePasswordVisibility() {
-    this.passwordVisible = !this.passwordVisible;
-  }
-
-  toggleConfirmPasswordVisibility() {
-    this.confirmPasswordVisible = !this.confirmPasswordVisible;
+    this.passwordVisible.update((v) => !v);
   }
 
   goBack() {
     this.location.back();
   }
 
-  // Verificar si cada condición se cumple
-  hasUpperLowerCase(): boolean {
-    const value = this.passwordForm.get("password")?.value || "";
-    return /[a-z]/.test(value) && /[A-Z]/.test(value);
-  }
-
-  hasMinLength(): boolean {
-    const value = this.passwordForm.get("password")?.value || "";
-    return value.length >= 8;
-  }
-
-  hasNoSpaces(): boolean {
-    const value = this.passwordForm.get("password")?.value || "";
-
-    if (value) {
-      return !/\s/.test(value);
-    }
-
-    return false;
-  }
-
-  hasNumber(): boolean {
-    const value = this.passwordForm.get("password")?.value || "";
-    return /\d/.test(value);
-  }
-
-
-
-  // Nueva función para verificar todas las validaciones al escribir
-  checkPasswordStrength() {
-    const value = this.passwordForm.get("password")?.value || "";
-
-    // Actualiza las propiedades con los resultados de las validaciones
-    this.hasUpperLowerCaseValid = /[a-z]/.test(value) && /[A-Z]/.test(value);
-    this.hasMinLengthValid = value.length >= 8;
-    this.hasNoSpacesValid = !/\s/.test(value);
-    this.hasNumberValid = /\d/.test(value);
-
-
-  }
-
-  // resetpass
   changePass(): void {
-    // Return if the form is invalid
-    if (!this.token) {
+    const token = this.token();
+    if (!token) {
       return;
     }
-    this.loading = true;
 
-    // Disable the form
-    // this.resetPasswordForm.disable();
+    this.loading.set(true);
+    this.passwordForm.disable();
 
-    // Hide the alert
-    // this.showAlert = false;
     const data = {
-      token: this.token,
-      password: this.passwordForm.get("password")?.value,
+      token,
+      password: this.passwordForm.controls.password.value,
     };
-    // Send the request to the server
+
     this.authService
       .resetPassword(data)
       .pipe(
         finalize(() => {
-          // Re-enable the form
+          this.loading.set(false);
           this.passwordForm.enable();
         })
       )
-      .subscribe(
-        (response) => {
-          this.loading = false;
-
+      .subscribe({
+        next: () => {
           localStorage.clear();
-          this.router.navigate(["/auth/success-reset"]);
+          const isOnboarding = this.onboarding() ? "?onboarding=true" : "";
+          this.router.navigate([`/auth/success-reset${isOnboarding}`]);
         },
-        (response) => {
-          this.loading = false;
-
+        error: (response) => {
           if (response.error) {
             this._snackBar.open(response.error.message, "", {
               duration: 6000,
@@ -186,7 +127,7 @@ export default class ResetComponent implements OnInit {
               panelClass: "snack-red",
             });
           }
-        }
-      );
+        },
+      });
   }
 }
