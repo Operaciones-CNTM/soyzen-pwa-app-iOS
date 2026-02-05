@@ -57,6 +57,7 @@ export class AuthService {
   public linkData = computed(() => this.#linkData());
   public resumenData = computed(() => this.#resumenData());
   public resumenData2 = computed(() => this.#resumenData2()); // Computed para acceder al resumen
+  public isTokenExpired = signal(false);
 
   constructor() {
     !this.#authData().role &&
@@ -354,6 +355,12 @@ export class AuthService {
         this.#authData.update((value) => ({ ...value, loading: false }));
       })
     );
+  }
+
+  validateResetToken(token: string) {
+    return this.http.get<any>(`${this.urlApi}/users/reset-password/validate`, {
+      params: { token },
+    });
   }
 
   validateEmail(email: string) {

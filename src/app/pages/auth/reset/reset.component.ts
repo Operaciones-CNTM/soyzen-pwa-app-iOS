@@ -29,6 +29,7 @@ export default class ResetComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly _snackBar = inject(MatSnackBar);
+  readonly isTokenExpired = this.authService.isTokenExpired;
 
   readonly passwordVisible = signal(false);
   readonly loading = signal(false);
@@ -88,6 +89,10 @@ export default class ResetComponent {
 
   goBack() {
     this.location.back();
+  }
+
+  goToForgotPassword() {
+    this.router.navigate(["/auth/forget-password"]);
   }
 
   changePass(): void {
