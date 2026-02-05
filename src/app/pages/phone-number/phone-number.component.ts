@@ -98,6 +98,10 @@ export class PhoneNumberComponent implements OnInit {
               // 7GCBH18T
               localStorage.setItem("name", response.data.name);
               localStorage.setItem("email", response.data.email);
+              localStorage.setItem(
+                "hasCompletedOnboarding",
+                response.data.hasCompletedOnboarding.toString()
+              );
               this.roleService.role = response.data?.tier?.name;
               localStorage.setItem("userId", response.data.id.toString());
               // llevarlo al home con permisos actualizados

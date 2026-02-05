@@ -83,6 +83,10 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
+        localStorage.setItem(
+          "hasCompletedOnboarding",
+          data.hasCompletedOnboarding.toString()
+        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -112,6 +116,10 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
+        localStorage.setItem(
+          "hasCompletedOnboarding",
+          data.hasCompletedOnboarding.toString()
+        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -537,6 +545,7 @@ export class AuthService {
     localStorage.removeItem("userId");
     localStorage.removeItem("userSignIn");
     localStorage.removeItem("name");
+    localStorage.removeItem("hasCompletedOnboarding");
     this.clearOnboardingStorage();
   }
 
