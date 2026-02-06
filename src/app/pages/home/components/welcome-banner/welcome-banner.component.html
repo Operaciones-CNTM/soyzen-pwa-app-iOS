@@ -1,8 +1,7 @@
-<section class="onboarding" [class.mobile]="isMobile()" [class.subscriber]="roleService.isSubscriber">
-    <div class="video-container">
+<section class="welcome-banner" [class.mobile]="isMobile()" [class.subscriber]="roleService.isSubscriber">
+    <div class="bg-welcome-banner" [class.complete-onboarding]="hasCompletedOnboarding()">
       <video
           class="video-banner"
-          poster="assets/images/onboarding/poster-image.webp"
           preload="metadata"
 
           playsinline
@@ -11,33 +10,20 @@
           [muted]="true"
           [loop]="true"
       >
-          <source src="assets/player/onboarding/onboarding-1.webm" type="video/webm"/>
-          <source src="assets/player/onboarding/onboarding-1.mp4" type="video/mp4"/>
+          <source src="assets/images/welcome-banner/bg-welcome.mp4" type="video/mp4"/>
           Tu navegador no soporta la reproducción de videos.
       </video>
-    </div>
-    <div class="bg-onboarding">
       <div class="text-button-container">
         <div class="text-content">
-          <h2 class="title-banner">
-            @if(hasProgram) {
-              Continua tu camino
-            } @else {
-              Tu bienestar empieza ahora.
-            }
+          <h2 class="title">
+            {{ titleMessage }}
           </h2>
-          <h3 class="text-banner">
-             @if(hasProgram) {
-              Bienestar en acción, <span class="text-highlight">explora tu programa</span>
-            } @else {
-              <span class="text-highlight">Haz clic</span> y obtén un programa personalizado de 5 días.
-            }
+          <h3 class="subtitle">
+            {{ subtitleMessage }}
           </h3>
         </div>
-        @if(hasProgram) {
-          <button [routerLink]="['/programa',programSlug]">Ver más</button>
-        } @else {
-          <button [routerLink]="['/onboarding']">Comenzar mi camino</button>
+        @if(!hasCompletedOnboarding()) {
+          <button type="button" [routerLink]="['/onboarding']" class="button-start">Comenzar</button>
         }
       </div>
     </div>

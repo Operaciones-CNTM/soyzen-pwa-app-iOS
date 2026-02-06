@@ -10,6 +10,7 @@ import { paywallResolver } from "./pages/paywall/resolvers/paywall.resolver";
 import { userDataGuard } from "@shared/guards/user-data.guard";
 import { selectedPlanGuard } from "./pages/paywall/guards/selected-plan.guard";
 import { menuResolver } from "./pages/home/header/resolvers/menu.resolver";
+import { validateTokenGuard } from "./pages/auth/reset/guards/validate-token.guard";
 
 export const routes: Routes = [
   {
@@ -120,6 +121,7 @@ export const routes: Routes = [
       },
       {
         path: "reset-password",
+        canActivate: [validateTokenGuard],
         loadComponent: () => import("./pages/auth/reset/reset.component"),
       },
       {
