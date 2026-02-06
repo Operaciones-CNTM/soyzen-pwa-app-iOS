@@ -4,6 +4,7 @@ import { AuthService } from "@services/auth.service";
 import { catchError, map, of } from "rxjs";
 import { MatSnackBar } from "@angular/material/snack-bar";
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const validateTokenGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);

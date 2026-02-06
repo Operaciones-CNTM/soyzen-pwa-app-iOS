@@ -92,7 +92,29 @@ export default class ResetComponent {
   }
 
   goToForgotPassword() {
-    this.router.navigate(["/auth/forget-password"]);
+    this.loading.set(true);
+    this.authService
+      .resetPasswordResend({
+        token: this.token() || "",
+        isOnboarding: this.onboarding(),
+      })
+      .subscribe({
+        next: () => {
+          this.loading.set(false);
+          this.router.navigate([`/auth/email-sent`]);
+        },
+        error: (response) => {
+          if (response.error) {
+            this.loading.set(false);
+            this._snackBar.open(response.error.message, "", {
+              duration: 6000,
+              horizontalPosition: "left",
+              verticalPosition: "bottom",
+              panelClass: "snack-red",
+            });
+          }
+        },
+      });
   }
 
   changePass(): void {

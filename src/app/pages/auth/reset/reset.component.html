@@ -111,8 +111,8 @@
     <ng-template #expiredTemplate>
       <h3 class="text-gray-dark pSubtitle">El enlace ha vencido:</h3>
       <p class="text-gray-dark">
-        El enlace se ha vencido o no es válido. Por favor, solicita
-        uno nuevo para restablecer tu contraseña.
+        El enlace se ha vencido o no es válido. Por favor, solicita uno nuevo
+        para restablecer tu contraseña.
       </p>
       <div class="form">
         <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
@@ -121,8 +121,16 @@
             id="btn-forgot-password"
             class="btn-green"
             (click)="goToForgotPassword()"
+            [class]="loading() ? 'btn-disabled' : ''"
+            [disabled]="loading()"
           >
             Solicitar nuevo enlace
+            <mat-icon
+              *ngIf="loading()"
+              class="material-symbols-rounded animate-spin icon-eye"
+            >
+              progress_activity</mat-icon
+            >
           </button>
         </div>
       </div>
