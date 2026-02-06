@@ -120,6 +120,10 @@ export default class SignupComponent implements AfterViewInit {
         localStorage.setItem("token", JSON.parse(JSON.stringify(value)).token);
         localStorage.setItem("email", JSON.parse(JSON.stringify(value)).email);
         localStorage.setItem(
+          "hasCompletedOnboarding",
+          value.hasCompletedOnboarding.toString()
+        );
+        localStorage.setItem(
           "role",
           JSON.parse(JSON.stringify(value))?.tier?.name
         );

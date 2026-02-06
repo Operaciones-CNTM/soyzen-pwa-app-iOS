@@ -57,6 +57,7 @@ export class AuthService {
   public linkData = computed(() => this.#linkData());
   public resumenData = computed(() => this.#resumenData());
   public resumenData2 = computed(() => this.#resumenData2()); // Computed para acceder al resumen
+  public isTokenExpired = signal(false);
 
   constructor() {
     !this.#authData().role &&
@@ -66,8 +67,16 @@ export class AuthService {
       }));
   }
 
-  login(data: any) {
+  startLoading(): void {
     this.#authData.update((value) => ({ ...value, loading: true }));
+  }
+
+  finalLoading(): void {
+    this.#authData.update((value) => ({ ...value, loading: false }));
+  }
+
+  login(data: any) {
+    this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/login`, data).pipe(
       tap((data: UserAuth) => {
         this.#authData.update((value) => ({
@@ -83,6 +92,10 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
+        localStorage.setItem(
+          "hasCompletedOnboarding",
+          data.hasCompletedOnboarding.toString()
+        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -96,7 +109,7 @@ export class AuthService {
   }
 
   loginSocial(data: AuthSocialDto) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
       tap((data: UserAuth) => {
         this.#authData.update((value) => ({
@@ -112,6 +125,10 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
+        localStorage.setItem(
+          "hasCompletedOnboarding",
+          data.hasCompletedOnboarding.toString()
+        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -138,7 +155,7 @@ export class AuthService {
   }
 
   signup(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     const promotion = this.urlParamManagerService.bp;
 
@@ -147,7 +164,7 @@ export class AuthService {
     }
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(
       tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+        this.finalLoading();
       })
     );
   }
@@ -229,10 +246,6 @@ export class AuthService {
     );
   }
 
-  finalLoading() {
-    this.#authData.update((data) => ({ ...data, loading: false }));
-  }
-
   clearNotification() {
     const headers = new HttpHeaders({
       "Content-Type": "application/json",
@@ -274,17 +287,17 @@ export class AuthService {
   }
 
   update(id: any, data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http.patch<any>(`${this.urlApi}/users/${id}`, data).pipe(
       tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+        this.finalLoading();
       })
     );
   }
 
   signupOnboarding(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     const promotion = this.urlParamManagerService.bp;
 
@@ -295,7 +308,7 @@ export class AuthService {
       .post<UserAuth>(`${this.urlApi}/users/onboarding`, data)
       .pipe(
         tap(() => {
-          this.#authData.update((value) => ({ ...value, loading: false }));
+          this.finalLoading();
         })
       );
   }
@@ -327,37 +340,61 @@ export class AuthService {
   }
 
   resetpass(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http
       .post<any>(`${this.urlApi}/users/reset-password`, data)
       .pipe(
         tap(() => {
-          this.#authData.update((value) => ({ ...value, loading: false }));
+          this.finalLoading();
         })
       );
   }
 
   resetPassword(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http.put<any>(`${this.urlApi}/users/reset-password`, data).pipe(
       tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+        this.finalLoading();
       })
     );
   }
 
+  validateResetToken(token: string) {
+    return this.http.get<any>(`${this.urlApi}/users/reset-password/validate`, {
+      params: { token },
+    });
+  }
+
   validateEmail(email: string) {
-    return this.http.post<{ isValid: boolean; isExist: boolean }>(
-      `${this.urlApi}/users/validate-email`,
-      { email }
-    );
+    this.startLoading();
+    return this.http
+      .post<{ isValid: boolean; isExist: boolean }>(
+        `${this.urlApi}/users/validate-email`,
+        { email }
+      )
+      .pipe(
+        tap(() => {
+          this.finalLoading();
+        })
+      );
+  }
+
+  resetPasswordResend(data: { token: string; isOnboarding?: boolean }) {
+    this.startLoading();
+    return this.http
+      .post<any>(`${this.urlApi}/users/reset-password/resend`, data)
+      .pipe(
+        tap(() => {
+          this.finalLoading();
+        })
+      );
   }
 
   stripeSubscription(data: any, countryCode: string) {
     const params = new HttpParams().append("country", countryCode);
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     const promotion = this.urlParamManagerService.bp;
 
     if (promotion) {
@@ -369,10 +406,10 @@ export class AuthService {
       .pipe(
         tap({
           next: () => {
-            this.#authData.update((value) => ({ ...value, loading: false }));
+            this.finalLoading();
           },
           error: () => {
-            this.#authData.update((value) => ({ ...value, loading: false }));
+            this.finalLoading();
           },
         })
       );
@@ -537,6 +574,7 @@ export class AuthService {
     localStorage.removeItem("userId");
     localStorage.removeItem("userSignIn");
     localStorage.removeItem("name");
+    localStorage.removeItem("hasCompletedOnboarding");
     this.clearOnboardingStorage();
   }
 

@@ -110,8 +110,8 @@ app-layout-step {
 
 @media (max-width: 768px) {
   .onboarding-center {
-    // 8px (original padding) + 32px (close button height) + 8px (original padding) + 4% (top close)
-    padding: calc(8px + 32px + 8px + 4%) 0 8px 0;
+    // 8px (original padding) + 32px (close button height) + 16px (padding separation between close button and content) + 4% (top close)
+    padding: calc(8px + 32px + 16px + 4%) 0 41px 0;
   }
 
   .onboarding-error {

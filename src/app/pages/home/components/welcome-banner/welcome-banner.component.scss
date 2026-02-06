@@ -1,102 +1,105 @@
-.onboarding {
-  height: calc(100dvh - var(--all-header-height));
+$bg-linear-gradient: linear-gradient(
+  0deg,
+  rgba(0, 0, 0, 0.2),
+  rgba(0, 0, 0, 0.2)
+);
+
+.welcome-banner {
+  height: calc(75dvh - var(--all-header-height));
 
   &.subscriber {
-    height: calc(100dvh - var(--all-header-height-subscriber));
+    height: calc(75dvh - var(--all-header-height-subscriber));
   }
 
-  .video-container {
-    height: calc(50%);
-    width: 100%;
+  .bg-welcome-banner {
+    /*background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+    background-color: lightgray;
+    background-image: $bg-linear-gradient,
+      url("/assets/images/welcome-banner/bg-hero.webp");
+
+    &.complete-onboarding {
+      background-image: $bg-linear-gradient,
+        url("/assets/images/welcome-banner/bg-hero-complete-onboarding.webp");
+    }*/
 
     .video-banner {
+      position: absolute;
+      top: 0;
+      left: 0;
       height: 100%;
       width: 100%;
       object-fit: cover;
       object-position: center;
+      z-index: -1;
     }
-  }
 
-  .bg-onboarding {
-    background: #fff url("/assets/images/onboarding/bg-onboarding.webp") center center / cover no-repeat;
     display: flex;
-    justify-content: center;
-    padding: 0;
-    height: 50%;
+    padding: 56px 80px;
+    height: 100%;
     flex-direction: row;
+    position: relative;
 
     .text-button-container {
       display: flex;
       flex-direction: column;
       padding: 0;
       margin: 0;
-      align-items: center;
+      align-items: flex-start;
       align-self: center;
-      gap: 27px;
+      gap: 24px;
 
       .text-content {
-        //width: 431px;
         display: flex;
         flex-direction: column;
         width: fit-content;
-        gap: 28px;
+        gap: 8px;
       }
 
-      .title-banner {
-        color: #004f49;
-        text-align: center;
-        font-feature-settings: "liga" off, "clig" off;
-        font-family: "Magistral Honesty";
-        font-size: 32px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 28px;
-        /* 87.5% */
-      }
-
-      .text-banner {
-        color: #004f49;
-        text-align: center;
-        font-feature-settings: "liga" off, "clig" off;
-        font-family: "Noto Sans";
-        font-size: 25px;
-        font-style: normal;
-        font-weight: 400;
-        line-height: 28px;
-      }
-
-      .text-highlight {
-        color: #004f49;
-        text-align: center;
-        font-feature-settings: "liga" off, "clig" off;
-        font-family: "Noto Sans";
-        font-size: 25px;
+      .title {
+        color: var(--white);
+        font-feature-settings: 'liga' off, 'clig' off;
+        text-shadow: 0 4px 4px rgba(0, 0, 0, 0.50);
+        font-family: "Fira Sans";
+        font-size: 44px;
         font-style: normal;
         font-weight: 600;
-        line-height: 28px;
-        /* 112% */
+        line-height: normal;
+        align-self: stretch;
       }
 
-      button {
+      .subtitle {
+        color: #FFF;
+        font-feature-settings: 'liga' off, 'clig' off;
+        text-shadow: 0 4px 4px rgba(0, 0, 0, 0.32);
+        font-family: "Fira Sans";
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 32px;
+        align-self: stretch;
+      }
+
+      .button-start {
         display: flex;
-        min-width: 218px;
-        height: 40px;
-        padding: 10px 15px 10px 16px;
+        height: 48px;
+        padding: 16px 40px;
         justify-content: center;
         align-items: center;
-        flex-shrink: 0;
+        gap: 10px;
         border-radius: 25px;
-        background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+        background: var(--onboarding-primary);
+        border: none;
 
-        color: white;
+        color: var(--white);
         text-align: center;
-        font-family: "Noto Sans";
+        font-feature-settings: 'liga' off, 'clig' off;
+        font-family: "Inter";
         font-size: 16px;
         font-style: normal;
         font-weight: 700;
-        line-height: 19.6px;
-        /* 122.5% */
-        letter-spacing: 0.32px;
+        line-height: 22px;
       }
     }
   }
