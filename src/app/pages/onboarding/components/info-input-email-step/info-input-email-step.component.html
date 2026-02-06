@@ -19,6 +19,7 @@
               type="email"
               class="info-input-email-step__input"
               [placeholder]="step().metadata.card_input_placeholder"
+              disabled
               [value]="email()"
               (input)="onInput($any($event.target).value)"
               (keydown.enter)="onSubmit()"
