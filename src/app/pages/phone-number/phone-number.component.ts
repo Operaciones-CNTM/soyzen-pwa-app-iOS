@@ -1,11 +1,8 @@
 import { Component, inject, OnInit, ViewEncapsulation } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
-import { HttpClient } from "@angular/common/http";
 import { AuthService } from "../../shared/services/auth.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { environment } from "../../../environments/environment";
 import { RoleService } from "../../services/role.service";
-import { OnboardingStateService } from "../onboarding/services/onboarding-state.service";
 
 @Component({
   selector: "app-phone-number",
@@ -16,17 +13,14 @@ import { OnboardingStateService } from "../onboarding/services/onboarding-state.
 export class PhoneNumberComponent implements OnInit {
   private authService = inject(AuthService);
   private readonly roleService = inject(RoleService);
-  private readonly onboardingStateService = inject(OnboardingStateService);
 
   phoneNumber: string | null = null;
   private _snackBar = inject(MatSnackBar);
-  private urlApi = environment.apiUrl;
 
   public width = 0;
 
   constructor(
     private route: ActivatedRoute,
-    private http: HttpClient,
     private router: Router
   ) {}
 
@@ -82,29 +76,11 @@ export class PhoneNumberComponent implements OnInit {
   }
 
   addPhoneNumber(phoneNumber: string | null): void {
-    const userId = localStorage.getItem("userId");
-
-    this.http
-      .post<any>(`${this.urlApi}/users/addphonenumber`, { phoneNumber, userId })
-      .subscribe({
+    this.authService.loginWithPhoneNumber(phoneNumber).subscribe({
         next: async (response) => {
           if (response) {
             if (response.status && response.data && response.data.token) {
-              // cerrar sesion si la tiene activa
-              await localStorage.clear();
-              // iniciar sesion con el nuevo token
-
-              if (response.data?.tier?.name != "guest") {
-                localStorage.setItem("token", response.data.token);
-              }
-              // 7GCBH18T
-              localStorage.setItem("name", response.data.name);
-              localStorage.setItem("email", response.data.email);
-              this.onboardingStateService.hasCompletedOnboarding =
-                response.data.hasCompletedOnboarding.toString();
               this.roleService.role = response.data?.tier?.name;
-              localStorage.setItem("userId", response.data.id.toString());
-              // llevarlo al home con permisos actualizados
               this.router.navigate(["/home"]); // Redirigir al usuario a una página después de agregar el número
             }
             if (!response.status && response.message) {
