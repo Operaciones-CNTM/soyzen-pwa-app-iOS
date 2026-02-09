@@ -21,6 +21,7 @@ export interface AuthServiceData {
   userAuth: UserAuth | null;
   role: string | null;
   notifications: Notification[];
+  hasCompletedOnboarding: boolean;
 }
 
 export interface LinkServiceData {
@@ -44,6 +45,7 @@ export class AuthService {
     userAuth: null,
     role: null,
     notifications: [],
+    hasCompletedOnboarding: false,
   });
 
   #linkData = signal<LinkServiceData>({
@@ -84,6 +86,7 @@ export class AuthService {
           userAuth: data,
           loading: false,
           role: data.tier.name,
+          hasCompletedOnboarding: data.hasCompletedOnboarding,
         }));
         if (data?.tier?.name != "guest") {
           localStorage.setItem("token", data.token);
@@ -92,10 +95,6 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          data.hasCompletedOnboarding.toString()
-        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -117,6 +116,7 @@ export class AuthService {
           userAuth: data,
           loading: false,
           role: data.tier.name,
+          hasCompletedOnboarding: data.hasCompletedOnboarding,
         }));
         if (data?.tier?.name != "guest") {
           localStorage.setItem("token", data.token);
@@ -125,10 +125,6 @@ export class AuthService {
         localStorage.setItem("name", data.firstname);
         localStorage.setItem("programSlug", data.programSlug);
         localStorage.setItem("email", data.email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          data.hasCompletedOnboarding.toString()
-        );
         if (data.phone && data.email.includes(data.phone)) {
           localStorage.setItem("phone", data.phone);
         }
@@ -457,6 +453,7 @@ export class AuthService {
       userAuth: null,
       role: "guest",
       notifications: [],
+      hasCompletedOnboarding: false,
     }));
   }
 
@@ -476,6 +473,7 @@ export class AuthService {
               ...value,
               userAuth: response,
               role: response.tier.name,
+              hasCompletedOnboarding: response.hasCompletedOnboarding,
             }));
           }
         },
@@ -574,7 +572,6 @@ export class AuthService {
     localStorage.removeItem("userId");
     localStorage.removeItem("userSignIn");
     localStorage.removeItem("name");
-    localStorage.removeItem("hasCompletedOnboarding");
     this.clearOnboardingStorage();
   }
 

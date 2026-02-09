@@ -23,6 +23,7 @@ import { MatBottomSheetModule } from "@angular/material/bottom-sheet";
 import { ModalService } from "../../../shared/services/modal.service";
 import { ClevertapService } from "@shared/services/clevertap.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
+import { OnboardingStateService } from "../../onboarding/services/onboarding-state.service";
 
 @Component({
   selector: "app-signup",
@@ -63,6 +64,7 @@ export default class SignupComponent implements AfterViewInit {
     name: [""],
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
+  private onboardingStateService = inject(OnboardingStateService);
 
   private modalService = inject(ModalService);
 
@@ -119,10 +121,8 @@ export default class SignupComponent implements AfterViewInit {
         );
         localStorage.setItem("token", JSON.parse(JSON.stringify(value)).token);
         localStorage.setItem("email", JSON.parse(JSON.stringify(value)).email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          value.hasCompletedOnboarding.toString()
-        );
+        this.onboardingStateService.hasCompletedOnboarding =
+          value.hasCompletedOnboarding.toString();
         localStorage.setItem(
           "role",
           JSON.parse(JSON.stringify(value))?.tier?.name

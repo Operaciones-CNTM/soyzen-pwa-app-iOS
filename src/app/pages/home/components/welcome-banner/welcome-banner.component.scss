@@ -14,20 +14,9 @@ $bg-linear-gradient: linear-gradient(
   .bg-welcome-banner {
     background: linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.2) 0%,
-      rgba(0, 0, 0, 0.2) 100%
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(0, 0, 0, 0.3) 100%
     );
-    /*background-repeat: no-repeat;
-    background-size: cover;
-    background-position: center center;
-    background-color: lightgray;
-    background-image: $bg-linear-gradient,
-      url("/assets/images/welcome-banner/bg-hero.webp");
-
-    &.complete-onboarding {
-      background-image: $bg-linear-gradient,
-        url("/assets/images/welcome-banner/bg-hero-complete-onboarding.webp");
-    }*/
 
     .video-banner {
       position: absolute;
@@ -38,6 +27,10 @@ $bg-linear-gradient: linear-gradient(
       object-fit: cover;
       object-position: center 80%;
       z-index: -1;
+
+      &.complete-onboarding {
+        object-position: center 30%;
+      }
     }
 
     display: flex;

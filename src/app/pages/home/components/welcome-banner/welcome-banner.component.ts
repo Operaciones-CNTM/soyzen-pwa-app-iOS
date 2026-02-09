@@ -6,13 +6,17 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   HostListener,
   inject,
   signal,
 } from "@angular/core";
-import { RouterModule } from "@angular/router";
+import { Router, RouterModule } from "@angular/router";
 import { RoleService } from "../../../../services/role.service";
+import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { OnboardingStateService } from "../../../onboarding/services/onboarding-state.service";
 
 /**
  * Diccionario de mensajes
@@ -45,13 +49,48 @@ const SUBTITLES_MESSAGES: Record<DayPeriod, string> = {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class WelcomeBannerComponent {
+  private readonly router = inject(Router);
   readonly roleService = inject(RoleService);
   readonly utilsService = inject(UtilsService);
+  private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly onboardingStateService = inject(OnboardingStateService);
 
+  readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
-  readonly hasCompletedOnboarding = signal<boolean>(
-    localStorage.getItem("hasCompletedOnboarding") === "true"
-  );
+  readonly hasCompletedOnboarding =
+    this.onboardingStateService.hasCompletedOnboardingSignal;
+
+  readonly isTryAndBuyActive = computed(() => {
+    return this.tryAndBuy()?.active ?? false;
+  });
+  readonly unsubscribedButtonText = computed(() => {
+    if (!this.isTryAndBuyActive()) {
+      return "¡Suscríbete ahora!";
+    }
+
+    const daysLeft = this.tryAndBuy()?.days ?? 0;
+    const singularOrPlural = daysLeft === 1 ? "día" : "días";
+    return `Prueba ${daysLeft} ${singularOrPlural} gratis`;
+  });
+  readonly titleMessage = computed(() => {
+    if (!this.hasCompletedOnboarding()) {
+      return "Tu bienestar empieza ahora";
+    }
+
+    const currentTime = this.utilsService.getCurrentTime();
+    const dayPeriod = this.utilsService.getDayPeriod(currentTime);
+    return TITLES_MESSAGES[dayPeriod];
+  });
+
+  readonly subtitleMessage = computed(() => {
+    if (!this.hasCompletedOnboarding()) {
+      return "Pequeños hábitos logran grandes cambios";
+    }
+
+    const currentTime = this.utilsService.getCurrentTime();
+    const dayPeriod = this.utilsService.getDayPeriod(currentTime);
+    return SUBTITLES_MESSAGES[dayPeriod];
+  });
 
   @HostListener("window:resize")
   onResize(): void {
@@ -59,27 +98,9 @@ export class WelcomeBannerComponent {
     this.isMobile.set(isMobile || isTable);
   }
 
-  get titleMessage(): string {
-    return this.hasCompletedOnboarding()
-      ? this.titleMessageCompleteOnboarding
-      : "Tu bienestar empieza ahora";
-  }
-
-  get subtitleMessage(): string {
-    return this.hasCompletedOnboarding()
-      ? this.subtitleMessageCompleteOnboarding
-      : "Pequeños hábitos logran grandes cambios";
-  }
-
-  private get titleMessageCompleteOnboarding(): string {
-    const currentTime = this.utilsService.getCurrentTime();
-    const dayPeriod = this.utilsService.getDayPeriod(currentTime);
-    return TITLES_MESSAGES[dayPeriod];
-  }
-
-  private get subtitleMessageCompleteOnboarding(): string {
-    const currentTime = this.utilsService.getCurrentTime();
-    const dayPeriod = this.utilsService.getDayPeriod(currentTime);
-    return SUBTITLES_MESSAGES[dayPeriod];
+  goToTryAndBuyOrPaywall(): void {
+    this.router.navigate(
+      this.isTryAndBuyActive() ? ["/auth/free-trial"] : ["/paywall"]
+    );
   }
 }

@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from "@angular/core";
+import { computed, inject, Injectable, Signal, signal } from "@angular/core";
 import {
   OnboardingProgress,
   OnboardingResponsesMap,
@@ -11,6 +11,8 @@ import {
   OnboardingNavigation,
 } from "../models/onboarding-step.model";
 import { AuthService } from "@shared/services/auth.service";
+
+const HAS_COMPLETED_ONBOARDING_KEY = "hasCompletedOnboarding";
 
 @Injectable({
   providedIn: "root",
@@ -39,6 +41,33 @@ export class OnboardingStateService {
   readonly currentOptions = signal<OnboardingOption[]>([]);
   readonly currentResponse = signal<OnboardingStepResponse | null>(null);
   readonly navigation = signal<OnboardingNavigation | null>(null);
+
+  // Estado del onboarding (retornado en el login)
+  private readonly _hasCompletedOnboarding = computed(() => {
+    const hasCompletedOnboarding =
+      this.authService.authData().hasCompletedOnboarding;
+    localStorage.setItem(
+      HAS_COMPLETED_ONBOARDING_KEY,
+      hasCompletedOnboarding.toString()
+    );
+    return hasCompletedOnboarding;
+  });
+
+  constructor() {
+    this.eventListenerStorage();
+  }
+
+  get hasCompletedOnboarding(): boolean {
+    return this._hasCompletedOnboarding();
+  }
+
+  set hasCompletedOnboarding(value: string | null) {
+    localStorage.setItem(HAS_COMPLETED_ONBOARDING_KEY, value ?? "false");
+  }
+
+  get hasCompletedOnboardingSignal(): Signal<boolean> {
+    return this._hasCompletedOnboarding;
+  }
 
   setStartResponse(start: OnboardingStartResponse): void {
     this.updateAuthState();
@@ -89,5 +118,16 @@ export class OnboardingStateService {
   private updateAuthState(): void {
     this.isAuthenticated.set(this.authService.isAuthenticated());
     this.isSubscribed.set(this.authService.isSubscribed());
+  }
+
+  private eventListenerStorage(): void {
+    window.addEventListener("storage", (evento) => {
+      if (
+        evento.storageArea === localStorage &&
+        evento.key === HAS_COMPLETED_ONBOARDING_KEY
+      ) {
+        this.hasCompletedOnboarding = evento.newValue;
+      }
+    });
   }
 }

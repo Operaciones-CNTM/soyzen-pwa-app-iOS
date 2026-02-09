@@ -5,6 +5,7 @@ import { AuthService } from "../../shared/services/auth.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { environment } from "../../../environments/environment";
 import { RoleService } from "../../services/role.service";
+import { OnboardingStateService } from "../onboarding/services/onboarding-state.service";
 
 @Component({
   selector: "app-phone-number",
@@ -15,6 +16,7 @@ import { RoleService } from "../../services/role.service";
 export class PhoneNumberComponent implements OnInit {
   private authService = inject(AuthService);
   private readonly roleService = inject(RoleService);
+  private readonly onboardingStateService = inject(OnboardingStateService);
 
   phoneNumber: string | null = null;
   private _snackBar = inject(MatSnackBar);
@@ -98,10 +100,8 @@ export class PhoneNumberComponent implements OnInit {
               // 7GCBH18T
               localStorage.setItem("name", response.data.name);
               localStorage.setItem("email", response.data.email);
-              localStorage.setItem(
-                "hasCompletedOnboarding",
-                response.data.hasCompletedOnboarding.toString()
-              );
+              this.onboardingStateService.hasCompletedOnboarding =
+                response.data.hasCompletedOnboarding.toString();
               this.roleService.role = response.data?.tier?.name;
               localStorage.setItem("userId", response.data.id.toString());
               // llevarlo al home con permisos actualizados
