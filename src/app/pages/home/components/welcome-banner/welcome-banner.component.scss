@@ -5,13 +5,18 @@ $bg-linear-gradient: linear-gradient(
 );
 
 .welcome-banner {
-  height: calc(75dvh - var(--all-header-height));
+  height: calc(80vh - var(--all-header-height));
 
   &.subscriber {
-    height: calc(75dvh - var(--all-header-height-subscriber));
+    height: calc(80vh - var(--all-header-height-subscriber));
   }
 
   .bg-welcome-banner {
+    background: linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.2) 0%,
+      rgba(0, 0, 0, 0.2) 100%
+    );
     /*background-repeat: no-repeat;
     background-size: cover;
     background-position: center center;
@@ -31,7 +36,7 @@ $bg-linear-gradient: linear-gradient(
       height: 100%;
       width: 100%;
       object-fit: cover;
-      object-position: center;
+      object-position: center 80%;
       z-index: -1;
     }
 
@@ -59,8 +64,8 @@ $bg-linear-gradient: linear-gradient(
 
       .title {
         color: var(--white);
-        font-feature-settings: 'liga' off, 'clig' off;
-        text-shadow: 0 4px 4px rgba(0, 0, 0, 0.50);
+        font-feature-settings: "liga" off, "clig" off;
+        text-shadow: 0 4px 4px rgba(0, 0, 0, 0.5);
         font-family: "Fira Sans";
         font-size: 44px;
         font-style: normal;
@@ -70,8 +75,8 @@ $bg-linear-gradient: linear-gradient(
       }
 
       .subtitle {
-        color: #FFF;
-        font-feature-settings: 'liga' off, 'clig' off;
+        color: #fff;
+        font-feature-settings: "liga" off, "clig" off;
         text-shadow: 0 4px 4px rgba(0, 0, 0, 0.32);
         font-family: "Fira Sans";
         font-size: 20px;
@@ -89,17 +94,39 @@ $bg-linear-gradient: linear-gradient(
         align-items: center;
         gap: 10px;
         border-radius: 25px;
-        background: var(--onboarding-primary);
+        background: linear-gradient(
+          90deg,
+          var(--onboarding-primary) 50%,
+          #5a8676 100%
+        );
+        background-size: 200% 100%;
+        background-position: left bottom;
+        transition: background-position 0.4s ease-in-out;
         border: none;
 
         color: var(--white);
         text-align: center;
-        font-feature-settings: 'liga' off, 'clig' off;
+        font-feature-settings: "liga" off, "clig" off;
         font-family: "Inter";
         font-size: 16px;
         font-style: normal;
         font-weight: 700;
         line-height: 22px;
+
+        transition: background-position 140ms ease-in-out;
+
+        &--disabled {
+          background: linear-gradient(
+            90deg,
+            var(--Tono-Verde-3, #d0d9d7) 0%,
+            var(--Tono-Verde-4, #e5e9e8) 43.7%
+          );
+          color: var(--verde-soyzen, #004f49);
+        }
+
+        &:hover {
+          background-position: right bottom;
+        }
       }
     }
   }
