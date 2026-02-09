@@ -7,12 +7,7 @@ import {
   inject,
   signal,
 } from "@angular/core";
-import {
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators,
-} from "@angular/forms";
+import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatIconModule } from "@angular/material/icon";
 import { MatDividerModule } from "@angular/material/divider";
 import { Router, RouterModule } from "@angular/router";
@@ -107,30 +102,6 @@ export default class SignupComponent implements AfterViewInit {
     );
     this.authService.signup(this.form.value).subscribe({
       next: (value) => {
-        // this._snackBar.open('Has sido registrado exitosamente.', '', {
-        //   duration:5000,
-        //   horizontalPosition: 'left',
-        //   verticalPosition: 'bottom',
-        // });
-
-        localStorage.setItem(
-          "name",
-          JSON.parse(JSON.stringify(value)).firstname
-        );
-        localStorage.setItem("token", JSON.parse(JSON.stringify(value)).token);
-        localStorage.setItem("email", JSON.parse(JSON.stringify(value)).email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          value.hasCompletedOnboarding.toString()
-        );
-        localStorage.setItem(
-          "role",
-          JSON.parse(JSON.stringify(value))?.tier?.name
-        );
-        localStorage.setItem(
-          "userId",
-          JSON.parse(JSON.stringify(value)).id.toString()
-        );
         const dataLogin: any = {
           Name: value.name ?? `${value.firstname} ${value.lastname}`,
           Identity: value.id,
@@ -141,14 +112,6 @@ export default class SignupComponent implements AfterViewInit {
           dataLogin.Phone = `+${value.phone}`;
         }
 
-        const dataClevertap = {
-          signup_date: new Date(),
-          id_name: value.firstname ?? "",
-          id_lastname: value.lastname ?? "",
-          email: value.email,
-          user_subscription: value.tier.name,
-        };
-        this.sendEventClevertap(dataLogin, dataClevertap);
         this.router.navigate(["/auth/account-success"]);
       },
       error: (err) => {

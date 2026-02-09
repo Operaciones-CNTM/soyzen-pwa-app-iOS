@@ -2,7 +2,7 @@
 
     <header class="header">
         <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
-        <button class="btn close" routerLink="/" >
+        <button title="Cerrar" type="button" class="btn close" routerLink="/" >
             <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
           </button>
     </header>
@@ -30,7 +30,6 @@
 
               
                 <span *ngIf="getTypeError('email', 'required')"> <mat-icon class="icon">error_outline</mat-icon> Campo requerido.</span>
-                <!-- <span *ngIf="getTypeError('email', 'email')"></span> -->
                 <span *ngIf="getTypeError('email', 'email')"><mat-icon class="icon">error_outline</mat-icon> Correo inválido, verifica e intenta
                     nuevamente.</span>
 
@@ -42,14 +41,13 @@
             </div>
 
 
-            <button class="btn-green" id="btn-signup"
+            <button type="button" class="btn-green" id="btn-signup"
                 [class]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading? 'btn-disabled': ''"
                 [disabled]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading"
                 (click)="signup()">
                 Enviar
                 <mat-icon style=" margin-top: -4px; margin-left: 10px;" *ngIf="authData().loading"
                     class="material-symbols-rounded animate-spin">progress_activity</mat-icon> </button>
-            <!-- routerLink="/auth/account-success"  -->
         </form>
         <mat-divider class="margen bar"></mat-divider>
 
