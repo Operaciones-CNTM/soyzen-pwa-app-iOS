@@ -1,9 +1,3 @@
-$bg-linear-gradient: linear-gradient(
-  0deg,
-  rgba(0, 0, 0, 0.2),
-  rgba(0, 0, 0, 0.2)
-);
-
 .welcome-banner {
   height: calc(80vh - var(--all-header-height));
 
@@ -18,22 +12,26 @@ $bg-linear-gradient: linear-gradient(
       rgba(0, 0, 0, 0.3) 100%
     );
 
+    &:has(.video-banner.complete-onboarding) {
+      background: linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0.2) 0%,
+        rgba(0, 0, 0, 0.2) 100%
+      );
+    }
+
     .video-banner {
       position: absolute;
       top: 0;
       left: 0;
       height: 100%;
-      width: 50%;
+      width: 100%;
       object-fit: cover;
       object-position: center 80%;
       z-index: -1;
 
       &.complete-onboarding {
         object-position: center 30%;
-      }
-
-      &.right {
-        left: 50%;
       }
     }
 

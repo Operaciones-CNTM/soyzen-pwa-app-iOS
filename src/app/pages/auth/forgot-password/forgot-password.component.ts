@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { AfterViewInit, ChangeDetectionStrategy, Component, OnInit, inject, signal, ViewChild, TemplateRef } from '@angular/core';
+import { Component, inject, signal, ViewChild, TemplateRef } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
@@ -8,11 +8,9 @@ import { AuthService } from '@services/auth.service';
 import {MatSelectModule} from '@angular/material/select';
 import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from '@angular/material/form-field';
-import { OnlyNumberDirective } from '@shared/directives/only-number.directive';
-import { tap } from 'rxjs';
-import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { ClevertapService } from '@shared/services/clevertap.service';
+import { SnackbarService } from '@shared/services/snackbar.service';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -27,7 +25,6 @@ enum TypeLogin { email, movistar, digitel};
     MatSelectModule,
     MatInputModule,
     MatFormFieldModule,
-    OnlyNumberDirective,
     MatBottomSheetModule
   ],
   templateUrl: './forgot-password.component.html',
@@ -41,7 +38,6 @@ export default class ForgotPasswordComponent {
   private router = inject(Router);
   private authService = inject(AuthService);
   public authData = this.authService.authData;
-  private _snackBar = inject(MatSnackBar);
   passwordVisible = false;
   public typeLogin= signal<TypeLogin>(TypeLogin.email);
   public typesLogin = TypeLogin;
@@ -59,6 +55,7 @@ export default class ForgotPasswordComponent {
   });
 
   private  _bottomSheet = inject(MatBottomSheet);
+  private readonly snackBarService = inject(SnackbarService);
 
   openBottomSheet(): void {
     this._bottomSheet.open(this.modalInfo);
@@ -102,12 +99,7 @@ export default class ForgotPasswordComponent {
 
             this.clevertapService.sendEvent("Login", dataClevertap);
           }else{
-            this._snackBar.open('Usuario Inactivo', '', {
-              duration:6000,
-              horizontalPosition: 'left',
-              verticalPosition: 'bottom',
-              panelClass:'snack-red'
-            });
+            this.snackBarService.error('Usuario Inactivo');
             localStorage.clear()
           }
         

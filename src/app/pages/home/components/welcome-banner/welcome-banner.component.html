@@ -7,23 +7,9 @@
     class="bg-welcome-banner"
     [class.complete-onboarding]="hasCompletedOnboarding()"
   >
-    <video
-        class="video-banner"
-        preload="metadata"
-        playsinline
-        [autoplay]="true"
-        [muted]="true"
-        [loop]="true"
-      >
-        <source
-          src="assets/player/welcome-banner/bg-test.webm"
-          type="video/webm"
-        />
-        Tu navegador no soporta la reproducción de videos.
-      </video>
     @if(hasCompletedOnboarding()) {
       <video
-        class="video-banner complete-onboarding right"
+        class="video-banner complete-onboarding"
         preload="metadata"
         playsinline
         [autoplay]="true"
@@ -35,7 +21,7 @@
       </video>
     } @else {
       <video
-        class="video-banner right"
+        class="video-banner"
         preload="metadata"
         playsinline
         [autoplay]="true"

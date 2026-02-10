@@ -724,6 +724,13 @@ input[type="radio"]:checked:before {
     -ms-border-radius: 0px !important;
     -o-border-radius: 0px !important;
   }
+
+  .cdk-overlay-pane:has(.center-bottom) {
+    bottom: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    position: fixed !important;
+  }
 }
 
 .text-magistral {

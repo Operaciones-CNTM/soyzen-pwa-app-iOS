@@ -13,7 +13,6 @@ import { MatDividerModule } from "@angular/material/divider";
 import { Router, RouterModule } from "@angular/router";
 import { AuthService } from "@services/auth.service";
 import { tap } from "rxjs";
-import { MatSnackBarModule } from "@angular/material/snack-bar";
 import {
   MatBottomSheet,
   MatBottomSheetModule,
@@ -29,7 +28,6 @@ import { Location } from "@angular/common";
     ReactiveFormsModule,
     MatDividerModule,
     RouterModule,
-    MatSnackBarModule,
     MatBottomSheetModule,
   ],
   templateUrl: "./recovery.component.html",
