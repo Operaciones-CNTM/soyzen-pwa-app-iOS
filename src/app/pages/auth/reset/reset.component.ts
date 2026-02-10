@@ -34,10 +34,6 @@ export default class ResetComponent {
   readonly passwordVisible = signal(false);
   readonly loading = signal(false);
 
-  constructor() {
-    this.snackbarService.error("Hola");
-  }
-
   readonly passwordForm = this.fb.nonNullable.group({
     password: [
       "",
