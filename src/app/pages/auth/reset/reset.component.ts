@@ -1,3 +1,4 @@
+import { SnackbarService } from './../../../shared/services/snackbar.service';
 import { Component, inject, computed, signal } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
@@ -6,7 +7,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { AuthService } from "@services/auth.service";
 import { finalize, startWith } from "rxjs";
 import { MatFormFieldModule } from "@angular/material/form-field";
-import { MatSnackBar } from "@angular/material/snack-bar";
 import { toSignal } from "@angular/core/rxjs-interop";
 
 @Component({
@@ -27,12 +27,16 @@ export default class ResetComponent {
   private readonly location = inject(Location);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
+  private readonly snackbarService = inject(SnackbarService);
   private readonly router = inject(Router);
-  private readonly _snackBar = inject(MatSnackBar);
   readonly isTokenExpired = this.authService.isTokenExpired;
 
   readonly passwordVisible = signal(false);
   readonly loading = signal(false);
+
+  constructor() {
+    this.snackbarService.error("Hola");
+  }
 
   readonly passwordForm = this.fb.nonNullable.group({
     password: [
@@ -106,12 +110,7 @@ export default class ResetComponent {
         error: (response) => {
           if (response.error) {
             this.loading.set(false);
-            this._snackBar.open(response.error.message, "", {
-              duration: 6000,
-              horizontalPosition: "left",
-              verticalPosition: "bottom",
-              panelClass: "snack-red",
-            });
+            this.snackbarService.error(response.error.message);
           }
         },
       });
@@ -146,13 +145,12 @@ export default class ResetComponent {
           this.router.navigate([`/auth/success-reset${isOnboarding}`]);
         },
         error: (response) => {
+          if (response.error?.message.toLowerCase().includes("token")) {
+            this.isTokenExpired.set(true);
+          }
+
           if (response.error) {
-            this._snackBar.open(response.error.message, "", {
-              duration: 6000,
-              horizontalPosition: "left",
-              verticalPosition: "bottom",
-              panelClass: "snack-red",
-            });
+            this.snackbarService.error(response.error.message);
           }
         },
       });

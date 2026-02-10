@@ -56,25 +56,6 @@
   cursor: pointer;
 }
 
-::ng-deep {
-  .mat-bottom-sheet-container-medium,
-  .mat-bottom-sheet-container {
-    width: 100vw !important;
-    max-width: 100vw !important;
-    border-top-left-radius: 30px !important;
-    border-top-right-radius: 30px !important;
-  }
-
-  .panel-feel .mat-mdc-dialog-container .mdc-dialog__surface {
-    padding: 15px 1px;
-    -webkit-border-radius: 20px !important;
-    -moz-border-radius: 20px !important;
-    -ms-border-radius: 20px !important;
-    -o-border-radius: 20px !important;
-    border-radius: 20px !important;
-  }
-}
-
 .btn2 {
   width: 100%;
   font-size: 14px;

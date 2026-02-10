@@ -13,11 +13,11 @@ import { MatDividerModule } from "@angular/material/divider";
 import { Router, RouterModule } from "@angular/router";
 import { AuthService } from "@services/auth.service";
 import { tap } from "rxjs";
-import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
 import { MatBottomSheetModule } from "@angular/material/bottom-sheet";
 import { ModalService } from "../../../shared/services/modal.service";
 import { ClevertapService } from "@shared/services/clevertap.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
+import { SnackbarService } from "@shared/services/snackbar.service";
 
 @Component({
   selector: "app-signup",
@@ -28,7 +28,6 @@ import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
     ReactiveFormsModule,
     MatDividerModule,
     RouterModule,
-    MatSnackBarModule,
     MatBottomSheetModule,
   ],
   templateUrl: "./signup.component.html",
@@ -43,7 +42,7 @@ export default class SignupComponent implements AfterViewInit {
   private firebaseAuthService = inject(FirebaseAuthService);
   private cdr = inject(ChangeDetectorRef);
   public errMessage = signal<string | null>(null);
-  private _snackBar = inject(MatSnackBar);
+  private readonly snackbarService = inject(SnackbarService);
   errorEmail: any;
   public authData = this.authService.authData;
   passwordVisible = false;
@@ -190,12 +189,7 @@ export default class SignupComponent implements AfterViewInit {
       }
 
       console.error("Error en autenticación con Google:", error);
-      this._snackBar.open("Error al registrarse con Google", "", {
-        duration: 5000,
-        horizontalPosition: "left",
-        verticalPosition: "bottom",
-        panelClass: "snack-red",
-      });
+      this.snackbarService.error("Error al registrarse con Google");
     }
   }
 
@@ -215,12 +209,7 @@ export default class SignupComponent implements AfterViewInit {
       }
 
       console.error("Error en autenticación con Facebook:", error);
-      this._snackBar.open("Error al registrarse con Facebook", "", {
-        duration: 5000,
-        horizontalPosition: "left",
-        verticalPosition: "bottom",
-        panelClass: "snack-red",
-      });
+      this.snackbarService.error("Error al registrarse con Facebook");
     }
   }
 }
