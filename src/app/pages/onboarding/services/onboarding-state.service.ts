@@ -1,4 +1,4 @@
-import { inject, Injectable, signal } from "@angular/core";
+import { computed, inject, Injectable, Signal, signal } from "@angular/core";
 import {
   OnboardingProgress,
   OnboardingResponsesMap,
@@ -39,6 +39,21 @@ export class OnboardingStateService {
   readonly currentOptions = signal<OnboardingOption[]>([]);
   readonly currentResponse = signal<OnboardingStepResponse | null>(null);
   readonly navigation = signal<OnboardingNavigation | null>(null);
+
+  // Estado del onboarding (retornado en el login)
+  private readonly _hasCompletedOnboarding = computed(() => {
+    const hasCompletedOnboarding =
+      this.authService.authData().hasCompletedOnboarding;
+    return hasCompletedOnboarding;
+  });
+
+  get hasCompletedOnboarding(): boolean {
+    return this._hasCompletedOnboarding();
+  }
+
+  get hasCompletedOnboardingSignal(): Signal<boolean> {
+    return this._hasCompletedOnboarding;
+  }
 
   setStartResponse(start: OnboardingStartResponse): void {
     this.updateAuthState();

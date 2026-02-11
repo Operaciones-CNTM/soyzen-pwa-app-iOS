@@ -1,7 +1,7 @@
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { environment } from "../../../environments/environment";
-import { catchError, tap, throwError } from "rxjs";
+import { catchError, finalize, tap, throwError } from "rxjs";
 import { UserAuth } from "@interfaces/user-request.interface";
 import { Router } from "@angular/router";
 import { Post } from "@interfaces/post";
@@ -21,6 +21,7 @@ export interface AuthServiceData {
   userAuth: UserAuth | null;
   role: string | null;
   notifications: Notification[];
+  hasCompletedOnboarding: boolean;
 }
 
 export interface LinkServiceData {
@@ -44,6 +45,7 @@ export class AuthService {
     userAuth: null,
     role: null,
     notifications: [],
+    hasCompletedOnboarding: false,
   });
 
   #linkData = signal<LinkServiceData>({
@@ -75,34 +77,50 @@ export class AuthService {
     this.#authData.update((value) => ({ ...value, loading: false }));
   }
 
+  // Actualizar el estado de autenticación con valores predeterminados
+  updateInitialAuthState() {
+    this.#authData.update((value) => ({
+      ...value,
+      userAuth: null,
+      role: "guest",
+      notifications: [],
+      hasCompletedOnboarding: false,
+    }));
+  }
+
+  updateAuthState(data: UserAuth) {
+    this.#authData.update((value) => ({
+      ...value,
+      userAuth: data,
+      loading: false,
+      role: data.tier.name,
+      hasCompletedOnboarding: data.hasCompletedOnboarding,
+    }));
+  }
+
+  saveUserInLocalStorage(data: UserAuth) {
+    if (data?.tier?.name != "guest") {
+      localStorage.setItem("token", data.token);
+    }
+
+    localStorage.setItem("name", data.firstname);
+    localStorage.setItem("programSlug", data.programSlug);
+    localStorage.setItem("email", data.email);
+    if (data.phone && data.email.includes(data.phone)) {
+      localStorage.setItem("phone", data.phone);
+    }
+    localStorage.setItem("role", data?.tier?.name);
+
+    localStorage.setItem("userId", data.id.toString());
+  }
+
   login(data: any) {
     this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/login`, data).pipe(
+      finalize(() => this.finalLoading()),
       tap((data: UserAuth) => {
-        this.#authData.update((value) => ({
-          ...value,
-          userAuth: data,
-          loading: false,
-          role: data.tier.name,
-        }));
-        if (data?.tier?.name != "guest") {
-          localStorage.setItem("token", data.token);
-        }
-
-        localStorage.setItem("name", data.firstname);
-        localStorage.setItem("programSlug", data.programSlug);
-        localStorage.setItem("email", data.email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          data.hasCompletedOnboarding.toString()
-        );
-        if (data.phone && data.email.includes(data.phone)) {
-          localStorage.setItem("phone", data.phone);
-        }
-        localStorage.setItem("role", data?.tier?.name);
-
-        localStorage.setItem("userId", data.id.toString());
-
+        this.updateAuthState(data);
+        this.saveUserInLocalStorage(data);
         this.clearOnboardingStorage();
       })
     );
@@ -111,33 +129,33 @@ export class AuthService {
   loginSocial(data: AuthSocialDto) {
     this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
+      finalize(() => this.finalLoading()),
       tap((data: UserAuth) => {
-        this.#authData.update((value) => ({
-          ...value,
-          userAuth: data,
-          loading: false,
-          role: data.tier.name,
-        }));
-        if (data?.tier?.name != "guest") {
-          localStorage.setItem("token", data.token);
-        }
-
-        localStorage.setItem("name", data.firstname);
-        localStorage.setItem("programSlug", data.programSlug);
-        localStorage.setItem("email", data.email);
-        localStorage.setItem(
-          "hasCompletedOnboarding",
-          data.hasCompletedOnboarding.toString()
-        );
-        if (data.phone && data.email.includes(data.phone)) {
-          localStorage.setItem("phone", data.phone);
-        }
-        localStorage.setItem("role", data?.tier?.name);
-        localStorage.setItem("userId", data.id.toString());
-
+        this.updateAuthState(data);
+        this.saveUserInLocalStorage(data);
         this.clearOnboardingStorage();
       })
     );
+  }
+
+  loginWithPhoneNumber(phoneNumber: string | null) {
+    this.startLoading();
+    const userId = localStorage.getItem("userId");
+    return this.http
+      .post<any>(`${this.urlApi}/users/addphonenumber`, {
+        phoneNumber,
+        userId,
+      })
+      .pipe(
+        finalize(() => this.finalLoading()),
+        tap((response: any) => {
+          if (response) {
+            this.updateAuthState(response.data);
+            this.saveUserInLocalStorage(response.data);
+            this.clearOnboardingStorage();
+          }
+        })
+      );
   }
 
   logout() {
@@ -148,7 +166,7 @@ export class AuthService {
     localStorage.setItem("role", "guest");
 
     // Actualizar estado de autenticación
-    this.updateAuthState();
+    this.updateInitialAuthState();
 
     // Redirigir a la página de login
     this.router.navigate(["/home"]);
@@ -162,9 +180,13 @@ export class AuthService {
     if (promotion) {
       data = { ...data, promotion };
     }
+
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(
-      tap(() => {
-        this.finalLoading();
+      finalize(() => this.finalLoading()),
+      tap((value) => {
+        this.updateAuthState(value);
+        this.saveUserInLocalStorage(value);
+        this.clearOnboardingStorage();
       })
     );
   }
@@ -198,7 +220,7 @@ export class AuthService {
             // window.open(`${data.link}`, "_blank");
             this.router.navigate(["/home"]);
             localStorage.setItem("role", "guest");
-            this.updateAuthState(); // Actualizar el estado de autenticación
+            this.updateInitialAuthState(); // Actualizar el estado de autenticación
           } else {
             if (data.error === false) {
               this._snackBar.open(data.message, "", {
@@ -210,7 +232,7 @@ export class AuthService {
               localStorage.clear();
               this.router.navigate(["/"]);
               localStorage.setItem("role", "guest");
-              this.updateAuthState(); // Actualizar el estado de autenticación
+              this.updateInitialAuthState(); // Actualizar el estado de autenticación
             } else {
               this._snackBar.open(data.message, "", {
                 duration: 6000,
@@ -449,17 +471,6 @@ export class AuthService {
     }
   }
 
-  // Método para actualizar el estado de autenticación
-  updateAuthState() {
-    // Actualizar el estado de autenticación con valores predeterminados
-    this.#authData.update((value) => ({
-      ...value,
-      userAuth: null,
-      role: "guest",
-      notifications: [],
-    }));
-  }
-
   getUserInfo() {
     const token = localStorage.getItem("token");
     if (!token) return null;
@@ -472,11 +483,7 @@ export class AuthService {
             localStorage.setItem("role", response.tier.name);
 
             // Actualizar el estado de autenticación con los datos del usuario
-            this.#authData.update((value) => ({
-              ...value,
-              userAuth: response,
-              role: response.tier.name,
-            }));
+            this.updateAuthState(response);
           }
         },
         error: (err) => {
@@ -574,7 +581,6 @@ export class AuthService {
     localStorage.removeItem("userId");
     localStorage.removeItem("userSignIn");
     localStorage.removeItem("name");
-    localStorage.removeItem("hasCompletedOnboarding");
     this.clearOnboardingStorage();
   }
 
