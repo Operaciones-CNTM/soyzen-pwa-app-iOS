@@ -24,7 +24,7 @@ import { OnboardingStateService } from "../../../onboarding/services/onboarding-
 const TITLES_MESSAGES: Record<DayPeriod, string> = {
   MORNING: "Inicia tu día con calma",
   AFTERNOON: "Respira, fluye y equilibra tu tarde",
-  NIGHT: "Hola, restaura tu energía y cierra este día en gratitud.",
+  NIGHT: "Desconecta y despide el día con gratitud.",
 };
 
 /**
@@ -33,7 +33,7 @@ const TITLES_MESSAGES: Record<DayPeriod, string> = {
 const SUBTITLES_MESSAGES: Record<DayPeriod, string> = {
   MORNING: "Establece tu intención de hoy antes de que el mundo acelere",
   AFTERNOON: "Un momento para pausar, retomar fuerzas y seguir con intención",
-  NIGHT: "Hola, restaura tu energía y cierra este día en gratitud.",
+  NIGHT: "Dale a tu mente el descanso que merece",
 };
 
 @Component({
@@ -65,7 +65,7 @@ export class WelcomeBannerComponent {
   });
   readonly unsubscribedButtonText = computed(() => {
     if (!this.isTryAndBuyActive()) {
-      return "¡Suscríbete ahora!";
+      return "Suscribirme";
     }
 
     const daysLeft = this.tryAndBuy()?.days ?? 0;
