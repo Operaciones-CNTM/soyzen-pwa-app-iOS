@@ -1,4 +1,4 @@
-import { SnackbarService } from './../../../shared/services/snackbar.service';
+import { SnackbarService } from "./../../../shared/services/snackbar.service";
 import { Component, inject, computed, signal } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
 import { ActivatedRoute, Router, RouterModule } from "@angular/router";
@@ -137,8 +137,9 @@ export default class ResetComponent {
       .subscribe({
         next: () => {
           localStorage.clear();
-          const isOnboarding = this.onboarding() ? "?onboarding=true" : "";
-          this.router.navigate([`/auth/success-reset${isOnboarding}`]);
+          this.router.navigate([`/auth/success-reset`], {
+            queryParams: { onboarding: this.onboarding() },
+          });
         },
         error: (response) => {
           if (response.error?.message.toLowerCase().includes("token")) {
