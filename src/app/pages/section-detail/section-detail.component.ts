@@ -5,10 +5,11 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
   computed,
+  effect,
   HostListener,
   OnInit,
 } from "@angular/core";
-import { ActivatedRoute, Router, RouterModule } from "@angular/router";
+import { ActivatedRoute, RouterModule } from "@angular/router";
 import { Title, Meta } from "@angular/platform-browser";
 import { FilterOption } from "@interfaces/filter_option.interface";
 import { filter_options_data } from "../home/data/filter_options_data";
@@ -43,7 +44,7 @@ import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.
     CardArticleComponent,
     SkeletonSectionComponent,
     SearchComponent,
-    ChipSliderComponent
+    ChipSliderComponent,
   ],
   templateUrl: "./section-detail.component.html",
   styleUrls: [
@@ -60,7 +61,6 @@ export default class SectionDetailComponent implements OnInit {
   private routeActive = inject(ActivatedRoute);
   private sectionService = inject(SectionService);
   private authSevice = inject(AuthService);
-  private router = inject(Router);
   private readonly utilsService = inject(UtilsService);
   private titleService = inject(Title);
   private metaService = inject(Meta);
@@ -77,8 +77,7 @@ export default class SectionDetailComponent implements OnInit {
   private id: string = "";
   public showLoadMoreButton: boolean = false;
   postsForTwoColumns: Post[] = [];
-  private containerWidthCache?: { windowWidth: number; width: number };
-  categoryAct: any;
+  categoryAct: number | null = null;
   url_img: string = "";
   title: string = "";
   category: string = "";
@@ -95,16 +94,32 @@ export default class SectionDetailComponent implements OnInit {
 
   constructor() {
     this.filter_options.set(filter_options_data);
-    this.routeActive.params.subscribe(({ slug }) => {
-      localStorage.setItem("goback", "home/section/" + slug);
-      this.id = slug;
-      
-      // Establecer SEO específico para la sección
-      this.setSectionSEO(slug);
-      
-      // Usar redirect404 = true para redirigir automáticamente en caso de error
-      this.sectionService.getSectionDetail(slug, true);
-      this.sectionService.getSubCategories(slug, true);
+
+    // Aquí sincronizamos el categoryId para el SearchComponent desde sectionData.subcategoriesDetail.
+    effect(() => {
+      const subcategoriesDetail = this.sectionData().subcategoriesDetail;
+      const categoryId: number | null =
+        subcategoriesDetail?.[0]?.category?.id ?? null;
+
+      if (!categoryId) {
+        // Si todavía no hay data (o se limpió por cambio de ruta), evitar usar un categoryId anterior
+        if (this.categoryAct !== null) {
+          this.categoryAct = null;
+          this.searchConfig = {
+            ...this.searchConfig,
+            categoryId: undefined,
+          };
+        }
+        return;
+      }
+
+      if (this.categoryAct === categoryId) return;
+
+      this.categoryAct = categoryId;
+      this.searchConfig = {
+        ...this.searchConfig,
+        categoryId: this.categoryAct,
+      };
     });
   }
 
@@ -116,29 +131,25 @@ export default class SectionDetailComponent implements OnInit {
 
   ngOnInit() {
     this.detectDevice();
-    this.sectionService
-      .getSubCategoriesConslug(this.id)
-      .subscribe({
-        next: (response: any) => {
-          // Verificar si la respuesta está vacía o no tiene datos válidos
-          if (!response || response.length === 0 || !response[0]?.category?.id) {
-            console.warn('Sección no encontrada, redirigiendo a 404');
-            this.router.navigate(['/404']);
-            return;
-          }
-          
-          this.categoryAct = response[0].category.id;
-          // Actualizar la configuración con el categoryId
-          this.searchConfig = {
-            ...this.searchConfig,
-            categoryId: this.categoryAct,
-          };
-        },
-        error: (error) => {
-          console.error('Error al cargar la sección:', error);
-          this.router.navigate(['/404']);
-        }
-      });
+
+    this.routeActive.params.subscribe(({ slug }) => {
+      localStorage.setItem("goback", "home/section/" + slug);
+      this.id = slug;
+
+      // Resetear la categoría para evitar búsquedas con datos previos mientras carga la nueva sección
+      this.categoryAct = null;
+      this.searchConfig = {
+        ...this.searchConfig,
+        categoryId: undefined,
+      };
+
+      // Establecer SEO específico para la sección
+      this.setSectionSEO(slug);
+
+      // Usar redirect404 = true para redirigir automáticamente en caso de error
+      this.sectionService.getSectionDetail(slug, true);
+      this.sectionService.getSubCategories(slug, true);
+    });
   }
 
   detectDevice() {
@@ -158,14 +169,15 @@ export default class SectionDetailComponent implements OnInit {
       return;
     }
 
-    const layoutResult: PostsLayoutResult = this.utilsService.calculatePostsLayout({
-      posts: postsData.postsDetail,
-      windowWidth: windowWidth,
-      isMobile: this.isMobile,
-      marginBetweenPosts: 10, // Margen específico para section-detail
-      pageInfo: postsData.pageDetail
-      // No incluimos clickCount porque section-detail no lo usa
-    });
+    const layoutResult: PostsLayoutResult =
+      this.utilsService.calculatePostsLayout({
+        posts: postsData.postsDetail,
+        windowWidth: windowWidth,
+        isMobile: this.isMobile,
+        marginBetweenPosts: 10, // Margen específico para section-detail
+        pageInfo: postsData.pageDetail,
+        // No incluimos clickCount porque section-detail no lo usa
+      });
 
     this.applyCalculationResult(layoutResult);
   }
@@ -252,12 +264,12 @@ export default class SectionDetailComponent implements OnInit {
    */
   private setSectionSEO(slug: string): void {
     const seoData = this.getSEODataBySlug(slug);
-    
+
     if (seoData) {
       this.titleService.setTitle(seoData.title);
       this.metaService.updateTag({
-        name: 'description',
-        content: seoData.description
+        name: "description",
+        content: seoData.description,
       });
     }
   }
@@ -265,24 +277,30 @@ export default class SectionDetailComponent implements OnInit {
   /**
    * Obtiene los datos de SEO basado en el slug de la sección
    */
-  private getSEODataBySlug(slug: string): { title: string; description: string } | null {
+  private getSEODataBySlug(
+    slug: string
+  ): { title: string; description: string } | null {
     const seoMap: { [key: string]: { title: string; description: string } } = {
-      'astrologia': {
-        title: 'Taroscopo semanal | SoyZen',
-        description: 'Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.'
+      astrologia: {
+        title: "Taroscopo semanal | SoyZen",
+        description:
+          "Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.",
       },
-      'yoga': {
-        title: 'Clases de yoga online | SoyZen',
-        description: 'Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.'
+      yoga: {
+        title: "Clases de yoga online | SoyZen",
+        description:
+          "Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.",
       },
-      'meditacion': {
-        title: 'Meditación guiada online | SoyZen',
-        description: 'Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.'
+      meditacion: {
+        title: "Meditación guiada online | SoyZen",
+        description:
+          "Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.",
       },
-      'paz-mental': {
-        title: 'Ejercicios para la paz mental | SoyZen',
-        description: 'Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.'
-      }
+      "paz-mental": {
+        title: "Ejercicios para la paz mental | SoyZen",
+        description:
+          "Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.",
+      },
     };
 
     return seoMap[slug] || null;
