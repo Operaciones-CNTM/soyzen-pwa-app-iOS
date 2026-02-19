@@ -1,4 +1,5 @@
 :root {
+  // Existing colors
   --green: #2a5449;
   --green-gradient: linear-gradient(90deg, #335F54 0%, #C3BDA6 100%);
   --light-green: #dae3e4;
@@ -19,6 +20,32 @@
   --blue: #5192e9;
   --white: #ffffff;
   --black: #191f2b;
+
+  // Onboarding colors
+  --onboarding-primary: #004F49;
+  --onboarding-primary-hover: #335F54;
+  --onboarding-text-primary: #0A0A0A;
+  --onboarding-text-secondary: #4A5565;
+  --onboarding-text-placeholder: #717182;
+  --onboarding-border-light: #E5E7EB;
+  --onboarding-border-medium: #E0E2E7;
+  --onboarding-background-input: #F3F3F5;
+  --onboarding-background-hover: #f9fafb;
+  --onboarding-error-light: #fecaca;
+  --onboarding-error-dark: #b91c1c;
+
+  // Onboarding translucent colors
+  --onboarding-border-green-20: rgba(42, 84, 73, 0.20);
+  --onboarding-border-green-15: rgba(42, 84, 73, 0.15);
+  --onboarding-border-green-50: rgba(42, 84, 73, 0.50);
+  --onboarding-background-white-80: rgba(255, 255, 255, 0.80);
+  --onboarding-background-white-15: rgba(255, 255, 255, 0.15);
+  --onboarding-overlay-black-50: rgba(0, 0, 0, 0.50);
+  --onboarding-overlay-black-80: rgba(0, 0, 0, 0.80);
+  --onboarding-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --onboarding-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
+
+  // Layout heights
   --all-header-height: 112px;
   --all-header-height-subscriber: 80px;
   --all-header-height-mobile: 97px;
@@ -696,6 +723,13 @@ input[type="radio"]:checked:before {
     -moz-border-radius: 0px !important;
     -ms-border-radius: 0px !important;
     -o-border-radius: 0px !important;
+  }
+
+  .cdk-overlay-pane:has(.center-bottom) {
+    bottom: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    position: fixed !important;
   }
 }
 

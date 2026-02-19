@@ -53,8 +53,7 @@
       <p *ngIf="post()!.postType.name == postTypes.ads"
         style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
       <ng-container *ngIf="post()!.postType.name != postTypes.ads">
-        <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p"
-          [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colortitlegray' : 'colorwhite' ">{{
+        <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p">{{
           post()!.user.name ? post()!.user.name : ""}}</h4>
         <!--aqui van los view y like-->
         <!-- <div class="flex gap-2">

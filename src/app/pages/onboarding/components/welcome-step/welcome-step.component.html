@@ -1,0 +1,29 @@
+<div class="welcome-step">
+  <div class="welcome-step__header">
+    <img
+      srcset="/assets/images/onboarding/welcome-logo.svg"
+      alt="Soy Zen"
+      class="welcome-step__logo"
+    />
+  </div>
+
+  <div class="welcome-step__body">
+    <h1 class="welcome-step__title">{{ step().metadata.title }}</h1>
+
+    <p class="welcome-step__subtitle">
+      {{ step().metadata.subtitle }}
+    </p>
+
+    @if (step().metadata.subtitle_2) {
+      <p class="welcome-step__subtitle welcome-step__subtitle--secondary">
+        {{ step().metadata.subtitle_2 }}
+      </p>
+    }
+  </div>
+
+    <app-onboarding-navigation 
+      [step]="step()" 
+      (next)="onContinue()" 
+      (back)="onBack()" 
+    />
+</div>

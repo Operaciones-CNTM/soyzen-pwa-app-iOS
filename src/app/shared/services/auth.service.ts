@@ -1,14 +1,14 @@
-import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
-import { environment } from '../../../environments/environment';
-import { catchError, tap, throwError } from 'rxjs';
-import { UserAuth } from '@interfaces/user-request.interface';
-import { Router } from '@angular/router';
-import { Post } from '@interfaces/post';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { OperatorEnum } from '@shared/enums/operators.enums';
-import { AuthSocialDto } from '@interfaces/auth-social.dto';
-import { UrlParamManagerService } from '../../services/url-param-manager.service';
+import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
+import { Injectable, computed, inject, signal } from "@angular/core";
+import { environment } from "../../../environments/environment";
+import { catchError, finalize, tap, throwError } from "rxjs";
+import { UserAuth } from "@interfaces/user-request.interface";
+import { Router } from "@angular/router";
+import { Post } from "@interfaces/post";
+import { MatSnackBar } from "@angular/material/snack-bar";
+import { OperatorEnum } from "@shared/enums/operators.enums";
+import { AuthSocialDto } from "@interfaces/auth-social.dto";
+import { UrlParamManagerService } from "../../services/url-param-manager.service";
 
 export enum Roles {
   GUEST = "guest",
@@ -21,6 +21,7 @@ export interface AuthServiceData {
   userAuth: UserAuth | null;
   role: string | null;
   notifications: Notification[];
+  hasCompletedOnboarding: boolean;
 }
 
 export interface LinkServiceData {
@@ -44,6 +45,7 @@ export class AuthService {
     userAuth: null,
     role: null,
     notifications: [],
+    hasCompletedOnboarding: false,
   });
 
   #linkData = signal<LinkServiceData>({
@@ -57,6 +59,7 @@ export class AuthService {
   public linkData = computed(() => this.#linkData());
   public resumenData = computed(() => this.#resumenData());
   public resumenData2 = computed(() => this.#resumenData2()); // Computed para acceder al resumen
+  public isTokenExpired = signal(false);
 
   constructor() {
     !this.#authData().role &&
@@ -66,54 +69,93 @@ export class AuthService {
       }));
   }
 
-  login(data: any) {
+  startLoading(): void {
     this.#authData.update((value) => ({ ...value, loading: true }));
+  }
+
+  finalLoading(): void {
+    this.#authData.update((value) => ({ ...value, loading: false }));
+  }
+
+  // Actualizar el estado de autenticación con valores predeterminados
+  updateInitialAuthState() {
+    this.#authData.update((value) => ({
+      ...value,
+      userAuth: null,
+      role: "guest",
+      notifications: [],
+      hasCompletedOnboarding: false,
+    }));
+  }
+
+  updateAuthState(data: UserAuth) {
+    this.#authData.update((value) => ({
+      ...value,
+      userAuth: data,
+      loading: false,
+      role: data.tier.name,
+      hasCompletedOnboarding: data.hasCompletedOnboarding,
+    }));
+  }
+
+  saveUserInLocalStorage(data: UserAuth) {
+    if (data?.tier?.name != "guest") {
+      localStorage.setItem("token", data.token);
+    }
+
+    localStorage.setItem("name", data.firstname);
+    localStorage.setItem("programSlug", data.programSlug);
+    localStorage.setItem("email", data.email);
+    if (data.phone && data.email.includes(data.phone)) {
+      localStorage.setItem("phone", data.phone);
+    }
+    localStorage.setItem("role", data?.tier?.name);
+
+    localStorage.setItem("userId", data.id.toString());
+  }
+
+  login(data: any) {
+    this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/login`, data).pipe(
+      finalize(() => this.finalLoading()),
       tap((data: UserAuth) => {
-        this.#authData.update((value) => ({
-          ...value,
-          userAuth: data,
-          loading: false,
-          role: data.tier.name,
-        }));
-        if (data?.tier?.name != "guest") {
-          localStorage.setItem("token", data.token);
-        }
-
-        localStorage.setItem("name", data.firstname);
-        localStorage.setItem("programSlug", data.programSlug);
-        localStorage.setItem("email", data.email);
-        if (data.phone && data.email.includes(data.phone)) {
-          localStorage.setItem("phone", data.phone);
-        }
-        localStorage.setItem("role", data?.tier?.name);
-
-        localStorage.setItem("userId", data.id.toString());
+        this.updateAuthState(data);
+        this.saveUserInLocalStorage(data);
+        this.clearOnboardingStorage();
       })
     );
   }
 
   loginSocial(data: AuthSocialDto) {
-    this.#authData.update(value => ({ ...value, loading: true }));
-    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data)
-      .pipe(
-        tap((data: UserAuth) => {
-          this.#authData.update(value => ({ ...value, userAuth: data, loading: false, role: data.tier.name })
-          );
-          if (data?.tier?.name != 'guest') {
-            localStorage.setItem('token', data.token);
-          }
+    this.startLoading();
+    return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
+      finalize(() => this.finalLoading()),
+      tap((data: UserAuth) => {
+        this.updateAuthState(data);
+        this.saveUserInLocalStorage(data);
+        this.clearOnboardingStorage();
+      })
+    );
+  }
 
-          localStorage.setItem('name', data.firstname);
-          localStorage.setItem('programSlug', data.programSlug);
-          localStorage.setItem('email', data.email);
-          if (data.phone && data.email.includes(data.phone)) {
-            localStorage.setItem('phone', data.phone);
+  loginWithPhoneNumber(phoneNumber: string | null) {
+    this.startLoading();
+    const userId = localStorage.getItem("userId");
+    return this.http
+      .post<any>(`${this.urlApi}/users/addphonenumber`, {
+        phoneNumber,
+        userId,
+      })
+      .pipe(
+        finalize(() => this.finalLoading()),
+        tap((response: any) => {
+          if (response) {
+            this.updateAuthState(response.data);
+            this.saveUserInLocalStorage(response.data);
+            this.clearOnboardingStorage();
           }
-          localStorage.setItem('role', data?.tier?.name)
-          localStorage.setItem('userId', data.id.toString())
         })
-      )
+      );
   }
 
   logout() {
@@ -124,23 +166,27 @@ export class AuthService {
     localStorage.setItem("role", "guest");
 
     // Actualizar estado de autenticación
-    this.updateAuthState();
+    this.updateInitialAuthState();
 
     // Redirigir a la página de login
     this.router.navigate(["/home"]);
   }
 
   signup(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     const promotion = this.urlParamManagerService.bp;
 
     if (promotion) {
       data = { ...data, promotion };
     }
+
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(
-      tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+      finalize(() => this.finalLoading()),
+      tap((value) => {
+        this.updateAuthState(value);
+        this.saveUserInLocalStorage(value);
+        this.clearOnboardingStorage();
       })
     );
   }
@@ -174,7 +220,7 @@ export class AuthService {
             // window.open(`${data.link}`, "_blank");
             this.router.navigate(["/home"]);
             localStorage.setItem("role", "guest");
-            this.updateAuthState(); // Actualizar el estado de autenticación
+            this.updateInitialAuthState(); // Actualizar el estado de autenticación
           } else {
             if (data.error === false) {
               this._snackBar.open(data.message, "", {
@@ -186,7 +232,7 @@ export class AuthService {
               localStorage.clear();
               this.router.navigate(["/"]);
               localStorage.setItem("role", "guest");
-              this.updateAuthState(); // Actualizar el estado de autenticación
+              this.updateInitialAuthState(); // Actualizar el estado de autenticación
             } else {
               this._snackBar.open(data.message, "", {
                 duration: 6000,
@@ -220,10 +266,6 @@ export class AuthService {
         },
       })
     );
-  }
-
-  finalLoading() {
-    this.#authData.update((data) => ({ ...data, loading: false }));
   }
 
   clearNotification() {
@@ -267,17 +309,17 @@ export class AuthService {
   }
 
   update(id: any, data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http.patch<any>(`${this.urlApi}/users/${id}`, data).pipe(
       tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+        this.finalLoading();
       })
     );
   }
 
   signupOnboarding(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     const promotion = this.urlParamManagerService.bp;
 
@@ -288,7 +330,7 @@ export class AuthService {
       .post<UserAuth>(`${this.urlApi}/users/onboarding`, data)
       .pipe(
         tap(() => {
-          this.#authData.update((value) => ({ ...value, loading: false }));
+          this.finalLoading();
         })
       );
   }
@@ -320,53 +362,79 @@ export class AuthService {
   }
 
   resetpass(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http
       .post<any>(`${this.urlApi}/users/reset-password`, data)
       .pipe(
         tap(() => {
-          this.#authData.update((value) => ({ ...value, loading: false }));
+          this.finalLoading();
         })
       );
   }
 
   resetPassword(data: any) {
-    this.#authData.update((value) => ({ ...value, loading: true }));
+    this.startLoading();
     data = { ...data };
     return this.http.put<any>(`${this.urlApi}/users/reset-password`, data).pipe(
       tap(() => {
-        this.#authData.update((value) => ({ ...value, loading: false }));
+        this.finalLoading();
       })
     );
   }
 
+  validateResetToken(token: string) {
+    return this.http.get<any>(`${this.urlApi}/users/reset-password/validate`, {
+      params: { token },
+    });
+  }
+
   validateEmail(email: string) {
-    return this.http.post<{ isValid: boolean; isExist: boolean }>(
-      `${this.urlApi}/users/validate-email`,
-      { email }
-    );
+    this.startLoading();
+    return this.http
+      .post<{ isValid: boolean; isExist: boolean }>(
+        `${this.urlApi}/users/validate-email`,
+        { email }
+      )
+      .pipe(
+        tap(() => {
+          this.finalLoading();
+        })
+      );
+  }
+
+  resetPasswordResend(data: { token: string; isOnboarding?: boolean }) {
+    this.startLoading();
+    return this.http
+      .post<any>(`${this.urlApi}/users/reset-password/resend`, data)
+      .pipe(
+        tap(() => {
+          this.finalLoading();
+        })
+      );
   }
 
   stripeSubscription(data: any, countryCode: string) {
-    const params = new HttpParams().append('country', countryCode);
-    this.#authData.update(value => ({ ...value, loading: true }));
+    const params = new HttpParams().append("country", countryCode);
+    this.startLoading();
     const promotion = this.urlParamManagerService.bp;
 
     if (promotion) {
       data = { ...data, promotion };
     }
-    
-    return this.http.post<any>(`${this.urlApi}/users/suscription/stripe`, data, {params}).pipe(
-      tap({
-        next: () => {
-          this.#authData.update(value => ({ ...value, loading: false }));
-        },
-        error: () => {
-          this.#authData.update(value => ({ ...value, loading: false }));
-        }
-      })
-    );
+
+    return this.http
+      .post<any>(`${this.urlApi}/users/suscription/stripe`, data, { params })
+      .pipe(
+        tap({
+          next: () => {
+            this.finalLoading();
+          },
+          error: () => {
+            this.finalLoading();
+          },
+        })
+      );
   }
 
   getOperatorDetail(operator: string) {
@@ -403,17 +471,6 @@ export class AuthService {
     }
   }
 
-  // Método para actualizar el estado de autenticación
-  updateAuthState() {
-    // Actualizar el estado de autenticación con valores predeterminados
-    this.#authData.update((value) => ({
-      ...value,
-      userAuth: null,
-      role: "guest",
-      notifications: [],
-    }));
-  }
-
   getUserInfo() {
     const token = localStorage.getItem("token");
     if (!token) return null;
@@ -426,11 +483,7 @@ export class AuthService {
             localStorage.setItem("role", response.tier.name);
 
             // Actualizar el estado de autenticación con los datos del usuario
-            this.#authData.update((value) => ({
-              ...value,
-              userAuth: response,
-              role: response.tier.name,
-            }));
+            this.updateAuthState(response);
           }
         },
         error: (err) => {
@@ -500,6 +553,11 @@ export class AuthService {
     );
   }
 
+  isAuthenticated() {
+    const token = localStorage.getItem("token");
+    return !!token;
+  }
+
   isSubscribed() {
     const role = localStorage.getItem("role")?.toLowerCase();
     return role === Roles.SUBSCRIBE;
@@ -516,12 +574,18 @@ export class AuthService {
   }
 
   setGuestRoleAndClearLocalStorage(): void {
-    localStorage.setItem('role', 'guest');
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('email');
-    localStorage.removeItem('token');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userSignIn');
-    localStorage.removeItem('name');
+    localStorage.setItem("role", "guest");
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("email");
+    localStorage.removeItem("token");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("userSignIn");
+    localStorage.removeItem("name");
+    this.clearOnboardingStorage();
+  }
+
+  clearOnboardingStorage(): void {
+    localStorage.removeItem("soyzen_onboarding_session");
+    localStorage.removeItem("soyzen_onboarding_id");
   }
 }
