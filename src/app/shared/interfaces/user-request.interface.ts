@@ -36,6 +36,7 @@ export interface UserAuth {
   birthdate: string;
   gender: string;
   subscription_source?: string;
+  hasCompletedOnboarding: boolean;
 }
 
 export interface Tier {

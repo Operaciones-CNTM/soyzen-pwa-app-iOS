@@ -1,0 +1,135 @@
+:host {
+  display: block;
+}
+
+.onboarding-backdrop {
+  position: absolute;
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background-image: 
+    linear-gradient(0deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0) 100%),
+    url('/assets/images/onboarding/background-onboarding.webp');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
+.onboarding-center {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 0;
+  gap: 8px;
+}
+
+app-layout-step {
+  align-self: center;
+}
+
+.onboarding-center__wrapper {
+  position: relative;
+}
+
+.onboarding-center__wrapper--blocked {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.onboarding-loading {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--onboarding-background-white-15);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+}
+
+.onboarding-loading__spinner {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 3.5px solid var(--onboarding-border-green-15);
+  border-top-color: var(--onboarding-primary);
+  border-right-color: var(--onboarding-primary);
+  animation: onboarding-spin 0.7s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.onboarding-error {
+  max-width: 450px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 0.524px solid var(--onboarding-border-green-20);
+  background: var(--onboarding-background-white-80);
+  box-shadow: var(--onboarding-shadow-md);
+  color: var(--onboarding-error-dark);
+  font-size: 0.875rem;
+}
+
+@keyframes onboarding-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.onboarding-close {
+  .onboarding-close__button {
+    position: absolute;
+    top: 41px;
+    right: 50px;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: none;
+    background: var(--onboarding-overlay-black-50);
+    color: var(--white);
+    font-weight: 500;
+    font-size: 18px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 120ms ease-out, transform 120ms ease-out;
+  }
+}
+
+.onboarding-close__button:hover {
+  background: var(--onboarding-overlay-black-80);
+  transform: translateY(-1px);
+}
+
+@media (max-width: 768px) {
+  .onboarding-center {
+    // 8px (original padding) + 32px (close button height) + 16px (padding separation between close button and content) + 4% (top close)
+    padding: calc(8px + 32px + 16px + 4%) 0 41px 0;
+  }
+
+  .onboarding-error {
+    max-width: 361px;
+  }
+
+  .onboarding-close {
+    position: absolute;
+    display: flex;
+    align-self: center;
+    justify-content: flex-end;
+    width: 361px;
+    top: 4%;
+    
+    .onboarding-close__button {
+      position: static;
+      width: 32px;
+      height: 32px;
+    }
+  }
+}

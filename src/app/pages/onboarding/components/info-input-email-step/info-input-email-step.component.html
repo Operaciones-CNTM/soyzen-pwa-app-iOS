@@ -1,0 +1,57 @@
+<div class="info-input-email-step">
+  <div class="info-input-email-step__body">
+    <h1 class="info-input-email-step__title">{{ step().metadata.title }}</h1>
+
+    <div class="info-input-email-step__card">
+      @if (step().metadata.card_title) {
+        <h2 class="info-input-email-step__card-title">
+          {{ step().metadata.card_title }}
+        </h2>
+      }
+
+      <div class="info-input-email-step__card-separator"></div>
+
+      <form (ngSubmit)="onSubmit()" novalidate>
+        <label class="info-input-email-step__label">
+          {{ step().metadata.card_input_label }}
+          <div class="info-input-email-step__input-container">
+            <input
+              type="email"
+              class="info-input-email-step__input"
+              [placeholder]="step().metadata.card_input_placeholder"
+              disabled
+              [value]="email()"
+              (input)="onInput($any($event.target).value)"
+              (keydown.enter)="onSubmit()"
+            />
+            <img src="/assets/images/onboarding/icon-mail.svg" alt="Icon mail">
+          </div>
+        </label>
+
+        @if (step().metadata.card_input_helper) {
+          <p class="info-input-email-step__helper">
+            {{ step().metadata.card_input_helper }}
+          </p>
+        }
+
+        @if (showErrors() && isInvalid()) {
+          <div class="info-input-email-step__error">
+            @if (hasRequiredError()) {
+              <span>Este campo es obligatorio.</span>
+            } @else if (hasPatternError()) {
+              <span>Ingresa un correo electrónico válido.</span>
+            }
+          </div>
+        }
+        
+      </form>
+    </div>
+  </div>
+  
+  <app-onboarding-navigation 
+    [step]="step()" 
+    [nextDisabled]="isInvalid()" 
+    (next)="onSubmit()"
+    (back)="onBackClick()" 
+  />
+</div>

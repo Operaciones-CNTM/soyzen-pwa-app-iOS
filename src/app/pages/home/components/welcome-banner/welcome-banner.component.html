@@ -1,44 +1,62 @@
-<section class="onboarding" [class.mobile]="isMobile()" [class.subscriber]="roleService.isSubscriber">
-    <div class="video-container">
+<section
+  class="welcome-banner"
+  [class.mobile]="isMobile()"
+  [class.subscriber]="roleService.isSubscriber"
+>
+  <div
+    class="bg-welcome-banner"
+    [class.complete-onboarding]="hasCompletedOnboarding()"
+  >
+    @if(hasCompletedOnboarding()) {
       <video
-          class="video-banner"
-          poster="assets/images/onboarding/poster-image.webp"
-          preload="metadata"
-
-          playsinline
-
-          [autoplay]="true"
-          [muted]="true"
-          [loop]="true"
+        class="video-banner complete-onboarding"
+        preload="metadata"
+        playsinline
+        [autoplay]="true"
+        [muted]="true"
+        [loop]="true"
       >
-          <source src="assets/player/onboarding/onboarding-1.webm" type="video/webm"/>
-          <source src="assets/player/onboarding/onboarding-1.mp4" type="video/mp4"/>
-          Tu navegador no soporta la reproducción de videos.
+        <source src="assets/player/welcome-banner/bg-wb.webm" type="video/webm" />
+        Tu navegador no soporta la reproducción de videos.
       </video>
-    </div>
-    <div class="bg-onboarding">
-      <div class="text-button-container">
-        <div class="text-content">
-          <h2 class="title-banner">
-            @if(hasProgram) {
-              Continua tu camino
-            } @else {
-              Tu bienestar empieza ahora.
-            }
-          </h2>
-          <h3 class="text-banner">
-             @if(hasProgram) {
-              Bienestar en acción, <span class="text-highlight">explora tu programa</span>
-            } @else {
-              <span class="text-highlight">Haz clic</span> y obtén un programa personalizado de 5 días.
-            }
-          </h3>
-        </div>
-        @if(hasProgram) {
-          <button [routerLink]="['/programa',programSlug]">Ver más</button>
-        } @else {
-          <button [routerLink]="['/test-constructor']">Comenzar mi camino</button>
-        }
+    } @else {
+      <video
+        class="video-banner"
+        preload="metadata"
+        playsinline
+        [autoplay]="true"
+        [muted]="true"
+        [loop]="true"
+      >
+        <source
+          src="assets/player/welcome-banner/bg-wb-onboarding.mp4"
+          type="video/mp4"
+        />
+        Tu navegador no soporta la reproducción de videos.
+      </video>
+    }
+    <div class="text-button-container">
+      <div class="text-content">
+        <h2 class="title">
+          {{ titleMessage() }}
+        </h2>
+        <h3 class="subtitle">
+          {{ subtitleMessage() }}
+        </h3>
       </div>
+      @if(!hasCompletedOnboarding()) {
+      <button type="button" [routerLink]="['/onboarding']" class="button-start">
+        Comenzar
+      </button>
+      } @else if(!roleService.isSubscriber) {
+      <button
+        type="button"
+        (click)="goToTryAndBuyOrPaywall()"
+        class="button-start"
+      >
+        {{ unsubscribedButtonText() }}
+      </button>
+      }
     </div>
-  </section>
+  </div>
+</section>

@@ -1,8 +1,16 @@
-import { Injectable } from '@angular/core';
-import { Post } from '@interfaces/post';
-import { TypeConfigGlobal } from '../interfaces/config-global.interface';
+import { Injectable } from "@angular/core";
+import { Post } from "@interfaces/post";
+import { TypeConfigGlobal } from "../interfaces/config-global.interface";
 
-type PostType = 'audio' | 'video' | 'blog';
+/**
+ * Definición de los periodos del día
+ */
+export type DayPeriod = "MORNING" | "AFTERNOON" | "NIGHT";
+
+/**
+ * Definición de los tipos de posts
+ */
+export type PostType = "audio" | "video" | "blog";
 
 // Interfaz para los resultados del cálculo de layout
 export interface PostsLayoutResult {
@@ -28,23 +36,22 @@ interface PostWidthConfig {
   desktop: number;
 }
 
-const POST_WIDTH_CONFIG: Record<PostType | 'default', PostWidthConfig> = {
+const POST_WIDTH_CONFIG: Record<PostType | "default", PostWidthConfig> = {
   audio: { mobileRatio: 0.44, desktop: 202 },
   video: { mobileRatio: 0.68, desktop: 310 },
   blog: { mobileRatio: 0.68, desktop: 372 },
-  default: { mobile: 190, desktop: 202 }
+  default: { mobile: 190, desktop: 202 },
 } as const;
 
 const LAYOUT_CONFIG = {
   CONTAINER_PADDING: 24,
-  DESKTOP_CONTAINER_SCALE: 0.9
+  DESKTOP_CONTAINER_SCALE: 0.9,
 } as const;
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: "root",
 })
 export class UtilsService {
-
   /**
    * Detecta el tipo de dispositivo basándose en el user agent y el ancho de pantalla
    * @returns [isMobile, isTablet, isDesktop]
@@ -54,9 +61,11 @@ export class UtilsService {
     const screenWidth = window.innerWidth;
 
     // Detección por user agent
-    const isMobileAgent = /Android|iPhone|iPod|BlackBerry|Windows Phone/i.test(userAgent);
+    const isMobileAgent = /Android|iPhone|iPod|BlackBerry|Windows Phone/i.test(
+      userAgent
+    );
     const isTabletAgent = /iPad|Tablet|PlayBook|Silk/i.test(userAgent);
-    
+
     // Detección por ancho de pantalla (breakpoints comunes)
     const isMobileScreen = screenWidth < 768;
     const isTabletScreen = screenWidth >= 768 && screenWidth < 1280;
@@ -80,15 +89,19 @@ export class UtilsService {
    */
   calculateContainerWidth(windowWidth: number, isMobile: boolean): number {
     const scale = isMobile ? 1 : LAYOUT_CONFIG.DESKTOP_CONTAINER_SCALE;
-    return (windowWidth * scale) - LAYOUT_CONFIG.CONTAINER_PADDING;
+    return windowWidth * scale - LAYOUT_CONFIG.CONTAINER_PADDING;
   }
 
   /**
    * Obtiene el ancho de un post basado en su tipo y dispositivo
    */
-  getPostWidth(postType: string, windowWidth: number, isMobile: boolean): number {
+  getPostWidth(
+    postType: string,
+    windowWidth: number,
+    isMobile: boolean
+  ): number {
     if (windowWidth <= 0) {
-      console.warn('Invalid window width, using fallback');
+      console.warn("Invalid window width, using fallback");
       return 200;
     }
 
@@ -96,18 +109,18 @@ export class UtilsService {
     const config = POST_WIDTH_CONFIG[type] ?? POST_WIDTH_CONFIG.default;
 
     if (isMobile) {
-      return config.mobileRatio 
-        ? config.mobileRatio * windowWidth 
+      return config.mobileRatio
+        ? config.mobileRatio * windowWidth
         : config.mobile ?? config.desktop;
     }
-    
+
     return config.desktop;
   }
 
   /**
    * Calcula la distribución del layout de posts y determina cuáles mostrar inicialmente.
    * Centraliza la lógica utilizada tanto en home como en section-detail.
-   * 
+   *
    * @param config - Configuración para el cálculo del layout
    * @returns Resultado del cálculo con posts visibles y información de estado
    */
@@ -117,10 +130,21 @@ export class UtilsService {
       return this.getEmptyLayoutResult();
     }
 
-    const { posts, windowWidth, isMobile, marginBetweenPosts, pageInfo, clickCount } = config;
+    const {
+      posts,
+      windowWidth,
+      isMobile,
+      marginBetweenPosts,
+      pageInfo,
+      clickCount,
+    } = config;
 
     // Verificar si debemos mostrar todos los posts (escenario de override)
-    const showAllPostsOverride = this.shouldShowAllPosts(posts.length, pageInfo, clickCount);
+    const showAllPostsOverride = this.shouldShowAllPosts(
+      posts.length,
+      pageInfo,
+      clickCount
+    );
 
     if (showAllPostsOverride) {
       return {
@@ -132,7 +156,12 @@ export class UtilsService {
     }
 
     // Calcular layout de filas limitadas
-    return this.calculateLimitedRowsLayout(posts, windowWidth, isMobile, marginBetweenPosts);
+    return this.calculateLimitedRowsLayout(
+      posts,
+      windowWidth,
+      isMobile,
+      marginBetweenPosts
+    );
   }
 
   /**
@@ -142,7 +171,7 @@ export class UtilsService {
     return !!(
       config?.posts?.length &&
       config.windowWidth > 0 &&
-      typeof config.isMobile === 'boolean' &&
+      typeof config.isMobile === "boolean" &&
       config.marginBetweenPosts >= 0
     );
   }
@@ -230,22 +259,40 @@ export class UtilsService {
   /**
    * Obtiene el título por defecto según el tipo de configuración global.
    * Centraliza los títulos para mantener consistencia en toda la aplicación.
-   * 
+   *
    * @param type - Tipo de configuración global
    * @returns Título por defecto para el tipo especificado
    */
   getDefaultTermsTitle(type: TypeConfigGlobal): string {
     switch (type) {
       case TypeConfigGlobal.TermsAndConditions:
-        return 'Términos y Condiciones';
+        return "Términos y Condiciones";
       case TypeConfigGlobal.TermsAndConditionsTryAndBuy:
-        return 'T&C período de prueba gratuito';
+        return "T&C período de prueba gratuito";
       case TypeConfigGlobal.CookiePolicy:
-        return 'Políticas de Cookies';
+        return "Políticas de Cookies";
       case TypeConfigGlobal.PrivacyPolicy:
-        return 'Políticas de Privacidad';
+        return "Políticas de Privacidad";
       default:
-        return 'Términos y Condiciones';
+        return "Términos y Condiciones";
     }
+  }
+
+  /**
+   * Utilidad para obtener la hora actual o de una fecha específica
+   * Útil para testing: puedes pasarle una fecha para ver si el mensaje cambia.
+   */
+  getCurrentTime(fecha: Date = new Date()): number {
+    return fecha.getHours();
+  }
+
+  /**
+   * Clasificador de periodos (Reutilizable para lógica de negocio)
+   * Maneja el rango de la noche (7pm a 4:59am) que cruza la medianoche.
+   */
+  getDayPeriod(hora: number): DayPeriod {
+    if (hora >= 5 && hora < 12) return "MORNING";
+    if (hora >= 12 && hora < 19) return "AFTERNOON";
+    return "NIGHT"; // De 19:00 a 04:59
   }
 }

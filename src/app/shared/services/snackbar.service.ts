@@ -16,9 +16,7 @@ export class SnackbarService {
    */
   private getBaseConfig(): MatSnackBarConfig {
     return {
-      duration: 3000,
-      horizontalPosition: "center",
-      verticalPosition: "bottom",
+      duration: 6000,
     };
   }
 

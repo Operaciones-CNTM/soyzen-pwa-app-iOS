@@ -1,0 +1,24 @@
+<div class="onboarding-card">
+  <div class="onboarding-card__header">
+    <div class="onboarding-card__brand">
+      <img
+        srcset="/assets/images/logoSZ-green.svg"
+        alt="Soy Zen"
+        class="onboarding-card__logo"
+      />
+    </div>
+
+    <div class="onboarding-card__steps">
+      @for (step of stepsArray; track $index) {
+        <div 
+          class="onboarding-card__step-dot"
+          [class.onboarding-card__step-dot--active]="$index <= (onboardingState.navigation()?.index ?? 0)"
+        ></div>
+      }
+    </div>
+  </div>
+
+  <div class="onboarding-card__inner">
+    <ng-content></ng-content>
+  </div>
+</div>

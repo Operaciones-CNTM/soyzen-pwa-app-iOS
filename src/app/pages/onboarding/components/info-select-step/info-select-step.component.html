@@ -1,0 +1,23 @@
+<div class="info-select-step">
+  <div class="info-select-step__body">
+    <h1 class="info-select-step__title">{{ step().metadata.title }}</h1>
+
+    @if (step().metadata.card_text) {
+      <p class="info-select-step__card-text">
+        {{ step().metadata.card_text }}
+      </p>
+    }
+
+    @if (step().metadata.subtitle) {
+      <p class="info-select-step__subtitle">
+        {{ step().metadata.subtitle }}
+      </p>
+    }
+  </div>
+
+  <app-onboarding-navigation 
+    [step]="step()" 
+    (next)="onNextClick()" 
+    (back)="onBackClick()" 
+  />
+</div>
