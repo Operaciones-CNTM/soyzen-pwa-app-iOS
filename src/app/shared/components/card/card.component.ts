@@ -2,7 +2,6 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  Inject,
   Input,
   TemplateRef,
   ViewChild,
@@ -70,7 +69,6 @@ export class CardComponent {
   constructor() {
     this.screenWidth = window.innerWidth;
     this.detectDevice();
-    console.log(this.textColor);
   }
 
   @ViewChild("modalEvent") modalEvent!: TemplateRef<any>;
