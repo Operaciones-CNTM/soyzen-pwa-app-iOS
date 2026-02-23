@@ -19,15 +19,19 @@
       />
     </label>
 
-    @if (showErrors() && isInvalid()) {
-      <div class="input-name-step__error">
-        @if (hasRequiredError()) {
-          <span>Este campo es obligatorio.</span>
-        } @else if (hasPatternError()) {
-          <span>Por favor ingresa un nombre válido.</span>
+      <div class="onboarding-field-error">
+        @if (serverErrorMessage()) {
+          {{ serverErrorMessage() }}
+        }
+        @else if (showErrors() && isInvalid()) {
+          @if (hasRequiredError()) {
+            Este campo es obligatorio
+          }
+          @else if (hasPatternError()) {
+            Por favor ingresa un nombre válido
+          }
         }
       </div>
-    }
   </form>
 </div>
 

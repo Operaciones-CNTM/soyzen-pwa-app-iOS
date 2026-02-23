@@ -22,11 +22,14 @@
       }
     </div>
 
-    @if (showErrors() && step().isRequired && selectedIds().size === 0) {
-      <div class="multi-select-step__error">
-        Debes seleccionar al menos una opción para continuar.
-      </div>
-    }
+    <div class="onboarding-field-error">
+      @if (serverErrorMessage()) {
+        {{ serverErrorMessage() }}
+      }
+      @else if (showErrors() && step().isRequired && selectedIds().size === 0) {
+        Debes seleccionar al menos una opción para continuar
+      }
+    </div>
   </div>
    <app-onboarding-navigation 
       [step]="step()" 

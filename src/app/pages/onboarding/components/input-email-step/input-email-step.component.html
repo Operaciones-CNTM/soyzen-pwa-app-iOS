@@ -12,15 +12,13 @@
 
     <div class="input-email-step__subtitles">
       @if (step().metadata.subtitle) {
-        <p class="input-email-step__subtitle">
-          {{ step().metadata.subtitle }}
-        </p>
-      }
-
-      @if (step().metadata.subtitle_2) {
-        <p class="input-email-step__subtitle">
-          {{ step().metadata.subtitle_2 }}
-        </p>
+      <p class="input-email-step__subtitle">
+        {{ step().metadata.subtitle }}
+      </p>
+      } @if (step().metadata.subtitle_2) {
+      <p class="input-email-step__subtitle">
+        {{ step().metadata.subtitle_2 }}
+      </p>
       }
     </div>
 
@@ -37,23 +35,25 @@
         />
       </label>
 
-      @if (showErrors() && isInvalid()) {
-        <div class="input-email-step__error">
+      <div class="onboarding-field-error">
+        @if (serverErrorMessage()) {
+          {{ serverErrorMessage() }}
+        }
+        @else if (showErrors() && isInvalid()){
           @if (hasRequiredError()) {
-            <span>Este campo es obligatorio.</span>
-          } @else if (hasPatternError()) {
-            <span>Ingresa un correo electrónico válido.</span>
+            Este campo es obligatorio
           }
-        </div>
-      }
-
-      
+          @else if (hasPatternError()) {
+            Ingresa un correo electrónico válido
+          }
+        }
+      </div>
     </form>
   </div>
-  <app-onboarding-navigation 
-        [step]="step()" 
-        [nextDisabled]="isInvalid()" 
-        (next)="onSubmit()"
-        (back)="onBackClick()" 
-      />
+  <app-onboarding-navigation
+    [step]="step()"
+    [nextDisabled]="isInvalid()"
+    (next)="onSubmit()"
+    (back)="onBackClick()"
+  />
 </div>

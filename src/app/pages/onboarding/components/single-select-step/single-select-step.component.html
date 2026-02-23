@@ -21,11 +21,14 @@
       }
     </div>
 
-    @if (showErrors() && step().isRequired && !selectedId()) {
-      <div class="single-select-step__error">
-        Debes seleccionar una opción para continuar.
-      </div>
-    }
+    <div class="onboarding-field-error">
+      @if (serverErrorMessage()) {
+        {{ serverErrorMessage() }}
+      }
+      @else if (showErrors() && step().isRequired && !selectedId()) {
+        Debes seleccionar una opción para continuar
+      }
+    </div>
   </div>
 
   <app-onboarding-navigation 

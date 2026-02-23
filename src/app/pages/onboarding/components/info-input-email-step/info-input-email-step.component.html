@@ -34,15 +34,19 @@
           </p>
         }
 
-        @if (showErrors() && isInvalid()) {
-          <div class="info-input-email-step__error">
+        <div class="onboarding-field-error">
+          @if (serverErrorMessage()) {
+            {{ serverErrorMessage() }}
+          }
+          @else if (showErrors() && isInvalid()) {
             @if (hasRequiredError()) {
-              <span>Este campo es obligatorio.</span>
-            } @else if (hasPatternError()) {
-              <span>Ingresa un correo electrónico válido.</span>
+              Este campo es obligatorio
             }
-          </div>
-        }
+            @else if (hasPatternError()) {
+              Ingresa un correo electrónico válido
+            }
+          }
+        </div>
         
       </form>
     </div>

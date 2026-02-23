@@ -90,11 +90,7 @@
   box-shadow: 0 0 0 0.5px var(--onboarding-primary-hover);
 }
 
-.input-name-step__error {
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: var(--onboarding-error-light);
-}
+
 
 @media (max-width: 768px) {
   .input-name-step__body {
