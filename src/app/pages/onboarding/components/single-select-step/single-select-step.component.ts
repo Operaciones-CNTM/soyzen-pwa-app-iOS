@@ -1,5 +1,12 @@
 import { CommonModule } from "@angular/common";
-import { Component, effect, input, output, signal } from "@angular/core";
+import {
+  Component,
+  effect,
+  input,
+  output,
+  signal,
+  untracked,
+} from "@angular/core";
 import {
   OnboardingOption,
   OnboardingStep,
@@ -17,16 +24,26 @@ export class SingleSelectStepComponent {
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionId = input<number | null>(null);
+  readonly serverError = input<string | null>(null);
   readonly stepSubmit = output<{ optionId: number }>();
   readonly back = output<void>();
 
   readonly selectedId = signal<number | null>(null);
   readonly showErrors = signal(false);
+  readonly serverErrorMessage = signal<string | null>(null);
 
   constructor() {
     effect(
       () => {
         this.selectedId.set(this.initialOptionId() ?? null);
+      },
+      { allowSignalWrites: true }
+    );
+
+    effect(
+      () => {
+        const err = this.serverError();
+        untracked(() => this.serverErrorMessage.set(err));
       },
       { allowSignalWrites: true }
     );
@@ -38,6 +55,7 @@ export class SingleSelectStepComponent {
 
   onSelect(id: number): void {
     this.selectedId.set(id);
+    this.serverErrorMessage.set(null);
   }
 
   onSubmit(): void {

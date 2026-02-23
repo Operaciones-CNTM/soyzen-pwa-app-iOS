@@ -23,6 +23,7 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
 export class InputNameStepComponent implements OnInit {
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
+  readonly serverError = input<string | null>(null);
   readonly stepSubmit = output<{ textValue: string }>();
   readonly back = output<void>();
 
@@ -38,6 +39,14 @@ export class InputNameStepComponent implements OnInit {
       },
       { allowSignalWrites: true }
     );
+
+    effect(
+      () => {
+        const err = this.serverError();
+        untracked(() => this.serverErrorMessage.set(err));
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   onBack(): void {
@@ -46,6 +55,7 @@ export class InputNameStepComponent implements OnInit {
 
   readonly name = signal("");
   readonly showErrors = signal(false);
+  readonly serverErrorMessage = signal<string | null>(null);
   private readonly pattern = signal<RegExp | null>(null);
 
   readonly hasRequiredError = computed(() => {
@@ -62,7 +72,10 @@ export class InputNameStepComponent implements OnInit {
   });
 
   readonly isInvalid = computed(
-    () => this.hasRequiredError() || this.hasPatternError()
+    () =>
+      this.hasRequiredError() ||
+      this.hasPatternError() ||
+      !!this.serverErrorMessage()
   );
 
   ngOnInit(): void {
@@ -72,6 +85,7 @@ export class InputNameStepComponent implements OnInit {
 
   onInput(value: string): void {
     this.name.set(value);
+    this.serverErrorMessage.set(null);
   }
 
   onSubmit(): void {

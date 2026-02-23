@@ -1,6 +1,6 @@
-<div class="info-step">
-  <div class="info-step__body">
-    <h1 class="info-step__title">{{ step().metadata.title }}</h1>
+<div class="info-step onboarding-step">
+  <div class="info-step__body onboarding-body">
+    <h1 class="info-step__title onboarding-title">{{ step().metadata.title }}</h1>
 
     <div class="info-step__card">
       @if (step().metadata.card_title) {
@@ -19,7 +19,7 @@
     </div>
 
     @if (step().metadata.subtitle) {
-      <p class="info-step__subtitle">
+      <p class="info-step__subtitle onboarding-subtitle">
         {{ step().metadata.subtitle }}
       </p>
     }
