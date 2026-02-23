@@ -54,6 +54,7 @@ export class OnboardingPageComponent implements OnInit {
   readonly isLoading = signal(false);
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly inputServerError = signal<string | null>(null);
 
   readonly currentStep = computed<OnboardingStep | null>(() =>
     this.onboardingState.currentStep()
@@ -112,24 +113,28 @@ export class OnboardingPageComponent implements OnInit {
   onInputNameSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
   onSingleSelectSubmit(optionId: number): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { optionId });
   }
 
   onMultiSelectSubmit(optionIds: number[]): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { optionIds });
   }
 
   onInputEmailSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
@@ -156,6 +161,7 @@ export class OnboardingPageComponent implements OnInit {
   onInfoInputEmailSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
@@ -309,14 +315,22 @@ export class OnboardingPageComponent implements OnInit {
         next: (response: OnboardingCurrentStepResponse) => {
           this.isSubmitting.set(false);
           this.errorMessage.set(null);
+          this.inputServerError.set(null);
           this.onboardingState.setCurrentStepResponse(response);
         },
         error: (error) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set(
-            error.error.message ||
-              "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
-          );
+          if (error?.status === 400) {
+            const msg =
+              error?.error?.message ||
+              "Ha ocurrido un error de validación. Revisa el campo e inténtalo de nuevo.";
+            this.inputServerError.set(Array.isArray(msg) ? msg[0] : msg);
+          } else {
+            this.errorMessage.set(
+              error?.error?.message ||
+                "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
+            );
+          }
         },
       });
   }
