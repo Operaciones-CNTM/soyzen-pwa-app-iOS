@@ -1,7 +1,6 @@
-.input-email-step {
-  display: flex;
-  flex-direction: column;
-}
+// Estilos únicos del componente:
+// header, logo, subtitles-container, y override de subtitle (14px/22px)
+// Las clases globales se aplican directamente en el template HTML
 
 .input-email-step__header {
   display: flex;
@@ -17,30 +16,14 @@
 }
 
 .input-email-step__body {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 24px;
   align-self: stretch;
-  width: 385px;
 
   form {
     display: flex;
     flex-direction: column;
     width: 100%;
   }
-}
-
-.input-email-step__title {
-  color: var(--onboarding-primary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 32px;
-  align-self: stretch;
 }
 
 .input-email-step__subtitles {
@@ -50,74 +33,7 @@
 }
 
 .input-email-step__subtitle {
-  color: var(--onboarding-text-secondary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
   font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
   line-height: 22px;
   max-width: 385px;
-}
-
-.input-email-step__label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  flex-shrink: 0;
-  align-self: stretch;
-
-  color: var(--onboarding-text-primary);
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 22px;
-}
-
-.input-email-step__input {
-  display: flex;
-  height: 35.992px;
-  padding: 4px 12px;
-  align-items: center;
-  flex-shrink: 0;
-  align-self: stretch;
-  border-radius: 8px;
-  border: 0.524px solid var(--onboarding-primary);
-  background: var(--onboarding-background-input);
-
-  color: var(--onboarding-text-primary);
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 22px;
-}
-
-.input-email-step__input::placeholder {
-  color: var(--onboarding-text-placeholder);
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
-  letter-spacing: -0.312px;
-}
-
-.input-email-step__input:focus {
-  outline: none;
-  border-color: var(--green);
-  box-shadow: 0 0 0 0.5px var(--onboarding-primary-hover);
-}
-
-
-
-@media (max-width: 768px) {
-  .input-email-step__body {
-    width: 328px;
-  }
 }

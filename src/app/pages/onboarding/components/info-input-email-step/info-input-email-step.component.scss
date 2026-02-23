@@ -1,14 +1,8 @@
-.info-input-email-step {
-  display: flex;
-  flex-direction: column;
-}
+// Estilos únicos del componente
+// NOTA: el input de este componente tiene diseño propio (no usa el input estándar del onboarding)
+// Las clases globales se aplican directamente en el template HTML
 
 .info-input-email-step__body {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 385px;
-
   form {
     display: flex;
     flex-direction: column;
@@ -16,18 +10,6 @@
     gap: 6px;
     align-items: center;
   }
-}
-
-.info-input-email-step__title {
-  color: #004f49;
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 32px;
-  align-self: stretch;
 }
 
 .info-input-email-step__card {
@@ -38,7 +20,7 @@
   gap: 16px;
   align-self: stretch;
   border-radius: 10px;
-    border: 1px solid rgba(42, 84, 73, 0.50);
+  border: 1px solid rgba(42, 84, 73, 0.50);
   background: rgba(255, 255, 255, 0.80);
 }
 
@@ -66,7 +48,6 @@
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-
   color: var(--Grey2, #686D76);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
@@ -93,6 +74,7 @@
   }
 }
 
+// Input con diseño propio (distinto al onboarding-input estándar)
 .info-input-email-step__input {
   width: 100%;
   display: flex;
@@ -104,47 +86,37 @@
   border-radius: 8px;
   border: 1px solid var(--BrunswickGreen-SZ, #2A5449);
   background: #FFF;
-
   color: var(--BrunswickGreen-SZ, #2A5449);
   font-family: "Noto Sans";
   font-size: 14px;
   font-style: normal;
   font-weight: 600;
   line-height: normal;
-}
 
-.info-input-email-step__input::placeholder {
-  color: #717182;
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: normal;
-  letter-spacing: -0.312px;
-}
+  &::placeholder {
+    color: #717182;
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: -0.312px;
+  }
 
-.info-input-email-step__input:focus {
-  outline: none;
-  border-color: #2a5449;
-  box-shadow: 0 0 0 0.5px #335F54;
+  &:focus {
+    outline: none;
+    border-color: #2a5449;
+    box-shadow: 0 0 0 0.5px #335F54;
+  }
 }
 
 .info-input-email-step__helper {
   color: var(--Grey2, #686D76);
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
-
   font-family: Inter;
   font-size: 14px;
   font-style: normal;
   font-weight: 400;
   line-height: 22px;
-}
-
-
-
-@media (max-width: 768px) {
-  .info-input-email-step__body {
-    width: 328px;
-  }
 }

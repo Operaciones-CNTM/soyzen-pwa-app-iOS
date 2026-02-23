@@ -1,17 +1,17 @@
-<div class="input-name-step">
-  <div class="input-name-step__body">
-    <h1 class="input-name-step__title">{{ step().metadata.title }}</h1>
+<div class="input-name-step onboarding-step">
+  <div class="input-name-step__body onboarding-body">
+    <h1 class="input-name-step__title onboarding-title">{{ step().metadata.title }}</h1>
 
-    <p class="input-name-step__subtitle">
+    <p class="input-name-step__subtitle onboarding-subtitle">
       {{ step().metadata.subtitle }}
     </p>
 
     <form (ngSubmit)="onSubmit()" novalidate>
-      <label class="input-name-step__label">
+      <label class="input-name-step__label onboarding-label">
         {{ step().metadata.input_label }}
       <input
         type="text"
-        class="input-name-step__input"
+        class="input-name-step__input onboarding-input"
         [placeholder]="step().metadata.placeholder || step().metadata.input_placeholder"
         [value]="name()"
         (input)="onInput($any($event.target).value)"
