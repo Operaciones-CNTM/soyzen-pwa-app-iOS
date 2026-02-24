@@ -20,6 +20,7 @@ import { InfoInputEmailStepComponent } from "./components/info-input-email-step/
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { AuthService } from "@shared/services/auth.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -45,6 +46,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
 })
 export class OnboardingPageComponent implements OnInit {
   private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly authService = inject(AuthService);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
 
@@ -317,6 +319,9 @@ export class OnboardingPageComponent implements OnInit {
           this.errorMessage.set(null);
           this.inputServerError.set(null);
           this.onboardingState.setCurrentStepResponse(response);
+          if (response.user) {
+            this.authService.updateAllAuthData(response.user);
+          }
         },
         error: (error) => {
           this.isSubmitting.set(false);

@@ -114,14 +114,18 @@ export class AuthService {
     localStorage.setItem("userId", data.id.toString());
   }
 
+  updateAllAuthData(data: UserAuth) {
+    this.clearOnboardingStorage();
+    this.updateAuthState(data);
+    this.saveUserInLocalStorage(data);
+  }
+
   login(data: any) {
     this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/login`, data).pipe(
       finalize(() => this.finalLoading()),
       tap((data: UserAuth) => {
-        this.updateAuthState(data);
-        this.saveUserInLocalStorage(data);
-        this.clearOnboardingStorage();
+        this.updateAllAuthData(data);
       })
     );
   }
@@ -131,9 +135,7 @@ export class AuthService {
     return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(
       finalize(() => this.finalLoading()),
       tap((data: UserAuth) => {
-        this.updateAuthState(data);
-        this.saveUserInLocalStorage(data);
-        this.clearOnboardingStorage();
+        this.updateAllAuthData(data);
       })
     );
   }
@@ -150,9 +152,7 @@ export class AuthService {
         finalize(() => this.finalLoading()),
         tap((response: any) => {
           if (response) {
-            this.updateAuthState(response.data);
-            this.saveUserInLocalStorage(response.data);
-            this.clearOnboardingStorage();
+            this.updateAllAuthData(response.data);
           }
         })
       );
@@ -184,9 +184,7 @@ export class AuthService {
     return this.http.post<UserAuth>(`${this.urlApi}/users`, data).pipe(
       finalize(() => this.finalLoading()),
       tap((value) => {
-        this.updateAuthState(value);
-        this.saveUserInLocalStorage(value);
-        this.clearOnboardingStorage();
+        this.updateAllAuthData(value);
       })
     );
   }
