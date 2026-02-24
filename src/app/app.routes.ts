@@ -93,31 +93,37 @@ export const routes: Routes = [
   },
   {
     path: "auth",
-    canActivate: [unauthGuard],
     children: [
       {
-        path: "signup",
-        loadComponent: () => import("./pages/auth/signup/signup.component"),
-      },
-      {
-        path: "login",
-        loadComponent: () => import("./pages/auth/login/login.component"),
-      },
-      {
-        path: "account-success",
-        loadComponent: () =>
-          import(
-            "./pages/auth/signup/create_account_success/create_account_success.component"
-          ),
-      },
-      {
-        path: "forget-password",
-        loadComponent: () =>
-          import("./pages/auth/forgot-password/forgot-password.component"),
-      },
-      {
-        path: "recovery",
-        loadComponent: () => import("./pages/auth/recovery/recovery.component"),
+        path: "",
+        canActivate: [unauthGuard],
+        children: [
+          {
+            path: "signup",
+            loadComponent: () => import("./pages/auth/signup/signup.component"),
+          },
+          {
+            path: "login",
+            loadComponent: () => import("./pages/auth/login/login.component"),
+          },
+          {
+            path: "account-success",
+            loadComponent: () =>
+              import(
+                "./pages/auth/signup/create_account_success/create_account_success.component"
+              ),
+          },
+          {
+            path: "forget-password",
+            loadComponent: () =>
+              import("./pages/auth/forgot-password/forgot-password.component"),
+          },
+          {
+            path: "recovery",
+            loadComponent: () =>
+              import("./pages/auth/recovery/recovery.component"),
+          },
+        ],
       },
       {
         path: "reset-password",
@@ -125,18 +131,12 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/auth/reset/reset.component"),
       },
       {
-        path: "reset-password/:token",
-        loadComponent: () => import("./pages/auth/reset/reset.component"),
-      },
-      {
         path: "success-reset",
-
         loadComponent: () =>
           import("./pages/auth/email-sent/email-sent.component"),
       },
       {
         path: "email-sent",
-
         loadComponent: () =>
           import("./pages/auth/check-email/check-email.component"),
       },
