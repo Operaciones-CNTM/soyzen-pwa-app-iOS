@@ -431,6 +431,10 @@ line-height: normal;
   justify-content: center;
 }
 .wdthdesktop{
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   width: 343px;
   margin-left: auto;
   margin-right: auto;
