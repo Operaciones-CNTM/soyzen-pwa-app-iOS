@@ -189,11 +189,12 @@
       [disabled]="isLoading()"
       (click)="save()"
     >
-      <span *ngIf="!isLoading()">Aceptar</span>
-      <div *ngIf="isLoading()" class="loading-indicator">
-        <mat-icon class="spinner">sync</mat-icon>
-        <span>Procesando...</span>
-      </div>
+      @if(isLoading()){
+        <span>Procesando</span>
+        <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
+      } @else {
+        <span>Aceptar</span>
+      }
     </button>
   </div>
 </div>

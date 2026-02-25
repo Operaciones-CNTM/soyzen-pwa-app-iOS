@@ -34,6 +34,8 @@ import { OperatorEnum } from "@shared/enums/operators.enums";
 import { TermConditionsOperatorComponent } from "@shared/components/term-conditions-operator/term-conditions-operator.component";
 import { PAYMENT_METHODS_ALL } from "@shared/constants/paywall.const";
 import { RoleService } from "../../../services/role.service";
+import { MatMenuContent } from "@angular/material/menu";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
 @Component({
   selector: "app-operator",
   standalone: true,
@@ -48,6 +50,8 @@ import { RoleService } from "../../../services/role.service";
     MatSelectModule,
     MatButtonModule,
     TermConditionsOperatorComponent,
+    MatMenuContent,
+    MatProgressSpinner,
   ],
   templateUrl: "./operator.component.html",
   styleUrls: ["./operator.component.scss", "operator-mobile.component.scss"],
