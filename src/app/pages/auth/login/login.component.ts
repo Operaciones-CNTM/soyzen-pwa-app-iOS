@@ -254,8 +254,9 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
           if (response.active) {
             this.router.navigate(["/home"]);
             const dataLogin: any = {
-              Name:
-                response.name ?? `${response.firstname} ${response.lastname}`,
+              Name: [response.firstname, response.lastname]
+                .filter(Boolean)
+                .join(" "),
               Identity: response.id,
               Email: response.email,
             };
@@ -313,8 +314,9 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
           next: (response) => {
             this.router.navigate(["/home"]);
             const dataLogin: any = {
-              Name:
-                response.name ?? `${response.firstname} ${response.lastname}`,
+              Name: [response.firstname, response.lastname]
+                .filter(Boolean)
+                .join(" "),
               Identity: response.id,
               Email: response.email,
             };

@@ -91,7 +91,7 @@ export default class OperatorComponent {
   ) {
     this.token = localStorage.getItem("token");
     this.emailForm = this.fb.group({
-      name: [null, [Validators.required, Validators.maxLength(40)]],
+      firstname: [null, [Validators.required, Validators.maxLength(40)]],
       phone: [null, [Validators.required]],
       phoneCode: [
         this.operador == "digitel" ? "412" : "414",
@@ -135,7 +135,7 @@ export default class OperatorComponent {
         // Cargar datos en el formulario
         if (userData) {
           // Cargar nombre y apellido
-          this.emailForm.get("name")?.setValue(userData.firstname || "");
+          this.emailForm.get("firstname")?.setValue(userData.firstname || "");
           this.emailForm.get("lastname")?.setValue(userData.lastname || "");
         }
       },
@@ -194,7 +194,7 @@ export default class OperatorComponent {
     const phone = this.emailForm.get("phone")?.value;
 
     const subscriptionData = {
-      firstname: this.emailForm.get("name")?.value,
+      firstname: this.emailForm.get("firstname")?.value,
       lastname: this.emailForm.get("lastname")?.value,
       phone: "58" + phoneCode + phone,
     };

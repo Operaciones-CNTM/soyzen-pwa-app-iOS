@@ -30,7 +30,7 @@
     </div>
 
     <div class="flex justify-between w-full items-center">
-      <h4 class="font-semibold txtCl">{{ user?.name ?? ""}}</h4>
+      <h4 class="font-semibold txtCl">{{ user?.firstname || ""}}{{ user?.lastname ? " " + user?.lastname : "" }}</h4>
       <!--aqui van los view-->
       <!-- <div class="flex items-center">
         <mat-icon class="material-symbols-rounded txtft">remove_red_eye</mat-icon>

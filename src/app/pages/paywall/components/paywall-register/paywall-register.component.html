@@ -8,12 +8,12 @@
       <input 
         type="text" 
         maxlength="40" 
-        [class.input-error]="getInputError('name')" 
+        [class.input-error]="getInputError('firstname')" 
         (keypress)="allowOnlyLetters($event)"  
         (input)="limitInputLength($event)"  
         class="input" 
         placeholder="Nombre"  
-        formControlName="name" 
+        formControlName="firstname" 
       />
       <div class="icon-container">
         <mat-icon>person</mat-icon>
@@ -65,9 +65,9 @@
       </div>
     </div>
     
-    @if (getInputError('name') || getInputError('lastname') || getInputError('email') || getInputError('password')) {
+    @if (getInputError('firstname') || getInputError('lastname') || getInputError('email') || getInputError('password')) {
       <div class="error-container">
-        @if (getTypeError('name', 'required') || getTypeError('lastname', 'required') || getTypeError('email', 'required') || getTypeError('password', 'required')) {
+        @if (getTypeError('firstname', 'required') || getTypeError('lastname', 'required') || getTypeError('email', 'required') || getTypeError('password', 'required')) {
           <span class="text-error">
             Campo requerido.
           </span>

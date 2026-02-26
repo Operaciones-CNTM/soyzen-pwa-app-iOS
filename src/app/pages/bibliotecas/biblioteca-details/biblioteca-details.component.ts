@@ -38,7 +38,7 @@ export default class BibliotecaDetailsComponent {
   loading = signal(true);
   private formBuilder = inject(FormBuilder);
   public form = this.formBuilder.group({
-    name: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-Z ]*$')]],
+    firstname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-Z ]*$')]],
     lastname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-Z ]*$')]],
     email: ['', [Validators.required, this.strictEmailValidator()]],
   });
@@ -74,7 +74,7 @@ export default class BibliotecaDetailsComponent {
           this.form.get('email')?.setValue(dataUser?.email || '');
         }
 
-        this.form.get('name')?.setValue(dataUser?.name || '');
+        this.form.get('firstname')?.setValue(dataUser?.firstname || '');
         this.form.get('lastname')?.setValue(dataUser?.lastname || '');
       }
     });

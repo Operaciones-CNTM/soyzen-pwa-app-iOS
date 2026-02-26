@@ -81,15 +81,15 @@
           <input
             type="text"
             maxlength="40"
-            [class.input-error]="getInputError('name')"
+            [class.input-error]="getInputError('firstname')"
             (keypress)="allowOnlyLetters($event)"
             (input)="limitInputLength($event)"
             class="input w-full"
             placeholder="Nombre"
-            formControlName="name"
+            formControlName="firstname"
           />
           <mat-icon
-            [class.colorIcon]="getInputError('name')"
+            [class.colorIcon]="getInputError('firstname')"
             class="input-icon material-symbols-rounded"
             svgIcon="my-user"
           ></mat-icon>
@@ -163,7 +163,7 @@
         </div>
 
         <div class="wdth">
-          @if(getTypeError('name', 'required')|| getTypeError('lastname',
+          @if(getTypeError('firstname', 'required')|| getTypeError('lastname',
           'required') || getTypeError('phone', 'required')){
           <span class="text-error"
             ><mat-icon class="icon">error_outline</mat-icon

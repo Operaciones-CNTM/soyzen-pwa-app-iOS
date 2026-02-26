@@ -63,7 +63,8 @@ export interface PostDetail {
 
 export interface User {
   id:    number;
-  name:  string;
+  firstname: string;
+  lastname: string;
   email: string;
   phone: string;
   image: string;

@@ -80,7 +80,9 @@ export default class ForgotPasswordComponent {
           if(response.active){
             this.router.navigate(['/home']);
             const dataLogin: any = {
-              "Name": response.name ?? `${response.firstname} ${response.lastname}`,
+              "Name": [response.firstname, response.lastname]
+                .filter(Boolean)
+                .join(' '),
               "Identity": response.id,
               "Email": response.email,
             }
@@ -132,7 +134,9 @@ export default class ForgotPasswordComponent {
         next:(response)=>{
           this.router.navigate(['/home']);
           const dataLogin: any = {
-            "Name": response.name ?? `${response.firstname} ${response.lastname}`,
+            "Name": [response.firstname, response.lastname]
+              .filter(Boolean)
+              .join(' '),
             "Identity": response.id,
             "Email": response.email,
           }

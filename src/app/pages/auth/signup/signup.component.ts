@@ -54,7 +54,6 @@ export default class SignupComponent implements AfterViewInit {
     firstname: [null, Validators.required],
     lastname: [null, Validators.required],
     password: [null, [Validators.required, Validators.minLength(6)]],
-    name: [""],
     // Validators.pattern('^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$'),
   });
 
@@ -94,24 +93,9 @@ export default class SignupComponent implements AfterViewInit {
       this.form.markAllAsTouched();
       return;
     }
-    this.form.controls["name"].setValue(
-      this.form.controls["firstname"].value +
-        " " +
-        this.form.controls["lastname"].value
-    );
     this.authService.signup(this.form.value).subscribe({
-      next: (value) => {
-        const dataLogin: any = {
-          Name: value.name ?? `${value.firstname} ${value.lastname}`,
-          Identity: value.id,
-          Email: value.email,
-        };
-
-        if (value.phone) {
-          dataLogin.Phone = `+${value.phone}`;
-        }
-
-        this.router.navigate(["/auth/account-success"]);
+      next: () => {
+       this.router.navigate(["/auth/account-success"]);
       },
       error: (err) => {
         if (err?.error?.statusCode == 406) {
