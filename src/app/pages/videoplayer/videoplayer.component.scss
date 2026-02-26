@@ -176,9 +176,9 @@ app-footer{
     position: absolute;
     background: white;
     border-radius: 20px;
-    left: 100vw;
-    translate: calc(-50vw + -13vw);
-    top: 35vh;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
     @media (max-width: 768px) {
       width: 343px;
       height: 251px;
