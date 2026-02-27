@@ -638,7 +638,10 @@ export class ProfileFormComponent implements OnInit, OnChanges {
    * @param menu Datos de la opción de menú que causó el error
    */
   private handleError(error: HttpErrorResponse): void {
-    let message = `Error actualizando el perfil del usuario ${this.userData?.user?.name}`;
+    const fullName = [this.userData?.user?.firstname, this.userData?.user?.lastname]
+      .filter(Boolean)
+      .join(" ");
+    let message = `Error actualizando el perfil del usuario ${fullName}`;
 
     if (error?.error?.statusCode === 409) {
       message = error?.error.message;
