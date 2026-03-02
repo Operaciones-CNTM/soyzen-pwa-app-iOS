@@ -65,7 +65,7 @@ export class PaywallRegisterComponent implements OnInit {
     this.token.set(tokenValue);
     
     this.registerForm = this.fb.group({
-      name: [null, [Validators.required, Validators.maxLength(40)]],
+      firstname: [null, [Validators.required, Validators.maxLength(40)]],
       lastname: [null, [Validators.required, Validators.maxLength(40)]],
       email: [null, [Validators.required, Validators.email, this.noGuestEmailValidator]],
       password: [null, [Validators.required, Validators.minLength(6), Validators.maxLength(10)]]
@@ -143,7 +143,7 @@ export class PaywallRegisterComponent implements OnInit {
       const firstname = userData.firstname || '';
       const lastname = userData.lastname || '';
           
-      this.registerForm.get('name')?.setValue(firstname);
+      this.registerForm.get('firstname')?.setValue(firstname);
       this.registerForm.get('lastname')?.setValue(lastname);
           
       this.isNamePrecargado.set(firstname.trim() !== '');
@@ -180,7 +180,7 @@ export class PaywallRegisterComponent implements OnInit {
    */
   isFieldReadonly(field: string): boolean {
     switch (field) {
-      case 'name':
+      case 'firstname':
         return this.isNamePrecargado();
       case 'lastname':
         return this.isLastnamePrecargado();
@@ -249,7 +249,7 @@ export class PaywallRegisterComponent implements OnInit {
     if (value !== limitedValue) {
       input.value = limitedValue;
       // Actualizar el FormControl
-      this.registerForm.get('name')?.setValue(limitedValue);
+      this.registerForm.get('firstname')?.setValue(limitedValue);
     }
   }
 

@@ -1,5 +1,5 @@
 @if(user$ | async; as user) {
-  <app-profile-avatar [name]="user.user.name" [avatarUrl]="user.user.image || '/assets/images/avatar-default.svg'"
+  <app-profile-avatar [name]="getFullName(user.user)" [avatarUrl]="user.user.image || '/assets/images/avatar-default.svg'"
     (avatarFileSelected)="onAvatarFileSelected($event)" />
 
 

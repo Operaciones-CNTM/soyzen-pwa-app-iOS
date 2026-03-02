@@ -17,13 +17,10 @@ import { VgOverlayPlayModule } from "@videogular/ngx-videogular/overlay-play";
 import { VgBufferingModule } from "@videogular/ngx-videogular/buffering";
 import { MatIconModule } from "@angular/material/icon";
 import {
-  MatDialog,
   MatDialogModule,
-  MatDialogRef,
 } from "@angular/material/dialog";
 import { environment } from "../../../environments/environment";
 import {
-  MatBottomSheet,
   MatBottomSheetModule,
 } from "@angular/material/bottom-sheet";
 import { Post } from "@interfaces/post";
@@ -75,7 +72,6 @@ export default class VideoplayerComponent implements OnChanges {
 
   @Input() set setItem(item: Post) {
     this.post.set(item);
-    this.getFeedBack();
   }
   @Output() nextMedia = new EventEmitter<boolean>();
   @Output() prevMedia = new EventEmitter<boolean>();
@@ -97,14 +93,11 @@ export default class VideoplayerComponent implements OnChanges {
   private currentVideoUrl: string = "";
 
   public urlMedia = environment.urlMedia;
-  private _bottomSheet = inject(MatBottomSheet);
-  private dialog = inject(MatDialog);
   public isPlaying = signal(false);
   public feelSelect = signal<number | null>(null);
   public post = signal<Post | null>(null);
   private sectionService = inject(SectionService);
   private authService = inject(AuthService);
-  private ctrlModals: MatDialogRef<any> | null = null;
 
   public controlVideoPlayer = signal({
     isOver: false,
@@ -263,11 +256,6 @@ export default class VideoplayerComponent implements OnChanges {
     return `${this.urlMedia}${url}`;
   }
 
-  getFeedBack() {
-    this.sectionService.getFeedback(this.post()!.id)?.subscribe((data) => {
-      this.feelSelect.set(data.id);
-    });
-  }
   isLock2(item: Post) {
     return !this.authService.isUnLock(item);
   }

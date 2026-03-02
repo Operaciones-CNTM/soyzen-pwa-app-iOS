@@ -18,21 +18,21 @@
           <input 
             type="text" 
             maxlength="40" 
-            [class.input-error]="getInputError('name')" 
-            [class.input-readonly]="isFieldReadonly('name')"
-            [readonly]="isFieldReadonly('name')"
-            (keypress)="!isFieldReadonly('name') && allowOnlyLetters($event)"
-            (input)="!isFieldReadonly('name') && validateAndLimitName($event)"  
+            [class.input-error]="getInputError('firstname')" 
+            [class.input-readonly]="isFieldReadonly('firstname')"
+            [readonly]="isFieldReadonly('firstname')"
+            (keypress)="!isFieldReadonly('firstname') && allowOnlyLetters($event)"
+            (input)="!isFieldReadonly('firstname') && validateAndLimitName($event)"  
             class="input" 
             placeholder="Nombre"  
-            formControlName="name" 
+            formControlName="firstname" 
             pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]*"
             inputmode="text"
           />
           <div class="icon-container">
-            <mat-icon [class.colorIcon]="getInputError('name')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
+            <mat-icon [class.colorIcon]="getInputError('firstname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
           </div>
-          @if (getTypeError('name', 'required')) {
+          @if (getTypeError('firstname', 'required')) {
             <div class="error-message">
               <span class="text-error">Campo requerido.</span>
             </div>

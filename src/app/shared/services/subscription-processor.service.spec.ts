@@ -178,7 +178,7 @@ describe('SubscriptionProcessorService', () => {
       };
 
       const formGroup = formBuilder.group({
-        name: ['Jane', Validators.required],
+        firstname: ['Jane', Validators.required],
         lastname: ['Smith', Validators.required],
         email: ['jane@example.com', Validators.required],
         password: ['password123', Validators.required]

@@ -18,7 +18,6 @@ export interface Support {
 
 export interface UserAuth {
   id: number;
-  name: string;
   email: string;
   phone: string;
   image: string;
