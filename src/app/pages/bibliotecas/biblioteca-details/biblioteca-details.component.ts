@@ -38,8 +38,8 @@ export default class BibliotecaDetailsComponent {
   loading = signal(true);
   private formBuilder = inject(FormBuilder);
   public form = this.formBuilder.group({
-    firstname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-Z ]*$')]],
-    lastname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-Z ]*$')]],
+    firstname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$')]],
+    lastname: ['', [Validators.required, Validators.maxLength(25), Validators.pattern('^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$')]],
     email: ['', [Validators.required, this.strictEmailValidator()]],
   });
   public urlMedia = environment.urlMedia;
