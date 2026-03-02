@@ -32,7 +32,7 @@
   --onboarding-background-input: #F3F3F5;
   --onboarding-background-hover: #f9fafb;
   --onboarding-error-light: #fecaca;
-  --onboarding-error-dark: #b91c1c;
+  --onboarding-error-dark: #DB1717;
 
   // Onboarding translucent colors
   --onboarding-border-green-20: rgba(42, 84, 73, 0.20);
@@ -920,10 +920,13 @@ input[type="radio"]:checked:before {
 
 // Error de campo (validación local o error 400 del servidor)
 .onboarding-field-error {
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
   font-size: 12px;
   font-style: normal;
   font-weight: 400;
-  line-height: 22px;
+  line-height: normal;
   margin-top: 2px;
   margin-left: 2px;
   color: var(--onboarding-error-dark);

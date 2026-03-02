@@ -18,8 +18,6 @@ import { InfoSelectStepComponent } from "./components/info-select-step/info-sele
 import { InputEmailStepComponent } from "./components/input-email-step/input-email-step.component";
 import { InfoInputEmailStepComponent } from "./components/info-input-email-step/info-input-email-step.component";
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
-import { TryAndBuyService } from "@shared/services/try-and-buy.service";
-import { toSignal } from "@angular/core/rxjs-interop";
 import { AuthService } from "@shared/services/auth.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
@@ -45,10 +43,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
   styleUrl: "./onboarding.page.scss",
 })
 export class OnboardingPageComponent implements OnInit {
-  private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly authService = inject(AuthService);
-
-  readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
 
   // Exponer enum al template
   readonly StepReference = OnboardingStepReference;
@@ -78,10 +73,6 @@ export class OnboardingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.bootstrapOnboarding();
-  }
-
-  get isTryAndBuyActive(): boolean {
-    return this.tryAndBuy()?.active || false;
   }
 
   currentTextResponse(): string | null {
@@ -204,9 +195,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   private goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(
-      this.isTryAndBuyActive ? ["/auth/free-trial"] : ["/paywall"]
-    );
+    this.router.navigate(["/paywall"]);
   }
 
   private loadPreviousStep(): void {
