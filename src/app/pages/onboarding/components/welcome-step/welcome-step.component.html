@@ -1,4 +1,4 @@
-<div class="welcome-step">
+<div class="welcome-step onboarding-step">
   <div class="welcome-step__header">
     <img
       srcset="/assets/images/onboarding/welcome-logo.svg"
@@ -7,15 +7,15 @@
     />
   </div>
 
-  <div class="welcome-step__body">
-    <h1 class="welcome-step__title">{{ step().metadata.title }}</h1>
+  <div class="welcome-step__body onboarding-body">
+    <h1 class="welcome-step__title onboarding-title">{{ step().metadata.title }}</h1>
 
-    <p class="welcome-step__subtitle">
+    <p class="welcome-step__subtitle onboarding-subtitle">
       {{ step().metadata.subtitle }}
     </p>
 
     @if (step().metadata.subtitle_2) {
-      <p class="welcome-step__subtitle welcome-step__subtitle--secondary">
+      <p class="welcome-step__subtitle welcome-step__subtitle--secondary onboarding-subtitle">
         {{ step().metadata.subtitle_2 }}
       </p>
     }

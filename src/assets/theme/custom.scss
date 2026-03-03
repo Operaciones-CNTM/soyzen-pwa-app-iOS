@@ -32,7 +32,7 @@
   --onboarding-background-input: #F3F3F5;
   --onboarding-background-hover: #f9fafb;
   --onboarding-error-light: #fecaca;
-  --onboarding-error-dark: #b91c1c;
+  --onboarding-error-dark: #DB1717;
 
   // Onboarding translucent colors
   --onboarding-border-green-20: rgba(42, 84, 73, 0.20);
@@ -822,6 +822,120 @@ input[type="radio"]:checked:before {
 
 .ql-align-center {
   text-align: center;
+}
+
+// Onboarding shared styles
+
+// Contenedor principal del step: flex column, gap y ancho estándar
+.onboarding-step {
+  display: flex;
+  flex-direction: column;
+}
+
+// Body del step: columna centrada, gap y ancho fijo
+.onboarding-body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 385px;
+}
+
+// Título del step
+.onboarding-title {
+  color: var(--onboarding-primary);
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 20px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 32px;
+  align-self: stretch;
+}
+
+// Subtítulo del step
+.onboarding-subtitle {
+  color: var(--onboarding-text-secondary);
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+// Label de input
+.onboarding-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  flex-shrink: 0;
+  align-self: stretch;
+  color: var(--onboarding-text-primary);
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+}
+
+// Input estándar del onboarding
+.onboarding-input {
+  display: flex;
+  height: 35.992px;
+  padding: 4px 12px;
+  align-items: center;
+  flex-shrink: 0;
+  align-self: stretch;
+  border-radius: 8px;
+  border: 0.524px solid var(--onboarding-primary);
+  background: var(--onboarding-background-input);
+  color: var(--onboarding-text-primary);
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 22px;
+
+  &::placeholder {
+    color: var(--onboarding-text-placeholder);
+    font-family: Inter;
+    font-size: 16px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: -0.312px;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 0.5px var(--onboarding-primary-hover);
+  }
+}
+
+// Error de campo (validación local o error 400 del servidor)
+.onboarding-field-error {
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: Inter;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  margin-top: 2px;
+  margin-left: 2px;
+  color: var(--onboarding-error-dark);
+}
+
+@media (max-width: 768px) {
+  .onboarding-body {
+    width: 328px;
+  }
 }
 
 @media (width < 600px),

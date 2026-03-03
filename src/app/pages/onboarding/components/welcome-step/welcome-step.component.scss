@@ -1,6 +1,7 @@
+// Estilos únicos del componente: header, logo, subtitle--secondary
+// Las clases globales se aplican directamente en el template HTML
+
 .welcome-step {
-  display: flex;
-  flex-direction: column;
   gap: 24px;
 }
 
@@ -17,43 +18,12 @@
 }
 
 .welcome-step__body {
-  display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 24px;
-  align-self: stretch;
-  width: 385px;
-}
-
-.welcome-step__title {
-  color: var(--onboarding-primary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 32px; /* 160% */
   align-self: stretch;
 }
 
 .welcome-step__subtitle {
-  color: var(--onboarding-text-secondary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px; /* 150% */
-
   &--secondary {
     margin-top: -8px;
-  }
-}
-
-@media (max-width: 768px) {
-  .welcome-step__body {
-    width: 328px;
   }
 }

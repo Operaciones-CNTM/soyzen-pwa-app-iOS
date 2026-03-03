@@ -1,15 +1,7 @@
-.input-name-step {
-  display: flex;
-  flex-direction: column;
-}
+// Estilos únicos del componente
+// Las clases globales se aplican directamente en el template HTML
 
 .input-name-step__body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  width: 385px;
-
   form {
     display: flex;
     flex-direction: column;
@@ -18,86 +10,6 @@
   }
 }
 
-.input-name-step__title {
-  color: var(--onboarding-primary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 32px; /* 160% */
-  align-self: stretch;
-}
-
 .input-name-step__subtitle {
-  color: var(--onboarding-text-secondary);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px; /* 150% */
   max-width: 266px;
-}
-
-.input-name-step__label {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 12px;
-  flex-shrink: 0;
-  align-self: stretch;
-
-  color: var(--onboarding-text-primary);
-  font-feature-settings: 'liga' off, 'clig' off;
-
-  font-family: Inter;
-  font-size: 14px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 22px; /* 157.143% */
-}
-
-.input-name-step__input {
-  display: flex;
-  height: 35.992px;
-  padding: 4px 12px;
-  align-items: center;
-  flex-shrink: 0;
-  align-self: stretch;
-  border-radius: 8px;
-  border: 0.524px solid var(--onboarding-primary);
-  background: var(--onboarding-background-input);
-}
-
-.input-name-step__input::placeholder {
-  color: var(--onboarding-text-placeholder);
-  font-feature-settings: 'liga' off, 'clig' off;
-
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px; /* 150% */
-  flex: 1 0 0;
-}
-
-.input-name-step__input:focus {
-  outline: none;
-  border-color: var(--green);
-  box-shadow: 0 0 0 0.5px var(--onboarding-primary-hover);
-}
-
-.input-name-step__error {
-  margin-top: 8px;
-  font-size: 0.8rem;
-  color: var(--onboarding-error-light);
-}
-
-@media (max-width: 768px) {
-  .input-name-step__body {
-    width: 328px;
-  }
 }

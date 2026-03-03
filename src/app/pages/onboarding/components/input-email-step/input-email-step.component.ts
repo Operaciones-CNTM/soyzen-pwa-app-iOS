@@ -23,6 +23,7 @@ import { OnboardingNavigationComponent } from "../onboarding-navigation/onboardi
 export class InputEmailStepComponent implements OnInit {
   readonly step = input.required<OnboardingStep>();
   readonly initialValue = input<string | null>(null);
+  readonly serverError = input<string | null>(null);
   readonly stepSubmit = output<{ textValue: string }>();
   readonly back = output<void>();
 
@@ -38,10 +39,19 @@ export class InputEmailStepComponent implements OnInit {
       },
       { allowSignalWrites: true }
     );
+
+    effect(
+      () => {
+        const err = this.serverError();
+        untracked(() => this.serverErrorMessage.set(err));
+      },
+      { allowSignalWrites: true }
+    );
   }
 
   readonly email = signal("");
   readonly showErrors = signal(false);
+  readonly serverErrorMessage = signal<string | null>(null);
   private readonly pattern = signal<RegExp | null>(null);
 
   readonly hasRequiredError = computed(() => {
@@ -58,7 +68,10 @@ export class InputEmailStepComponent implements OnInit {
   });
 
   readonly isInvalid = computed(
-    () => this.hasRequiredError() || this.hasPatternError()
+    () =>
+      this.hasRequiredError() ||
+      this.hasPatternError() ||
+      !!this.serverErrorMessage()
   );
 
   ngOnInit(): void {
@@ -68,6 +81,7 @@ export class InputEmailStepComponent implements OnInit {
 
   onInput(value: string): void {
     this.email.set(value);
+    this.serverErrorMessage.set(null);
   }
 
   onBackClick(): void {
