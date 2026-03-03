@@ -87,4 +87,8 @@ export default class ProfileComponent implements OnInit {
         this.items[0];
     }
   }
+
+  getFullName(user: UserAuth): string {
+    return [user?.firstname, user?.lastname].filter(Boolean).join(" ");
+  }
 }

@@ -21,10 +21,10 @@
           <div class="content-collab">
             <div class="avatar">
               <a [routerLink]="['/home/section', item?.category?.slug]">
-                <img [srcset]="getImg(item?.image)" alt="{{ item.name }}"
+                <img [srcset]="getImg(item?.image)" alt="{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}"
               /></a>
             </div>
-            <span class="font-semibold text-[14px]">{{ item.name }}</span>
+            <span class="font-semibold text-[14px]">{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}</span>
           </div>
         </swiper-slide>
       }
@@ -35,10 +35,10 @@
         <div class="content-collab">
           <div class="avatar">
             <a [routerLink]="['/home/section', item?.category?.slug]"
-              ><img [srcset]="getImg(item.image)" alt="{{ item.name }}"
+              ><img [srcset]="getImg(item.image)" alt="{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}"
             /></a>
           </div>
-          <span class="font-semibold sm:text-[20px]">{{ item.name }}</span>
+          <span class="font-semibold sm:text-[20px]">{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}</span>
         </div>
       }
     </div>

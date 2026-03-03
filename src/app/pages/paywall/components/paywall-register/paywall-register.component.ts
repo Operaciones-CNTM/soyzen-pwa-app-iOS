@@ -44,7 +44,7 @@ export class PaywallRegisterComponent implements OnInit {
 
   constructor() {
     this.registerForm = this.fb.group({
-      name: [null, [Validators.required, Validators.maxLength(40)]],
+      firstname: [null, [Validators.required, Validators.maxLength(40)]],
       lastname: [null, [Validators.required, Validators.maxLength(40)]],
       email: [null, [Validators.required, Validators.email]],
       password: [null, [Validators.required, Validators.minLength(6), Validators.maxLength(10)]]
@@ -156,7 +156,7 @@ export class PaywallRegisterComponent implements OnInit {
     this.isLoading.set(true);
     
     const userData = {
-      firstname: this.registerForm.get('name')?.value,
+      firstname: this.registerForm.get('firstname')?.value,
       lastname: this.registerForm.get('lastname')?.value,
       email: this.registerForm.get('email')?.value,
       password: this.registerForm.get('password')?.value,

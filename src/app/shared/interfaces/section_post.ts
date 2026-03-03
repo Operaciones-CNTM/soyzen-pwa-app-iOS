@@ -18,7 +18,8 @@ export interface SectionPost {
 
 export interface Collaborators {
   id?:          number;
-  name?:       string;
+  firstname?:  string;
+  lastname?:   string;
   email?: string;
   phone?:string;
   image?:    any;
