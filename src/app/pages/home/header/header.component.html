@@ -1,6 +1,6 @@
 <header [class.scrolled]="headerScrolled()">
-  @if(isGuestOrRegistered) {
-    <app-headband></app-headband>
+  @if (isGuestOrRegistered) {
+    <app-headband/>
   }
 
   <div class="temp-header" [class.mobile]="isMobile()">
@@ -14,16 +14,23 @@
     />
 
     <div class="menu" [class.mobile]="isMobile()">
-      @if(isMobile()){
-        <app-menu-mobile></app-menu-mobile>
+      @if (isMobile()) {
+        <app-menu-mobile/>
       } @else {
-        <app-menu ></app-menu>
+        <app-menu/>
       }
     </div>
-    
-    <app-search class="search" [class.mobile]="isMobile()" [config]="searchConfig" />
 
-    <app-session-management class="session-management" [class.mobile]="isMobile()" (userLogout)="logout()"></app-session-management>
-    
+    <app-search
+      class="search"
+      [class.mobile]="isMobile()"
+      [config]="searchConfig"
+    />
+
+    <app-session-management
+      class="session-management"
+      [class.mobile]="isMobile()"
+      (userLogout)="logout()"
+    />
   </div>
 </header>
