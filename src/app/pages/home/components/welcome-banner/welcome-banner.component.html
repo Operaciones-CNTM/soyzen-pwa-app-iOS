@@ -7,7 +7,7 @@
     class="bg-welcome-banner"
     [class.complete-onboarding]="hasCompletedOnboarding()"
   >
-    @if(hasCompletedOnboarding()) {
+    @if (hasCompletedOnboarding()) {
       <video
         class="video-banner complete-onboarding"
         preload="metadata"
@@ -16,7 +16,10 @@
         [muted]="true"
         [loop]="true"
       >
-        <source src="assets/player/welcome-banner/bg-wb.webm" type="video/webm" />
+        <source
+          src="assets/player/welcome-banner/bg-wb.webm"
+          type="video/webm"
+        />
         Tu navegador no soporta la reproducción de videos.
       </video>
     } @else {
@@ -44,18 +47,23 @@
           {{ subtitleMessage() }}
         </h3>
       </div>
-      @if(!hasCompletedOnboarding()) {
-      <button type="button" [routerLink]="['/onboarding']" class="button-start">
-        Comenzar
-      </button>
-      } @else if(!roleService.isSubscriber) {
-      <button
-        type="button"
-        (click)="goToTryAndBuyOrPaywall()"
-        class="button-start"
-      >
-        {{ unsubscribedButtonText() }}
-      </button>
+      @if (!hasCompletedOnboarding()) {
+        <button
+          id="onboarding"
+          type="button"
+          [routerLink]="['/onboarding']"
+          class="button-start"
+        >
+          Comenzar
+        </button>
+      } @else if (!roleService.isSubscriber) {
+        <button
+          type="button"
+          (click)="goToTryAndBuyOrPaywall()"
+          class="button-start"
+        >
+          {{ unsubscribedButtonText() }}
+        </button>
       }
     </div>
   </div>
