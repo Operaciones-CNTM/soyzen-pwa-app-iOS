@@ -53,13 +53,13 @@ export default class HeaderComponent implements OnInit {
     this.onResize();
   }
 
-  @HostListener("window:resize", ["$event"])
+  @HostListener("window:resize")
   onResize() {
     const [isMobile, isTablet] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile || isTablet);
   }
 
-  @HostListener('window:scroll', ['$event'])
+  @HostListener('window:scroll')
   onWindowScroll() {
     this.headerScrolled.set(window.pageYOffset > 0);
   }
