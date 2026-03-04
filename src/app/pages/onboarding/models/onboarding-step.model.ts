@@ -19,7 +19,9 @@ export interface OnboardingStepMetadata {
   button_home_try_and_buy?: string;
   button_home?: string;
   next_button_text?: string;
+  next_button_id?: string;
   previous_button_text?: string;
+  previous_button_id?: string;
   regex?: string;
   // Placeholders: $name, $email, $comment, etc.
   [key: string]: unknown;
