@@ -1,26 +1,5 @@
-.info-select-step {
-  display: flex;
-  flex-direction: column;
-}
-
-.info-select-step__body {
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-  width: 385px;
-}
-
-.info-select-step__title {
-  color: #004f49;
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Inter;
-  font-size: 20px;
-  font-style: normal;
-  font-weight: 500;
-  line-height: 32px;
-  align-self: stretch;
-}
+// Estilos únicos del componente: card-text con diseño propio, subtitle con color override
+// Las clases globales se aplican directamente en el template HTML
 
 .info-select-step__card-text {
   max-width: 385px;
@@ -33,11 +12,9 @@
   border-radius: 10px;
   border: 0.524px solid rgba(130, 165, 87, 0.30);
   background: rgba(239, 231, 213, 0.20);
-
   color: #183B1B;
   text-align: center;
   font-feature-settings: 'liga' off, 'clig' off;
-
   font-family: Inter;
   font-size: 16px;
   font-style: normal;
@@ -46,20 +23,6 @@
 }
 
 .info-select-step__subtitle {
-   max-width: 385px;
+  max-width: 385px;
   color: #364153;
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-
-  font-family: Inter;
-  font-size: 16px;
-  font-style: normal;
-  font-weight: 400;
-  line-height: 24px;
-}
-
-@media (max-width: 768px) {
-  .info-select-step__body {
-    width: 328px;
-  }
 }

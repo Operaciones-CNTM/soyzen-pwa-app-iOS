@@ -1,11 +1,13 @@
 import { CommonModule } from "@angular/common";
 import {
   Component,
+  effect,
   input,
   OnChanges,
   output,
   signal,
   SimpleChanges,
+  untracked,
 } from "@angular/core";
 import {
   OnboardingOption,
@@ -24,11 +26,23 @@ export class MultiSelectStepComponent implements OnChanges {
   readonly step = input.required<OnboardingStep>();
   readonly options = input<OnboardingOption[]>([]);
   readonly initialOptionIds = input<number[]>([]);
+  readonly serverError = input<string | null>(null);
   readonly stepSubmit = output<{ optionIds: number[] }>();
   readonly back = output<void>();
 
   readonly selectedIds = signal<Set<number>>(new Set<number>());
   readonly showErrors = signal(false);
+  readonly serverErrorMessage = signal<string | null>(null);
+
+  constructor() {
+    effect(
+      () => {
+        const err = this.serverError();
+        untracked(() => this.serverErrorMessage.set(err));
+      },
+      { allowSignalWrites: true }
+    );
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes["initialOptionIds"] && this.initialOptionIds().length > 0) {
@@ -52,6 +66,7 @@ export class MultiSelectStepComponent implements OnChanges {
       next.add(id);
     }
     this.selectedIds.set(next);
+    this.serverErrorMessage.set(null);
   }
 
   onSubmit(): void {

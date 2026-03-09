@@ -18,8 +18,7 @@ import { InfoSelectStepComponent } from "./components/info-select-step/info-sele
 import { InputEmailStepComponent } from "./components/input-email-step/input-email-step.component";
 import { InfoInputEmailStepComponent } from "./components/info-input-email-step/info-input-email-step.component";
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
-import { TryAndBuyService } from "@shared/services/try-and-buy.service";
-import { toSignal } from "@angular/core/rxjs-interop";
+import { AuthService } from "@shared/services/auth.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -44,9 +43,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
   styleUrl: "./onboarding.page.scss",
 })
 export class OnboardingPageComponent implements OnInit {
-  private readonly tryAndBuyService = inject(TryAndBuyService);
-
-  readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
+  private readonly authService = inject(AuthService);
 
   // Exponer enum al template
   readonly StepReference = OnboardingStepReference;
@@ -54,6 +51,7 @@ export class OnboardingPageComponent implements OnInit {
   readonly isLoading = signal(false);
   readonly isSubmitting = signal(false);
   readonly errorMessage = signal<string | null>(null);
+  readonly inputServerError = signal<string | null>(null);
 
   readonly currentStep = computed<OnboardingStep | null>(() =>
     this.onboardingState.currentStep()
@@ -75,10 +73,6 @@ export class OnboardingPageComponent implements OnInit {
 
   ngOnInit(): void {
     this.bootstrapOnboarding();
-  }
-
-  get isTryAndBuyActive(): boolean {
-    return this.tryAndBuy()?.active || false;
   }
 
   currentTextResponse(): string | null {
@@ -112,24 +106,28 @@ export class OnboardingPageComponent implements OnInit {
   onInputNameSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
   onSingleSelectSubmit(optionId: number): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { optionId });
   }
 
   onMultiSelectSubmit(optionIds: number[]): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { optionIds });
   }
 
   onInputEmailSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
@@ -156,6 +154,7 @@ export class OnboardingPageComponent implements OnInit {
   onInfoInputEmailSubmit(textValue: string): void {
     const step = this.currentStep();
     if (!step) return;
+    this.inputServerError.set(null);
     this.submitStep(step, { textValue });
   }
 
@@ -196,9 +195,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   private goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(
-      this.isTryAndBuyActive ? ["/auth/free-trial"] : ["/paywall"]
-    );
+    this.router.navigate(["/paywall"]);
   }
 
   private loadPreviousStep(): void {
@@ -309,14 +306,25 @@ export class OnboardingPageComponent implements OnInit {
         next: (response: OnboardingCurrentStepResponse) => {
           this.isSubmitting.set(false);
           this.errorMessage.set(null);
+          this.inputServerError.set(null);
           this.onboardingState.setCurrentStepResponse(response);
+          if (response.user) {
+            this.authService.updateAllAuthData(response.user);
+          }
         },
         error: (error) => {
           this.isSubmitting.set(false);
-          this.errorMessage.set(
-            error.error.message ||
-              "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
-          );
+          if (error?.status === 400) {
+            const msg =
+              error?.error?.message ||
+              "Ha ocurrido un error de validación. Revisa el campo e inténtalo de nuevo.";
+            this.inputServerError.set(Array.isArray(msg) ? msg[0] : msg);
+          } else {
+            this.errorMessage.set(
+              error?.error?.message ||
+                "No se ha podido guardar tu respuesta. Revisa tu conexión e inténtalo de nuevo."
+            );
+          }
         },
       });
   }

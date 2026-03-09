@@ -1,3 +1,4 @@
+import { UserAuth } from "@shared/interfaces/user-request.interface";
 import { OnboardingStepReference } from "./onboarding-step-reference.enum";
 
 export interface OnboardingStepMetadata {
@@ -88,4 +89,5 @@ export interface OnboardingCurrentStepResponse {
   options: OnboardingOption[];
   response: OnboardingStepResponse | null;
   navigation: OnboardingNavigation;
+  user: UserAuth;
 }
