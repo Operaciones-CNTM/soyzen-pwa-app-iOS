@@ -6,20 +6,27 @@
   <div class="container">
     <div class="header">
       <mat-chip-listbox>
-        <mat-chip-option *ngFor="let item of items" [value]="item.id" [selected]="item.id === chipSelected.id"
-          [disabled]="item.id === chipSelected.id" (selectionChange)="onChipSelectionChange($event)">
-          {{ item.label }}
-        </mat-chip-option>
+        @for (item of items; track item.id) {
+          <mat-chip-option [value]="item.id" [selected]="item.id === chipSelected.id"
+            [disabled]="item.id === chipSelected.id" (selectionChange)="onChipSelectionChange($event)">
+            {{ item.label }}
+          </mat-chip-option>
+        }
       </mat-chip-listbox>
     </div>
 
     <div class="content">
-      <app-profile-form *ngIf="chipSelected.id === 1" [userData]="user" [avatarFile]="selectedAvatarFile"
-        (loadProfile)="loadProfile()" />
-
-      <app-subscription-status *ngIf="chipSelected.id === 2" [userData]="user"></app-subscription-status>
-
-      <app-profile-progress *ngIf="chipSelected.id === 3"></app-profile-progress>
+      @switch (chipSelected.id) {
+        @case (2) {
+          <app-subscription-status [userData]="user"></app-subscription-status>
+        }
+        @case (3) {
+          <app-profile-progress></app-profile-progress>
+        }
+        @default {
+          <app-profile-form [userData]="user" [avatarFile]="selectedAvatarFile" (loadProfile)="loadProfile()" />
+        }
+      }
 
     </div>
   </div>

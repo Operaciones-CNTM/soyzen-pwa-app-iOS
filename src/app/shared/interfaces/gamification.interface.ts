@@ -1,6 +1,8 @@
+import { StreakState } from "@shared/enums/gamification.enum";
+
 export interface GamificationStreak {
   track: string;
-  state: string;
+  state: StreakState;
   currentCount: number;
   bestCount: number;
   lastEventAt?: string;
@@ -54,4 +56,10 @@ export interface GamificationBadgeCard {
   displayOrder: number;
   targetValue?: number;
   earnedAt?: string;
+}
+
+export interface GamificationHomeStateCard {
+  image: string;
+  message: string;
+  invitation_message: string;
 }

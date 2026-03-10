@@ -1,12 +1,29 @@
 .motivation-card {
-  display: grid;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: linear-gradient(90deg, #f7f8f9 0%, #ffffff 100%);
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.motivation-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.motivation-content {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
 }
 
 .motivation-title {
   color: #2a5449;
-  font-family: "Noto Sans";
-  font-size: 17px;
+  font-family: inherit;
+  font-size: 16px;
   font-weight: 700;
   margin: 0;
 }
@@ -14,8 +31,9 @@
 .motivation-text,
 .motivation-cta {
   color: #5f6672;
-  font-family: "Noto Sans";
+  font-family: inherit;
   font-size: 13px;
-  font-weight: 400;
+  font-weight: 500;
+  line-height: 1.5;
   margin: 0;
 }

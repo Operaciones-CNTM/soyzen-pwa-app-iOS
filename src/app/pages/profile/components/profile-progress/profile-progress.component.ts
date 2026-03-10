@@ -8,7 +8,6 @@ import { ProgressLoadingComponent } from "./components/progress-loading/progress
 import {
   GAMIFICATION_BADGE_DEFINITIONS,
   GAMIFICATION_BADGES_TO_RENDER,
-  GAMIFICATION_DAILY_ACTIONS,
   GAMIFICATION_DEFAULT_MESSAGE,
   GAMIFICATION_EMPTY_STATE,
 } from "@shared/constants/gamification.const";
@@ -18,6 +17,7 @@ import {
   GamificationBadgeStatus,
 } from "@shared/interfaces/gamification.interface";
 import { GamificationService } from "@shared/services/gamification.service";
+import { StreakState } from "@shared/enums/gamification.enum";
 
 @Component({
   selector: "app-profile-progress",
@@ -41,9 +41,14 @@ export class ProfileProgressComponent implements OnInit {
   readonly progress = this.gamificationService.progress;
 
   readonly emptyState = GAMIFICATION_EMPTY_STATE;
-  readonly dailyActions = GAMIFICATION_DAILY_ACTIONS;
 
-  readonly streakCount = computed(() => this.progress()?.streak.currentCount ?? 0);
+  readonly streakCount = computed(
+    () => this.progress()?.streak?.currentCount ?? 0,
+  );
+
+  readonly streakState = computed(
+    () => this.progress()?.streak?.state ?? StreakState.NONE,
+  );
 
   readonly badgeCards = computed(() => {
     const progress = this.progress();
@@ -55,7 +60,7 @@ export class ProfileProgressComponent implements OnInit {
     return this.buildBadgeCards(
       progress.badges.obtained,
       progress.badges.locked,
-      progress.badges.upcoming
+      progress.badges.upcoming,
     );
   });
 
@@ -92,21 +97,22 @@ export class ProfileProgressComponent implements OnInit {
   }
 
   private buildDefaultBadgeCards(): GamificationBadgeCard[] {
-    return GAMIFICATION_BADGE_DEFINITIONS.slice(0, GAMIFICATION_BADGES_TO_RENDER).map(
-      (definition) => ({
-        code: definition.code,
-        name: definition.name,
-        description: definition.description,
-        displayOrder: definition.displayOrder,
-        status: "locked",
-      })
-    );
+    return GAMIFICATION_BADGE_DEFINITIONS.slice(
+      0,
+      GAMIFICATION_BADGES_TO_RENDER,
+    ).map((definition) => ({
+      code: definition.code,
+      name: definition.name,
+      description: definition.description,
+      displayOrder: definition.displayOrder,
+      status: "locked",
+    }));
   }
 
   private buildBadgeCards(
     obtained: GamificationBadge[],
     locked: GamificationBadge[],
-    upcoming: GamificationBadge[]
+    upcoming: GamificationBadge[],
   ): GamificationBadgeCard[] {
     const obtainedMap = this.toMap(obtained, "earned");
     const lockedMap = this.toMap(locked, "locked");
@@ -139,10 +145,11 @@ export class ProfileProgressComponent implements OnInit {
 
   private toMap(
     badges: GamificationBadge[],
-    status: GamificationBadgeStatus
-  ): Map<string, { badge: GamificationBadge; status: GamificationBadgeStatus }> {
-    return new Map(
-      badges.map((badge) => [badge.code, { badge, status }])
-    );
+    status: GamificationBadgeStatus,
+  ): Map<
+    string,
+    { badge: GamificationBadge; status: GamificationBadgeStatus }
+  > {
+    return new Map(badges.map((badge) => [badge.code, { badge, status }]));
   }
 }

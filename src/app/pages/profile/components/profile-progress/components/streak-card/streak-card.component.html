@@ -1,14 +1,31 @@
-<article class="progress-card streak-card">
-  <div class="streak-head">
-    <div class="streak-count">{{ streakCount() }}</div>
-    <div class="streak-label">dias de racha</div>
+<article class="streak-card">
+  <div class="streak-header-block">
+    <div class="streak-sereno">
+      <img [src]="streakAvatar" alt="Sereno" />
+    </div>
+    <div class="streak-head-info">
+      <div class="streak-count-row">
+        <span class="streak-count">{{ streakCount() }}</span>
+        <span class="streak-label">
+          días de racha
+          <img src="assets/images/icons/info-outline.svg" alt="info" class="info-icon" />
+        </span>
+      </div>
+    </div>
   </div>
 
-  <p class="streak-title">Aprende mas de como funciona, elige:</p>
+  <div class="streak-content">
+    <p class="streak-title">Aprende más de cómo funciona, elige:</p>
 
-  <ul class="streak-list">
-    <li *ngFor="let action of dailyActions()">{{ action }}</li>
-  </ul>
+    <ul class="streak-list">
+      @for (action of dailyActions(); track action) {
+        <li>
+          <img src="assets/images/icons/check.svg" alt="check" class="check-icon" />
+          <span>{{ action }}</span>
+        </li>
+      }
+    </ul>
 
-  <p class="streak-foot">Cuida tu racha conectando a diario.</p>
+    <p class="streak-foot">Cuida tu racha conectando a diario ✨</p>
+  </div>
 </article>

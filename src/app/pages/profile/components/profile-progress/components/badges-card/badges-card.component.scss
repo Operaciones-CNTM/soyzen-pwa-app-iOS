@@ -1,12 +1,30 @@
 .badges-card {
-  display: grid;
-  gap: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background-color: #f4f5f8;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.badges-header {
+  width: 24px;
+height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.star-icon {
+  width: 20px;
+  height: 20px;
+  color: #2a5449;
 }
 
 .badges-title {
   color: #2a5449;
-  font-family: "Noto Sans";
-  font-size: 17px;
+  font-family: inherit;
+  font-size: 16px;
   font-weight: 700;
   margin: 0;
 }
@@ -14,37 +32,82 @@
 .badges-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
+  gap: 12px;
 }
 
 .badge-item {
-  border-radius: 10px;
-  border: 1px solid #e2e5ea;
-  background: #f4f5f8;
-  padding: 10px;
-  min-height: 68px;
-  display: grid;
-  place-content: center;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  background: #ffffff;
+  padding: 12px;
+  min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  gap: 4px;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
 }
 
 .badge-item.earned {
-  border-color: rgba(42, 84, 73, 0.35);
-  background: #e3f1ee;
+  border: 1px solid rgba(42, 84, 73, 0.15);
+  background: linear-gradient(180deg, rgba(227,241,238,1) 0%, rgba(245,250,249,1) 100%);
+}
+
+.badge-item.upcoming {
+  border: 1px solid rgba(42, 84, 73, 0.08);
+}
+
+/* Specific background styling based on order to fit the image */
+.badge-item.earned:nth-child(2) {
+  background: linear-gradient(180deg, rgba(224,244,241,1) 0%, rgba(245,250,249,1) 100%);
+}
+
+.badge-icon {
+  font-size: 20px;
+  margin-bottom: 2px;
+  opacity: 0.6;
+}
+
+.badge-item.earned .badge-icon,
+.badge-item.upcoming .badge-icon {
+  opacity: 1;
 }
 
 .badge-name {
   margin: 0;
   color: #2a5449;
-  font-family: "Noto Sans";
+  font-family: inherit;
   font-size: 12px;
   font-weight: 700;
+  line-height: 1.2;
+}
+
+.badge-item:not(.earned) .badge-name {
+  color: #a0a6b1;
 }
 
 .badge-description {
   margin: 0;
   color: #5f6672;
-  font-family: "Noto Sans";
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.badge-item:not(.earned):not(.upcoming) .badge-description {
+  color: #c4c8d0;
+}
+
+.badge-item.upcoming .badge-description {
+  color: #a0a6b1;
+}
+
+.badges-foot {
+  color: #5f6672;
+  font-family: inherit;
   font-size: 12px;
   font-weight: 500;
+  margin: 0;
 }

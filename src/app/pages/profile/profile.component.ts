@@ -50,7 +50,7 @@ export default class ProfileComponent implements OnInit {
     { id: 3, label: "Tu progreso" },
   ];
 
-  chipSelected = this.items[0];
+  chipSelected = this.items[2];
 
   ngOnInit(): void {
     this.loadProfile();

@@ -3,7 +3,7 @@
     <app-progress-loading></app-progress-loading>
   } @else if (progress()) {
     <div class="cards-grid">
-      <app-streak-card [streakCount]="streakCount()" [dailyActions]="dailyActions"></app-streak-card>
+      <app-streak-card [streakCount]="streakCount()" [streakState]="streakState()"></app-streak-card>
       <app-badges-card [badgeCards]="badgeCards()" [completionMessage]="completionMessage()"></app-badges-card>
     </div>
     <app-motivation-card [completionMessage]="completionMessage()"></app-motivation-card>
