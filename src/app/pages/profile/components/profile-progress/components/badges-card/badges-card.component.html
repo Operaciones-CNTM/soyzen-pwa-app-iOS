@@ -1,0 +1,12 @@
+<article class="progress-card badges-card">
+  <p class="badges-title">Insignias de racha</p>
+
+  <div class="badges-grid">
+    <div *ngFor="let badge of badgeCards()" class="badge-item" [class.earned]="isEarned(badge.status)">
+      <p class="badge-name">{{ isEarned(badge.status) ? badge.name : 'Bloqueado' }}</p>
+      <p class="badge-description">{{ isEarned(badge.status) ? badge.description : 'Pronto' }}</p>
+    </div>
+  </div>
+
+  <p class="badges-foot">{{ completionMessage() }}</p>
+</article>

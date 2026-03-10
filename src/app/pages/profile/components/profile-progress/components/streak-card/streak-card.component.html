@@ -1,0 +1,14 @@
+<article class="progress-card streak-card">
+  <div class="streak-head">
+    <div class="streak-count">{{ streakCount() }}</div>
+    <div class="streak-label">dias de racha</div>
+  </div>
+
+  <p class="streak-title">Aprende mas de como funciona, elige:</p>
+
+  <ul class="streak-list">
+    <li *ngFor="let action of dailyActions()">{{ action }}</li>
+  </ul>
+
+  <p class="streak-foot">Cuida tu racha conectando a diario.</p>
+</article>

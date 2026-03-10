@@ -1,0 +1,50 @@
+.badges-card {
+  display: grid;
+  gap: 12px;
+}
+
+.badges-title {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.badge-item {
+  border-radius: 10px;
+  border: 1px solid #e2e5ea;
+  background: #f4f5f8;
+  padding: 10px;
+  min-height: 68px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.badge-item.earned {
+  border-color: rgba(42, 84, 73, 0.35);
+  background: #e3f1ee;
+}
+
+.badge-name {
+  margin: 0;
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-description {
+  margin: 0;
+  color: #5f6672;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-weight: 500;
+}

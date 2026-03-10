@@ -15,6 +15,7 @@ import {
 } from "@angular/material/chips";
 import { SubscriptionStatusComponent } from "./components/subscription-status/subscription-status.component";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { ProfileProgressComponent } from "./components/profile-progress/profile-progress.component";
 
 @Component({
   selector: "app-profile",
@@ -24,6 +25,7 @@ import { MatProgressSpinner } from "@angular/material/progress-spinner";
     ProfileAvatarComponent,
     ProfileFormComponent,
     SubscriptionStatusComponent,
+    ProfileProgressComponent,
     AsyncPipe,
     MatChipsModule,
     MatProgressSpinner,
@@ -45,6 +47,7 @@ export default class ProfileComponent implements OnInit {
   items = [
     { id: 1, label: "Datos Personales" },
     { id: 2, label: "Suscripción" },
+    { id: 3, label: "Tu progreso" },
   ];
 
   chipSelected = this.items[0];

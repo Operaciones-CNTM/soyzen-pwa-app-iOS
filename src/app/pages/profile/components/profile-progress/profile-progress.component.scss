@@ -1,0 +1,175 @@
+.progress-content {
+  width: min(980px, calc(100% - 32px));
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.progress-card,
+.motivation-card,
+.progress-empty {
+  border-radius: 12px;
+  border: 1px solid rgba(42, 84, 73, 0.12);
+  background: #ffffff;
+  padding: 18px;
+}
+
+.streak-card {
+  display: grid;
+  gap: 12px;
+}
+
+.streak-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.streak-count {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-label,
+.streak-foot,
+.badges-foot,
+.motivation-text,
+.motivation-cta,
+.empty-text,
+.empty-error {
+  color: #5f6672;
+  font-family: "Noto Sans";
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.streak-title,
+.badges-title,
+.motivation-title,
+.empty-title {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.streak-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #373a40;
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.badges-card {
+  display: grid;
+  gap: 12px;
+}
+
+.badges-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.badge-item {
+  border-radius: 10px;
+  border: 1px solid #e2e5ea;
+  background: #f4f5f8;
+  padding: 10px;
+  min-height: 68px;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+
+.badge-item.earned {
+  border-color: rgba(42, 84, 73, 0.35);
+  background: #e3f1ee;
+}
+
+.badge-name {
+  margin: 0;
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-description {
+  margin: 0;
+  color: #5f6672;
+  font-family: "Noto Sans";
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.motivation-card {
+  display: grid;
+  gap: 8px;
+}
+
+.progress-loading {
+  min-height: 180px;
+  display: grid;
+  place-items: center;
+}
+
+.progress-empty {
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  text-align: center;
+}
+
+.retry-button {
+  border: 1px solid #2a5449;
+  border-radius: 8px;
+  background: #2a5449;
+  color: #ffffff;
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-weight: 700;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+
+.empty-error {
+  color: #a94442;
+}
+
+@media (max-width: 900px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .progress-card,
+  .motivation-card,
+  .progress-empty {
+    padding: 14px;
+  }
+
+  .streak-count {
+    font-size: 30px;
+  }
+
+  .badges-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

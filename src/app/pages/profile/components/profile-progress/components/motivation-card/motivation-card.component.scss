@@ -1,0 +1,21 @@
+.motivation-card {
+  display: grid;
+  gap: 8px;
+}
+
+.motivation-title {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.motivation-text,
+.motivation-cta {
+  color: #5f6672;
+  font-family: "Noto Sans";
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}

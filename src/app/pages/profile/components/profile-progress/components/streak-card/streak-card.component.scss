@@ -1,0 +1,46 @@
+.streak-card {
+  display: grid;
+  gap: 12px;
+}
+
+.streak-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.streak-count {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 36px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-label,
+.streak-foot {
+  color: #5f6672;
+  font-family: "Noto Sans";
+  font-size: 13px;
+  font-weight: 400;
+  margin: 0;
+}
+
+.streak-title {
+  color: #2a5449;
+  font-family: "Noto Sans";
+  font-size: 17px;
+  font-weight: 700;
+  margin: 0;
+}
+
+.streak-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 6px;
+  color: #373a40;
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-weight: 500;
+}

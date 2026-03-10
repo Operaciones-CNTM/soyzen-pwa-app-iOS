@@ -1,0 +1,6 @@
+<article class="progress-empty">
+  <p class="empty-title">{{ emptyState().title }}</p>
+  <p class="empty-text">{{ emptyState().description }}</p>
+  <p *ngIf="error()" class="empty-error">{{ error() }}</p>
+  <button type="button" class="retry-button" (click)="onRetry()()">{{ emptyState().ctaLabel }}</button>
+</article>
