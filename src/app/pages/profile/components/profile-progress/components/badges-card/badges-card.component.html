@@ -1,29 +1,38 @@
 <article class="badges-card">
   <div class="badges-header">
-    <svg class="star-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-      <path d="M12 17.27L18.18 21L16.54 13.97L22 9.24L14.81 8.63L12 2L9.19 8.63L2 9.24L7.46 13.97L5.82 21L12 17.27Z"/>
-    </svg>
+    <mat-icon svgIcon="my-start" class="start-icon"></mat-icon>
     <p class="badges-title">Insignias de racha</p>
   </div>
 
   <div class="badges-grid">
-    <div *ngFor="let badge of badgeCards()" class="badge-item" [ngClass]="badge.status">
-       <div class="badge-icon">
-         <ng-container *ngIf="badge.status === 'earned'">
-           <span *ngIf="badge.code === 'streak-day-1'">🌱</span>
-           <span *ngIf="badge.code === 'streak-day-3'">🔥</span>
-           <span *ngIf="badge.code !== 'streak-day-1' && badge.code !== 'streak-day-3'">⭐</span>
-         </ng-container>
-         <ng-container *ngIf="badge.status !== 'earned'">
-           <span>🔒</span>
-         </ng-container>
-       </div>
-      <p class="badge-name">{{ badge.status === 'earned' ? badge.name : 'Bloqueado' }}</p>
-      <p class="badge-description">
-        {{ badge.status === 'earned' || badge.status === 'upcoming' ? badge.description : 'Pronto' }}
-      </p>
-    </div>
+    @for (badge of badgeCards(); track badge.code) {
+      <div class="badge-item" [class]="badge.status">
+        <div class="badge-icon">
+          @if (badge.status === GamificationBadgeStatus.EARNED) {
+            @switch (badge.code) {
+              @case ('streak-day-1') {
+                <span>🌱</span>
+              }
+              @case ('streak-day-3') {
+                <span>🔥</span>
+              }
+              @default {
+                <span>⭐</span>
+              }
+            }
+          } @else {
+            <span>🔒</span>
+          }
+        </div>
+        <p class="badge-name">
+          {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+        </p>
+        <p class="badge-description">
+          {{ badge.description }}
+        </p>
+      </div>
+    }
   </div>
 
-  <p class="badges-foot">{{ completionMessage() }}</p>
+  <p class="badges-foot">{{ completionMessage }}</p>
 </article>

@@ -7,8 +7,8 @@
       <div class="streak-count-row">
         <span class="streak-count">{{ streakCount() }}</span>
         <span class="streak-label">
-          días de racha
-          <img src="assets/images/icons/info-outline.svg" alt="info" class="info-icon" />
+          día{{streakCount()=== 1 ? '' : 's'}} de racha
+          <mat-icon svgIcon="my-info-outline" class="info-icon"></mat-icon>
         </span>
       </div>
     </div>
@@ -20,8 +20,8 @@
     <ul class="streak-list">
       @for (action of dailyActions(); track action) {
         <li>
-          <img src="assets/images/icons/check.svg" alt="check" class="check-icon" />
-          <span>{{ action }}</span>
+          <mat-icon svgIcon="my-check" class="check-icon"></mat-icon>
+          {{ action }}
         </li>
       }
     </ul>

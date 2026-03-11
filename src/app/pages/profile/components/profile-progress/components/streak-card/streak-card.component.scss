@@ -5,7 +5,7 @@
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.10);
   border: 1px solid transparent; /* Espacio real reservado para el cálculo de la tarjeta */
-  padding: 9px 11px 19px 11px;
+  padding: 0 11px 18px 11px;
 }
 
 /* Pseudo-element to handle border gradient over semi-transparent backgrounds */
@@ -42,7 +42,7 @@
 
 .streak-sereno {
   width: 113.445px;
-  height: 113px;
+  height: 117px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -95,7 +95,7 @@
   display: flex;
   flex-direction: column;
   margin-left: 21px;
-  margin-top: 10px;
+  margin-top: 9px;
 }
 
 .streak-title {
@@ -130,10 +130,10 @@
 }
 
 .check-icon {
-  width: 16px;
-  height: 16px;
-  color: #2a5449;
-  flex-shrink: 0;
+  width: 12.811px;
+  height: 10.458px;
+  aspect-ratio: 49/40;
+  color: #1C1B1F;
 }
 
 .streak-foot {

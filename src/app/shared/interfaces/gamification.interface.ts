@@ -1,4 +1,8 @@
-import { StreakState } from "@shared/enums/gamification.enum";
+import {
+  GamificationBadgeStatus,
+  GamificationCardState,
+  StreakState,
+} from "@shared/enums/gamification.enum";
 
 export interface GamificationStreak {
   track: string;
@@ -17,6 +21,7 @@ export interface GamificationBadge {
   description?: string;
   iconUrl?: string;
   displayOrder?: number;
+  status: GamificationBadgeStatus;
 }
 
 export interface GamificationNextBadgeProgress {
@@ -26,36 +31,24 @@ export interface GamificationNextBadgeProgress {
   remaining: number;
 }
 
-export interface GamificationBadges {
-  obtained: GamificationBadge[];
-  locked: GamificationBadge[];
-  upcoming: GamificationBadge[];
-  message?: string;
-  nextBadgeProgress?: GamificationNextBadgeProgress;
+export interface GamificationInvite {
+  show: boolean;
+  snoozeUntil?: Date;
 }
 
 export interface GamificationProgressResponse {
+  cardState: GamificationCardState;
   streak: GamificationStreak;
-  badges: GamificationBadges;
+  badges: GamificationBadge[];
+  invitate: GamificationInvite;
+  nextBadgeProgress?: GamificationNextBadgeProgress;
 }
-
-export type GamificationBadgeStatus = "earned" | "locked" | "upcoming";
 
 export interface GamificationBadgeDefinition {
   code: string;
   name: string;
   description: string;
   displayOrder: number;
-}
-
-export interface GamificationBadgeCard {
-  code: string;
-  name: string;
-  description: string;
-  status: GamificationBadgeStatus;
-  displayOrder: number;
-  targetValue?: number;
-  earnedAt?: string;
 }
 
 export interface GamificationHomeStateCard {

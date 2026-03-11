@@ -4,9 +4,9 @@
   } @else if (progress()) {
     <div class="cards-grid">
       <app-streak-card [streakCount]="streakCount()" [streakState]="streakState()"></app-streak-card>
-      <app-badges-card [badgeCards]="badgeCards()" [completionMessage]="completionMessage()"></app-badges-card>
+      <app-badges-card [streakState]="streakState()" [badgeCards]="badgeCards()" [nextBadgeProgress]="nextBadgeProgress()"></app-badges-card>
     </div>
-    <app-motivation-card [completionMessage]="completionMessage()"></app-motivation-card>
+    <app-motivation-card [nextBadgeProgress]="nextBadgeProgress()"></app-motivation-card>
   } @else {
     <app-progress-empty [emptyState]="emptyState" [error]="error()" [onRetry]="refresh"></app-progress-empty>
   }

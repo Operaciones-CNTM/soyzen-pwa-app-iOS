@@ -1,5 +1,6 @@
 import { Component, input } from "@angular/core";
 import { CommonModule } from "@angular/common";
+import { GamificationNextBadgeProgress } from "@shared/interfaces/gamification.interface";
 
 @Component({
   selector: "app-motivation-card",
@@ -9,5 +10,5 @@ import { CommonModule } from "@angular/common";
   styleUrl: "./motivation-card.component.scss",
 })
 export class MotivationCardComponent {
-  completionMessage = input.required<string>();
+  nextBadgeProgress = input<GamificationNextBadgeProgress>();
 }

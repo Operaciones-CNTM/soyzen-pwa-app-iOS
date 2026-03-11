@@ -25,6 +25,15 @@ export enum StreakStateChangeReason {
   MANUAL = "manual",
 }
 
+export enum GamificationCardState {
+  NEW = "new",
+  ACTIVE = "active",
+  FREEZE = "freeze",
+  DANGER = "danger",
+  LOST = "lost",
+  COMPLETED = "completed",
+}
+
 export enum StreakState {
   NONE = "none",
   ACTIVE = "active",
@@ -38,4 +47,10 @@ export enum UserBadgeSource {
   STREAK = "streak",
   MANUAL = "manual",
   ADMIN = "admin",
+}
+
+export enum GamificationBadgeStatus {
+  EARNED = "earned",
+  LOCKED = "locked",
+  UPCOMING = "upcoming",
 }

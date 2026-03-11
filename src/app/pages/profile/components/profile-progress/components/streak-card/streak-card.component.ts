@@ -5,11 +5,12 @@ import {
   GAMIFICATION_DAILY_ACTIONS,
   GAMIFICATION_PROGRESS_STATE_IMAGES,
 } from "@shared/constants/gamification.const";
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
   selector: "app-streak-card",
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, MatIconModule],
   templateUrl: "./streak-card.component.html",
   styleUrl: "./streak-card.component.scss",
 })
