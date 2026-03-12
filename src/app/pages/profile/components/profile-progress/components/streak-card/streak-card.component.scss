@@ -88,7 +88,7 @@
   width: 17px;
   height: 17px;
   color: #2A5449;
-  cursor: pointer;
+  cursor: help;
 }
 
 .streak-content {
@@ -145,4 +145,33 @@
   line-height: normal;
   letter-spacing: -0.312px;
   margin-top: 21px;
+}
+
+::ng-deep .streak-tooltip {
+  &.mat-mdc-tooltip .mdc-tooltip__surface {
+    position: relative !important;
+    background-color: #ffffff; 
+    background-image: linear-gradient(180deg, hsl(0, 0%, 93%) 0%, #f5f5f5 100%);
+    box-shadow: inset 0px 6px 12px rgba(255, 255, 255, 0.10);
+    
+    min-width: 207px !important;
+    min-height: 64px !important;
+    border-radius: 10px !important;
+    color: #232323 !important;
+    font-family: "Fira Sans", sans-serif !important;
+    font-size: 15px !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    letter-spacing: -0.312px !important;
+    
+    border: 1px solid rgba(255, 255, 255, 1) !important;
+    padding: 14px 16px !important;
+    
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+
+  }
 }

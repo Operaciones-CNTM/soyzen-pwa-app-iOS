@@ -8,7 +8,12 @@
         <span class="streak-count">{{ streakCount() }}</span>
         <span class="streak-label">
           día{{streakCount()=== 1 ? '' : 's'}} de racha
-          <mat-icon svgIcon="my-info-outline" class="info-icon"></mat-icon>
+          <mat-icon
+            svgIcon="my-info-outline"
+            class="info-icon"
+            matTooltip="Tu racha se reiniciara tras 24 horas de inactividad"
+            matTooltipClass="streak-tooltip"
+          ></mat-icon>
         </span>
       </div>
     </div>
