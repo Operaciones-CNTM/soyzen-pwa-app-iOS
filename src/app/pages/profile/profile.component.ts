@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ViewChild } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, ViewChild } from "@angular/core";
 import { ProfileAvatarComponent } from "./components/profile-avatar/profile-avatar.component";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CountriesService, Country } from "@shared/services/countries.service";
@@ -32,6 +32,7 @@ import { ProfileProgressComponent } from "./components/profile-progress/profile-
   ],
   templateUrl: "./profile.component.html",
   styleUrl: "./profile.component.scss",
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export default class ProfileComponent implements OnInit {
   @ViewChild(ProfileAvatarComponent) profileAvatar!: ProfileAvatarComponent;
@@ -90,6 +91,12 @@ export default class ProfileComponent implements OnInit {
         this.items[0];
     }
   }
+
+  onTabClick(itemId: number): void {
+    this.chipSelected =
+      this.items.find((item) => item.id === itemId) || this.items[0];
+  }
+
 
   getFullName(user: UserAuth): string {
     return [user?.firstname, user?.lastname].filter(Boolean).join(" ");
