@@ -8,21 +8,17 @@
     @for (badge of badgeCards(); track badge.code) {
       <div class="badge-item" [class]="badge.status">
         <div class="badge-icon">
-          @if (badge.status === GamificationBadgeStatus.EARNED) {
-            @switch (badge.code) {
-              @case ('streak-day-1') {
-                <span>🌱</span>
-              }
-              @case ('streak-day-3') {
-                <span>🔥</span>
-              }
-              @default {
-                <span>⭐</span>
-              }
-            }
-          } @else {
-            <span>🔒</span>
-          }
+          <img
+            [src]="
+              badge.status === GamificationBadgeStatus.EARNED
+                ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                : 'assets/images/gamification/lock.webp'
+            "
+            (error)="handleImageError($event)"
+            [alt]="badge.name || 'Insignia'"
+            [title]="badge.name || 'Insignia'"
+            class="badge-img"
+          />
         </div>
         <p class="badge-name">
           {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}

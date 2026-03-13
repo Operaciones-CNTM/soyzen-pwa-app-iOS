@@ -36,4 +36,9 @@ export class BadgesCardComponent {
     const remaining: number = this.nextBadgeProgress()?.remaining || 0;
     return `Completa ${remaining} día${remaining === 1 ? "" : "s"} más para ganar tu insignia`;
   }
+
+  handleImageError(event: Event): void {
+    const target = event.target as HTMLImageElement;
+    target.src = "assets/images/gamification/default-badge.webp";
+  }
 }

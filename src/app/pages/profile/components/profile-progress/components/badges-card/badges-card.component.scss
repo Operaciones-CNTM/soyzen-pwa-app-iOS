@@ -108,3 +108,18 @@
   letter-spacing: -0.312px;
   margin-top: 17px;
 }
+
+.badge-icon {
+  width: 25px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 4px;
+
+  .badge-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+}
