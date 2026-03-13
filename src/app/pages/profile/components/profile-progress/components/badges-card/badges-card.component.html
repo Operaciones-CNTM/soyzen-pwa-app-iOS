@@ -4,31 +4,121 @@
     <p class="badges-title">Insignias de racha</p>
   </div>
 
-  <div class="badges-grid">
-    @for (badge of badgeCards(); track badge.code) {
-      <div class="badge-item" [class]="badge.status">
-        <div class="badge-icon">
-          <img
-            [src]="
-              badge.status === GamificationBadgeStatus.EARNED
-                ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
-                : 'assets/images/gamification/lock.webp'
-            "
-            (error)="handleImageError($event)"
-            [alt]="badge.name || 'Insignia'"
-            [title]="badge.name || 'Insignia'"
-            class="badge-img"
-          />
+  @if (hasDesktopOverflow) {
+    <div class="badges-swiper badges-swiper-desktop has-overflow">
+      @for (page of desktopBadgePages; track $index) {
+        <div class="badges-page badges-grid-desktop">
+          @for (badge of page; track badge.code) {
+            <div class="badge-item" [class]="badge.status">
+              <div class="badge-icon">
+                <img
+                  [src]="
+                    badge.status === GamificationBadgeStatus.EARNED
+                      ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                      : 'assets/images/gamification/lock.webp'
+                  "
+                  (error)="handleImageError($event)"
+                  [alt]="badge.name || 'Insignia'"
+                  [title]="badge.name || 'Insignia'"
+                  class="badge-img"
+                />
+              </div>
+              <p class="badge-name">
+                {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+              </p>
+              <p class="badge-description">
+                {{ badge.description }}
+              </p>
+            </div>
+          }
         </div>
-        <p class="badge-name">
-          {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
-        </p>
-        <p class="badge-description">
-          {{ badge.description }}
-        </p>
-      </div>
-    }
-  </div>
+      }
+    </div>
+  } @else {
+    <div class="badges-grid badges-grid-desktop badges-swiper-desktop">
+      @for (badge of badgeCards(); track badge.code) {
+        <div class="badge-item" [class]="badge.status">
+          <div class="badge-icon">
+            <img
+              [src]="
+                badge.status === GamificationBadgeStatus.EARNED
+                  ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                  : 'assets/images/gamification/lock.webp'
+              "
+              (error)="handleImageError($event)"
+              [alt]="badge.name || 'Insignia'"
+              [title]="badge.name || 'Insignia'"
+              class="badge-img"
+            />
+          </div>
+          <p class="badge-name">
+            {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+          </p>
+          <p class="badge-description">
+            {{ badge.description }}
+          </p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (hasMobileOverflow) {
+    <div class="badges-swiper badges-swiper-mobile has-overflow">
+      @for (page of mobileBadgePages; track $index) {
+        <div class="badges-page badges-grid-mobile">
+          @for (badge of page; track badge.code) {
+            <div class="badge-item" [class]="badge.status">
+              <div class="badge-icon">
+                <img
+                  [src]="
+                    badge.status === GamificationBadgeStatus.EARNED
+                      ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                      : 'assets/images/gamification/lock.webp'
+                  "
+                  (error)="handleImageError($event)"
+                  [alt]="badge.name || 'Insignia'"
+                  [title]="badge.name || 'Insignia'"
+                  class="badge-img"
+                />
+              </div>
+              <p class="badge-name">
+                {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+              </p>
+              <p class="badge-description">
+                {{ badge.description }}
+              </p>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  } @else {
+    <div class="badges-grid badges-grid-mobile badges-swiper-mobile">
+      @for (badge of badgeCards(); track badge.code) {
+        <div class="badge-item" [class]="badge.status">
+          <div class="badge-icon">
+            <img
+              [src]="
+                badge.status === GamificationBadgeStatus.EARNED
+                  ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                  : 'assets/images/gamification/lock.webp'
+              "
+              (error)="handleImageError($event)"
+              [alt]="badge.name || 'Insignia'"
+              [title]="badge.name || 'Insignia'"
+              class="badge-img"
+            />
+          </div>
+          <p class="badge-name">
+            {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+          </p>
+          <p class="badge-description">
+            {{ badge.description }}
+          </p>
+        </div>
+      }
+    </div>
+  }
 
   <p class="badges-foot">{{ completionMessage }}</p>
 </article>

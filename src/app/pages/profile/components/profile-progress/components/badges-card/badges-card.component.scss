@@ -4,7 +4,7 @@
   background: rgba(255, 255, 255, 0.10);
   border: 1px solid rgba(0, 0, 0, 0.10);
   border-radius: 14px;
-  padding: 25px 48px 16px 25px;
+  padding: 25px 25px 16px 25px;
 }
 
 .badges-header {
@@ -30,13 +30,55 @@
   margin: 0;
 }
 
+.badges-swiper {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-left: 22px;
+  gap: 12px;
+  margin-top: 22px;
+  margin-left: 22px;
+  padding-right: 0;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.badges-swiper::-webkit-scrollbar {
+  width: 0 !important;
+  height: 0 !important;
+  display: none !important;
+  background: transparent !important;
+}
+
+.badges-swiper::-webkit-scrollbar-thumb,
+.badges-swiper::-webkit-scrollbar-track {
+  background: transparent !important;
+}
+
+.badges-page {
+  width: 100%;
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  display: grid;
+  row-gap: 12px;
+  column-gap: 15px;
+}
 .badges-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   row-gap: 12px;
   column-gap: 15px;
   margin-top: 22px;
   margin-left: 22px;
+}
+
+.badges-grid-desktop {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.badges-grid-mobile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .badge-item {
@@ -121,5 +163,41 @@
     width: 100%;
     height: 100%;
     object-fit: contain;
+  }
+}
+
+.badges-swiper-mobile {
+  display: none;
+}
+
+.badges-swiper-desktop.has-overflow .badges-page {
+  flex-basis: calc(100% - 22px);
+}
+
+@media (max-width: 768px) {
+  .badges-card {
+    padding-right: 16px;
+  }
+
+  .badges-swiper {
+    margin-left: 0;
+    scroll-padding-left: 0;
+    gap: 10px;
+  }
+
+  .badges-grid {
+    margin-left: 0;
+  }
+
+  .badges-swiper-desktop {
+    display: none;
+  }
+
+  .badges-swiper-mobile {
+    display: flex;
+  }
+
+  .badges-swiper-mobile.has-overflow .badges-page {
+    flex-basis: calc(100% - 22px);
   }
 }
