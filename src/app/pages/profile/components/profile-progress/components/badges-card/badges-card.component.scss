@@ -86,7 +86,10 @@
 }
 
 .badges-grid-mobile {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 126px));
+  row-gap: 10px;
+  column-gap: 10px;
+  justify-content: start;
 }
 
 .badge-item {
@@ -199,5 +202,49 @@
 
   .badges-swiper-mobile {
     display: flex;
+  }
+
+  .badges-page.badges-grid-mobile {
+    row-gap: 10px;
+    column-gap: 10px;
+  }
+
+  .badges-grid-mobile .badge-item {
+    max-width: 126px;
+    width: 100%;
+    max-height: 68px;
+    min-height: 68px;
+    display: grid;
+    grid-template-columns: 25px 1fr;
+    grid-template-rows: 1fr 1fr;
+    column-gap: 6px;
+    align-items: center;
+    justify-content: start;
+    padding: 8px;
+    box-sizing: border-box;
+    text-align: left;
+  }
+
+  .badges-grid-mobile .badge-icon {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    width: 25px;
+    height: 25px;
+    margin-bottom: 0;
+  }
+
+  .badges-grid-mobile .badge-name {
+    grid-column: 2;
+    grid-row: 1;
+    line-height: 16px;
+    text-align: left;
+  }
+
+  .badges-grid-mobile .badge-description {
+    grid-column: 2;
+    grid-row: 2;
+    line-height: 16px;
+    margin-bottom: 0;
+    text-align: left;
   }
 }
