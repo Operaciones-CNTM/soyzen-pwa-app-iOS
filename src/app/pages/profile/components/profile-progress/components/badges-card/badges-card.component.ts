@@ -1,4 +1,4 @@
-import { Component, input } from "@angular/core";
+import { CUSTOM_ELEMENTS_SCHEMA, Component, input } from "@angular/core";
 
 import {
   GamificationBadge,
@@ -16,6 +16,7 @@ import {
   imports: [MatIconModule],
   templateUrl: "./badges-card.component.html",
   styleUrl: "./badges-card.component.scss",
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BadgesCardComponent {
   private static readonly DESKTOP_PAGE_SIZE = 6;

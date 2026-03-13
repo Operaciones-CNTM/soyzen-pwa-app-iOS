@@ -5,6 +5,7 @@
   border: 1px solid rgba(0, 0, 0, 0.10);
   border-radius: 14px;
   padding: 25px 25px 16px 25px;
+  min-width: 0;
 }
 
 .badges-header {
@@ -31,36 +32,43 @@
 }
 
 .badges-swiper {
-  display: flex;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scroll-padding-left: 22px;
-  gap: 12px;
   margin-top: 22px;
-  margin-left: 22px;
-  padding-right: 0;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  margin-left: 0;
+  padding-left: 22px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  min-width: 0;
 }
 
-.badges-swiper::-webkit-scrollbar {
-  width: 0 !important;
-  height: 0 !important;
-  display: none !important;
-  background: transparent !important;
+.badges-swiper swiper-container {
+  width: 100%;
+  max-width: 100%;
+  display: block;
+  overflow: hidden;
 }
 
-.badges-swiper::-webkit-scrollbar-thumb,
-.badges-swiper::-webkit-scrollbar-track {
-  background: transparent !important;
+.badges-swiper-container {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.badges-swiper swiper-slide {
+  height: auto;
+  box-sizing: border-box;
+}
+
+::ng-deep .badges-swiper-desktop .badges-swiper-container swiper-slide {
+  width: calc((100% - 12px) / 1.06) !important;
+}
+
+::ng-deep .badges-swiper-mobile .badges-swiper-container swiper-slide {
+  width: calc((100% - 10px) / 1.08) !important;
 }
 
 .badges-page {
-  width: 100%;
-  flex: 0 0 100%;
-  scroll-snap-align: start;
   display: grid;
   row-gap: 12px;
   column-gap: 15px;
@@ -83,7 +91,8 @@
 
 .badge-item {
   border-radius: 14px;
-  min-height: 85px;
+  max-height: 85px;
+  max-width: 126px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -170,10 +179,6 @@
   display: none;
 }
 
-.badges-swiper-desktop.has-overflow .badges-page {
-  flex-basis: calc(100% - 22px);
-}
-
 @media (max-width: 768px) {
   .badges-card {
     padding-right: 16px;
@@ -181,8 +186,7 @@
 
   .badges-swiper {
     margin-left: 0;
-    scroll-padding-left: 0;
-    gap: 10px;
+    padding-left: 0;
   }
 
   .badges-grid {
@@ -195,9 +199,5 @@
 
   .badges-swiper-mobile {
     display: flex;
-  }
-
-  .badges-swiper-mobile.has-overflow .badges-page {
-    flex-basis: calc(100% - 22px);
   }
 }
