@@ -20,7 +20,7 @@ import {
 })
 export class BadgesCardComponent {
   private static readonly DESKTOP_PAGE_SIZE = 6;
-  private static readonly MOBILE_PAGE_SIZE = 4;
+  private static readonly MOBILE_PAGE_SIZE = 6;
   streakState = input.required<StreakState>();
   badgeCards = input.required<GamificationBadge[]>();
   nextBadgeProgress = input<GamificationNextBadgeProgress>();
@@ -55,7 +55,7 @@ export class BadgesCardComponent {
   }
 
   private chunkBadges(pageSize: number): GamificationBadge[][] {
-    const badges = this.badgeCards();
+    const badges = [...this.badgeCards()].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
 
     if (!badges.length) {
       return [];

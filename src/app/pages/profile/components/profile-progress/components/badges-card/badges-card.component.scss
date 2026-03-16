@@ -73,6 +73,7 @@
   row-gap: 12px;
   column-gap: 15px;
 }
+
 .badges-grid {
   display: grid;
   row-gap: 12px;
@@ -86,7 +87,7 @@
 }
 
 .badges-grid-mobile {
-  grid-template-columns: repeat(2, minmax(0, 126px));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   row-gap: 10px;
   column-gap: 10px;
   justify-content: start;
@@ -210,8 +211,7 @@
   }
 
   .badges-grid-mobile .badge-item {
-    max-width: 126px;
-    width: 100%;
+    width: 126px;
     max-height: 68px;
     min-height: 68px;
     display: grid;
