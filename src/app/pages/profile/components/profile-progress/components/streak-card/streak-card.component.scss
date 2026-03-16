@@ -4,34 +4,7 @@
   position: relative;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.10);
-  border: 1px solid transparent; /* Espacio real reservado para el cálculo de la tarjeta */
   padding: 0 11px 18px 11px;
-}
-
-/* Pseudo-element to handle border gradient over semi-transparent backgrounds */
-.streak-card::before {
-  content: "";
-  position: absolute;
-  inset: -1px; /* Restamos el pixel del border de la tarjeta original para cubrir exactamente los bordes */
-  border-radius: 15px; /* Compensa la curvatura del borde expandido */
-  border: 2px solid transparent; /* Cambiado a border. Puedes subir a 2px si aún lo ves fino */
-  background: linear-gradient(90deg, rgba(0, 82, 70, 0.95) 0%, rgba(221, 172, 155, 0.95) 50%, rgba(0, 82, 70, 0.95) 100%) border-box;
-  background-size: 200% 100%;
-  -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) border-box;
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) border-box;
-  mask-composite: exclude;
-  animation: borderGradientMove 4s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes borderGradientMove {
-  0% {
-    background-position: 0% 0%;
-  }
-  100% {
-    background-position: 200% 0%;
-  }
 }
 
 .streak-header-block {

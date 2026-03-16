@@ -1004,3 +1004,35 @@ input[type="radio"]:checked:before {
     text-align: left;
   }
 }
+
+/* Gamification */
+@keyframes borderGradientMove {
+  0% {
+    background-position: 0% 0%;
+  }
+  100% {
+    background-position: 200% 0%;
+  }
+}
+
+.gamification-animated-border {
+  position: relative;
+  border: 1px solid transparent !important;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -1.5px; /* Slightly larger to ensure coverage */
+    border-radius: calc(14px + 1px); /* Hardcoding 15px as per original or using variable if possible */
+    border: 2px solid transparent;
+    background: linear-gradient(90deg, rgba(0, 82, 70, 0.95) 0%, rgba(221, 172, 155, 0.95) 50%, rgba(0, 82, 70, 0.95) 100%) border-box;
+    background-size: 200% 100%;
+    -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) border-box;
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0) border-box;
+    mask-composite: exclude;
+    animation: borderGradientMove 4s linear infinite;
+    pointer-events: none;
+    z-index: 10; /* Bring it to front to make sure it's visible, though pointer-events is none */
+  }
+}

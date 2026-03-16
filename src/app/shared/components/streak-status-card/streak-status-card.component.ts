@@ -1,0 +1,34 @@
+import { Component, computed, inject, input } from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { MatIconModule } from "@angular/material/icon";
+import { StreakState } from "@shared/enums/gamification.enum";
+import { GAMIFICATION_HOME_STATE } from "@shared/constants/gamification.const";
+import { AuthService } from "@shared/services/auth.service";
+
+@Component({
+  selector: "app-streak-status-card",
+  standalone: true,
+  imports: [CommonModule, MatIconModule],
+  templateUrl: "./streak-status-card.component.html",
+  styleUrl: "./streak-status-card.component.scss",
+})
+export class StreakStatusCardComponent {
+  private readonly authService = inject(AuthService);
+
+  streakCount = input.required<number>();
+  streakState = input.required<StreakState>();
+
+  userName = computed(() => {
+    const authData = this.authService.authData();
+    return authData.userAuth?.firstname || localStorage.getItem("name") || "";
+  });
+
+  stateData = computed(() => {
+    return GAMIFICATION_HOME_STATE[this.streakState()];
+  });
+
+  get greeting(): string {
+    const name = this.userName();
+    return name ? `Hola, ${name}` : "Hola";
+  }
+}

@@ -116,6 +116,10 @@ export class IconService {
       name: "my-x-close-modal",
       path: "/assets/images/icons/x-close-modal.svg",
     },
+    {
+      name: "my-square-arrow-right",
+      path: "/assets/images/icons/square-arrow-right.svg",
+    },
   ];
 
   constructor(
