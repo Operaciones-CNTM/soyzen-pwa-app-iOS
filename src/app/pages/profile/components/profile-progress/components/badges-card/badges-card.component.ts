@@ -35,13 +35,6 @@ export class BadgesCardComponent {
     return this.chunkBadges(BadgesCardComponent.MOBILE_PAGE_SIZE);
   }
 
-  get hasDesktopOverflow(): boolean {
-    return this.badgeCards().length > BadgesCardComponent.DESKTOP_PAGE_SIZE;
-  }
-
-  get hasMobileOverflow(): boolean {
-    return this.badgeCards().length > BadgesCardComponent.MOBILE_PAGE_SIZE;
-  }
 
   get completionMessage(): string {
     if (this.nextBadgeProgress()?.progressValue === 0) {
