@@ -50,6 +50,28 @@ export class GamificationService {
     this.loadProgress(true);
   }
 
+  dismissInvitation(countryCode = "VE"): void {
+    this.http
+      .post<{ snoozed: boolean }>(
+        `${this.urlApi}/gamification/invitations/streak/dismiss/${countryCode}`,
+        {}
+      )
+      .subscribe({
+        next: (response) => {
+          const currentProgress = this._progress();
+          if (currentProgress) {
+            this._progress.set({
+              ...currentProgress,
+              invite: {
+                ...currentProgress.invite,
+                show: !response.snoozed,
+              },
+            });
+          }
+        },
+      });
+  }
+
   clearState(): void {
     this._progress.set(null);
     this._loading.set(false);

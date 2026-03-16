@@ -40,7 +40,7 @@ export interface GamificationProgressResponse {
   cardState: GamificationCardState;
   streak: GamificationStreak;
   badges: GamificationBadge[];
-  invitate: GamificationInvite;
+  invite: GamificationInvite;
   nextBadgeProgress?: GamificationNextBadgeProgress;
 }
 

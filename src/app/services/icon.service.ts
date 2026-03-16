@@ -112,6 +112,10 @@ export class IconService {
       name: "my-sparkles-outline",
       path: "/assets/images/icons/sparkles-outline.svg",
     },
+    {
+      name: "my-x-close-modal",
+      path: "/assets/images/icons/x-close-modal.svg",
+    },
   ];
 
   constructor(
