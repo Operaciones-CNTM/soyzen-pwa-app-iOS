@@ -1,4 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, ViewChild } from "@angular/core";
+import { ActivatedRoute } from "@angular/router";
 import { ProfileAvatarComponent } from "./components/profile-avatar/profile-avatar.component";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CountriesService, Country } from "@shared/services/countries.service";
@@ -39,6 +40,7 @@ export default class ProfileComponent implements OnInit {
 
   private userService = inject(UserServiceService);
   private countriesService = inject(CountriesService);
+  private route = inject(ActivatedRoute);
 
   userId = localStorage.getItem("userId") ?? "0";
   user$!: Observable<{ user: UserAuth; stripePayment: StripePayment }>;
@@ -51,11 +53,32 @@ export default class ProfileComponent implements OnInit {
     { id: 3, label: "Tu progreso" },
   ];
 
-  chipSelected = this.items[2];
+  chipSelected = this.items[0];
 
   ngOnInit(): void {
     this.loadProfile();
     this.loadCountries();
+    this.checkQueryParams();
+  }
+
+  checkQueryParams() {
+    this.route.queryParams.subscribe((params) => {
+      const tab = params["tab"];
+      if (tab) {
+        if (tab === "progreso") {
+          this.chipSelected = this.items[2];
+        } else if (tab === "datos") {
+          this.chipSelected = this.items[0];
+        } else if (tab === "suscripcion") {
+          this.chipSelected = this.items[1];
+        } else if (!isNaN(Number(tab))) {
+          const index = Number(tab) - 1;
+          if (this.items[index]) {
+            this.chipSelected = this.items[index];
+          }
+        }
+      }
+    });
   }
 
   loadProfile() {

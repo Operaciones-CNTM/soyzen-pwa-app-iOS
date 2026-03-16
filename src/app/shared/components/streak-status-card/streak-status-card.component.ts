@@ -1,4 +1,5 @@
 import { Component, computed, inject, input } from "@angular/core";
+import { Router } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { MatIconModule } from "@angular/material/icon";
 import { StreakState } from "@shared/enums/gamification.enum";
@@ -14,6 +15,7 @@ import { AuthService } from "@shared/services/auth.service";
 })
 export class StreakStatusCardComponent {
   private readonly authService = inject(AuthService);
+  private readonly router = inject(Router);
 
   streakCount = input.required<number>();
   streakState = input.required<StreakState>();
@@ -30,5 +32,9 @@ export class StreakStatusCardComponent {
   get greeting(): string {
     const name = this.userName();
     return name ? `Hola, ${name}` : "Hola";
+  }
+
+  goToProfile() {
+    this.router.navigate(["/profile"], { queryParams: { tab: "progreso" } });
   }
 }
