@@ -5,7 +5,6 @@
   border: 1px solid rgba(0, 0, 0, 0.10);
   border-radius: 14px;
   padding: 25px 25px 16px 25px;
-  min-width: 0;
 }
 
 .badges-header {
@@ -65,7 +64,7 @@
 }
 
 ::ng-deep .badges-swiper-mobile .badges-swiper-container swiper-slide {
-  width: calc((100% - 10px) / 1.08) !important;
+  width: 100% !important;
 }
 
 .badges-page {
@@ -185,7 +184,7 @@
 
 @media (max-width: 768px) {
   .badges-card {
-    padding-right: 16px;
+    padding: 23px 0 23px 23px;
   }
 
   .badges-swiper {
@@ -207,7 +206,7 @@
 
   .badges-page.badges-grid-mobile {
     row-gap: 10px;
-    column-gap: 10px;
+    column-gap: 76px;
   }
 
   .badges-grid-mobile .badge-item {
