@@ -30,6 +30,8 @@ import { AuthService } from "@services/auth.service";
 import { ModalSubscriptionComponent } from "@shared/components/modal-subscription/modal-subscription.component";
 import { ClevertapService } from "@shared/services/clevertap.service";
 import { NavigationService } from "@shared/services/navigation.service";
+import { GamificationService } from "@shared/services/gamification.service";
+import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
 
 @Component({
   selector: "app-videoplayer",
@@ -57,10 +59,13 @@ export default class VideoplayerComponent implements OnChanges {
   private activatedRoute = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
-  @Input() urlPlayer: string = "";
-  @Input() next: string = "";
-  @Input() prev: string = "";
-  @Input() isLock: boolean = false;
+  @Input() urlPlayer = "";
+  @Input() next = "";
+  @Input() prev = "";
+  @Input() isLock = false;
+
+  private engagementSent = false;
+  private readonly gamificationService = inject(GamificationService);
 
   @Input() set pause(pause: boolean) {
     this.feelSelect.set(null);
@@ -113,6 +118,7 @@ export default class VideoplayerComponent implements OnChanges {
       changes["urlPlayer"].currentValue !== changes["urlPlayer"].previousValue
     ) {
       const newUrl = this.getMedia();
+      this.engagementSent = false;
 
       // Solo actualizar si la URL realmente cambió
       if (newUrl !== this.currentVideoUrl) {
@@ -181,6 +187,30 @@ export default class VideoplayerComponent implements OnChanges {
     this.vgPlayer.getDefaultMedia().subscriptions.error.subscribe((error) => {
       console.error("Video error:", error);
     });
+
+    this.vgPlayer.getDefaultMedia().subscriptions.timeUpdate.subscribe(() => {
+      this.checkEngagement();
+    });
+  }
+
+  checkEngagement() {
+    if (this.engagementSent || !this.vgPlayer || !this.post()) return;
+
+    const currentTime = this.vgPlayer.currentTime;
+    const duration = this.vgPlayer.duration;
+
+    if (currentTime >= 60 || (duration > 0 && currentTime >= duration * 0.25)) {
+      this.engagementSent = true;
+      this.gamificationService.registerEvent({
+        type: StreakEventType.ENGAGEMENT_COMPLETE,
+        contentType: StreakEventSource.VIDEO,
+        contentId: this.post()!.id.toString(),
+        metrics: {
+          currentTime,
+          duration,
+        },
+      });
+    }
   }
 
   playPause() {

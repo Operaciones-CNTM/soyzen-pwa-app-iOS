@@ -56,3 +56,27 @@ export interface GamificationHomeStateCard {
   message: string;
   invitation_message: string;
 }
+
+export interface GamificationEvent {
+  badgeGroup: string;
+  type: string;
+  contentType: string;
+  contentId: string;
+  occurredAt: string;
+  metrics: {
+    duration?: number;
+    currentTime?: number;
+    scrollDepth?: number;
+    timeOnPage?: number;
+  };
+}
+
+export interface GamificationEventResponse {
+  accepted: boolean;
+  streakState: StreakState;
+  currentCount: number;
+  bestCount: number;
+  dayBucket: string;
+  earnedBadges: GamificationBadge[];
+  nextBadgeProgress?: GamificationNextBadgeProgress;
+}

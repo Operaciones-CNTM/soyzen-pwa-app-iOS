@@ -1,7 +1,8 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, computed, inject, signal } from "@angular/core";
-import { GamificationProgressResponse } from "@shared/interfaces/gamification.interface";
+import { GamificationEvent, GamificationEventResponse, GamificationProgressResponse } from "@shared/interfaces/gamification.interface";
 import { environment } from "../../../environments/environment";
+import { BadgeGroupCode } from "@shared/enums/gamification.enum";
 
 @Injectable({
   providedIn: "root",
@@ -18,6 +19,17 @@ export class GamificationService {
   readonly loading = this._loading.asReadonly();
   readonly error = this._error.asReadonly();
   readonly hasProgress = computed(() => this._progress() !== null);
+
+  readonly isStreakCompletedToday = computed(() => {
+    const prog = this._progress();
+    if (!prog || !prog.streak.lastEventAt) return false;
+
+    // Comparar fecha del último evento con hoy (UTC-4 para VE por defecto o local)
+    // Para simplificar, usamos la fecha ISO y comparamos el día
+    const lastDate = new Date(prog.streak.lastEventAt).toISOString().split("T")[0];
+    const today = new Date().toISOString().split("T")[0];
+    return lastDate === today;
+  });
 
   loadProgress(force = false, countryCode = "VE"): void {
     if (!force && (this._loading() || this._progress())) {
@@ -71,6 +83,48 @@ export class GamificationService {
             });
           }
         },
+      });
+  }
+
+  registerEvent(
+    event: Omit<GamificationEvent, "badgeGroup" | "occurredAt">,
+    countryCode = "VE"
+  ): void {
+    if (this.isStreakCompletedToday()) {
+      return;
+    }
+
+    const payload: GamificationEvent = {
+        ...event,
+        badgeGroup: BadgeGroupCode.STREAK,
+        occurredAt: new Date().toISOString()
+    };
+
+    this.http
+      .post<GamificationEventResponse>(
+        `${this.urlApi}/gamification/events/${countryCode}`,
+        payload
+      )
+      .subscribe({
+        next: (response) => {
+          if (response.accepted) {
+            const currentProgress = this._progress();
+            if (currentProgress) {
+              this._progress.set({
+                ...currentProgress,
+                streak: {
+                  ...currentProgress.streak,
+                  state: response.streakState,
+                  currentCount: response.currentCount,
+                  bestCount: response.bestCount,
+                  lastEventAt: payload.occurredAt
+                },
+                // Si el backend devuelve insignias o progreso, podríamos actualizarlos aquí también
+                nextBadgeProgress: response.nextBadgeProgress || currentProgress.nextBadgeProgress
+              });
+            }
+          }
+        }
       });
   }
 
