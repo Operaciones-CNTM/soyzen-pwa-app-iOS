@@ -11,6 +11,7 @@ import {
   GamificationBadgeStatus,
   StreakState,
 } from "@shared/enums/gamification.enum";
+import { LocationService } from "@shared/services/location.service";
 
 @Component({
   selector: "app-profile-progress",
@@ -28,6 +29,7 @@ import {
 })
 export class ProfileProgressComponent implements OnInit {
   private readonly gamificationService = inject(GamificationService);
+  private readonly locationService = inject(LocationService);
 
   readonly loading = this.gamificationService.loading;
   readonly error = this.gamificationService.error;
@@ -58,11 +60,13 @@ export class ProfileProgressComponent implements OnInit {
   );
 
   ngOnInit(): void {
-    this.gamificationService.loadProgress();
+    const countryCode = this.locationService.countryCodeValue || 'VE';
+    this.gamificationService.loadProgress(false, countryCode);
   }
 
   refresh(): void {
-    this.gamificationService.refreshProgress();
+    const countryCode = this.locationService.countryCodeValue || 'VE';
+    this.gamificationService.refreshProgress(countryCode);
   }
 
   isEarned(status: GamificationBadgeStatus): boolean {

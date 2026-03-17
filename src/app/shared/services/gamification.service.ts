@@ -19,7 +19,7 @@ export class GamificationService {
   readonly error = this._error.asReadonly();
   readonly hasProgress = computed(() => this._progress() !== null);
 
-  loadProgress(force = false): void {
+  loadProgress(force = false, countryCode = "VE"): void {
     if (!force && (this._loading() || this._progress())) {
       return;
     }
@@ -28,7 +28,9 @@ export class GamificationService {
     this._error.set(null);
 
     this.http
-      .get<GamificationProgressResponse>(`${this.urlApi}/gamification/progress`)
+      .get<GamificationProgressResponse>(
+        `${this.urlApi}/gamification/progress/${countryCode}`
+      )
       .subscribe({
         next: (response) => {
           this._progress.set(response);
@@ -46,8 +48,8 @@ export class GamificationService {
       });
   }
 
-  refreshProgress(): void {
-    this.loadProgress(true);
+  refreshProgress(countryCode = "VE"): void {
+    this.loadProgress(true, countryCode);
   }
 
   dismissInvitation(countryCode = "VE"): void {

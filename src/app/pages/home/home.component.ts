@@ -165,7 +165,8 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     
     // Cargar progreso de gamificación para verificar invitaciones
     if (this.authService.isAuthenticated()) {
-      this.gamificationService.loadProgress();
+      const countryCode = this.locationService.countryCodeValue || 'VE';
+      this.gamificationService.loadProgress(false, countryCode);
     }
   }
 
