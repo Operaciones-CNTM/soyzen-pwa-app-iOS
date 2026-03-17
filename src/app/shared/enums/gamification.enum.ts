@@ -40,7 +40,6 @@ export enum StreakState {
   FREEZE = "freeze",
   DANGER = "danger",
   LOST = "lost",
-  COMPLETED = "completed",
 }
 
 export enum UserBadgeSource {

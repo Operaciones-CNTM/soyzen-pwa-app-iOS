@@ -2,7 +2,7 @@ import { Component, computed, inject, input } from "@angular/core";
 import { Router } from "@angular/router";
 import { CommonModule } from "@angular/common";
 import { MatIconModule } from "@angular/material/icon";
-import { StreakState } from "@shared/enums/gamification.enum";
+import { GamificationCardState } from "@shared/enums/gamification.enum";
 import { GAMIFICATION_HOME_STATE } from "@shared/constants/gamification.const";
 import { AuthService } from "@shared/services/auth.service";
 
@@ -18,7 +18,7 @@ export class StreakStatusCardComponent {
   private readonly router = inject(Router);
 
   streakCount = input.required<number>();
-  streakState = input.required<StreakState>();
+  state = input.required<GamificationCardState>();
 
   userName = computed(() => {
     const authData = this.authService.authData();
@@ -26,7 +26,7 @@ export class StreakStatusCardComponent {
   });
 
   stateData = computed(() => {
-    return GAMIFICATION_HOME_STATE[this.streakState()];
+    return GAMIFICATION_HOME_STATE[this.state()];
   });
 
   get greeting(): string {

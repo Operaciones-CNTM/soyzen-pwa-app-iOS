@@ -7,7 +7,7 @@ import {
 import { MatIconModule } from "@angular/material/icon";
 import {
   GamificationBadgeStatus,
-  StreakState,
+  GamificationCardState,
 } from "@shared/enums/gamification.enum";
 
 @Component({
@@ -21,7 +21,7 @@ import {
 export class BadgesCardComponent {
   private static readonly DESKTOP_PAGE_SIZE = 6;
   private static readonly MOBILE_PAGE_SIZE = 6;
-  streakState = input.required<StreakState>();
+  state = input.required<GamificationCardState>();
   badgeCards = input.required<GamificationBadge[]>();
   nextBadgeProgress = input<GamificationNextBadgeProgress>();
 
@@ -35,13 +35,12 @@ export class BadgesCardComponent {
     return this.chunkBadges(BadgesCardComponent.MOBILE_PAGE_SIZE);
   }
 
-
   get completionMessage(): string {
     if (this.nextBadgeProgress()?.progressValue === 0) {
       return "Inicia tu racha y descubre tus primeras insignias";
     }
 
-    if (this.streakState() === StreakState.COMPLETED) {
+    if (this.state() === GamificationCardState.COMPLETED) {
       return "Nuevos retos vienen en camino";
     }
 
@@ -55,7 +54,9 @@ export class BadgesCardComponent {
   }
 
   private chunkBadges(pageSize: number): GamificationBadge[][] {
-    const badges = [...this.badgeCards()].sort((a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0));
+    const badges = [...this.badgeCards()].sort(
+      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
+    );
 
     if (!badges.length) {
       return [];
