@@ -15,10 +15,15 @@
     position: absolute;
     top: 20px;
     right: 20px;
-    //background: rgba(217, 217, 217, 0.20);
-    border-radius: 34px;
-    background: rgba(217, 217, 217, 0.20);
-    border-radius: 50%;
+    border-radius: 16px;
+    background: rgba(217, 217, 217, 0.2);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    //border: 0.5px solid rgba(255, 255, 255, 0.1);
+     box-shadow: 
+      inset 1px 1px 1px 0.2px rgba(255, 255, 255, 0.2),
+      inset -1px -1px 1px 0.2px rgba(255, 255, 255, 0.2),
+      0 4px 15px rgba(0, 0, 0, 0.15);
     width: 34px;
     height: 34px;
     display: flex;
