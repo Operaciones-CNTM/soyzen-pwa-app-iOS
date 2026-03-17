@@ -1,0 +1,24 @@
+<article class="streak-status-card gamification-animated-border" [ngClass]="streakState()">
+  <div class="card-content">
+    <header class="card-header">
+      <h3 class="greeting">{{ greeting }}</h3>
+      <p class="description">{{ stateData().message }}</p>
+    </header>
+
+    <div class="streak-info">
+      <span class="count">{{ streakCount() }}</span>
+      <span class="label">día{{ streakCount() === 1 ? "" : "s" }} de racha</span>
+    </div>
+
+    <footer class="card-footer">
+      <p class="invitation">{{ stateData().invitation_message }}</p>
+      <button type="button" class="action-btn" aria-label="Ver detalles de la racha" (click)="goToProfile()">
+        <mat-icon svgIcon="my-square-arrow-right"></mat-icon>
+      </button>
+    </footer>
+  </div>
+
+  <div class="image-container">
+    <img [src]="stateData().image" alt="Sereno" class="sereno-img" />
+  </div>
+</article>

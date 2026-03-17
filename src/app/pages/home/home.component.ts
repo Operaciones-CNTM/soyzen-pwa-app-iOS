@@ -35,6 +35,8 @@ import { SearchComponent, SearchConfig } from '@shared/components/search/search.
 import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
 import { WelcomeBannerComponent } from './components/welcome-banner/welcome-banner.component';
 import { ChipSliderComponent } from '@shared/components/chip-slider/chip-slider.component';
+import { GamificationService } from '@shared/services/gamification.service';
+import { StreakInvitationModalComponent } from '@shared/components/streak-invitation-modal/streak-invitation-modal.component';
 
 @Component({
   selector: 'app-home',
@@ -98,6 +100,8 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   };
   private titleService = inject(Title);
   private metaService = inject(Meta);
+  private gamificationService = inject(GamificationService);
+  private isStreakModalOpen = false;
   
   constructor(
     private readonly locationService: LocationService,
@@ -134,6 +138,15 @@ export default class HomeComponent implements OnInit, AfterViewInit {
       // Actualizar el rol conocido
       this.lastKnownRole.set(currentRole);
     }, { allowSignalWrites: true });
+
+    // Effect para mostrar invitación de racha de gamificación
+    effect(() => {
+      const progress = this.gamificationService.progress();
+      const isAuthenticated = this.authService.isAuthenticated();
+      if (isAuthenticated && progress?.invite?.show && !this.isStreakModalOpen) {
+        this.showStreakInvitation();
+      }
+    });
   }
 
   detectDevice() {
@@ -148,7 +161,13 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     // this.loadSectionData();
     this.setHomeSEO();
      
-    localStorage.setItem('goback','home')
+    localStorage.setItem('goback','home');
+    
+    // Cargar progreso de gamificación para verificar invitaciones
+    if (this.authService.isAuthenticated()) {
+      const countryCode = this.locationService.countryCodeValue || 'VE';
+      this.gamificationService.loadProgress(false, countryCode);
+    }
   }
 
   /**
@@ -297,5 +316,18 @@ export default class HomeComponent implements OnInit, AfterViewInit {
       return this.isVenezuela();
     }
     return true;
+  }
+
+  private showStreakInvitation(): void {
+    this.isStreakModalOpen = true;
+    const modalRef = this.modalService.openCustomModal(StreakInvitationModalComponent, {
+      panelClass: 'streak-invitation-dialog',
+      maxWidth: '343px',
+      width: '100%'
+    });
+
+    modalRef.afterClosed().subscribe(() => {
+      this.isStreakModalOpen = false;
+    });
   }
 }

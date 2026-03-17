@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   HostListener,
@@ -26,6 +27,9 @@ import {
   SectionService,
 } from "@shared/services/section.service";
 import { UtilsService } from "@shared/utils/utils.service";
+import { StreakStatusCardComponent } from "@shared/components/streak-status-card/streak-status-card.component";
+import { GamificationService } from "@shared/services/gamification.service";
+import { StreakState } from "@shared/enums/gamification.enum";
 
 @Component({
   selector: "app-section-home",
@@ -36,6 +40,7 @@ import { UtilsService } from "@shared/utils/utils.service";
     CardComponent,
     RouterModule,
     CardArticleComponent,
+    StreakStatusCardComponent,
   ],
   templateUrl: "./section_home.component.html",
   styleUrls: [
@@ -53,8 +58,19 @@ export class SectionHomeComponent implements OnInit {
   private readonly locationService = inject(LocationService);
   private readonly sectionService = inject(SectionService);
   private readonly utilsService = inject(UtilsService);
+  private readonly gamificationService = inject(GamificationService);
 
   private readonly urlMedia = environment.urlMedia;
+
+  readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
+
+  readonly streakCount = computed(
+    () => this.gamificationService.progress()?.streak?.currentCount ?? 0,
+  );
+
+  readonly streakState = computed(
+    () => this.gamificationService.progress()?.streak?.state ?? StreakState.NONE,
+  );
 
   swiperRef = viewChild<ElementRef>("swiper");
 

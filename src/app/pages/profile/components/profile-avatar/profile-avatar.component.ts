@@ -1,42 +1,56 @@
-import { Component, Input, ElementRef, ViewChild, ChangeDetectorRef, OnInit, OnChanges, Output, EventEmitter, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import { RouterModule } from '@angular/router';
-import { DomSanitizer } from '@angular/platform-browser';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { environment } from '../../../../../environments/environment';
+import {
+  Component,
+  ElementRef,
+  ViewChild,
+  ChangeDetectorRef,
+  OnInit,
+  inject,
+  input,
+  output,
+  computed,
+  effect,
+} from "@angular/core";
+import { CommonModule } from "@angular/common";
+import { MatIconModule } from "@angular/material/icon";
+import { RouterModule } from "@angular/router";
+import { DomSanitizer } from "@angular/platform-browser";
+import { MatSnackBar, MatSnackBarModule } from "@angular/material/snack-bar";
+import { environment } from "../../../../../environments/environment";
 
 @Component({
-  selector: 'app-profile-avatar',
+  selector: "app-profile-avatar",
   standalone: true,
   imports: [CommonModule, MatIconModule, RouterModule, MatSnackBarModule],
-  templateUrl: './profile-avatar.component.html',
-  styleUrl: './profile-avatar.component.scss'
+  templateUrl: "./profile-avatar.component.html",
+  styleUrl: "./profile-avatar.component.scss",
 })
-export class ProfileAvatarComponent implements OnInit, OnChanges {
-  @Input() name: string = '';
-  @Input() avatarUrl: string = '/assets/images/avatar-default.svg';
-  @Output() avatarFileSelected = new EventEmitter<File | null>();
-  @ViewChild('avatarFileInput') private _avatarFileInput!: ElementRef;
+export class ProfileAvatarComponent implements OnInit {
+  name = input<string>("");
+  avatarUrl = input<string>("/assets/images/avatar-default.svg");
+  avatarFileSelected = output<File | null>();
+
+  @ViewChild("avatarFileInput") private _avatarFileInput!: ElementRef;
   private urlMedia = environment.urlMedia;
   avatarFile: any = null;
-  currentAvatarUrl: string = '/assets/images/avatar-default.svg';
+  currentAvatarUrl: string = "/assets/images/avatar-default.svg";
 
   private snackBar = inject(MatSnackBar);
 
   constructor(
     private sanitizer: DomSanitizer,
-    private cdr: ChangeDetectorRef
-  ) {}
+    private cdr: ChangeDetectorRef,
+  ) {
+    effect(() => {
+      // Registrar la dependencia del signal
+      const url = this.avatarUrl();
+      if (!this.avatarFile) {
+        this.updateCurrentAvatarUrl();
+      }
+    });
+  }
 
   ngOnInit() {
     this.updateCurrentAvatarUrl();
-  }
-
-  ngOnChanges() {
-    if (!this.avatarFile) {
-      this.updateCurrentAvatarUrl();
-    }
   }
 
   // Método helper para determinar la URL correcta del avatar
@@ -47,31 +61,33 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return;
     }
 
+    const currentUrl = this.avatarUrl();
+
     // Si no hay archivo cargado, verificar la URL del usuario
-    if (this.isValidImageUrl(this.avatarUrl)) {
+    if (this.isValidImageUrl(currentUrl)) {
       // Si es un asset local, no concatenar URL del servidor
-      if (this.isLocalAsset(this.avatarUrl)) {
-        this.currentAvatarUrl = this.avatarUrl;
+      if (this.isLocalAsset(currentUrl)) {
+        this.currentAvatarUrl = currentUrl;
       } else {
-        this.currentAvatarUrl = this.getImg2(this.avatarUrl);
+        this.currentAvatarUrl = this.getImg2(currentUrl);
       }
     } else {
       // Usar imagen por defecto si no hay imagen válida
-      this.currentAvatarUrl = '/assets/images/avatar-default.svg';
+      this.currentAvatarUrl = "/assets/images/avatar-default.svg";
     }
   }
 
   // Método para verificar si es un asset local
   private isLocalAsset(url: string | null | undefined): boolean {
     if (!url) return false;
-    return url.startsWith('/assets/') || url.startsWith('assets/');
+    return url.startsWith("/assets/") || url.startsWith("assets/");
   }
 
   // Método para validar si la URL de imagen es válida
   private isValidImageUrl(url: string | null | undefined): boolean {
     if (!url) return false;
-    if (url.trim() === '') return false;
-    if (url === 'null' || url === 'undefined') return false;
+    if (url.trim() === "") return false;
+    if (url === "null" || url === "undefined") return false;
     // Verificar que no sea solo espacios en blanco
     if (url.trim().length === 0) return false;
     return true;
@@ -88,18 +104,20 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return this.avatarFile.render;
     }
 
+    const currentUrl = this.avatarUrl();
+
     // Si hay URL válida del usuario
-    if (this.isValidImageUrl(this.avatarUrl)) {
+    if (this.isValidImageUrl(currentUrl)) {
       // Si es un asset local, no concatenar URL del servidor
-      if (this.isLocalAsset(this.avatarUrl)) {
-        return this.avatarUrl;
+      if (this.isLocalAsset(currentUrl)) {
+        return currentUrl;
       } else {
-        return this.getImg2(this.avatarUrl);
+        return this.getImg2(currentUrl);
       }
     }
 
     // Si no hay imagen válida, usar imagen por defecto
-    return '/assets/images/avatar-default.svg';
+    return "/assets/images/avatar-default.svg";
   }
 
   uploadAvatar(fileList: FileList | null): void {
@@ -108,33 +126,41 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       return;
     }
 
-    const allowedTypes = ['image/jpeg', 'image/png','image/webp'];
+    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
     const file = fileList[0];
 
     // Return if the file is not allowed
     if (!allowedTypes.includes(file.type)) {
-      console.warn('Tipo de archivo no permitido. Solo se permiten JPEG, PNG y WEBP.');
-      this.snackBar.open('Solo se permiten archivos JPEG, PNG y WEBP', 'Cerrar', {
-        duration: 3000,
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom',
-        panelClass: 'bottom-snackbar'
-      });
+      console.warn(
+        "Tipo de archivo no permitido. Solo se permiten JPEG, PNG y WEBP.",
+      );
+      this.snackBar.open(
+        "Solo se permiten archivos JPEG, PNG y WEBP",
+        "Cerrar",
+        {
+          duration: 3000,
+          horizontalPosition: "center",
+          verticalPosition: "bottom",
+          panelClass: "bottom-snackbar",
+        },
+      );
       return;
     }
 
     // Upload the avatar para preview
     const reader = new FileReader();
-    
+
     reader.onload = (e: any) => {
       // Actualizar directamente la URL actual para preview
       this.currentAvatarUrl = e.target.result;
-      
+
       // Guardar la información del archivo
-      this.avatarFile = { 
-        file, 
+      this.avatarFile = {
+        file,
         render: e.target.result,
-        url: this.sanitizer.bypassSecurityTrustUrl(window.URL.createObjectURL(file))
+        url: this.sanitizer.bypassSecurityTrustUrl(
+          window.URL.createObjectURL(file),
+        ),
       };
 
       // Forzar detección de cambios
@@ -143,7 +169,7 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
       // Emitir el archivo al componente padre para que lo maneje cuando se guarde
       this.avatarFileSelected.emit(file);
     };
-    
+
     reader.readAsDataURL(file);
   }
 
@@ -160,9 +186,9 @@ export class ProfileAvatarComponent implements OnInit, OnChanges {
     return this.avatarFile?.file || null;
   }
 
-  getImg2(url:string){
+  getImg2(url: string) {
     // Si la URL ya es completa (contiene http o https), devolverla tal como está
-    if (url.startsWith('http://') || url.startsWith('https://')) {
+    if (url.startsWith("http://") || url.startsWith("https://")) {
       return url;
     }
     // Si no es una URL completa, concatenar con urlMedia

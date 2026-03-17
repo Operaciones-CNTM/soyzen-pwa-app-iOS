@@ -67,8 +67,8 @@
       <label for="country">País</label>
       <div class="country-dropdown">
         <div class="country-select-wrapper">
-          <mat-form-field class="country-select-field" [class.disabled]="!!userData.user.phone">
-            <mat-select formControlName="country" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel" [disabled]="!!userData.user.phone">
+          <mat-form-field class="country-select-field" [class.disabled]="!!userData().user.phone">
+            <mat-select formControlName="country" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel" [disabled]="!!userData().user.phone">
               <mat-select-trigger>
                 <div class="country-option">
                   <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon" alt="Bandera de {{getSelectedCountryName()}}">
@@ -109,7 +109,7 @@
             [placeholder]="selectedCountry() === 'VE' ? 'Ej: 1234567' : (selectedCountry() === 'PE' ? 'Ej: 123456789' : 'Ej: 1234567890')">
           <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-smartphone"
             *ngIf="!profileForm.get('phone')?.value"></mat-icon>
-          <button type="button" class="clear-button" *ngIf="profileForm.get('phone')?.value && !userData.user.phone"
+          <button type="button" class="clear-button" *ngIf="profileForm.get('phone')?.value && !userData().user.phone"
             title="Limpiar número de teléfono"
             (click)="clearField('phone')">
             <mat-icon svgIcon="my-delete-circle"></mat-icon>

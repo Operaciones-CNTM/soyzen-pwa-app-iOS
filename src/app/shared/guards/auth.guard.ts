@@ -1,28 +1,26 @@
-import { inject } from '@angular/core';
-import { Router, type CanActivateFn } from '@angular/router';
+import { inject } from "@angular/core";
+import { Router, type CanActivateFn } from "@angular/router";
 
 export const authGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
-  const token = localStorage.getItem('token');
-  const urlTreeReturn = router.createUrlTree(['/'])
+  const token = localStorage.getItem("token");
 
-  if(!!token){
+  if (token) {
     return true;
   }
-  else{
-    return urlTreeReturn
-  }
-}
+
+  // Si no hay token, redirigimos a la raíz
+  return router.createUrlTree(["/"]);
+};
 
 export const unauthGuard: CanActivateFn = (route, state) => {
   const router = inject(Router);
-  const token = localStorage.getItem('token');
-  const urlTreeReturn = router.createUrlTree(['/home'])
+  const token = localStorage.getItem("token");
+  const urlTreeReturn = router.createUrlTree(["/home"]);
 
-  if(!!!token){
+  if (!!!token) {
     return true;
+  } else {
+    return urlTreeReturn;
   }
-  else{
-    return urlTreeReturn
-  }
-}
+};
