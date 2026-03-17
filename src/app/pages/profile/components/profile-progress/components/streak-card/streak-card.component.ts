@@ -1,6 +1,6 @@
 import { Component, input } from "@angular/core";
 import { CommonModule } from "@angular/common";
-import { StreakState } from "@shared/enums/gamification.enum";
+import { GamificationCardState } from "@shared/enums/gamification.enum";
 import {
   GAMIFICATION_DAILY_ACTIONS,
   GAMIFICATION_PROGRESS_STATE_IMAGES,
@@ -17,13 +17,13 @@ import { MatTooltipModule } from "@angular/material/tooltip";
 })
 export class StreakCardComponent {
   streakCount = input.required<number>();
-  streakState = input.required<StreakState>();
+  state = input.required<GamificationCardState>();
   dailyActions = input<string[]>(GAMIFICATION_DAILY_ACTIONS);
-  stateImages = input<Record<StreakState, string>>(
+  stateImages = input<Record<GamificationCardState, string>>(
     GAMIFICATION_PROGRESS_STATE_IMAGES,
   );
 
   get streakAvatar(): string {
-    return this.stateImages()[this.streakState()];
+    return this.stateImages()[this.state()];
   }
 }

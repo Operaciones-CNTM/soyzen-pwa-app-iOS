@@ -141,9 +141,9 @@ export default class HomeComponent implements OnInit, AfterViewInit {
 
     // Effect para mostrar invitación de racha de gamificación
     effect(() => {
-      const progress = this.gamificationService.progress();
+      const state = this.gamificationService.gamificationState();
       const isAuthenticated = this.authService.isAuthenticated();
-      if (isAuthenticated && progress?.invite?.show && !this.isStreakModalOpen) {
+      if (isAuthenticated && state?.invite?.show && !this.isStreakModalOpen) {
         this.showStreakInvitation();
       }
     });
@@ -166,7 +166,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     // Cargar progreso de gamificación para verificar invitaciones
     if (this.authService.isAuthenticated()) {
       const countryCode = this.locationService.countryCodeValue || 'VE';
-      this.gamificationService.loadProgress(false, countryCode);
+      this.gamificationService.loadHome(false, countryCode);
     }
   }
 

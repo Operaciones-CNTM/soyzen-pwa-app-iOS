@@ -29,7 +29,7 @@ import {
 import { UtilsService } from "@shared/utils/utils.service";
 import { StreakStatusCardComponent } from "@shared/components/streak-status-card/streak-status-card.component";
 import { GamificationService } from "@shared/services/gamification.service";
-import { StreakState } from "@shared/enums/gamification.enum";
+import { GamificationCardState } from "@shared/enums/gamification.enum";
 
 @Component({
   selector: "app-section-home",
@@ -65,11 +65,13 @@ export class SectionHomeComponent implements OnInit {
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
 
   readonly streakCount = computed(
-    () => this.gamificationService.progress()?.streak?.currentCount ?? 0,
+    () => this.gamificationService.gamificationState()?.streak?.currentCount ?? 0,
   );
 
-  readonly streakState = computed(
-    () => this.gamificationService.progress()?.streak?.state ?? StreakState.NONE,
+  readonly gamificationCardState = computed(
+    () =>
+      this.gamificationService.gamificationState()?.cardState ??
+      GamificationCardState.NEW,
   );
 
   swiperRef = viewChild<ElementRef>("swiper");
@@ -120,8 +122,8 @@ export class SectionHomeComponent implements OnInit {
       const ads = await lastValueFrom(
         this.sectionService.getAdvertisementBySectionAndCountry(
           sectionId,
-          country.countryCode
-        )
+          country.countryCode,
+        ),
       );
       this.ads.set(ads);
     }
@@ -163,7 +165,7 @@ export class SectionHomeComponent implements OnInit {
 
   onSwiper(): void {
     this.activeSlideIndex.set(
-      this.swiperRef()?.nativeElement.swiper.activeIndex
+      this.swiperRef()?.nativeElement.swiper.activeIndex,
     );
   }
 

@@ -5,11 +5,12 @@ import {
 } from "@shared/enums/gamification.enum";
 
 export interface GamificationStreak {
-  track: string;
+  track?: string;
   state: StreakState;
   currentCount: number;
   bestCount: number;
   lastEventAt?: string;
+  countdownSeconds?: number;
 }
 
 export interface GamificationBadge {
@@ -36,12 +37,20 @@ export interface GamificationInvite {
   snoozeUntil?: Date;
 }
 
-export interface GamificationProgressResponse {
+export interface GamificationState {
   cardState: GamificationCardState;
-  streak: GamificationStreak;
-  badges: GamificationBadge[];
+  streak: GamificationStreak | null;
+  badges?: GamificationBadge[];
   invite: GamificationInvite;
   nextBadgeProgress?: GamificationNextBadgeProgress;
+}
+
+export type GamificationProgressResponse = GamificationState;
+
+export interface GamificationHomeResponse {
+  cardState: GamificationCardState;
+  streak: GamificationStreak | null;
+  invite: GamificationInvite;
 }
 
 export interface GamificationBadgeDefinition {
@@ -55,4 +64,28 @@ export interface GamificationHomeStateCard {
   image: string;
   message: string;
   invitation_message: string;
+}
+
+export interface GamificationEvent {
+  badgeGroup: string;
+  type: string;
+  contentType: string;
+  contentId: string;
+  occurredAt: string;
+  metrics: {
+    duration?: number;
+    currentTime?: number;
+    scrollDepth?: number;
+    timeOnPage?: number;
+  };
+}
+
+export interface GamificationEventResponse {
+  accepted: boolean;
+  streakState: StreakState;
+  currentCount: number;
+  bestCount: number;
+  dayBucket: string;
+  earnedBadges: GamificationBadge[];
+  nextBadgeProgress?: GamificationNextBadgeProgress;
 }

@@ -9,7 +9,7 @@ import { GAMIFICATION_EMPTY_STATE } from "@shared/constants/gamification.const";
 import { GamificationService } from "@shared/services/gamification.service";
 import {
   GamificationBadgeStatus,
-  StreakState,
+  GamificationCardState,
 } from "@shared/enums/gamification.enum";
 import { LocationService } from "@shared/services/location.service";
 
@@ -30,42 +30,41 @@ import { LocationService } from "@shared/services/location.service";
 export class ProfileProgressComponent implements OnInit {
   private readonly gamificationService = inject(GamificationService);
   private readonly locationService = inject(LocationService);
-
   readonly loading = this.gamificationService.loading;
   readonly error = this.gamificationService.error;
-  readonly progress = this.gamificationService.progress;
+  readonly gamificationState = this.gamificationService.gamificationState;
 
   readonly emptyState = GAMIFICATION_EMPTY_STATE;
 
   readonly streakCount = computed(
-    () => this.progress()?.streak?.currentCount ?? 0,
+    () => this.gamificationState()?.streak?.currentCount ?? 0,
   );
 
-  readonly streakState = computed(
-    () => this.progress()?.streak?.state ?? StreakState.NONE,
+  readonly gamificationCardState = computed(
+    () => this.gamificationState()?.cardState ?? GamificationCardState.NEW,
   );
 
   readonly badgeCards = computed(() => {
-    const progress = this.progress();
+    const state = this.gamificationState();
 
-    if (!progress) {
+    if (!state) {
       return [];
     }
 
-    return progress.badges;
+    return state.badges ?? [];
   });
 
   readonly nextBadgeProgress = computed(
-    () => this.progress()?.nextBadgeProgress,
+    () => this.gamificationState()?.nextBadgeProgress,
   );
 
   ngOnInit(): void {
-    const countryCode = this.locationService.countryCodeValue || 'VE';
+    const countryCode = this.locationService.countryCodeValue || "VE";
     this.gamificationService.loadProgress(false, countryCode);
   }
 
   refresh(): void {
-    const countryCode = this.locationService.countryCodeValue || 'VE';
+    const countryCode = this.locationService.countryCodeValue || "VE";
     this.gamificationService.refreshProgress(countryCode);
   }
 
