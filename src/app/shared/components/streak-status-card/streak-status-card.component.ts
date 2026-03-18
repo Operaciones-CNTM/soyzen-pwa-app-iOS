@@ -26,7 +26,8 @@ export class StreakStatusCardComponent {
   });
 
   stateData = computed(() => {
-    return GAMIFICATION_HOME_STATE[this.state()];
+    const currentState = this.state()?.toLowerCase() as GamificationCardState;
+    return GAMIFICATION_HOME_STATE[currentState] || GAMIFICATION_HOME_STATE[GamificationCardState.NEW];
   });
 
   get greeting(): string {

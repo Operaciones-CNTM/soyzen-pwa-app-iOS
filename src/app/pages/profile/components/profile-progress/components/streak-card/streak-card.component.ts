@@ -24,6 +24,7 @@ export class StreakCardComponent {
   );
 
   get streakAvatar(): string {
-    return this.stateImages()[this.state()];
+    const currentState = this.state()?.toLowerCase() as GamificationCardState;
+    return this.stateImages()[currentState] || this.stateImages()[GamificationCardState.NEW];
   }
 }
