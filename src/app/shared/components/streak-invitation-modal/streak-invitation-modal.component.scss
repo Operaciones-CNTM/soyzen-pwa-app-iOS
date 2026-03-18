@@ -20,7 +20,7 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     //border: 0.5px solid rgba(255, 255, 255, 0.1);
-     box-shadow: 
+    box-shadow:
       inset 1px 1px 1px 0.2px rgba(255, 255, 255, 0.2),
       inset -1px -1px 1px 0.2px rgba(255, 255, 255, 0.2),
       0 4px 15px rgba(0, 0, 0, 0.15);
@@ -30,7 +30,7 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #D9D9D9;
+    color: #d9d9d9;
     z-index: 2;
 
     mat-icon {
@@ -50,10 +50,67 @@
     .mascot-container {
       margin-top: -10px;
       margin-bottom: -8px;
+      position: relative;
+      width: 271.144px;
+      height: 268.361px;
 
       .mascot {
-        width: 271.144px;
-        height: 268.361px;
+        width: 100%;
+        height: 100%;
+        transform-origin: center;
+        transition: transform 60ms linear;
+        will-change: transform, opacity;
+      }
+
+      .estrella-1 {
+        position: absolute;
+        top: 47.67px;
+        left: 70.33px;
+        width: 5.894px;
+        height: 7.578px;
+        //transform: rotate(-15deg);
+      }
+
+      .estrella-2 {
+        position: absolute;
+        top: 70.68px;
+        right: 69.92px;
+        width: 7.873px;
+        height: 10.123px;
+        //transform: rotate(-15deg);
+      }
+
+      .estrella-3 {
+        position: absolute;
+        top: 214.68px;
+        right: 35.88px;
+        width: 9.452px;
+        height: 12.153px;
+        //transform: rotate(150deg);
+      }
+
+      .estrella-4 {
+        position: absolute;
+        top: 141.68px;
+        left: 79px;
+        width: 7.775px;
+        height: 9.997px;
+        //transform: rotate(-154.914deg);
+        //transition: transform 60ms linear;
+        //will-change: transform, opacity;
+      }
+
+      .layer {
+        position: absolute;
+        inset: 0;
+      }
+
+      .base {
+        opacity: 1;
+      }
+
+      .overlay {
+        opacity: 0;
       }
     }
 

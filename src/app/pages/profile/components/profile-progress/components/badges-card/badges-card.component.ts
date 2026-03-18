@@ -19,20 +19,33 @@ import {
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class BadgesCardComponent {
-  private static readonly DESKTOP_PAGE_SIZE = 6;
-  private static readonly MOBILE_PAGE_SIZE = 6;
   state = input.required<GamificationCardState>();
   badgeCards = input.required<GamificationBadge[]>();
   nextBadgeProgress = input<GamificationNextBadgeProgress>();
 
   readonly GamificationBadgeStatus = GamificationBadgeStatus;
 
-  get desktopBadgePages(): GamificationBadge[][] {
-    return this.chunkBadges(BadgesCardComponent.DESKTOP_PAGE_SIZE);
-  }
+  get badgeColumns(): GamificationBadge[][] {
+    const badges = [...this.badgeCards()].sort(
+      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
+    );
 
-  get mobileBadgePages(): GamificationBadge[][] {
-    return this.chunkBadges(BadgesCardComponent.MOBILE_PAGE_SIZE);
+    if (!badges.length) {
+      return [];
+    }
+
+    const columns: GamificationBadge[][] = [];
+    const half = Math.ceil(badges.length / 2);
+
+    for (let i = 0; i < half; i++) {
+      const col = [badges[i]];
+      if (i + half < badges.length) {
+        col.push(badges[i + half]);
+      }
+      columns.push(col);
+    }
+
+    return columns;
   }
 
   get completionMessage(): string {
@@ -51,22 +64,5 @@ export class BadgesCardComponent {
   handleImageError(event: Event): void {
     const target = event.target as HTMLImageElement;
     target.src = "assets/images/gamification/default-badge.webp";
-  }
-
-  private chunkBadges(pageSize: number): GamificationBadge[][] {
-    const badges = [...this.badgeCards()].sort(
-      (a, b) => (a.displayOrder ?? 0) - (b.displayOrder ?? 0),
-    );
-
-    if (!badges.length) {
-      return [];
-    }
-
-    const pages: GamificationBadge[][] = [];
-    for (let index = 0; index < badges.length; index += pageSize) {
-      pages.push(badges.slice(index, index + pageSize));
-    }
-
-    return pages;
   }
 }
