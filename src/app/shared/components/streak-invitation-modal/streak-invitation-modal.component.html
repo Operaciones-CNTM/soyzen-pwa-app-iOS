@@ -5,7 +5,24 @@
 
   <div class="content">
     <div class="mascot-container">
-      <img [src]="currentMascotFrame" alt="Sereno" class="mascot">
+      <img src="assets/images/gamification/estrella-1.svg" alt="Estrella 1" class="estrella-1">
+      <img src="assets/images/gamification/estrella-2.svg" alt="Estrella 2" class="estrella-2">
+      <img src="assets/images/gamification/estrella-3.svg" alt="Estrella 3" class="estrella-3">
+      <img src="assets/images/gamification/estrella-4.svg" alt="Estrella 4" class="estrella-4">
+      <img
+        [src]="currentMascotFrame"
+        alt="Sereno"
+        class="mascot layer base"
+        [style.opacity]="baseOpacity"
+        [style.transform]="'scale(' + baseScale + ')'"
+      >
+      <img
+        [src]="nextMascotFrame"
+        alt="Sereno"
+        class="mascot layer overlay"
+        [style.opacity]="overlayOpacity"
+        [style.transform]="'scale(' + overlayScale + ')'"
+      >
     </div>
 
     <h2 class="title">¡Desbloquea tu potencial!</h2>
