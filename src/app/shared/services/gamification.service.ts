@@ -1,7 +1,17 @@
 import { HttpClient } from "@angular/common/http";
 import { Injectable, computed, inject, signal } from "@angular/core";
-import { BadgeGroupCode, GamificationBadgeStatus } from "@shared/enums/gamification.enum";
-import { GamificationEvent, GamificationEventResponse, GamificationHomeResponse, GamificationProgressResponse, GamificationState, GamificationStreak } from "@shared/interfaces/gamification.interface";
+import {
+  BadgeGroupCode,
+  GamificationBadgeStatus,
+} from "@shared/enums/gamification.enum";
+import {
+  GamificationEvent,
+  GamificationEventResponse,
+  GamificationHomeResponse,
+  GamificationProgressResponse,
+  GamificationState,
+  GamificationStreak,
+} from "@shared/interfaces/gamification.interface";
 import { environment } from "../../../environments/environment";
 
 @Injectable({
@@ -26,7 +36,9 @@ export class GamificationService {
 
     // Comparar fecha del último evento con hoy (UTC-4 para VE por defecto o local)
     // Para simplificar, usamos la fecha ISO y comparamos el día
-    const lastDate = new Date(state.streak.lastEventAt).toISOString().split("T")[0];
+    const lastDate = new Date(state.streak.lastEventAt)
+      .toISOString()
+      .split("T")[0];
     const today = new Date().toISOString().split("T")[0];
     return lastDate === today;
   });
@@ -41,15 +53,17 @@ export class GamificationService {
 
     this.http
       .get<GamificationProgressResponse>(
-        `${this.urlApi}/gamification/progress/${countryCode}`
+        `${this.urlApi}/gamification/progress/${countryCode}`,
       )
       .subscribe({
         next: (response) => {
           this._gamificationState.update((current) => {
-            const newStreak = response.streak ? {
-              ...(current?.streak || {}),
-              ...response.streak
-            } : (current?.streak || null);
+            const newStreak = response.streak
+              ? {
+                  ...(current?.streak || {}),
+                  ...response.streak,
+                }
+              : current?.streak || null;
 
             return {
               ...(current || {}),
@@ -57,6 +71,7 @@ export class GamificationService {
               streak: newStreak,
             } as GamificationState;
           });
+          console.log(this._gamificationState());
         },
         error: () => {
           if (!this._gamificationState()) {
@@ -81,22 +96,25 @@ export class GamificationService {
 
     this.http
       .get<GamificationHomeResponse>(
-        `${this.urlApi}/gamification/home/${countryCode}`
+        `${this.urlApi}/gamification/home/${countryCode}`,
       )
       .subscribe({
         next: (response) => {
           this._gamificationState.update((current) => {
-            const newStreak = response.streak ? {
-              ...(current?.streak || {}),
-              ...response.streak
-            } : (current?.streak || null);
-            
+            const newStreak = response.streak
+              ? {
+                  ...(current?.streak || {}),
+                  ...response.streak,
+                }
+              : current?.streak || null;
+
             return {
               ...(current || {}),
               ...response,
               streak: newStreak,
             } as GamificationState;
           });
+          console.log(this._gamificationState());
         },
         error: () => {
           if (!this._gamificationState()) {
@@ -117,9 +135,11 @@ export class GamificationService {
 
   dismissInvitation(countryCode = "VE"): void {
     this.http
-      .post<{ snoozed: boolean }>(
+      .post<{
+        snoozed: boolean;
+      }>(
         `${this.urlApi}/gamification/invitations/streak/dismiss/${countryCode}`,
-        {}
+        {},
       )
       .subscribe({
         next: (response) => {
@@ -139,22 +159,22 @@ export class GamificationService {
 
   registerEvent(
     event: Omit<GamificationEvent, "badgeGroup" | "occurredAt">,
-    countryCode = "VE"
+    countryCode = "VE",
   ): void {
     if (this.isStreakCompletedToday()) {
       return;
     }
 
     const payload: GamificationEvent = {
-        ...event,
-        badgeGroup: BadgeGroupCode.STREAK,
-        occurredAt: new Date().toISOString()
+      ...event,
+      badgeGroup: BadgeGroupCode.STREAK,
+      occurredAt: new Date().toISOString(),
     };
 
     this.http
       .post<GamificationEventResponse>(
         `${this.urlApi}/gamification/events/${countryCode}`,
-        payload
+        payload,
       )
       .subscribe({
         next: (response) => {
@@ -165,9 +185,17 @@ export class GamificationService {
               // Actualizar insignias si el backend las envió
               let updatedBadges = current.badges;
               if (response.earnedBadges?.length > 0 && updatedBadges) {
-                updatedBadges = updatedBadges.map(b => {
-                  const earnedMatch = response.earnedBadges.find(eb => eb.code === b.code);
-                  return earnedMatch ? { ...b, ...earnedMatch, status: GamificationBadgeStatus.EARNED } : b;
+                updatedBadges = updatedBadges.map((b) => {
+                  const earnedMatch = response.earnedBadges.find(
+                    (eb) => eb.code === b.code,
+                  );
+                  return earnedMatch
+                    ? {
+                        ...b,
+                        ...earnedMatch,
+                        status: GamificationBadgeStatus.EARNED,
+                      }
+                    : b;
                 });
               }
 
@@ -178,14 +206,15 @@ export class GamificationService {
                   state: response.streakState,
                   currentCount: response.currentCount,
                   bestCount: response.bestCount,
-                  lastEventAt: payload.occurredAt
+                  lastEventAt: payload.occurredAt,
                 } as GamificationStreak,
                 badges: updatedBadges,
-                nextBadgeProgress: response.nextBadgeProgress || current.nextBadgeProgress
+                nextBadgeProgress:
+                  response.nextBadgeProgress || current.nextBadgeProgress,
               };
             });
           }
-        }
+        },
       });
   }
 
