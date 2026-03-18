@@ -3,6 +3,8 @@ import { Injectable, computed, inject, signal } from "@angular/core";
 import {
   BadgeGroupCode,
   GamificationBadgeStatus,
+  GamificationCardState,
+  StreakState,
 } from "@shared/enums/gamification.enum";
 import {
   GamificationEvent,
@@ -201,6 +203,10 @@ export class GamificationService {
 
               return {
                 ...current,
+                cardState:
+                  response.streakState === StreakState.ACTIVE
+                    ? GamificationCardState.ACTIVE
+                    : current.cardState,
                 streak: {
                   ...(current.streak || {}),
                   state: response.streakState,

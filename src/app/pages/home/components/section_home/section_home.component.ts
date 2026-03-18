@@ -15,7 +15,7 @@ import {
 import { MatIconModule } from "@angular/material/icon";
 import { RouterModule } from "@angular/router";
 import { SectionPost } from "@interfaces/section_post";
-import { AuthService } from "@services/auth.service";
+import { AuthService, Roles } from "@services/auth.service";
 import { CardComponent } from "@shared/components/card/card.component";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { environment } from "../../../../../environments/environment";
@@ -62,7 +62,10 @@ export class SectionHomeComponent implements OnInit {
 
   private readonly urlMedia = environment.urlMedia;
 
-  readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
+  readonly isAuthenticated = computed(() => {
+    const role = this.authService.authData().role;
+    return !!role && role !== Roles.GUEST;
+  });
 
   readonly streakCount = computed(
     () => this.gamificationService.gamificationState()?.streak?.currentCount ?? 0,
