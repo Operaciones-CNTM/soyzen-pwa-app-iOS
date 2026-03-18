@@ -54,6 +54,9 @@ export class StreakInvitationModalComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    const countryCode = this.locationService.countryCodeValue || "VE";
+    this.gamificationService.dismissInvitation(countryCode);
+
     if (this.holdTimeoutId !== null) {
       clearTimeout(this.holdTimeoutId);
     }
@@ -152,8 +155,6 @@ export class StreakInvitationModalComponent implements OnInit, OnDestroy {
   }
 
   onDismiss(): void {
-    const countryCode = this.locationService.countryCodeValue || "VE";
-    this.gamificationService.dismissInvitation(countryCode);
     this.dialogRef.close("dismissed");
   }
 
