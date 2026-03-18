@@ -1,4 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit, ViewChild } from "@angular/core";
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  OnInit,
+  ViewChild,
+} from "@angular/core";
 import { ActivatedRoute } from "@angular/router";
 import { ProfileAvatarComponent } from "./components/profile-avatar/profile-avatar.component";
 import { UserServiceService } from "@shared/services/userService.service";
@@ -50,7 +56,7 @@ export default class ProfileComponent implements OnInit {
   items = [
     { id: 1, label: "Datos Personales" },
     { id: 2, label: "Suscripción" },
-    { id: 3, label: "Tu progreso" },
+    { id: 3, label: "Progreso" },
   ];
 
   chipSelected = this.items[0];
@@ -119,7 +125,6 @@ export default class ProfileComponent implements OnInit {
     this.chipSelected =
       this.items.find((item) => item.id === itemId) || this.items[0];
   }
-
 
   getFullName(user: UserAuth): string {
     return [user?.firstname, user?.lastname].filter(Boolean).join(" ");

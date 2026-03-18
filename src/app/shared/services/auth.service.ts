@@ -9,6 +9,7 @@ import { MatSnackBar } from "@angular/material/snack-bar";
 import { OperatorEnum } from "@shared/enums/operators.enums";
 import { AuthSocialDto } from "@interfaces/auth-social.dto";
 import { UrlParamManagerService } from "../../services/url-param-manager.service";
+import { GamificationService } from "@shared/services/gamification.service";
 
 export enum Roles {
   GUEST = "guest",
@@ -39,6 +40,7 @@ export class AuthService {
   private token = localStorage.getItem("token");
   private _user = signal<any>(null);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
+  private readonly gamificationService = inject(GamificationService);
 
   #authData = signal<AuthServiceData>({
     loading: false,
@@ -86,6 +88,7 @@ export class AuthService {
       notifications: [],
       hasCompletedOnboarding: false,
     }));
+    this.gamificationService.clearState();
   }
 
   updateAuthState(data: UserAuth) {
