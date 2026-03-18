@@ -48,16 +48,18 @@
   max-width: 100%;
   overflow: hidden;
   min-width: 0;
+  display: flex;
+  justify-content: center;
 }
 
 swiper-container {
-  width: 100%;
+  width: max-content;
   max-width: 100%;
   display: block;
 }
 
 .badges-swiper-container {
-  width: 100%;
+  width: max-content;
   max-width: 100%;
   overflow: hidden;
 }
