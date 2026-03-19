@@ -1,43 +1,48 @@
-import { CommonModule } from '@angular/common';
-import { 
-  ChangeDetectionStrategy, 
-  Component, 
-  signal, 
-  CUSTOM_ELEMENTS_SCHEMA, 
-  inject, 
-  computed, 
-  AfterViewInit, 
-  Renderer2, 
-  viewChild, 
-  HostListener, 
+import { CommonModule } from "@angular/common";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  signal,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  computed,
+  AfterViewInit,
+  Renderer2,
+  viewChild,
+  HostListener,
   OnInit,
   ElementRef,
-  effect
-} from '@angular/core';
-import {MatChipsModule} from '@angular/material/chips';
-import { Title, Meta } from '@angular/platform-browser';
-import { MatIconModule } from '@angular/material/icon';
-import { SkeletonSectionComponent } from '@shared/components/skeleton_section/skeleton_section.component';
-import { CollaboratorsComponent } from './components/collaborators/collaborators.component';
-import { SectionService, SectionServiceData } from '@services/section.service';
-import { SectionHomeComponent } from './components/section_home/section_home.component';
-import { environment } from '../../../environments/environment';
-import { FormsModule } from '@angular/forms';
-import { notifyItem } from '@interfaces/notify-item';
-import { AuthService } from '@services/auth.service';
-import { ModalService } from '@shared/services/modal.service';
-import { UtilsService } from '@shared/utils/utils.service';
-import { CardComponent } from '@shared/components/card/card.component';
-import { CardArticleComponent } from '@shared/components/card_article/card_article.component';
-import { Swiper } from 'swiper';
-import { LocationService } from '../../shared/services/location.service';
-import { SearchComponent, SearchConfig } from '@shared/components/search/search.component';
-import { DigitalLibraryComponent } from './components/digital_library/digital_library.component';
-import { WelcomeBannerComponent } from './components/welcome-banner/welcome-banner.component';
-import { ChipSliderComponent } from '@shared/components/chip-slider/chip-slider.component';
+  effect,
+} from "@angular/core";
+import { MatChipsModule } from "@angular/material/chips";
+import { Title, Meta } from "@angular/platform-browser";
+import { MatIconModule } from "@angular/material/icon";
+import { SkeletonSectionComponent } from "@shared/components/skeleton_section/skeleton_section.component";
+import { CollaboratorsComponent } from "./components/collaborators/collaborators.component";
+import { SectionService, SectionServiceData } from "@services/section.service";
+import { SectionHomeComponent } from "./components/section_home/section_home.component";
+import { environment } from "../../../environments/environment";
+import { FormsModule } from "@angular/forms";
+import { notifyItem } from "@interfaces/notify-item";
+import { AuthService } from "@services/auth.service";
+import { ModalService } from "@shared/services/modal.service";
+import { UtilsService } from "@shared/utils/utils.service";
+import { CardComponent } from "@shared/components/card/card.component";
+import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
+import { Swiper } from "swiper";
+import { LocationService } from "../../shared/services/location.service";
+import {
+  SearchComponent,
+  SearchConfig,
+} from "@shared/components/search/search.component";
+import { DigitalLibraryComponent } from "./components/digital_library/digital_library.component";
+import { WelcomeBannerComponent } from "./components/welcome-banner/welcome-banner.component";
+import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.component";
+import { GamificationService } from "@shared/services/gamification.service";
+import { StreakInvitationModalComponent } from "@shared/components/streak-invitation-modal/streak-invitation-modal.component";
 
 @Component({
-  selector: 'app-home',
+  selector: "app-home",
   standalone: true,
   imports: [
     CommonModule,
@@ -52,39 +57,40 @@ import { ChipSliderComponent } from '@shared/components/chip-slider/chip-slider.
     SearchComponent,
     DigitalLibraryComponent,
     WelcomeBannerComponent,
-    ChipSliderComponent
+    ChipSliderComponent,
   ],
-  templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss','./home-mobile.component.scss'],
+  templateUrl: "./home.component.html",
+  styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],
   changeDetection: ChangeDetectionStrategy.Default,
-  schemas:[CUSTOM_ELEMENTS_SCHEMA]
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export default class HomeComponent implements OnInit, AfterViewInit {
-
   // Signals para estado reactivo
   isMobile = signal<boolean>(false);
   isTablet = signal<boolean>(false);
   isDesktop = signal<boolean>(false);
   scriptLoaded = signal<boolean>(false);
   isVenezuela = signal<boolean>(true);
-  countryName = signal<string>('');
+  countryName = signal<string>("");
   private lastKnownRole = signal<string | null>(null);
 
   // ViewChild moderno
-  selectedChip = viewChild<ElementRef>('selectedChip');
-  swiperRef = viewChild<ElementRef>('swiper');
+  selectedChip = viewChild<ElementRef>("selectedChip");
+  swiperRef = viewChild<ElementRef>("swiper");
   swiperComponent: Swiper | undefined;
-  
+
   // Servicios inyectados
   sectionService = inject(SectionService);
   private urlMedia = environment.urlMedia;
   private renderer = inject(Renderer2);
-  public role = localStorage.getItem('role');
+  public role = localStorage.getItem("role");
   private authService = inject(AuthService);
   public authData = computed(() => this.authService.authData());
 
   public notifications = signal<notifyItem[]>([]);
-  public sectionData = computed<SectionServiceData>(() => this.sectionService.sectionData());
+  public sectionData = computed<SectionServiceData>(() =>
+    this.sectionService.sectionData(),
+  );
 
   // Configuración del nuevo componente de búsqueda
   public searchConfig: SearchConfig = {
@@ -98,42 +104,56 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   };
   private titleService = inject(Title);
   private metaService = inject(Meta);
-  
+  private gamificationService = inject(GamificationService);
+  private isStreakModalOpen = false;
+
   constructor(
     private readonly locationService: LocationService,
     private readonly modalService: ModalService,
-    private readonly utilsService: UtilsService
-  ){
+    private readonly utilsService: UtilsService,
+  ) {
     // Usar los valores del servicio centralizado
     this.isVenezuela.set(this.locationService.isInVenezuela);
     this.countryName.set(this.locationService.countryName);
-    
+
     // Suscribirse a cambios en el estado de Venezuela
-    this.locationService.isVenezuela$.subscribe(isVE => {
+    this.locationService.isVenezuela$.subscribe((isVE) => {
       this.isVenezuela.set(isVE);
     });
-    
+
     // Suscribirse a cambios en el nombre del país
-    this.locationService.countryName$.subscribe(name => {
+    this.locationService.countryName$.subscribe((name) => {
       this.countryName.set(name);
     });
 
     // Effect para detectar cambios en authData y recargar secciones cuando sea necesario
+    effect(
+      () => {
+        const authData = this.authData();
+        const currentRole = authData.role;
+        const previousRole = this.lastKnownRole();
+
+        // Recargar secciones si:
+        // 1. Es la primera carga (previousRole === null)
+        // 2. El rol cambió de cualquier valor a cualquier otro valor
+        if (previousRole === null || currentRole !== previousRole) {
+          this.loadSectionData();
+        }
+
+        // Actualizar el rol conocido
+        this.lastKnownRole.set(currentRole);
+      },
+      { allowSignalWrites: true },
+    );
+
+    // Effect para mostrar invitación de racha de gamificación
     effect(() => {
-      const authData = this.authData();
-      const currentRole = authData.role;
-      const previousRole = this.lastKnownRole();
-      
-      // Recargar secciones si:
-      // 1. Es la primera carga (previousRole === null)
-      // 2. El rol cambió de cualquier valor a cualquier otro valor
-      if (previousRole === null || currentRole !== previousRole) {
-        this.loadSectionData();
+      const state = this.gamificationService.gamificationState();
+      const isAuthenticated = this.authService.isAuthenticated();
+      if (isAuthenticated && state?.invite?.show && !this.isStreakModalOpen) {
+        this.showStreakInvitation();
       }
-      
-      // Actualizar el rol conocido
-      this.lastKnownRole.set(currentRole);
-    }, { allowSignalWrites: true });
+    });
   }
 
   detectDevice() {
@@ -143,12 +163,18 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.isDesktop.set(isDesktop);
   }
 
-  ngOnInit(){
+  ngOnInit() {
     this.detectDevice();
     // this.loadSectionData();
     this.setHomeSEO();
-     
-    localStorage.setItem('goback','home')
+
+    localStorage.setItem("goback", "home");
+
+    // Cargar progreso de gamificación para verificar invitaciones
+    if (this.authService.isAuthenticated()) {
+      const countryCode = this.locationService.countryCodeValue || "VE";
+      this.gamificationService.loadHome(false, countryCode);
+    }
   }
 
   /**
@@ -156,28 +182,42 @@ export default class HomeComponent implements OnInit, AfterViewInit {
    */
   private setHomeSEO(): void {
     // Establecer el title tag
-    this.titleService.setTitle('Ejercicios para el bienestar cuerpo y mente | SoyZen');
-    
+    this.titleService.setTitle(
+      "Ejercicios para el bienestar cuerpo y mente | SoyZen",
+    );
+
     // Establecer el meta description
     this.metaService.updateTag({
-      name: 'description',
-      content: 'Conéctate con tu bienestar en cuerpo y mente. Encuentra paz, equilibrio y claridad en tu vida. Suscríbete y comienza tu viaje hacia una vida más plena.'
+      name: "description",
+      content:
+        "Conéctate con tu bienestar en cuerpo y mente. Encuentra paz, equilibrio y claridad en tu vida. Suscríbete y comienza tu viaje hacia una vida más plena.",
     });
   }
 
   loadSectionData() {
-    if(!this.sectionData().idCategoryHomeFilter){
+    if (!this.sectionData().idCategoryHomeFilter) {
       this.sectionService.getSections(); // Método que obtiene las secciones
     }
-    if(this.sectionData().idCategoryHomeFilter && !this.sectionData().idSubCategoryHomeFilter){
-      this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter);
+    if (
+      this.sectionData().idCategoryHomeFilter &&
+      !this.sectionData().idSubCategoryHomeFilter
+    ) {
+      this.sectionService.filterSections(
+        this.sectionData().idCategoryHomeFilter,
+      );
     }
-    if(this.sectionData().idCategoryHomeFilter && this.sectionData().idSubCategoryHomeFilter){
-      this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter, this.sectionData().idSubCategoryHomeFilter);
+    if (
+      this.sectionData().idCategoryHomeFilter &&
+      this.sectionData().idSubCategoryHomeFilter
+    ) {
+      this.sectionService.filterSections(
+        this.sectionData().idCategoryHomeFilter,
+        this.sectionData().idSubCategoryHomeFilter,
+      );
     }
   }
 
-  @HostListener('window:resize', ['$event'])
+  @HostListener("window:resize", ["$event"])
   onResize() {
     this.detectDevice();
   }
@@ -186,14 +226,12 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     const swiperEl = this.swiperRef()?.nativeElement;
     if (swiperEl) {
       Object.assign(swiperEl, {
-        injectStyles: [
-          `.swiper-wrapper { display: flex; }`
-        ],
+        injectStyles: [`.swiper-wrapper { display: flex; }`],
       });
       swiperEl.initialize();
     }
   }
-  
+
   scrollToChip(elementId: string, isCategory: boolean = false) {
     setTimeout(() => {
       const selectedChip = document.getElementById(elementId);
@@ -205,21 +243,21 @@ export default class HomeComponent implements OnInit, AfterViewInit {
             swiperEl.swiper.slideTo(0);
           }
         } else {
-          selectedChip.scrollIntoView({ 
-            behavior: 'smooth', 
-            block: 'nearest', 
-            inline: 'start' 
+          selectedChip.scrollIntoView({
+            behavior: "smooth",
+            block: "nearest",
+            inline: "start",
           });
         }
       }
     }, 0);
   }
 
-  getImg(url:string){
+  getImg(url: string) {
     return `${this.urlMedia}${url}`;
   }
 
-  selectSection(id:number | null){
+  selectSection(id: number | null) {
     this.sectionService.setIdCategoryHomeFilter(id);
     this.sectionService.clearIdSubCategoryHomeFilter();
     if (id) {
@@ -227,49 +265,52 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     } else {
       this.sectionService.getSections();
     }
-    this.scrollToChip('chip-category-' + id);
+    this.scrollToChip("chip-category-" + id);
   }
 
-  selectSubCategory(id:number | null){
+  selectSubCategory(id: number | null) {
     this.sectionService.setIdSubCategoryHomeFilter(id);
     this.sectionService.clearPosts();
     if (id) {
       this.sectionService.filterSections(
         this.sectionData().idCategoryHomeFilter,
-        id
+        id,
       );
     } else {
       this.sectionService.getSections();
     }
-    this.scrollToChip('chip-category-' + this.sectionData().idCategoryHomeFilter, true);
+    this.scrollToChip(
+      "chip-category-" + this.sectionData().idCategoryHomeFilter,
+      true,
+    );
   }
 
   loadpaginate() {
     if (this.sectionData().idSubCategoryHomeFilter) {
       this.sectionService.filterSections(
         this.sectionData().idCategoryHomeFilter,
-        this.sectionData().idSubCategoryHomeFilter
+        this.sectionData().idSubCategoryHomeFilter,
       );
     }
   }
 
-  removeFilter(){
+  removeFilter() {
     this.sectionService.clearIdCategoryHomeFilter();
     this.sectionService.clearIdSubCategoryHomeFilter();
-    this.sectionService.clearCategory()
-    this.sectionService.clearSubCategory()
-    this.sectionService.getSections()
+    this.sectionService.clearCategory();
+    this.sectionService.clearSubCategory();
+    this.sectionService.getSections();
   }
 
-  removeSubCategory(){
+  removeSubCategory() {
     this.sectionService.clearIdSubCategoryHomeFilter();
-    this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter)
+    this.sectionService.filterSections(this.sectionData().idCategoryHomeFilter);
   }
 
-  isUnLock(item: any){
+  isUnLock(item: any) {
     return this.authService.isUnLock(item);
   }
-  
+
   close() {
     this.modalService.closeAll();
   }
@@ -277,25 +318,43 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   get showLoadMoreButton() {
     const posts = this.sectionData().posts;
     const total = this.sectionData().total;
-    
+
     // Mostrar botón mientras no hayamos cargado todos los posts
     return posts.length > 0 && posts.length < total;
   }
-//SCRIPT VENTANA AL LADO TYPE FORM ACTIVAR EN EL ONINIT CUANDO SE SOLICITE
+  //SCRIPT VENTANA AL LADO TYPE FORM ACTIVAR EN EL ONINIT CUANDO SE SOLICITE
   loadTypeformScript() {
-    const script = document.createElement('script');
-    script.src = 'https://embed.typeform.com/next/embed.js';
+    const script = document.createElement("script");
+    script.src = "https://embed.typeform.com/next/embed.js";
     script.async = true;
     document.body.appendChild(script);
   }
 
   shouldShowSection(section: any): boolean {
     // Verificamos si la sección tiene una categoría con id 8 (Astrología)
-    if (section?.category?.id === 8 || 
-        section?.category?.name?.toLowerCase() === 'astrología' ||
-        section?.category?.slug?.includes('astrologia')) {
+    if (
+      section?.category?.id === 8 ||
+      section?.category?.name?.toLowerCase() === "astrología" ||
+      section?.category?.slug?.includes("astrologia")
+    ) {
       return this.isVenezuela();
     }
     return true;
+  }
+
+  private showStreakInvitation(): void {
+    this.isStreakModalOpen = true;
+    const modalRef = this.modalService.openCustomModal(
+      StreakInvitationModalComponent,
+      {
+        panelClass: "streak-invitation-dialog",
+        maxWidth: "378px",
+        width: "100%",
+      },
+    );
+
+    modalRef.afterClosed().subscribe(() => {
+      this.isStreakModalOpen = false;
+    });
   }
 }

@@ -1,0 +1,38 @@
+<article class="streak-card gamification-animated-border">
+  <div class="streak-header-block">
+    <div class="streak-sereno">
+      <img [src]="streakAvatar" alt="Sereno" />
+    </div>
+    <div class="streak-head-info">
+      <div class="streak-count-row">
+        <span class="streak-count">{{ streakCount() }}</span>
+        <span class="streak-label">
+          día{{streakCount()=== 1 ? '' : 's'}} de racha
+          <mat-icon
+            #tooltip="matTooltip"
+            svgIcon="my-info-outline"
+            class="info-icon"
+            matTooltip="Tu racha se reiniciara tras 24 horas de inactividad"
+            matTooltipClass="streak-tooltip"
+            (click)="tooltip.toggle()"
+          ></mat-icon>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="streak-content">
+    <p class="streak-title">Aprende más de cómo funciona, elige:</p>
+
+    <ul class="streak-list">
+      @for (action of dailyActions(); track action) {
+        <li>
+          <mat-icon svgIcon="my-check" class="check-icon"></mat-icon>
+          {{ action }}
+        </li>
+      }
+    </ul>
+
+    <p class="streak-foot">Cuida tu racha conectando a diario ✨</p>
+  </div>
+</article>

@@ -1,4 +1,4 @@
-import { Component, Input, OnInit } from "@angular/core";
+import { Component, Input, OnInit, input } from "@angular/core";
 import { CommonModule } from "@angular/common";
 import {
   StripePayment,
@@ -10,7 +10,12 @@ import { RouterLink } from "@angular/router";
 import { AuthService } from "@shared/services/auth.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
-import { PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD, PAYMENT_BITEL } from "@shared/constants/paywall.const";
+import {
+  PAYMENT_MOVISTAR,
+  PAYMENT_DIGITEL,
+  PAYMENT_CARD,
+  PAYMENT_BITEL,
+} from "@shared/constants/paywall.const";
 
 @Component({
   selector: "app-subscription-status",
@@ -20,13 +25,13 @@ import { PAYMENT_MOVISTAR, PAYMENT_DIGITEL, PAYMENT_CARD, PAYMENT_BITEL } from "
   styleUrl: "./subscription-status.component.scss",
 })
 export class SubscriptionStatusComponent implements OnInit {
-  @Input() userData!: { user: UserAuth; stripePayment: StripePayment };
+  userData = input.required<{ user: UserAuth; stripePayment: StripePayment }>();
 
   tryAndBuy: ConfigGlobalDto | null = null;
 
   constructor(
     private readonly authService: AuthService,
-    private readonly tryAndBuyService: TryAndBuyService
+    private readonly tryAndBuyService: TryAndBuyService,
   ) {}
 
   ngOnInit(): void {
@@ -48,7 +53,7 @@ export class SubscriptionStatusComponent implements OnInit {
   }
 
   isTDC() {
-    return this.userData.stripePayment?.isSubscribed;
+    return this.userData().stripePayment?.isSubscribed;
   }
 
   isSubscribed() {

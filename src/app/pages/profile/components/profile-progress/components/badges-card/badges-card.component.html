@@ -1,0 +1,49 @@
+<article class="badges-card">
+  <div class="badges-header">
+    <mat-icon svgIcon="my-start" class="start-icon"></mat-icon>
+    <p class="badges-title">Insignias de racha</p>
+  </div>
+
+  <div class="badges-swiper">
+    <swiper-container
+      slides-per-view="auto"
+      speed="500"
+      loop="false"
+      free-mode="false"
+      centered-slides="false"
+      center-insufficient-slides="true"
+      breakpoints='{"0":{"spaceBetween":10,"slidesOffsetAfter":23},"768":{"spaceBetween":15,"slidesOffsetAfter":0}}'
+      class="badges-swiper-container"
+    >
+      @for (col of badgeColumns; track $index) {
+        <swiper-slide class="badge-column">
+          @for (badge of col; track badge.code) {
+            <div class="badge-item" [class]="badge.status">
+              <div class="badge-icon">
+                <img
+                  [src]="
+                    badge.status === GamificationBadgeStatus.EARNED
+                      ? badge.iconUrl || 'assets/images/gamification/default-badge.webp'
+                      : 'assets/images/gamification/lock.webp'
+                  "
+                  (error)="handleImageError($event)"
+                  [alt]="badge.name || 'Insignia'"
+                  [title]="badge.name || 'Insignia'"
+                  class="badge-img"
+                />
+              </div>
+              <p class="badge-name">
+                {{ badge.status === GamificationBadgeStatus.EARNED ? badge.name : 'Bloqueado' }}
+              </p>
+              <p class="badge-description">
+                {{ badge.description }}
+              </p>
+            </div>
+          }
+        </swiper-slide>
+      }
+    </swiper-container>
+  </div>
+
+  <p class="badges-foot">{{ completionMessage }}</p>
+</article>

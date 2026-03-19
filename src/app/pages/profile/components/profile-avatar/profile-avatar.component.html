@@ -9,7 +9,7 @@
     <div class="avatar-wrapper">
       <img 
         [src]="getDisplayAvatarUrl()" 
-        [alt]="name"
+        [alt]="name()"
         class="avatar-image"
       />
       
@@ -32,6 +32,6 @@
       <mat-icon svgIcon="my-edit-pencil"></mat-icon>
       </button>
     </div>
-    <h2 class="profile-name">{{ name }}</h2>
+    <h2 class="profile-name">{{ name() }}</h2>
   </div>
 </div>

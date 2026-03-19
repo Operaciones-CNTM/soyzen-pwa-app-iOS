@@ -1,0 +1,150 @@
+.streak-card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.10);
+  padding: 0 11px 18px 11px;
+}
+
+.streak-header-block {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.streak-sereno {
+  width: 113.445px;
+  height: 117px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.streak-head-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.streak-count-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.streak-count {
+  color: #2A5449;
+  font-family: "Fira Sans";
+  font-size: 36px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 40px; /* 111.111% */
+  letter-spacing: 0.369px;
+}
+
+.streak-label {
+  color: #4A5565;
+  font-family: "Fira Sans";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 40px;
+  letter-spacing: 0.369px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 0;
+}
+
+.info-icon {
+  width: 17px;
+  height: 17px;
+  color: #2A5449;
+  cursor: pointer;
+}
+
+.streak-content {
+  display: flex;
+  flex-direction: column;
+  margin-left: 21px;
+  margin-top: 9px;
+}
+
+.streak-title {
+  color: #364153;
+  font-family: "Fira Sans";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 24px; /* 150% */  
+}
+
+.streak-list {
+  margin-top: 15px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.streak-list li {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6.38px;
+  color: #4A5565;
+  font-family: "Fira Sans";
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.312px;
+}
+
+.check-icon {
+  width: 12.811px;
+  height: 10.458px;
+  aspect-ratio: 49/40;
+  color: #1C1B1F;
+}
+
+.streak-foot {
+  color: #4A5565;
+  font-family: "Fira Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -0.312px;
+  margin-top: 21px;
+}
+
+::ng-deep .streak-tooltip {
+  &.mat-mdc-tooltip .mdc-tooltip__surface {
+    position: relative !important;
+    background-color: #ffffff; 
+    background-image: linear-gradient(180deg, hsl(0, 0%, 93%) 0%, #f5f5f5 100%);
+    box-shadow: inset 0px 6px 12px rgba(255, 255, 255, 0.10);
+    
+    min-width: 207px !important;
+    min-height: 64px !important;
+    border-radius: 10px !important;
+    color: #232323 !important;
+    font-family: "Fira Sans", sans-serif !important;
+    font-size: 15px !important;
+    font-style: normal !important;
+    font-weight: 400 !important;
+    line-height: normal !important;
+    letter-spacing: -0.312px !important;
+    
+    border: 1px solid rgba(255, 255, 255, 1) !important;
+    padding: 14px 16px !important;
+    
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+
+  }
+}

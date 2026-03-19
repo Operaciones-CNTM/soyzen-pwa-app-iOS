@@ -46,10 +46,21 @@
     class="overflow-auto"
     #swiper
   >
+    @if (isMoodZenDelDia && isAuthenticated()) {
+      <swiper-slide class="swiper-slide-first">
+        <div class="content-streak-status">
+          <app-streak-status-card
+            [streakCount]="streakCount()"
+            [state]="gamificationCardState()"
+          ></app-streak-status-card>
+        </div>
+      </swiper-slide>
+    }
+
     @for(item of section().posts; track item.id; let i = $index) {
       <swiper-slide
         [ngClass]="{
-          'swiper-slide-first': i === 0,
+          'swiper-slide-first': i === 0 && !(isMoodZenDelDia && isAuthenticated()),
           'swiper-slide-active': i === activeSlideIndex()
         }"
       >

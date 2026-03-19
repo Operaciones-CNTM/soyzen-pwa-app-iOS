@@ -1,0 +1,48 @@
+<div class="modal-container">
+  <button type="button" class="close-btn" (click)="onClose()">
+    <mat-icon svgIcon="my-x-close-modal"></mat-icon>
+  </button>
+
+  <div class="content">
+    <div class="mascot-container">
+      <img src="assets/images/gamification/estrella-1.svg" alt="Estrella 1" class="estrella-1">
+      <img src="assets/images/gamification/estrella-2.svg" alt="Estrella 2" class="estrella-2">
+      <img src="assets/images/gamification/estrella-3.svg" alt="Estrella 3" class="estrella-3">
+      <img src="assets/images/gamification/estrella-4.svg" alt="Estrella 4" class="estrella-4">
+      <img
+        [src]="currentMascotFrame"
+        alt="Sereno"
+        class="mascot layer base"
+        [style.opacity]="baseOpacity"
+        [style.transform]="'scale(' + baseScale + ')'"
+      >
+      <img
+        [src]="nextMascotFrame"
+        alt="Sereno"
+        class="mascot layer overlay"
+        [style.opacity]="overlayOpacity"
+        [style.transform]="'scale(' + overlayScale + ')'"
+      >
+    </div>
+
+    <h2 class="title">¡Desbloquea tu potencial!</h2>
+    
+    <p class="title description">
+      Es muy simple: mantén tu actividad diaria y construye un historial imparable.
+    </p>
+    
+    <p class="title sub-description">
+      Empieza hoy y no dejes que el contador se detenga.
+    </p>
+
+    <div class="actions">
+      <button class="primary-btn" (click)="onStartStreak()">
+        Iniciar racha
+      </button>
+      
+      <button class="secondary-btn" (click)="onDismiss()">
+        Por ahora no
+      </button>
+    </div>
+  </div>
+</div>

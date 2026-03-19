@@ -11,6 +11,7 @@ import {
   AfterViewInit,
   Input,
   ChangeDetectorRef,
+  OnDestroy,
 } from "@angular/core";
 import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
@@ -36,6 +37,9 @@ import {
 import { ModalSubscriptionComponent } from "@shared/components/modal-subscription/modal-subscription.component";
 import { NavigationService } from "@shared/services/navigation.service";
 import { RoleService } from "../../services/role.service";
+import { GamificationService } from "@shared/services/gamification.service";
+import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
+import { fromEvent, Subscription, timer } from "rxjs";
 
 @Component({
   selector: "app-post",
@@ -58,7 +62,7 @@ import { RoleService } from "../../services/role.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export default class PostComponent implements OnInit, AfterViewInit {
+export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   private _snackBar = inject(MatSnackBar);
   private cdr = inject(ChangeDetectorRef);
   private authService = inject(AuthService);
@@ -113,6 +117,13 @@ export default class PostComponent implements OnInit, AfterViewInit {
   // Variable para controlar si ya se mostró la modal
   private modalShown = false;
   private navigationService = inject(NavigationService);
+
+  private engagementSent = false;
+  private timeActive = 0;
+  private maxScrollReached = 0;
+  private readonly gamificationService = inject(GamificationService);
+  private scrollSubscription?: Subscription;
+  private timerSubscription?: Subscription;
 
   constructor(private sanitizer: DomSanitizer) {
     this.email.set(localStorage.getItem("email"));
@@ -199,6 +210,64 @@ export default class PostComponent implements OnInit, AfterViewInit {
     }
 
     this.sendEventClevertap();
+    this.startEngagementTracking();
+  }
+
+  startEngagementTracking() {
+    this.engagementSent = false;
+    this.timeActive = 0;
+    this.maxScrollReached = 0;
+
+    // Track Scroll
+    this.scrollSubscription = fromEvent(window, "scroll").subscribe(() => {
+      this.updateScrollDepth();
+    });
+
+    // Track Time (seconds)
+    this.timerSubscription = timer(1000, 1000).subscribe(() => {
+      if (!document.hidden) {
+        this.timeActive++;
+        this.checkEngagement();
+      }
+    });
+  }
+
+  updateScrollDepth() {
+    const scrollDepth = window.scrollY + window.innerHeight;
+    const totalHeight = document.documentElement.scrollHeight;
+    const currentDepth = scrollDepth / totalHeight;
+
+    if (currentDepth > this.maxScrollReached) {
+      this.maxScrollReached = currentDepth;
+      this.checkEngagement();
+    }
+  }
+
+  checkEngagement() {
+    if (this.engagementSent || !this.post()) return;
+
+    // Validar si es un artículo (usualmente postType.name === 'blog' o similar, 
+    // pero según api_guide usamos StreakEventSource.ARTICLE)
+    // Asumimos que PostComponent se usa para artículos si no tiene video/audio principal
+    // o si el contentType es article.
+    
+    if (this.maxScrollReached >= 0.75 && this.timeActive >= 30) {
+      this.engagementSent = true;
+      this.gamificationService.registerEvent({
+        type: StreakEventType.ARTICLE_ENGAGEMENT_COMPLETE,
+        contentType: StreakEventSource.ARTICLE,
+        contentId: this.post()!.id.toString(),
+        metrics: {
+          scrollDepth: Number(this.maxScrollReached.toFixed(2)),
+          timeOnPage: this.timeActive,
+        },
+      });
+    }
+  }
+
+  ngOnDestroy() {
+    this.scrollSubscription?.unsubscribe();
+    this.timerSubscription?.unsubscribe();
   }
 
   ngAfterViewInit(): void {

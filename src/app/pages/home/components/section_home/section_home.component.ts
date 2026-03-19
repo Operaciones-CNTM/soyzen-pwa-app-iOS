@@ -2,6 +2,7 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
   HostListener,
@@ -14,7 +15,7 @@ import {
 import { MatIconModule } from "@angular/material/icon";
 import { RouterModule } from "@angular/router";
 import { SectionPost } from "@interfaces/section_post";
-import { AuthService } from "@services/auth.service";
+import { AuthService, Roles } from "@services/auth.service";
 import { CardComponent } from "@shared/components/card/card.component";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { environment } from "../../../../../environments/environment";
@@ -26,6 +27,9 @@ import {
   SectionService,
 } from "@shared/services/section.service";
 import { UtilsService } from "@shared/utils/utils.service";
+import { StreakStatusCardComponent } from "@shared/components/streak-status-card/streak-status-card.component";
+import { GamificationService } from "@shared/services/gamification.service";
+import { GamificationCardState } from "@shared/enums/gamification.enum";
 
 @Component({
   selector: "app-section-home",
@@ -36,6 +40,7 @@ import { UtilsService } from "@shared/utils/utils.service";
     CardComponent,
     RouterModule,
     CardArticleComponent,
+    StreakStatusCardComponent,
   ],
   templateUrl: "./section_home.component.html",
   styleUrls: [
@@ -53,8 +58,24 @@ export class SectionHomeComponent implements OnInit {
   private readonly locationService = inject(LocationService);
   private readonly sectionService = inject(SectionService);
   private readonly utilsService = inject(UtilsService);
+  private readonly gamificationService = inject(GamificationService);
 
   private readonly urlMedia = environment.urlMedia;
+
+  readonly isAuthenticated = computed(() => {
+    const role = this.authService.authData().role;
+    return !!role && role !== Roles.GUEST;
+  });
+
+  readonly streakCount = computed(
+    () => this.gamificationService.gamificationState()?.streak?.currentCount ?? 0,
+  );
+
+  readonly gamificationCardState = computed(
+    () =>
+      this.gamificationService.gamificationState()?.cardState ??
+      GamificationCardState.NEW,
+  );
 
   swiperRef = viewChild<ElementRef>("swiper");
 
@@ -104,8 +125,8 @@ export class SectionHomeComponent implements OnInit {
       const ads = await lastValueFrom(
         this.sectionService.getAdvertisementBySectionAndCountry(
           sectionId,
-          country.countryCode
-        )
+          country.countryCode,
+        ),
       );
       this.ads.set(ads);
     }
@@ -147,7 +168,7 @@ export class SectionHomeComponent implements OnInit {
 
   onSwiper(): void {
     this.activeSlideIndex.set(
-      this.swiperRef()?.nativeElement.swiper.activeIndex
+      this.swiperRef()?.nativeElement.swiper.activeIndex,
     );
   }
 
