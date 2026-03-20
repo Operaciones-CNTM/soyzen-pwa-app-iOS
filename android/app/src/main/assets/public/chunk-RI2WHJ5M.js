@@ -1,1 +1,0 @@
-var e=[{title:"Todo",selected:!0},{title:"Yoga",selected:!1},{title:"Meditaci\xF3n",selected:!1},{title:"Astrolog\xEDa",selected:!1},{title:"Paz Mental",selected:!1},{title:"Test",selected:!1},{title:"eBooks",selected:!1}];export{e as a};

@@ -1,1 +1,0 @@
-var c=function(r){return r[r.TryAndBuy=1]="TryAndBuy",r[r.TermsAndConditions=2]="TermsAndConditions",r[r.TermsAndConditionsTryAndBuy=3]="TermsAndConditionsTryAndBuy",r[r.CookiePolicy=4]="CookiePolicy",r[r.PrivacyPolicy=5]="PrivacyPolicy",r[r.SubscriptionSignup=6]="SubscriptionSignup",r[r.SubscriptionCancel=7]="SubscriptionCancel",r}(c||{});export{c as a};

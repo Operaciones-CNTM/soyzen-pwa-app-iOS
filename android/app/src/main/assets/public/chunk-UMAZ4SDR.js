@@ -1,1 +1,0 @@
-var T=function(E){return E.RECENT="RECENT",E.SUBCATEGORY="SUBCATEGORY",E.TEXT="TEXT",E.IMAGETEXT="IMAGETEXT",E.POSTS="POSTS",E}(T||{});export{T as a};
