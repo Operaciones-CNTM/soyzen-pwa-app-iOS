@@ -1,8 +1,19 @@
-@if (shouldShowSearch() && ((isDesktop() && shouldShowOnDesktop()) || (isMobile() || isTablet() && shouldShowOnMobile()))) {
-  <div class="content-search" [style.max-width]="maxWidth" [class.show-on-mobile]="shouldShowOnMobile()">
+@if (
+  shouldShowSearch() &&
+  ((isDesktop() && shouldShowOnDesktop()) ||
+    isMobile() ||
+    (isTablet() && shouldShowOnMobile()))
+) {
+  <div
+    class="content-search"
+    [style.max-width]="maxWidth"
+    [class.show-on-mobile]="shouldShowOnMobile()"
+  >
     <div class="input-icon-left search">
       @if (sectionData().loadingSearch || isLoading()) {
-        <mat-icon class="input-icon material-symbols-rounded animate-spin">progress_activity</mat-icon>
+        <mat-icon class="input-icon material-symbols-rounded animate-spin"
+          >progress_activity</mat-icon
+        >
       } @else {
         <mat-icon class="input-icon material-symbols-rounded">search</mat-icon>
       }
@@ -22,27 +33,35 @@
       <!-- Modal para móviles -->
       @if (isMobile() || isTablet()) {
         <div class="modal-filter" #searchResults>
-          <div class="p-3 py-4 flex items-center justify-between w-full modal-filter-header">
+          <div
+            class="p-3 flex items-center justify-between w-full modal-filter-header"
+            [class.subscriber]="roleService.isSubscriber"
+          >
             <div class="flex items-center">
               <button class="btn" (click)="clearSearch()">
-                <mat-icon class="material-symbols-rounded font-light">arrow_back</mat-icon>
+                <mat-icon class="material-symbols-rounded font-light"
+                  >arrow_back</mat-icon
+                >
               </button>
               @if (isEditing()) {
-                <input 
+                <input
                   #inputRef
-                  [value]="searchText()" 
+                  [value]="searchText()"
                   (blur)="disableEditing($event)"
-                  (keydown.enter)="disableEditing($event)" 
+                  (keydown.enter)="disableEditing($event)"
                   (input)="onInputChange($event)"
-                  class="input-style"/>
+                  class="input-style"
+                />
               } @else {
-                <div style="width: 250px;" (click)="enableEditing()">
-                  <span style="width: 250px;">{{ searchText() }}</span>
+                <div style="width: 250px" (click)="enableEditing()">
+                  <span style="width: 250px">{{ searchText() }}</span>
                 </div>
               }
             </div>
             <button class="btn" (click)="clearSearch()">
-              <mat-icon class="material-symbols-rounded font-light">close</mat-icon>
+              <mat-icon class="material-symbols-rounded font-light"
+                >close</mat-icon
+              >
             </button>
           </div>
           <div class="body-filter grid-content-scroll">
@@ -53,8 +72,13 @@
                     <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
                   </div>
                   <div class="grid">
-                    <span class="text-[14px] leading-[19.07px]" [innerHTML]="item.title"></span>
-                    <span class="text-[10px] leading-[13.62px] font-medium">{{ item.category }}</span>
+                    <span
+                      class="text-[14px] leading-[19.07px]"
+                      [innerHTML]="item.title"
+                    ></span>
+                    <span class="text-[10px] leading-[13.62px] font-medium">{{
+                      item.category
+                    }}</span>
                   </div>
                 </div>
               } @empty {
@@ -73,8 +97,13 @@
                   <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
                 </div>
                 <div class="grid">
-                  <span class="text-[14px] leading-[19.07px]" [innerHTML]="item.title"></span>
-                  <span class="text-[10px] leading-[13.62px] font-medium">{{ item.category }}</span>
+                  <span
+                    class="text-[14px] leading-[19.07px]"
+                    [innerHTML]="item.title"
+                  ></span>
+                  <span class="text-[10px] leading-[13.62px] font-medium">{{
+                    item.category
+                  }}</span>
                 </div>
               </div>
             } @empty {
@@ -89,7 +118,12 @@
 
 <ng-template #noResult>
   <div class="no-result p-4 grid gap-1 justify-items-center">
-    <img class="btn-boton-logo" srcset="/assets/images/logozen.svg" width="150" alt="Logo soyzen" />
+    <img
+      class="btn-boton-logo"
+      srcset="/assets/images/logozen.svg"
+      width="150"
+      alt="Logo soyzen"
+    />
     <div class="flex">
       <mat-icon class="material-symbols-rounded font-light">info</mat-icon>
       <span class="font-medium">No se encontraron resultados</span>
