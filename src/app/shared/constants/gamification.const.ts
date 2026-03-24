@@ -35,7 +35,7 @@ export const GAMIFICATION_HOME_STATE: Record<
   },
   [GamificationCardState.LOST]: {
     image: "assets/images/gamification/sereno-lose-danger-home.svg",
-    message: "No te preocupes, mañana será otro día.",
+    message: "Cada día es una oportunidad para volver a tu centro.",
     invitation_message: "Retoma tu camino con calma hoy.",
   },
   [GamificationCardState.DANGER]: {
