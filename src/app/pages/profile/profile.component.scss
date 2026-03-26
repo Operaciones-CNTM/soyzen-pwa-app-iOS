@@ -1,6 +1,6 @@
 :host {
   display: block;
-  width: 100vw;
+  //width: 100vw;
   overflow-x: hidden;
 }
 
@@ -88,6 +88,12 @@ input[type=radio]:checked {
   .content{ 
     margin-top: 24px;
     width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    width: 100vw;
   }
 }
 
