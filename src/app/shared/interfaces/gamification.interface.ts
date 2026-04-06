@@ -43,6 +43,7 @@ export interface GamificationState {
   badges?: GamificationBadge[];
   invite: GamificationInvite;
   nextBadgeProgress?: GamificationNextBadgeProgress;
+  isCompletedBadges?: boolean;
 }
 
 export type GamificationProgressResponse = GamificationState;

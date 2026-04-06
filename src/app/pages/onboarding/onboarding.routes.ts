@@ -5,6 +5,17 @@ export const onboardingRoutes: Routes = [
   {
     path: 'onboarding',
     canDeactivate: [onboardingExitGuard],
-    loadComponent: () => import('./onboarding.page').then(m => m.OnboardingPageComponent),
+    children: [
+      {
+        path: '',
+        loadComponent: () =>
+          import('./onboarding.page').then((m) => m.OnboardingPageComponent),
+      },
+      {
+        path: 'success',
+        loadComponent: () =>
+          import('./onboarding.page').then((m) => m.OnboardingPageComponent),
+      },
+    ],
   },
 ];

@@ -58,6 +58,10 @@ export class ProfileProgressComponent implements OnInit {
     () => this.gamificationState()?.nextBadgeProgress,
   );
 
+  readonly isCompletedBadges = computed(
+    () => this.gamificationState()?.isCompletedBadges ?? false,
+  );
+
   ngOnInit(): void {
     const countryCode = this.locationService.countryCodeValue || "VE";
     this.gamificationService.loadProgress(false, countryCode);

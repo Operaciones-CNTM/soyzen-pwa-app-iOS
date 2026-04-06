@@ -22,6 +22,7 @@ export class BadgesCardComponent {
   state = input.required<GamificationCardState>();
   badgeCards = input.required<GamificationBadge[]>();
   nextBadgeProgress = input<GamificationNextBadgeProgress>();
+  isCompletedBadges = input<boolean>(false);
 
   readonly GamificationBadgeStatus = GamificationBadgeStatus;
 
@@ -49,12 +50,15 @@ export class BadgesCardComponent {
   }
 
   get completionMessage(): string {
-    if (this.nextBadgeProgress()?.progressValue === 0) {
-      return "Inicia tu racha y descubre tus primeras insignias";
+    if (
+      this.isCompletedBadges() ||
+      this.state() === GamificationCardState.COMPLETED
+    ) {
+      return "Nuevos retos vienen en camino";
     }
 
-    if (this.state() === GamificationCardState.COMPLETED) {
-      return "Nuevos retos vienen en camino";
+    if (this.nextBadgeProgress()?.progressValue === 0) {
+      return "Inicia tu racha y descubre tus primeras insignias";
     }
 
     const remaining: number = this.nextBadgeProgress()?.remaining || 0;
