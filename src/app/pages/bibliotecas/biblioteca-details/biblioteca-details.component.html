@@ -1,14 +1,14 @@
 <!-- Header estilo operator.component -->
 <header class="header">
   <img src="/assets/images/logozen.svg" alt="SoyZen Logo">
-  <button class="btn-close" [routerLink]="['/recursos']">
+  <button class="btn-close" [routerLink]="['/recursos']" aria-label="Cerrar">
     <mat-icon svgIcon="my-cancelBaja"></mat-icon>
   </button>
 </header>
 
 <div class="main-container flex min-h-[calc(100vh-80px)] relative flex-col">
 
-  <div *ngIf="isDesktop" class="flex absolute w-full top-0 z-0 h-screen">
+  <div *ngIf="isDesktop" class="flex relative w-full z-0 min-h-[calc(100vh-80px)] h-full">
     <div class="block w-1/2" [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
       <div class=""></div>
     </div>
@@ -101,7 +101,7 @@
     </div>
   </div>
 
-  <div class="absolute top-0" *ngIf="isMobile">
+  <div class="relative w-full" *ngIf="isMobile">
     <div [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
       <div class="backdrop-blur-xl bg-[#171d1e]/[0.64]">
         <div [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)" class="h-[300px]"></div>

@@ -3,11 +3,25 @@
     <app-progress-loading></app-progress-loading>
   } @else if (gamificationState()) {
     <div class="cards-grid">
-      <app-streak-card [streakCount]="streakCount()" [state]="gamificationCardState()"></app-streak-card>
-      <app-badges-card [state]="gamificationCardState()" [badgeCards]="badgeCards()" [nextBadgeProgress]="nextBadgeProgress()"></app-badges-card>
+      <app-streak-card
+        [streakCount]="streakCount()"
+        [state]="gamificationCardState()"
+      ></app-streak-card>
+      <app-badges-card
+        [isCompletedBadges]="isCompletedBadges()"
+        [state]="gamificationCardState()"
+        [badgeCards]="badgeCards()"
+        [nextBadgeProgress]="nextBadgeProgress()"
+      ></app-badges-card>
     </div>
-    <app-motivation-card [nextBadgeProgress]="nextBadgeProgress()"></app-motivation-card>
+    <app-motivation-card
+      [nextBadgeProgress]="nextBadgeProgress()"
+    ></app-motivation-card>
   } @else {
-    <app-progress-empty [emptyState]="emptyState" [error]="error()" [onRetry]="refresh"></app-progress-empty>
+    <app-progress-empty
+      [emptyState]="emptyState"
+      [error]="error()"
+      [onRetry]="refresh"
+    ></app-progress-empty>
   }
 </section>

@@ -213,12 +213,25 @@ export class OnboardingPageComponent implements OnInit {
           this.isLoading.set(false);
           this.errorMessage.set(null);
           this.onboardingState.setCurrentStepResponse(response);
+          this.handleStepNavigation(response);
         },
         error: () => {
           this.isLoading.set(false);
           this.errorMessage.set("No hay más pasos anteriores en este flujo.");
         },
       });
+  }
+
+  private handleStepNavigation(response: OnboardingCurrentStepResponse): void {
+    const isConclusion =
+      response.step.reference === OnboardingStepReference.CONCLUSION;
+    const isSuccessUrl = this.router.url.endsWith("/success");
+
+    if (isConclusion && !isSuccessUrl) {
+      this.router.navigate(["/onboarding/success"], { replaceUrl: true });
+    } else if (!isConclusion && isSuccessUrl) {
+      this.router.navigate(["/onboarding"], { replaceUrl: true });
+    }
   }
 
   private bootstrapOnboarding(): void {
@@ -283,6 +296,7 @@ export class OnboardingPageComponent implements OnInit {
         this.isLoading.set(false);
         this.errorMessage.set(null);
         this.onboardingState.setCurrentStepResponse(response);
+        this.handleStepNavigation(response);
       },
       error: () => {
         this.isLoading.set(false);
@@ -308,6 +322,7 @@ export class OnboardingPageComponent implements OnInit {
           this.errorMessage.set(null);
           this.inputServerError.set(null);
           this.onboardingState.setCurrentStepResponse(response);
+          this.handleStepNavigation(response);
           if (response.user) {
             this.authService.updateAllAuthData(response.user);
           }
