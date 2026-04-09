@@ -7,3 +7,4 @@ dist
 .angular
 /src/environments/*.ts
 .DS_Store
+.claude/settings.local.json
