@@ -1,23 +1,56 @@
 @if(user$ | async; as user) {
-  <app-profile-avatar [name]="user.user.name" [avatarUrl]="user.user.image || '/assets/images/avatar-default.svg'"
+  <app-profile-avatar [name]="getFullName(user.user)" [avatarUrl]="user.user.image || '/assets/images/avatar-default.svg'"
     (avatarFileSelected)="onAvatarFileSelected($event)" />
 
 
   <div class="container">
     <div class="header">
-      <mat-chip-listbox>
-        <mat-chip-option *ngFor="let item of items" [value]="item.id" [selected]="item.id === chipSelected.id"
-          [disabled]="item.id === chipSelected.id" (selectionChange)="onChipSelectionChange($event)">
-          {{ item.label }}
-        </mat-chip-option>
+      <mat-chip-listbox class="tabs-desktop">
+        @for (item of items; track item.id) {
+          <mat-chip-option [value]="item.id" [selected]="item.id === chipSelected.id"
+            [disabled]="item.id === chipSelected.id" (selectionChange)="onChipSelectionChange($event)">
+            {{ item.label }}
+          </mat-chip-option>
+        }
       </mat-chip-listbox>
+
+      <div class="tabs-mobile">
+        <swiper-container
+          slides-per-view="auto"
+          space-between="10"
+          speed="500"
+          loop="false"
+          free-mode="true"
+          centered-slides="false"
+        >
+          @for (item of items; track item.id) {
+            <swiper-slide>
+              <button
+                type="button"
+                class="tab-button"
+                [class.active]="item.id === chipSelected.id"
+                (click)="onTabClick(item.id)"
+              >
+                {{ item.label }}
+              </button>
+            </swiper-slide>
+          }
+        </swiper-container>
+      </div>
     </div>
 
     <div class="content">
-      <app-profile-form *ngIf="chipSelected.id === 1" [userData]="user" [avatarFile]="selectedAvatarFile"
-        (loadProfile)="loadProfile()" />
-
-      <app-subscription-status *ngIf="chipSelected.id === 2" [userData]="user"></app-subscription-status>
+      @switch (chipSelected.id) {
+        @case (2) {
+          <app-subscription-status [userData]="user"></app-subscription-status>
+        }
+        @case (3) {
+          <app-profile-progress></app-profile-progress>
+        }
+        @default {
+          <app-profile-form [userData]="user" [avatarFile]="selectedAvatarFile" (loadProfile)="loadProfile()" />
+        }
+      }
 
     </div>
   </div>

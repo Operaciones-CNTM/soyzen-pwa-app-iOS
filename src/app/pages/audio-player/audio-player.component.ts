@@ -1,5 +1,5 @@
 import { CommonModule,Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, OnDestroy, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { VgBufferingModule } from '@videogular/ngx-videogular/buffering';
@@ -15,6 +15,8 @@ import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { ClevertapService } from '@shared/services/clevertap.service';
 import { NavigationService } from '@shared/services/navigation.service';
+import { GamificationService } from '@shared/services/gamification.service';
+import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.enum';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -34,7 +36,7 @@ import { NavigationService } from '@shared/services/navigation.service';
   styleUrls: ['./audio-player.component.scss', './audio-player-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class AudioPlayerComponent  {
+export default class AudioPlayerComponent implements OnInit, OnDestroy {
 
   @ViewChild('modalFeel') modalFeel!: TemplateRef<any>;
   @ViewChild('modalInfo') modalInfo!: TemplateRef<any>;
@@ -64,6 +66,9 @@ export default class AudioPlayerComponent  {
     }
   };
   private ctrlModals:MatDialogRef<any> | null = null;
+
+  private engagementSent = false;
+  private readonly gamificationService = inject(GamificationService);
 
   @Input() set setItem(item:Post){
     this.post.set(item);
@@ -107,6 +112,34 @@ export default class AudioPlayerComponent  {
           this.vgPlayer!.getDefaultMedia().currentTime = 0;
           this.viewPost()
       })
+
+    this.vgPlayer.getDefaultMedia().subscriptions.timeUpdate.subscribe(() => {
+      this.checkEngagement();
+    });
+  }
+
+  checkEngagement() {
+    if (this.engagementSent || !this.vgPlayer || !this.post()) return;
+
+    const currentTime = this.vgPlayer.currentTime;
+    const duration = this.vgPlayer.duration;
+
+    if (currentTime >= 60 || (duration > 0 && currentTime >= duration * 0.25)) {
+      this.engagementSent = true;
+      this.gamificationService.registerEvent({
+        type: StreakEventType.ENGAGEMENT_COMPLETE,
+        contentType: StreakEventSource.AUDIO,
+        contentId: this.post()!.id.toString(),
+        metrics: {
+          currentTime,
+          duration,
+        },
+      });
+    }
+  }
+
+  ngOnDestroy() {
+    // cleanup if needed
   }
 
   playPause(){

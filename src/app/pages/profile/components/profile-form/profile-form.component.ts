@@ -1,13 +1,11 @@
 import {
   Component,
-  EventEmitter,
-  Input,
-  OnChanges,
   OnInit,
-  Output,
-  SimpleChanges,
+  effect,
   inject,
   signal,
+  input,
+  output,
 } from "@angular/core";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
@@ -73,11 +71,31 @@ dayjs.extend(utc);
   templateUrl: "./profile-form.component.html",
   styleUrl: "./profile-form.component.scss",
 })
-export class ProfileFormComponent implements OnInit, OnChanges {
-  @Input() userData!: { user: UserAuth; stripePayment: unknown };
-  @Input() avatarFile: File | null = null;
-  @Output() loadProfile = new EventEmitter<void>();
+export class ProfileFormComponent implements OnInit {
+  userData = input.required<{ user: UserAuth; stripePayment: unknown }>();
+  avatarFile = input<File | null>(null);
+  loadProfile = output<void>();
   private formBuilder = inject(FormBuilder);
+
+  constructor() {
+    effect(
+      () => {
+        const user = this.userData();
+        if (user) {
+          this.loadProfileData();
+        }
+      },
+      { allowSignalWrites: true },
+    );
+
+    effect(
+      () => {
+        this.avatarFile();
+        this.checkFormChanges();
+      },
+      { allowSignalWrites: true },
+    );
+  }
   private phonePrefix = "";
   private phoneNumber = "";
   private userService = inject(UserServiceService);
@@ -137,19 +155,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     this.updatePhoneCodes();
   }
 
-  ngOnChanges(changes: SimpleChanges) {
-    if (changes["userData"]?.currentValue) {
-      this.loadProfileData();
-    }
-
-    // Detectar cambios en avatarFile
-    if (changes["avatarFile"] && !changes["avatarFile"].firstChange) {
-      this.checkFormChanges();
-    }
-  }
-
   private loadProfileData() {
-    if (!this.userData) return;
+    if (!this.userData()) return;
 
     // Detectar país basado en el número de teléfono
     this.detectCountryFromPhone();
@@ -159,14 +166,14 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
     // Formatear la fecha usando dayjs
     let birthdate = null;
-    if (this.userData.user.birthdate) {
+    if (this.userData().user.birthdate) {
       // Convertir la fecha a un objeto Date para el datepicker
       // Usar la fecha sin modificar la zona horaria
-      const parts = this.userData.user.birthdate.split("T")[0].split("-");
+      const parts = this.userData().user.birthdate.split("T")[0].split("-");
       const date = new Date(
         parseInt(parts[0]),
         parseInt(parts[1]) - 1,
-        parseInt(parts[2])
+        parseInt(parts[2]),
       );
       birthdate = date;
     }
@@ -175,16 +182,17 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     this.profileForm.patchValue(
       {
         firstname:
-          this.validateMaxLength(this.userData.user.firstname, 40) || "",
-        lastname: this.validateMaxLength(this.userData.user.lastname, 40) || "",
-        email: this.userData.user.email || "",
+          this.validateMaxLength(this.userData().user.firstname, 40) || "",
+        lastname:
+          this.validateMaxLength(this.userData().user.lastname, 40) || "",
+        email: this.userData().user.email || "",
         country: this.selectedCountry(),
         phonePrefix: this.phonePrefix || "412",
         phone: this.phoneNumber || "",
         birthdate: birthdate,
-        gender: this.userData.user.gender || "",
+        gender: this.userData().user.gender || "",
       },
-      { emitEvent: false }
+      { emitEvent: false },
     );
     // Aplicamos las restricciones después de cargar los datos
     this.checkEmailRestrictions();
@@ -204,7 +212,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
       this.profileForm.get("email")?.enable();
     }
 
-    if (this.userData.user.phone && this.authService.isSubscribed()) {
+    if (this.userData().user.phone && this.authService.isSubscribed()) {
       this.profileForm.get("country")?.disable();
       this.profileForm.get("phonePrefix")?.disable();
       this.profileForm.get("phone")?.disable();
@@ -214,8 +222,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   clearField(fieldName: string) {
     if (
       (fieldName === "email" && !this.isGuestEmail) ||
-      (fieldName.includes("phone") && this.userData.user.phone) ||
-      (fieldName === "country" && this.userData.user.phone)
+      (fieldName.includes("phone") && this.userData().user.phone) ||
+      (fieldName === "country" && this.userData().user.phone)
     ) {
       return;
     }
@@ -253,16 +261,16 @@ export class ProfileFormComponent implements OnInit, OnChanges {
 
         const updateData: Partial<UserAuth> = {
           firstname:
-            this.profileForm.value.firstname || this.userData.user.firstname,
+            this.profileForm.value.firstname || this.userData().user.firstname,
           lastname:
-            this.profileForm.value.lastname || this.userData.user.lastname,
-          birthdate: birthdate || this.userData.user.birthdate,
-          gender: this.profileForm.value.gender || this.userData.user.gender,
+            this.profileForm.value.lastname || this.userData().user.lastname,
+          birthdate: birthdate || this.userData().user.birthdate,
+          gender: this.profileForm.value.gender || this.userData().user.gender,
         };
 
         if (this.profileForm.get("email")?.enabled) {
           updateData.email =
-            this.profileForm.value.email || this.userData.user.email;
+            this.profileForm.value.email || this.userData().user.email;
         }
 
         if (this.profileForm.get("phone")?.enabled) {
@@ -276,45 +284,46 @@ export class ProfileFormComponent implements OnInit, OnChanges {
         if (this.hasFormChanges()) {
           promises.push(
             firstValueFrom(
-              this.userService.updateUser(this.userData.user.id, updateData)
+              this.userService.updateUser(this.userData().user.id, updateData),
             )
               .then((response) => {
                 if (response) {
-                  this.userData.user = response;
+                  this.userData().user = response;
                   this.snackbarService.success(
-                    "Perfil actualizado exitosamente."
+                    "Perfil actualizado exitosamente.",
                   );
                 }
               })
               .catch((error) => {
                 console.error("Error al actualizar los datos:", error);
                 this.handleError(error);
-              })
+              }),
           );
         }
 
         // Agregar promesa de actualización de imagen si hay archivo
-        if (this.hasFormChanges() && this.avatarFile) {
+        const currentAvatar = this.avatarFile();
+        if (this.hasFormChanges() && currentAvatar) {
           promises.push(
             firstValueFrom(
               this.userService.updateUserWithImage(
-                this.userData.user.id,
+                this.userData().user.id,
                 {}, // Enviar objeto vacío ya que solo actualizamos la imagen
-                this.avatarFile
-              )
+                currentAvatar,
+              ),
             )
               .then((response) => {
                 if (response) {
-                  this.userData.user = response;
+                  this.userData().user = response;
                   this.snackbarService.success(
-                    "Imagen actualizada correctamente"
+                    "Imagen actualizada correctamente",
                   );
                 }
               })
               .catch((error) => {
                 console.error("Error al actualizar la imagen:", error);
                 this.handleError(error);
-              })
+              }),
           );
         }
 
@@ -336,7 +345,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   private buildPhoneNumber(): string | undefined {
     const phonePrefix = this.profileForm.value.phonePrefix;
     const phone = this.profileForm.value.phone;
-    const defaultPhone = this.userData.user.phone;
+    const defaultPhone = this.userData().user.phone;
 
     if (!phone) {
       return defaultPhone;
@@ -358,8 +367,8 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   private extractPhoneData() {
-    if (this.userData?.user.phone) {
-      const fullPhone = this.userData.user.phone;
+    if (this.userData()?.user.phone) {
+      const fullPhone = this.userData().user.phone;
 
       if (fullPhone.startsWith(VENEZUELA.prefixNumber)) {
         // Venezuela: 58 + código (3 dígitos) + número (7 dígitos)
@@ -386,20 +395,20 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   private checkFormChanges() {
-    if (!this.userData) return;
+    if (!this.userData()) return;
 
     const currentValues = this.profileForm.value;
     const originalValues = {
-      firstname: this.userData.user.firstname || "",
-      lastname: this.userData.user.lastname || "",
-      email: this.userData.user.email || "",
+      firstname: this.userData().user.firstname || "",
+      lastname: this.userData().user.lastname || "",
+      email: this.userData().user.email || "",
       country: this.selectedCountry(),
       phonePrefix: this.phonePrefix || "412",
       phone: this.phoneNumber || "",
-      birthdate: this.userData.user.birthdate
-        ? dayjs(this.userData.user.birthdate).format("DD/MM/YYYY")
+      birthdate: this.userData().user.birthdate
+        ? dayjs(this.userData().user.birthdate).format("DD/MM/YYYY")
         : "",
-      gender: this.userData.user.gender || "",
+      gender: this.userData().user.gender || "",
     };
 
     const hasFormChanges = Object.keys(currentValues).some((key) => {
@@ -410,14 +419,14 @@ export class ProfileFormComponent implements OnInit, OnChanges {
     });
 
     // También considerar si hay un archivo de avatar seleccionado
-    const hasAvatarChange = this.avatarFile !== null;
+    const hasAvatarChange = this.avatarFile() !== null;
 
     this.hasFormChanges.set(hasFormChanges || hasAvatarChange);
   }
 
   private validateMaxLength(
     value: string | null | undefined,
-    maxLength: number
+    maxLength: number,
   ): string {
     if (!value) return "";
     return value.slice(0, maxLength);
@@ -453,7 +462,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
           {
             birthdate: formattedDate,
           },
-          { emitEvent: false }
+          { emitEvent: false },
         );
       }
 
@@ -471,7 +480,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   private loadDefaultCountry() {
-    if (!this.userData?.user.phone) {
+    if (!this.userData()?.user.phone) {
       this.detectUserCountry();
     } else {
       this.detectCountryFromPhone();
@@ -497,7 +506,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
                   {
                     country: country.iso2,
                   },
-                  { emitEvent: false }
+                  { emitEvent: false },
                 );
               } else {
                 this.setDefaultCountry();
@@ -528,7 +537,7 @@ export class ProfileFormComponent implements OnInit, OnChanges {
   }
 
   private detectCountryFromPhone() {
-    const fullPhone = this.userData?.user?.phone;
+    const fullPhone = this.userData()?.user?.phone;
     const phonePrefix = fullPhone?.slice(0, 2);
     switch (phonePrefix) {
       case PERU.prefixNumber:
@@ -638,7 +647,13 @@ export class ProfileFormComponent implements OnInit, OnChanges {
    * @param menu Datos de la opción de menú que causó el error
    */
   private handleError(error: HttpErrorResponse): void {
-    let message = `Error actualizando el perfil del usuario ${this.userData?.user?.name}`;
+    const fullName = [
+      this.userData()?.user?.firstname,
+      this.userData()?.user?.lastname,
+    ]
+      .filter(Boolean)
+      .join(" ");
+    let message = `Error actualizando el perfil del usuario ${fullName}`;
 
     if (error?.error?.statusCode === 409) {
       message = error?.error.message;

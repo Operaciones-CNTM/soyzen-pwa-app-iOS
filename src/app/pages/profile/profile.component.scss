@@ -1,7 +1,69 @@
+:host {
+  display: block;
+  //width: 100vw;
+  overflow-x: hidden;
+}
+
 app-profile-form {
   margin-top: 40px;
   margin-bottom: 40px;
 }
+
+.tabs-mobile {
+  display: none;
+}
+
+.tab-button {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 8px;
+  border: 1px solid #2A5449;
+  background: transparent;
+  color: #2A5449;
+  text-align: center;
+  font-feature-settings: 'liga' off, 'clig' off;
+  font-family: "Noto Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: normal;
+  letter-spacing: 0.14px;
+  white-space: nowrap;
+}
+
+.tab-button.active {
+  background: #2A5449;
+  color: #FFF;
+}
+
+@media (max-width: 768px) {
+  .tabs-desktop {
+    display: none;
+  }
+
+  .tabs-mobile {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    padding: 0 24px;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .tabs-mobile swiper-container {
+    width: 100%;
+    max-width: 100%;
+    display: block;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  .tabs-mobile swiper-slide {
+    width: auto !important;
+    box-sizing: border-box;
+  }
+}
+
 input[type=radio]:checked {
   width: 0px !important;
 }
@@ -9,6 +71,7 @@ input[type=radio]:checked {
 .container {
   width: 100%;
   max-width: 100%;
+  overflow-x: hidden;
   border-radius: 40px 40px 0px 0px;
   background: #EDEEF1;
   padding-bottom: 40px;
@@ -18,11 +81,19 @@ input[type=radio]:checked {
   .header {
     display: flex;
     justify-content: center;
+    width: 100%;
+    overflow: hidden;
   }
 
   .content{ 
     margin-top: 24px;
     width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  :host {
+    width: 100vw;
   }
 }
 

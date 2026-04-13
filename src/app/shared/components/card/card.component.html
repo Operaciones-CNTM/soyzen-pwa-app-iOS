@@ -54,7 +54,7 @@
         style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
       <ng-container *ngIf="post()!.postType.name != postTypes.ads">
         <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p">{{
-          post()!.user.name ? post()!.user.name : ""}}</h4>
+          post()!.user.firstname || ""}}{{ post()!.user.lastname ? " " + post()!.user.lastname : "" }}</h4>
         <!--aqui van los view y like-->
         <!-- <div class="flex gap-2">
           <div class="flex ">

@@ -103,6 +103,9 @@
     background:#2A5449;
     color: white;
     border-radius: 8px;
+    @media (max-width: 768px) {
+      margin-bottom: 24px;
+    }
   }
 }
 

@@ -50,11 +50,11 @@
   }
 
   .mat-mdc-dialog-container, .mdc-dialog__surface{
-    border-radius: 0px !important;
     -webkit-border-radius: 0px !important;
     -moz-border-radius: 0px !important;
     -ms-border-radius: 0px !important;
     -o-border-radius: 0px !important;
+    border-radius: 0px !important;
   }
 
   .section-ad{
@@ -82,5 +82,9 @@
   .adsDisplay{
     display: block;
   }
+}
+
+.content-streak-status {
+  margin-right: 16.5px;
 }
 

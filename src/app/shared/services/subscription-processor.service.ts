@@ -111,7 +111,7 @@ export class SubscriptionProcessorService {
     if (hasToken && user) {
       // Usuario logueado - usar datos del usuario y del formulario si está disponible
       subscriptionData = {
-        firstname: formData?.get('name')?.value || user.firstname,
+        firstname: formData?.get('firstname')?.value || user.firstname,
         lastname: formData?.get('lastname')?.value || user.lastname,
         email: formData?.get('email')?.value || user.email || '',
         productIdStripe: selectedPlan?.productIdStripe || selectedPlan?.id
@@ -128,7 +128,7 @@ export class SubscriptionProcessorService {
       }
 
       subscriptionData = {
-        firstname: formData.get('name')?.value,
+        firstname: formData.get('firstname')?.value,
         lastname: formData.get('lastname')?.value,
         email: formData.get('email')?.value,
         password: formData.get('password')?.value,

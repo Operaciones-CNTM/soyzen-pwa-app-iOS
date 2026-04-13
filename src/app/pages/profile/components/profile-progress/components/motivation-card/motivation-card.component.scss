@@ -1,0 +1,48 @@
+.motivation-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.10);
+  background: rgba(255, 255, 255, 0.10);
+  padding: 18px;
+}
+
+.motivation-icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  color: #103450;
+}
+
+.motivation-content {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.motivation-title {
+  color: #101828;
+  font-family: "Fira Sans";
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 27px; /* 150% */
+  letter-spacing: -0.439px; 
+  margin: 0;
+}
+
+.motivation-text,
+.motivation-cta {
+  color: #364153;
+  font-family: "Fira Sans";
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 15px; /* 107.143% */
+  letter-spacing: -0.312px;
+}
+
+.motivation-cta {
+  margin-top: 4px;
+}

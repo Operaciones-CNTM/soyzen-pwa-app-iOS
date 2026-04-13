@@ -1,5 +1,5 @@
 import { Routes } from "@angular/router";
-import { unauthGuard } from "@shared/guards/auth.guard";
+import { authGuard, unauthGuard } from "@shared/guards/auth.guard";
 import { PhoneNumberComponent } from "./pages/phone-number/phone-number.component";
 import { PlayerComponent } from "./pages/player/player.component";
 import { BannerComponent } from "./pages/home/banner/banner.component";
@@ -27,21 +27,19 @@ export const routes: Routes = [
     path: "baja-suscripcion",
     loadComponent: () =>
       import("./pages/baja-digitel/baja-digitel.component").then(
-        (m) => m.BajaDigitelComponent
+        (m) => m.BajaDigitelComponent,
       ),
   },
   {
     path: "recursos/:category/:subCategory/:slug",
     loadComponent: () =>
-      import(
-        "./pages/bibliotecas/biblioteca-details/biblioteca-details.component"
-      ),
+      import("./pages/bibliotecas/biblioteca-details/biblioteca-details.component"),
   },
   {
     path: "paywall",
     loadComponent: () =>
       import("./pages/paywall/paywall.component").then(
-        (m) => m.PaywallComponent
+        (m) => m.PaywallComponent,
       ),
     resolve: {
       data: paywallResolver,
@@ -53,9 +51,9 @@ export const routes: Routes = [
   {
     path: "paywall-payment-mobile",
     loadComponent: () =>
-      import(
-        "./pages/paywall-payment-mobile/paywall-payment-mobile.component"
-      ).then((m) => m.PaywallPaymentMobileComponent),
+      import("./pages/paywall-payment-mobile/paywall-payment-mobile.component").then(
+        (m) => m.PaywallPaymentMobileComponent,
+      ),
     resolve: {
       data: paywallResolver,
     },
@@ -63,16 +61,16 @@ export const routes: Routes = [
   {
     path: "paywall-payment-international",
     loadComponent: () =>
-      import(
-        "./pages/paywall-payment-international/paywall-payment-international.component"
-      ).then((m) => m.PaywallPaymentInternationalComponent),
+      import("./pages/paywall-payment-international/paywall-payment-international.component").then(
+        (m) => m.PaywallPaymentInternationalComponent,
+      ),
     canActivate: [selectedPlanGuard],
   },
   {
     path: "paywall-register",
     loadComponent: () =>
       import("./pages/paywall-register/paywall-register.component").then(
-        (m) => m.PaywallRegisterComponent
+        (m) => m.PaywallRegisterComponent,
       ),
     canActivate: [selectedPlanGuard, userDataGuard],
   },
@@ -80,16 +78,16 @@ export const routes: Routes = [
     path: "paywall-pay-stripe",
     loadComponent: () =>
       import("./pages/paywall-pay-stripe/paywall-pay-stripe.component").then(
-        (m) => m.PaywallPayStripeComponent
+        (m) => m.PaywallPayStripeComponent,
       ),
     canActivate: [selectedPlanGuard],
   },
   {
     path: "paywall-payment-return",
     loadComponent: () =>
-      import(
-        "./pages/paywall-payment-return/paywall-payment-return.component"
-      ).then((m) => m.PaywallPaymentReturnComponent),
+      import("./pages/paywall-payment-return/paywall-payment-return.component").then(
+        (m) => m.PaywallPaymentReturnComponent,
+      ),
   },
   {
     path: "auth",
@@ -109,9 +107,7 @@ export const routes: Routes = [
           {
             path: "account-success",
             loadComponent: () =>
-              import(
-                "./pages/auth/signup/create_account_success/create_account_success.component"
-              ),
+              import("./pages/auth/signup/create_account_success/create_account_success.component"),
           },
           {
             path: "forget-password",
@@ -166,9 +162,7 @@ export const routes: Routes = [
       {
         path: "subscription-success",
         loadComponent: () =>
-          import(
-            "./pages/premium/subscription-success/subscription-success.component"
-          ),
+          import("./pages/premium/subscription-success/subscription-success.component"),
       },
     ],
   },
@@ -218,7 +212,7 @@ export const routes: Routes = [
     path: "alta",
     loadComponent: () =>
       import("./pages/alta-bitel/alta-bitel.component").then(
-        (m) => m.AltaBitelPageComponent
+        (m) => m.AltaBitelPageComponent,
       ),
     resolve: {
       menu: menuResolver,
@@ -229,7 +223,7 @@ export const routes: Routes = [
     path: "baja",
     loadComponent: () =>
       import("./pages/baja-bitel/baja-bitel.component").then(
-        (m) => m.BajaBitelPageComponent
+        (m) => m.BajaBitelPageComponent,
       ),
     resolve: {
       menu: menuResolver,
@@ -276,14 +270,15 @@ export const routes: Routes = [
 
       {
         path: "profile",
+        canActivate: [authGuard],
         loadComponent: () => import("./pages/profile/profile.component"),
       },
       {
         path: "terminos-y-condiciones",
         loadComponent: () =>
-          import(
-            "./shared/components/term-conditions/term-conditions.component"
-          ).then((m) => m.TermConditionsComponent),
+          import("./shared/components/term-conditions/term-conditions.component").then(
+            (m) => m.TermConditionsComponent,
+          ),
       },
       ...errorRoutes,
     ],
