@@ -13,6 +13,7 @@ import {
   StripeProduct,
 } from "@shared/services/payment.service";
 import { UtilsService } from "@shared/utils/utils.service";
+import { getFormattedPlanAmount } from "@shared/utils/plan-amount.helper";
 
 export interface Plan {
   id: string;
@@ -110,10 +111,7 @@ export class PaywallPlansComponent implements OnInit {
   }
 
   getAmountPlan(plan: StripeProduct): string {
-    // console.log("plan", plan);
-    return plan.metadata?.monto
-      ? plan.metadata?.monto
-      : `$${plan.price?.amount}`;
+    return getFormattedPlanAmount(plan);
   }
 
   getDescriptionPlan(plan: StripeProduct): string {

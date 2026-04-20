@@ -8,16 +8,17 @@
     align-items: center;
     justify-content: space-between;
     padding: 10px 40px 8px 40px;
-    height: 80px;
+    height: 100px;
     box-sizing: border-box;
     width: 100%;
-    background-color: white;
+    background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+    box-shadow: 0px 4px 4px 0px rgba(0, 0, 0, 0.25);
     
     .logo-container {
       flex: 1;
       display: flex;
-      justify-content: flex-start;
-      padding-left: 20px;
+      justify-content: center;
+      padding-left: 0;
       
       .logo {
         height: 40px;
@@ -26,23 +27,36 @@
     }
     
     .close-button {
-      width: 48px;
-      height: 48px;
+      width: 32px;
+      height: 32px;
       display: flex;
       justify-content: center;
       align-items: center;
       cursor: pointer;
-      margin-right: 10px;
-      color: #686D76;
+      margin-right: 0;
+      color: #ffffff;
       
       &:hover {
         opacity: 0.8;
       }
       
       mat-icon {
-        width: 48px;
-        height: 48px;
+        width: 32px;
+        height: 32px;
         font-weight: normal;
+      }
+
+      ::ng-deep mat-icon {
+        color: #ffffff !important;
+
+        svg {
+          fill: #ffffff !important;
+
+          path {
+            stroke: #ffffff !important;
+            fill: #ffffff !important;
+          }
+        }
       }
     }
   }

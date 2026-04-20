@@ -143,11 +143,8 @@ export const routes: Routes = [
     children: [
       {
         path: "free-trial",
-        loadComponent: () =>
-          import("./pages/auth/signup/free-trial/free-trial.component"),
-        resolve: {
-          data: paywallResolver,
-        },
+        redirectTo: "/paywall",
+        pathMatch: "full",
       },
     ],
   },
