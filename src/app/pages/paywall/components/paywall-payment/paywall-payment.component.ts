@@ -1,4 +1,4 @@
-import { Component, input, output, signal, inject, OnInit, HostListener } from '@angular/core';
+import { Component, input, output, signal, inject, OnInit, HostListener, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { UtilsService } from '@shared/utils/utils.service';
@@ -24,12 +24,15 @@ export interface PaymentMethod {
   templateUrl: './paywall-payment.component.html',
   styleUrls: ['./paywall-payment.component.scss']
 })
-export class PaywallPaymentComponent implements OnInit {
+export class PaywallPaymentComponent implements OnInit, OnChanges {
   private utilsService = inject(UtilsService);
   
   paymentMethods = input<PaymentMethod[]>([]);
   useGrayBackground = input<boolean>(false);
   customSectionWidth = input<boolean>(false);
+  showHeaderDescription = input<boolean>(true);
+  useInternationalCardSize = input<boolean>(false);
+  autoSelectFirstMethod = input<boolean>(false);
   methodSelected = output<PaymentMethod>();
   
   selectedMethodId = signal('');
@@ -37,6 +40,13 @@ export class PaywallPaymentComponent implements OnInit {
   
   ngOnInit() {
     this.updateDeviceInfo();
+    this.applyAutoSelection();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['paymentMethods'] || changes['autoSelectFirstMethod']) {
+      this.applyAutoSelection();
+    }
   }
   
   @HostListener('window:resize', ['$event'])
@@ -78,5 +88,23 @@ export class PaywallPaymentComponent implements OnInit {
   selectMethod(method: PaymentMethod): void {
     this.selectedMethodId.set(method.id);
     this.methodSelected.emit(method);
+  }
+
+  private applyAutoSelection(): void {
+    if (!this.autoSelectFirstMethod()) {
+      return;
+    }
+
+    if (this.selectedMethodId()) {
+      return;
+    }
+
+    const firstMethod = this.paymentMethods()?.[0];
+    if (!firstMethod) {
+      return;
+    }
+
+    this.selectedMethodId.set(firstMethod.id);
+    this.methodSelected.emit(firstMethod);
   }
 } 

@@ -1,55 +1,187 @@
-<div class="paywall-container" [ngClass]="{ mobile: isMobile() }">
-  <!-- Header común -->
-  <app-paywall-header></app-paywall-header>
+<div
+  class="paywall-container"
+  [ngClass]="{
+    mobile: isMobile(),
+    'international-mobile':
+      isMobile() && !countriesPaymentsNational.includes(countryCode()),
+  }"
+>
+  @if (!(isMobile() && !countriesPaymentsNational.includes(countryCode()))) {
+    <app-paywall-header></app-paywall-header>
+  }
 
   @if (isMobile()) {
-  <!-- Versión Móvil (pantallas separadas) -->
-  <div class="paywall-mobile">
-    <!-- Pantalla de descripción en móvil -->
-    <div class="mobile-step">
-      <app-paywall-description></app-paywall-description>
-    </div>
+    @if (countriesPaymentsNational.includes(countryCode())) {
+      <!-- Versión Móvil nacional -->
+      <div class="paywall-mobile">
+        <div class="mobile-step">
+          <app-paywall-description
+            [tryAndBuy]="tryAndBuy()"
+            (howItWorksClick)="openHowItWorksModal()"
+          ></app-paywall-description>
+        </div>
 
-    <!-- Footer para versión móvil (siempre visible) -->
-    <app-paywall-footer
-      [isDisabled]="false"
-      (continue)="onContinue()"
-      (termsClick)="onTermsClick()"
-    >
-    </app-paywall-footer>
-  </div>
-  } @else {
-  <!-- Versión Web (ambas secciones lado a lado) -->
-  <div class="paywall-web">
-    <div class="description-section">
-      <app-paywall-description></app-paywall-description>
-    </div>
-    <div class="payment-section">
-      <!-- Contenido de pago (solo visible cuando la ubicación está lista) -->
-      <div class="payment-content">
-        @if (countriesPaymentsNational.includes(countryCode())) {
-          <!-- Componente de planes solo se muestra en la versión móvil o cuando se abre el modal -->
-          <app-paywall-payment
-            [paymentMethods]="paymentMethods()"
-            (methodSelected)="onPaymentMethodSelected($event)"
-          ></app-paywall-payment>
-        } @else {
-          <!-- Componente de planes internacionales cuando el usuario NO está en Venezuela -->
-          <app-paywall-plans-international
-            (planSelected)="onPlanSelected($event)"
-          ></app-paywall-plans-international>
-        }
+        <app-paywall-footer
+          [isDisabled]="false"
+          (continue)="onContinue()"
+          (termsClick)="onTermsClick()"
+        >
+        </app-paywall-footer>
       </div>
+    } @else {
+      <!-- Móvil internacional (misma estructura que Figma 22184:18045) -->
+      <div class="paywall-international-mobile">
+        <div class="mobile-top">
+          <div class="mobile-logo-wrap">
+            <img
+              src="/assets/images/logo.webp"
+              alt="Soy Zen Logo"
+              class="mobile-logo"
+            />
+          </div>
+        </div>
 
-      <!-- Footer solo en la columna de métodos de pago para web -->
-      <app-paywall-footer
-        [isDisabled]="
-          countriesPaymentsNational.includes(countryCode()) ? !selectedPaymentMethod() : !selectedPlan()
-        "
-        (continue)="onContinue()"
-        (termsClick)="onTermsClick()"
-      ></app-paywall-footer>
+        <div class="mobile-content">
+          <div class="benefits-card">
+            <h1>
+              Estás en el lugar correcto para empezar a sentirte mejor,
+              @if (isTryAndBuyActive) {
+                <span>disfruta {{ internationalMobileTrialDaysText }} días gratis</span>
+              }
+            </h1>
+
+            <div class="benefit-item">
+              <span class="check-icon"
+                ><mat-icon svgIcon="my-checknew"></mat-icon
+              ></span>
+              <p>+ de 500 meditaciones para calmar tu mente.</p>
+            </div>
+
+            <div class="benefit-item">
+              <span class="check-icon"
+                ><mat-icon svgIcon="my-checknew"></mat-icon
+              ></span>
+              <p>Clases de yoga adaptadas a tu ritmo diario.</p>
+            </div>
+
+            <div class="benefit-item">
+              <span class="check-icon"
+                ><mat-icon svgIcon="my-checknew"></mat-icon
+              ></span>
+              <p>Sonidos y guías diseñadas para un sueño profundo.</p>
+            </div>
+
+            @if (showAllBenefitsInternational()) {
+              <div class="benefit-item">
+                <span class="check-icon"
+                  ><mat-icon svgIcon="my-checknew"></mat-icon
+                ></span>
+                <p>Salud mental y bienestar al alcance de tu mano.</p>
+              </div>
+
+              <div class="benefit-item">
+                <span class="check-icon"
+                  ><mat-icon svgIcon="my-checknew"></mat-icon
+                ></span>
+                <p>Cancela cuando quieras.</p>
+              </div>
+            }
+
+            @if (shouldShowReadMoreInternational) {
+              <button
+                class="read-more"
+                type="button"
+                (click)="onInternationalMobileReadMoreClick()"
+              >
+                <span>Leer más</span>
+                <span class="arrow-wrap">
+                  <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+                </span>
+              </button>
+            }
+
+            @if (shouldShowHowItWorksAfterExpandInternational) {
+              <button
+                class="read-more how-it-works-centered"
+                type="button"
+                (click)="onInternationalMobileReadMoreClick()"
+              >
+                <span>Como funciona</span>
+                <span class="arrow-wrap">
+                  <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+                </span>
+              </button>
+            }
+          </div>
+
+          <div class="mobile-payment-block">
+            <app-paywall-payment
+              [paymentMethods]="internationalCardMethod"
+              [useGrayBackground]="false"
+              [customSectionWidth]="true"
+              [showHeaderDescription]="false"
+              [useInternationalCardSize]="true"
+              [autoSelectFirstMethod]="true"
+              (methodSelected)="onPaymentMethodSelected($event)"
+            ></app-paywall-payment>
+
+            <app-paywall-plans-international
+              (planSelected)="onPlanSelected($event)"
+            ></app-paywall-plans-international>
+          </div>
+        </div>
+
+        <app-paywall-footer
+          [isDisabled]="!selectedPaymentMethod() || !selectedPlan()"
+          [buttonText]="'Continuar'"
+          [showPlanInfo]="false"
+          (continue)="onContinue()"
+          (termsClick)="onTermsClick()"
+        ></app-paywall-footer>
+      </div>
+    }
+  } @else {
+    <!-- Versión Web -->
+    <div class="paywall-web">
+      <div class="description-section">
+        <app-paywall-description
+          [tryAndBuy]="tryAndBuy()"
+          (howItWorksClick)="openHowItWorksModal()"
+        ></app-paywall-description>
+      </div>
+      <div class="payment-section">
+        <div class="payment-content">
+          @if (countriesPaymentsNational.includes(countryCode())) {
+            <app-paywall-payment
+              [paymentMethods]="paymentMethods()"
+              (methodSelected)="onPaymentMethodSelected($event)"
+            ></app-paywall-payment>
+          } @else {
+            <app-paywall-payment
+              [paymentMethods]="internationalCardMethod"
+              [useGrayBackground]="false"
+              [customSectionWidth]="true"
+              [showHeaderDescription]="false"
+              [useInternationalCardSize]="true"
+              [autoSelectFirstMethod]="true"
+              (methodSelected)="onPaymentMethodSelected($event)"
+            ></app-paywall-payment>
+            <app-paywall-plans-international
+              (planSelected)="onPlanSelected($event)"
+            ></app-paywall-plans-international>
+          }
+        </div>
+
+        <app-paywall-footer
+          [isDisabled]="
+            countriesPaymentsNational.includes(countryCode())
+              ? !selectedPaymentMethod()
+              : !selectedPlan()
+          "
+          (continue)="onContinue()"
+          (termsClick)="onTermsClick()"
+        ></app-paywall-footer>
+      </div>
     </div>
-  </div>
   }
 </div>

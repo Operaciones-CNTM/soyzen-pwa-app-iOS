@@ -663,7 +663,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   irASuscripcion() {
     this.dialog.closeAll();
-    this.router.navigate(["/auth/free-trial"]);
+    this.router.navigate(["/paywall"]);
   }
 
   // Método sencillo para verificar acceso sin mostrar modal
