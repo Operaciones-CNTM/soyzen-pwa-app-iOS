@@ -22,7 +22,9 @@
         Solo falta este paso para que empieces a disfrutar de todo nuestro contenido.
       </p>
 
-      <button class="btn-green" [routerLink]="['/auth/login']">Iniciar Sesión</button>
+      <button class="btn-green" [routerLink]="[hasActiveSession ? '/home' : '/auth/login']">
+        {{ hasActiveSession ? 'Ir al inicio' : 'Iniciar Sesión' }}
+      </button>
     } @else {
       <h1 class="success-title">¡Suscripción Exitosa!</h1>
 

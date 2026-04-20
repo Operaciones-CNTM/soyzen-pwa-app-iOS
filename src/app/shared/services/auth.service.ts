@@ -100,10 +100,15 @@ export class AuthService {
       hasCompletedOnboarding: data.hasCompletedOnboarding,
     }));
   }
+  private updateStoredToken(token?: string | null): void {
+    if (!token) return;
+    localStorage.setItem("token", token);
+    this.token = token;
+  }
 
   saveUserInLocalStorage(data: UserAuth) {
     if (data?.tier?.name != "guest") {
-      localStorage.setItem("token", data.token);
+      this.updateStoredToken(data.token);
     }
 
     localStorage.setItem("name", data.firstname);
@@ -479,6 +484,11 @@ export class AuthService {
     return this.http.get<any>(`${this.urlApi}/auth/user`).pipe(
       tap({
         next: (response) => {
+          // El backend solo envía token cuando cambió el tier.
+          // Si viene, debemos reemplazar el token local por el nuevo.
+          if (response?.token) {
+            this.updateStoredToken(response.token);
+          }
           if (response && response.tier) {
             // Actualizar el rol en localStorage con el tier recibido
             localStorage.setItem("role", response.tier.name);
