@@ -50,4 +50,67 @@
       }
     }
   }
+
+  .digitel-success {
+    background: #F3F5F8;
+    
+    .header {
+      padding: 0 16px;
+      top: 28px;
+      
+      .close {
+        width: 28px;
+        height: 28px;
+        
+        mat-icon {
+          width: 28px;
+          height: 28px;
+          font-size: 28px;
+        }
+      }
+    }
+    
+    .success-content {
+      justify-content: center;
+      
+      .logo-container {
+        width: 64px;
+        height: 64px;
+        margin-bottom: 32px;
+      }
+      
+      .logo {
+        width: 64px;
+        height: 64px;
+      }
+      
+      .success-title {
+        font-size: 24px;
+        line-height: 32px;
+        margin-bottom: 20px;
+      }
+      
+      .success-message {
+        font-size: 16px;
+        line-height: 22px;
+        max-width: 320px;
+      }
+      
+      .success-message.primary {
+        margin-bottom: 10px;
+      }
+      
+      .success-message.secondary {
+        margin-bottom: 28px;
+      }
+      
+      .btn-green {
+        width: 100%;
+        max-width: 343px;
+        font-size: 16px;
+        line-height: 22px;
+        padding: 10px 24px;
+      }
+    }
+  }
 } 

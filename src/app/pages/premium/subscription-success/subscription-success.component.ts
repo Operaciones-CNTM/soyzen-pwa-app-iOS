@@ -6,6 +6,7 @@ import { UserServiceService } from '../../../shared/services/userService.service
 import { lastValueFrom } from 'rxjs';
 import { LocationService } from '@shared/services/location.service';
 import { ClickTrackingService } from '@shared/services/click-tracking.service';
+import { OperatorEnum } from '@shared/enums/operators.enums';
 
 @Component({
   selector: 'app-subscription-success',
@@ -24,6 +25,9 @@ export default class SubscriptionSuccessComponent implements OnInit {
   private userService = inject(UserServiceService);
   private locationService = inject(LocationService);
   private clickTrackingService = inject(ClickTrackingService);
+  private readonly subscriptionOperatorStorageKey = 'subscriptionSuccessOperator';
+
+  isDigitel = false;
 
   ngOnInit() {
     console.log('🎆 SubscriptionSuccessComponent iniciado');
@@ -31,6 +35,13 @@ export default class SubscriptionSuccessComponent implements OnInit {
     this.route.queryParams.subscribe(params => {
       console.log('🏁 SubscriptionSuccessComponent: Parámetros recibidos en success:', params);
       const sessionId = params['session_id'];
+      const operatorFromQuery = (params['operator'] as string | undefined)?.toLowerCase();
+      const operatorFromStorage = !sessionId
+        ? sessionStorage.getItem(this.subscriptionOperatorStorageKey)?.toLowerCase()
+        : null;
+      const operator = operatorFromQuery || operatorFromStorage || null;
+      this.isDigitel = operator === OperatorEnum.DIGITEL;
+      sessionStorage.removeItem(this.subscriptionOperatorStorageKey);
       if (sessionId) {
         console.log('🏁 SubscriptionSuccessComponent: Session ID encontrado:', sessionId);
         this.verifySession(sessionId);

@@ -248,7 +248,10 @@ export default class OperatorComponent {
 
           // Abrir la página de pago según el operador
 
-          this.router.navigate(["/premium/subscription-success"]);
+          sessionStorage.setItem("subscriptionSuccessOperator", this.operador);
+          this.router.navigate(["/premium/subscription-success"], {
+            queryParams: { operator: this.operador },
+          });
         },
         error: (err) => {
           // Desactivar el estado de carga
