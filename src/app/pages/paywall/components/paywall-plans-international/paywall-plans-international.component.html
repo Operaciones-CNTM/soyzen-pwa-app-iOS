@@ -1,58 +1,24 @@
-<div class="plans-international-container" [ngClass]="{'mobile': isMobile()}">
-  <div class="header">
-    <h2>Elige un plan</h2>
-
-  </div>
+<div class="plans-international-container" [ngClass]="{ mobile: isMobile() }">
   <div class="plans-international-list">
     @for (plan of plans(); track plan.id) {
-      <button class="plan-international-card" 
-           [ngClass]="{'selected': plan.isSelected}"
-           (click)="selectPlan(plan)">
-        
-        <!-- Etiqueta superior -->
-        @if (plan.trial?.isFree || plan.metadata?.ahorro) {
+      <button
+        class="plan-international-card"
+        [ngClass]="{ selected: plan.isSelected }"
+        (click)="selectPlan(plan)"
+      >
+        @if (getTagText(plan)) {
           <div class="plan-tag">
-            @if (plan.trial?.isFree) {
-              <span>Prueba Hoy</span>
-            }
-            @if (plan.metadata?.ahorro) {
-              <span>{{plan.metadata.ahorro}}</span>
-            }
+            <span>{{ getTagText(plan) }}</span>
           </div>
         }
-        
-        <div class="plan-content">
-          <!-- Lado izquierdo: Título y precio -->
-          <div class="plan-main-info">
-            <!-- Título del plan -->
-            <h3 class="plan-title">{{plan.name}}</h3>
-            
-            <!-- Precio principal -->
-            <div class="plan-price">
-              <span class="amount">{{getAmountPlan(plan)}}</span>
-            </div>
-          </div>
-          
-          <!-- Lado derecho: Información adicional -->
-          <div class="plan-additional-info">
-            @if (plan.trial?.days) {
-              <!-- Información de prueba gratuita -->
-              <div class="trial-info">
-                <span>Primeros {{plan.trial?.days}} días gratis</span>
-              </div>
-            } @else {
-              <!-- Información adicional -->
-              <div class="plan-info">
-                <span>{{getDescriptionPlan(plan)}}</span>
-              </div>
-            }
-            
-            <div class="plan-arrow">
-              <i class="fas fa-chevron-right"></i>
-            </div>
-          </div>
+
+        <div class="plan-main-info">
+          <h3 class="plan-title">{{ plan.name }}</h3>
+          <p class="plan-price">{{ getAmountPlan(plan) }}</p>
         </div>
+
+        <p class="plan-info">{{ getPlanInfoText(plan) }}</p>
       </button>
     }
   </div>
-</div> 
+</div>

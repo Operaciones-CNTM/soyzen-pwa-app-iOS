@@ -9,20 +9,9 @@ import {
 import { CommonModule } from "@angular/common";
 import { PaymentService, StripeProduct } from "@shared/services/payment.service";
 import { UtilsService } from "@shared/utils/utils.service";
+import { getFormattedPlanAmount } from "@shared/utils/plan-amount.helper";
 
-export interface Plan {
-  id: string;
-  type: string;
-  title: string;
-  price: number;
-  pricePerMonth?: number;
-  isSelected?: boolean;
-  trial?: {
-    days: number;
-    isFree: boolean;
-  };
-  discount?: string;
-}
+type StripePlan = StripeProduct & { isSelected?: boolean };
 
 @Component({
   selector: "app-paywall-plans-international",
@@ -32,13 +21,12 @@ export interface Plan {
   styleUrls: ["./paywall-plans-international.component.scss"],
 })
 export class PaywallPlansInternationalComponent implements OnInit {
-  // plans input is commented out so we skip it
-  planSelected = output<Plan>();
+  planSelected = output<StripePlan>();
   private paymentService = inject(PaymentService);
   private utilsService = inject(UtilsService);
   
   isMobile = signal(false);
-  plans = signal<any[]>([]);
+  plans = signal<StripePlan[]>([]);
 
   ngOnInit() {
     this.updateDeviceInfo();
@@ -58,7 +46,7 @@ export class PaywallPlansInternationalComponent implements OnInit {
 
   private loadStripeProducts(): void {
     this.paymentService.getStripeProducts().subscribe({
-      next: (products: any[]) => {
+      next: (products: StripeProduct[]) => {
         // Filtrar solo los productos activos
         const activePlans = products.filter(
           (product) => product.active === true
@@ -105,7 +93,7 @@ export class PaywallPlansInternationalComponent implements OnInit {
     this.plans.set([...currentPlans]);
   }
 
-  selectPlan(plan: Plan) {
+  selectPlan(plan: StripePlan) {
     const currentPlans = this.plans();
     currentPlans.forEach((p) => (p.isSelected = p.id === plan.id));
     this.plans.set([...currentPlans]);
@@ -113,14 +101,25 @@ export class PaywallPlansInternationalComponent implements OnInit {
   }
 
   getAmountPlan(plan: StripeProduct): string {
-    return plan.metadata?.monto
-      ? plan.metadata?.monto
-      : `$${plan.price?.amount}`;
+    return getFormattedPlanAmount(plan);
   }
 
   getDescriptionPlan(plan: StripeProduct): string {
     return plan.metadata?.descripcion
       ? plan.metadata?.descripcion
       : plan.description;
+  }
+
+  getTagText(plan: StripeProduct): string {
+    const description = this.getDescriptionPlan(plan).toLowerCase();
+    if (description.includes("gratis")) {
+      return "Prueba hoy";
+    }
+    return plan.metadata?.ahorro || "";
+  }
+
+  getPlanInfoText(plan: StripeProduct): string {
+    const description = this.getDescriptionPlan(plan);
+    return description || "";
   }
 }

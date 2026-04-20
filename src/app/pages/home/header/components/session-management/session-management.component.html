@@ -59,7 +59,7 @@
   <mat-divider class="mat-divider" />
     <button
         class="btn-green movile"
-        [routerLink]="isTryAndBuyActive ? ['/auth/free-trial'] : ['/paywall']"
+        [routerLink]="['/paywall']"
     >
         @if(isTryAndBuyActive) {
             Prueba gratis {{ tryAndBuyDays }} días

@@ -34,7 +34,7 @@ export class HeadbandComponent implements OnInit {
   }
 
   goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(this.isTryAndBuyActive ? ['/auth/free-trial'] : ['/paywall']);
+    this.router.navigate(['/paywall']);
   }
 
 }

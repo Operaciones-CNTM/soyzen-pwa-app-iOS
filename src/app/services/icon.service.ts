@@ -120,6 +120,35 @@ export class IconService {
       name: "my-square-arrow-right",
       path: "/assets/images/icons/square-arrow-right.svg",
     },
+
+    {
+      name: "my-checknew",
+      path: "/assets/images/checknew.svg",
+    },
+    {
+      name: "my-arrow-forward",
+      path: "/assets/images/arrow_forward.svg",
+    },
+    {
+      name: "my-close-green",
+      path: "/assets/images/closegreen.svg",
+    },
+    {
+      name: "my-barraverde",
+      path: "/assets/images/barraverde.svg",
+    },
+    {
+      name: "my-timer",
+      path: "/assets/images/timer.svg",
+    },
+    {
+      name: "my-estrella",
+      path: "/assets/images/estrella.svg",
+    },
+    {
+      name: "my-nuevacerrar",
+      path: "/assets/images/nuevacerrar.svg",
+    },
   ];
 
   constructor(

@@ -50,7 +50,7 @@ export class ModalSubscriptionComponent {
   
   goSubscription(){
     // this.sendEventClevertapTryAndBuy();
-    window.location.href = '/auth/free-trial';
+    window.location.href = '/paywall';
   }
   
   sendEventClevertapTryAndBuy(){

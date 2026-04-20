@@ -6,16 +6,15 @@
   max-width: 100%;
   margin: 0;
   padding: 0;
-  background-color: #f5f5f5;
+  background-color: #ffffff;
   border-radius: 0;
   overflow: auto;
   box-shadow: none;
-  display: flex; 
+  display: flex;
   flex-direction: column;
   height: 100%;
-  //min-height: 100vh;
-  font-family: 'Montserrat', sans-serif;
-  
+  font-family: "Fira Sans", "Montserrat", sans-serif;
+
   &.mobile {
     height: auto;
     min-height: 100vh;
@@ -33,47 +32,224 @@
       padding: 0;
     }
   }
-  
+
+  &.international-mobile {
+    background-color: #ffffff;
+    padding-bottom: 188px;
+    min-height: 100vh;
+    overflow-x: hidden;
+
+    .paywall-international-mobile {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      width: 100%;
+      max-width: 100%;
+    }
+
+    .mobile-top {
+      display: flex;
+      width: 430px;
+      max-width: 100%;
+      height: 149px;
+      padding: 10px 40px 8px 40px;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 10px;
+      background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+      box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+      box-sizing: border-box;
+      margin: 0 auto;
+    }
+
+    .mobile-logo-wrap {
+      display: flex;
+      width: 183.1px;
+      padding: 30px 0;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .mobile-logo {
+      width: 183.1px;
+      height: 39.999px;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+    }
+
+    .mobile-content {
+      padding: 30px 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .benefits-card {
+      border-radius: 25px;
+      border: 1px solid #ebebeb;
+      background: #fff;
+      box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+      padding: 22px 20px;
+
+      h1 {
+        margin: 0 0 21px;
+        max-width: 299px;
+        color: #5b7769;
+        font-family: "Fira Sans";
+        font-size: 20px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+
+        span {
+          display: block;
+          margin-top: 2px;
+          color: var(--Color-6, #e28c71);
+          font-family: "Fira Sans";
+          font-size: 20px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+
+      .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+
+        &:not(:last-of-type) {
+          margin-bottom: 20px;
+        }
+
+        .check-icon {
+          width: 30px;
+          height: 32px;
+          border-radius: 16px;
+          background: #004f49;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+
+          mat-icon {
+            width: 18px;
+            height: 18px;
+          }
+        }
+
+        p {
+          margin: 0;
+          color: #5b7769;
+          font-family: "Fira Sans";
+          font-size: 16px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+
+      .read-more {
+        margin-top: 12px;
+        margin-left: auto;
+        border: 0;
+        padding: 0;
+        background: transparent;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: #004f49;
+        font-family: Montserrat;
+        font-size: 14px;
+        font-style: normal;
+        font-weight: 500;
+        line-height: 22px;
+        cursor: pointer;
+
+        .arrow-wrap {
+          width: 31px;
+          height: 31px;
+          border-radius: 50%;
+          background: #cae4dc;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+
+          mat-icon {
+            width: 12.098px;
+            height: 12.098px;
+          }
+        }
+
+        &.how-it-works-centered {
+          margin-left: auto;
+          margin-right: auto;
+        }
+      }
+    }
+
+    .mobile-payment-block {
+      display: flex;
+      flex-direction: column;
+    }
+
+    app-paywall-footer {
+      flex-shrink: 0;
+    }
+  }
+
   .paywall-web {
     display: flex;
     flex: 1;
-    
+    width: 100%;
+    max-width: 1120px;
+    margin: 0 auto;
+    gap: 71px;
+    padding: 52px 20px 24px;
+    align-items: flex-start;
+    background-color: #ffffff;
+
     .description-section {
-      flex: 4;
+      flex: 0 0 440px;
       padding: 0;
       display: flex;
-      
+
       app-paywall-description {
-        height: 100%;
+        width: 100%;
       }
     }
-    
+
     .payment-section {
-      flex: 6;
+      flex: 0 0 560px;
       display: flex;
       flex-direction: column;
       padding: 0;
-      background-color: white;
-      
+      background-color: #ffffff;
+
       app-paywall-plans {
         padding: 20px;
         flex-shrink: 0;
       }
-      
+
       app-paywall-payment {
-        height: 100%;
+        width: 100%;
       }
 
       app-paywall-plans-international {
-        height: 100%;
+        width: 100%;
       }
-      
+
       app-paywall-footer {
         flex-shrink: 0;
+        margin-top: 30px;
       }
 
       .payment-content {
-        flex: 1;
+        flex: initial;
         display: flex;
         flex-direction: column;
         opacity: 1;
@@ -86,7 +262,7 @@
       }
     }
   }
-  
+
   .paywall-mobile {
     flex: 1;
     display: flex;
@@ -119,6 +295,149 @@
       flex-shrink: 0;
       position: relative;
       z-index: 5;
+    }
+  }
+
+  @media (max-width: 1180px) {
+    .paywall-web {
+      gap: 28px;
+      padding-inline: 16px;
+
+      .description-section {
+        flex-basis: 410px;
+      }
+
+      .payment-section {
+        flex-basis: 520px;
+      }
+    }
+  }
+}
+
+::ng-deep .paywall-container.international-mobile {
+  app-paywall-payment .payment-container {
+    background: transparent;
+
+    .header {
+      min-height: auto;
+      padding: 0;
+
+      h2 {
+        margin: 0 0 10px;
+        color: #000;
+        text-align: center;
+        font-family: "Fira Sans";
+        font-size: 22px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 18px;
+        font-feature-settings: "liga" off, "clig" off;
+      }
+
+      p {
+        display: none;
+      }
+    }
+
+    .payment-section {
+      margin-bottom: 0;
+
+      h3 {
+        margin: 0 0 15px;
+        color: #373a40;
+        text-align: center;
+        font-family: "Fira Sans";
+        font-size: 16px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: 135%;
+      }
+
+      .payment-options {
+        gap: 0;
+        justify-content: center;
+
+        .payment-option {
+          width: 252px;
+          height: 94px;
+        }
+
+        .payment-option.selected {
+          border: 2px solid #02ba8a !important;
+          box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.16);
+        }
+
+        .payment-option.selected::after {
+          display: none;
+        }
+      }
+    }
+  }
+
+  app-paywall-plans-international .plans-international-container {
+    .plans-international-list {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+      padding: 32px 0 20px;
+    }
+
+    .plan-international-card {
+      width: 360px;
+      max-width: 100%;
+      height: auto;
+      min-height: 94px;
+      padding: 24px 24px 16px;
+      border-radius: 20px;
+      display: flex;
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .plan-tag {
+      width: 154px;
+      justify-content: center;
+    }
+
+    .plan-main-info {
+      width: 200px;
+      align-items: flex-start;
+      text-align: left;
+    }
+
+    .plan-title,
+    .plan-price {
+      text-align: left;
+      width: 100%;
+    }
+
+    .plan-info {
+      width: 132px;
+      text-align: center;
+      font-size: 15px;
+    }
+  }
+
+  app-paywall-footer .footer-container {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    z-index: 30;
+    border-top: 1px solid var(--Grey6, #e2e4e5);
+    background: var(--White, #fff);
+    box-shadow: 0 -6px 8px 0 rgba(0, 0, 0, 0.06);
+    padding: 24px 16px 32px;
+
+    .button-container .continue-button {
+      width: 337px;
+      max-width: 100%;
+      height: 45px;
     }
   }
 }
@@ -253,7 +572,7 @@
       padding: 0 !important;
       
       .mdc-dialog__surface {
-        border-radius: 20px !important;
+        border-radius: 24px !important;
         overflow: hidden !important;
       }
     }
@@ -262,9 +581,37 @@
       .plans-container {
         padding: 0 !important;
       }
-      
+
       .plan-card {
-        min-height: 180px;
+        width: 153px !important;
+        height: 147px !important;
+        min-height: 147px !important;
+        box-sizing: border-box !important;
+        padding: 26px 5px 10px !important;
+        gap: 6px !important;
+      }
+
+      .plan-title {
+        min-height: 30px !important;
+      }
+
+      .plan-price {
+        min-height: 28px !important;
+      }
+
+      .plan-foot {
+        min-height: 19px !important;
+      }
+    }
+  }
+
+  .how-it-works-modal-dialog {
+    .mat-mdc-dialog-container {
+      padding: 0 !important;
+
+      .mdc-dialog__surface {
+        border-radius: 20px !important;
+        overflow: hidden !important;
       }
     }
   }
