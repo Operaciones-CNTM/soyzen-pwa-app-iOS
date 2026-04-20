@@ -1,7 +1,14 @@
 import { HttpClient, HttpHeaders, HttpParams } from "@angular/common/http";
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { environment } from "../../../environments/environment";
-import { catchError, finalize, tap, throwError } from "rxjs";
+import {
+  Observable,
+  catchError,
+  finalize,
+  shareReplay,
+  tap,
+  throwError,
+} from "rxjs";
 import { UserAuth } from "@interfaces/user-request.interface";
 import { Router } from "@angular/router";
 import { Post } from "@interfaces/post";
@@ -38,6 +45,7 @@ export class AuthService {
   private urlApi = environment.apiUrl;
   private _snackBar = inject(MatSnackBar);
   private token = localStorage.getItem("token");
+  private userInfoRequest$: Observable<any> | null = null;
   private _user = signal<any>(null);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
   private readonly gamificationService = inject(GamificationService);
@@ -100,10 +108,15 @@ export class AuthService {
       hasCompletedOnboarding: data.hasCompletedOnboarding,
     }));
   }
+  private updateStoredToken(token?: string | null): void {
+    if (!token) return;
+    localStorage.setItem("token", token);
+    this.token = token;
+  }
 
   saveUserInLocalStorage(data: UserAuth) {
     if (data?.tier?.name != "guest") {
-      localStorage.setItem("token", data.token);
+      this.updateStoredToken(data.token);
     }
 
     localStorage.setItem("name", data.firstname);
@@ -475,10 +488,18 @@ export class AuthService {
   getUserInfo() {
     const token = localStorage.getItem("token");
     if (!token) return null;
+    if (this.userInfoRequest$) {
+      return this.userInfoRequest$;
+    }
 
-    return this.http.get<any>(`${this.urlApi}/auth/user`).pipe(
+    this.userInfoRequest$ = this.http.get<any>(`${this.urlApi}/auth/user`).pipe(
       tap({
         next: (response) => {
+          // El backend solo envía token cuando cambió el tier.
+          // Si viene, debemos reemplazar el token local por el nuevo.
+          if (response?.token) {
+            this.updateStoredToken(response.token);
+          }
           if (response && response.tier) {
             // Actualizar el rol en localStorage con el tier recibido
             localStorage.setItem("role", response.tier.name);
@@ -490,8 +511,14 @@ export class AuthService {
         error: (err) => {
           console.error("Error obteniendo información del usuario:", err);
         },
-      })
+      }),
+      finalize(() => {
+        this.userInfoRequest$ = null;
+      }),
+      shareReplay(1)
     );
+
+    return this.userInfoRequest$;
   }
 
   // Métodos para compatibilidad con biblioteca-details

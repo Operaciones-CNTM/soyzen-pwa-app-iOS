@@ -28,12 +28,14 @@ export default class SubscriptionSuccessComponent implements OnInit {
   private readonly subscriptionOperatorStorageKey = 'subscriptionSuccessOperator';
 
   isDigitel = false;
+  hasActiveSession = false;
 
   ngOnInit() {
     console.log('🎆 SubscriptionSuccessComponent iniciado');
     // Obtener el session_id de los query parameters
     this.route.queryParams.subscribe(params => {
       console.log('🏁 SubscriptionSuccessComponent: Parámetros recibidos en success:', params);
+      this.hasActiveSession = !!localStorage.getItem('token');
       const sessionId = params['session_id'];
       const operatorFromQuery = (params['operator'] as string | undefined)?.toLowerCase();
       const operatorFromStorage = !sessionId
@@ -72,6 +74,7 @@ export default class SubscriptionSuccessComponent implements OnInit {
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
           localStorage.setItem('token', response.token);
+          this.hasActiveSession = true;
         }
         
         // LIMPIAR el click_id después del pago exitoso

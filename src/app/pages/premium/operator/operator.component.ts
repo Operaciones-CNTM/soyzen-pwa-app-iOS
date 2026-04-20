@@ -107,6 +107,7 @@ export default class OperatorComponent {
         this.emailForm
           .get("phoneCode")
           ?.setValue(this.operador == "digitel" ? "412" : "414");
+        this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
       }
     });
 
@@ -137,6 +138,7 @@ export default class OperatorComponent {
           // Cargar nombre y apellido
           this.emailForm.get("firstname")?.setValue(userData.firstname || "");
           this.emailForm.get("lastname")?.setValue(userData.lastname || "");
+          this.prefillPhoneFromUserData(userData.phone);
         }
       },
       error: (err) => {
@@ -147,6 +149,50 @@ export default class OperatorComponent {
         );
       },
     });
+  }
+
+  private prefillPhoneFromUserData(phoneRaw: string | null | undefined): void {
+    if (!phoneRaw) return;
+    const onlyDigits = String(phoneRaw).replace(/\D/g, "");
+    if (!onlyDigits) return;
+
+    let nationalNumber = onlyDigits;
+    if (onlyDigits.startsWith("58") && onlyDigits.length >= 12) {
+      nationalNumber = onlyDigits.slice(2);
+    } else if (onlyDigits.startsWith("0") && onlyDigits.length >= 11) {
+      nationalNumber = onlyDigits.slice(1);
+    } else if (onlyDigits.length > 10) {
+      nationalNumber = onlyDigits.slice(-10);
+    }
+
+    if (nationalNumber.length < 10) return;
+
+    const phoneCode = nationalNumber.slice(0, 3);
+    const phoneNumber = nationalNumber.slice(3, 10);
+
+    const validCodes = this.getValidPhoneCodesByOperator();
+    if (!validCodes.includes(phoneCode)) return;
+
+    this.emailForm.patchValue({
+      phoneCode,
+      phone: phoneNumber,
+    });
+
+    const fullPhone = `58${phoneCode}${phoneNumber}`;
+    localStorage.setItem("phone", fullPhone);
+    this.phone.set(fullPhone);
+  }
+
+  private getValidPhoneCodesByOperator(): string[] {
+    if (this.operador === OperatorEnum.DIGITEL) {
+      return ["412", "422"];
+    }
+
+    if (this.operador === OperatorEnum.MOVISTAR) {
+      return ["414", "424"];
+    }
+
+    return ["412", "422", "414", "424"];
   }
 
   loadOperatorDetail() {
@@ -203,50 +249,67 @@ export default class OperatorComponent {
     this.authService
       .userSubscription(this.operador, subscriptionData)
       .subscribe({
-        next: (response) => {
+        next: (response: any) => {
           // Desactivar el estado de carga
           this.isLoading.set(false);
+          const phoneUserId = `58${phoneCode}${phone}`;
+          const isDigitelFlow = this.operador === OperatorEnum.DIGITEL;
 
-          // Si el usuario no está logueado, guardar los datos de sesión
+          // Digitel ahora responde con { success: true, message: ... }.
+          // No se debe hacer auto login ni guardar token/usuario.
+          if (isDigitelFlow) {
+            if (response?.success === true) {
+              const dataClevertap = {
+                timestamp: new Date(),
+                user_id: phoneUserId ?? "",
+                device_type: this.clevertapService.detectDevice(),
+                carrier: this.operador,
+                subscription_status: "pending",
+                user_subscription: this.role() ?? "guest",
+              };
+              this.sendEventClevertapOperator(dataClevertap);
 
-          localStorage.setItem(
-            "name",
-            JSON.parse(JSON.stringify(response)).firstname
-          );
+              sessionStorage.setItem(
+                "subscriptionSuccessOperator",
+                this.operador
+              );
+              this.router.navigate(["/premium/subscription-success"], {
+                queryParams: { operator: this.operador },
+              });
+              return;
+            }
 
-          localStorage.setItem(
-            "email",
-            JSON.parse(JSON.stringify(response)).email
-          );
-          this.roleService.role = JSON.parse(
-            JSON.stringify(response)
-          )?.tier?.name;
-          localStorage.setItem(
-            "userId",
-            JSON.parse(JSON.stringify(response)).id.toString()
-          );
-          if (!this.token) {
-            localStorage.setItem(
-              "token",
-              JSON.parse(JSON.stringify(response)).token
-            );
+            const message =
+              response?.message ||
+              "No se pudo enviar el SMS de confirmación. Intenta nuevamente.";
+            this.showSnackBar(message, "snack-red snack-bottom");
+            this.errMessage.set(message);
+            return;
           }
-          const userId =
-            JSON.parse(JSON.stringify(response)).phone ??
-            JSON.parse(JSON.stringify(response)).email;
+
+          // Flujo actual (Movistar): guardar datos de sesión y continuar.
+          localStorage.setItem("name", response?.firstname || "");
+          localStorage.setItem("email", response?.email || "");
+          this.roleService.role = response?.tier?.name;
+
+          if (response?.id) {
+            localStorage.setItem("userId", response.id.toString());
+          }
+
+          if (!this.token && response?.token) {
+            localStorage.setItem("token", response.token);
+          }
+
+          const userId = response?.phone ?? response?.email ?? phoneUserId;
           const dataClevertap = {
             timestamp: new Date(),
             user_id: userId ?? "",
             device_type: this.clevertapService.detectDevice(),
             carrier: this.operador,
-            subscription_status:
-              this.operador === "digitel" ? "completed" : "pending",
-            user_subscription:
-              JSON.parse(JSON.stringify(response))?.tier?.name ?? "guest",
+            subscription_status: "pending",
+            user_subscription: response?.tier?.name ?? "guest",
           };
           this.sendEventClevertapOperator(dataClevertap);
-
-          // Abrir la página de pago según el operador
 
           sessionStorage.setItem("subscriptionSuccessOperator", this.operador);
           this.router.navigate(["/premium/subscription-success"], {
