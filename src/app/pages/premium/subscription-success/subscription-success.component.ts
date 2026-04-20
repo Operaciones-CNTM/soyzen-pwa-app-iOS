@@ -6,6 +6,7 @@ import { UserServiceService } from '../../../shared/services/userService.service
 import { lastValueFrom } from 'rxjs';
 import { LocationService } from '@shared/services/location.service';
 import { ClickTrackingService } from '@shared/services/click-tracking.service';
+import { OperatorEnum } from '@shared/enums/operators.enums';
 
 @Component({
   selector: 'app-subscription-success',
@@ -24,13 +25,25 @@ export default class SubscriptionSuccessComponent implements OnInit {
   private userService = inject(UserServiceService);
   private locationService = inject(LocationService);
   private clickTrackingService = inject(ClickTrackingService);
+  private readonly subscriptionOperatorStorageKey = 'subscriptionSuccessOperator';
+
+  isDigitel = false;
+  hasActiveSession = false;
 
   ngOnInit() {
     console.log('🎆 SubscriptionSuccessComponent iniciado');
     // Obtener el session_id de los query parameters
     this.route.queryParams.subscribe(params => {
       console.log('🏁 SubscriptionSuccessComponent: Parámetros recibidos en success:', params);
+      this.hasActiveSession = !!localStorage.getItem('token');
       const sessionId = params['session_id'];
+      const operatorFromQuery = (params['operator'] as string | undefined)?.toLowerCase();
+      const operatorFromStorage = !sessionId
+        ? sessionStorage.getItem(this.subscriptionOperatorStorageKey)?.toLowerCase()
+        : null;
+      const operator = operatorFromQuery || operatorFromStorage || null;
+      this.isDigitel = operator === OperatorEnum.DIGITEL;
+      sessionStorage.removeItem(this.subscriptionOperatorStorageKey);
       if (sessionId) {
         console.log('🏁 SubscriptionSuccessComponent: Session ID encontrado:', sessionId);
         this.verifySession(sessionId);
@@ -61,6 +74,7 @@ export default class SubscriptionSuccessComponent implements OnInit {
         // Actualizar el token en localStorage si viene en la respuesta
         if (response && response.token) {
           localStorage.setItem('token', response.token);
+          this.hasActiveSession = true;
         }
         
         // LIMPIAR el click_id después del pago exitoso

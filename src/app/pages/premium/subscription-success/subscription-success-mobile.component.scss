@@ -1,52 +1,63 @@
 @media (max-width: 768px) {
-  .temp-create-account-success {
-    background: white;
+  .digitel-success {
+    background: #F3F5F8;
     
     .header {
       padding: 0 16px;
-      top: 44px;
+      top: 28px;
       
       .close {
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         
         mat-icon {
-          width: 32px;
-          height: 32px;
-          font-size: 32px;
+          width: 28px;
+          height: 28px;
+          font-size: 28px;
         }
       }
     }
     
     .success-content {
-      padding: 0 16px;
+      justify-content: center;
       
       .logo-container {
-        width: 100px;
-        height: 100px;
+        width: 64px;
+        height: 64px;
+        margin-bottom: 32px;
       }
       
       .logo {
-        width: 80px;
-        height: 80px;
+        width: 64px;
+        height: 64px;
       }
       
       .success-title {
-        font-size: 22px;
+        font-size: 24px;
         line-height: 32px;
+        margin-bottom: 20px;
       }
       
       .success-message {
-        font-size: 14px;
-        line-height: 20px;
-        padding: 0 16px;
-        margin-bottom: 24px;
+        font-size: 16px;
+        line-height: 22px;
+        max-width: 320px;
+      }
+      
+      .success-message.primary {
+        margin-bottom: 10px;
+      }
+      
+      .success-message.secondary {
+        margin-bottom: 28px;
       }
       
       .btn-green {
         width: 100%;
-        font-size: 15px;
-        padding: 12px 20px;
+        max-width: 343px;
+        font-size: 16px;
+        line-height: 22px;
+        padding: 10px 24px;
       }
     }
   }
