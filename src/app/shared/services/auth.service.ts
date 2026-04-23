@@ -11,7 +11,7 @@ import {
 } from "rxjs";
 import { UserAuth } from "@interfaces/user-request.interface";
 import { Router } from "@angular/router";
-import { Post } from "@interfaces/post";
+import { Post, PostSummary } from "@interfaces/post";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { OperatorEnum } from "@shared/enums/operators.enums";
 import { AuthSocialDto } from "@interfaces/auth-social.dto";
@@ -295,7 +295,7 @@ export class AuthService {
       .subscribe();
   }
 
-  isUnLock(item: Post) {
+  isUnLock(item: Post | PostSummary) {
     const rol = localStorage.getItem("role");
     const tier = item.tier?.name ?? item.tier;
     return (

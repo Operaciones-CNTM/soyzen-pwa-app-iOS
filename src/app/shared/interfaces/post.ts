@@ -23,6 +23,26 @@ export interface Post {
 
 }
 
+/** Subset used in home/section cards. Only fields visible in cards — no media URLs or content. */
+export interface PostDetailSummary {
+  thumbnail: string;
+  adsUrl:    string;
+}
+
+export interface PostSummary {
+  id:         number;
+  title:      string;
+  slug:       string;
+  duration:   string;
+  created_at: any;
+  postType:   PostType;
+  postDetail: PostDetailSummary;
+  user:       Pick<User, 'id' | 'firstname' | 'lastname' | 'image'>;
+  category:   Category;
+  subcategory:Category;
+  tier:       Category;
+}
+
 
 export interface Feedback {
   id:          number;
@@ -37,9 +57,8 @@ export interface Feedback {
 export enum PostMediaType { video = 'video', audio = 'audio', blog = 'blog', ads = 'ads' };
 
 export interface PostType {
-  id:          number;
-  name:        PostMediaType;
-  description: string;
+  id:   number;
+  name: PostMediaType;
 }
 
 export interface Category {

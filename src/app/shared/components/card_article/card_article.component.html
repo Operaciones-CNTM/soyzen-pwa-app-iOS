@@ -1,46 +1,38 @@
-<div class="content-card-article animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList" >
-  <div class="card maxwidthVideo"  (click)="openDialog()">
-    <img class="maxwidthVideo" [srcset]="getImg(url_img)" alt="{{title}}">
+<div class="content-card-article animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList()">
+  <div class="card maxwidthVideo" (click)="openDialog()">
+    <img class="maxwidthVideo" [srcset]="getImg(url_img())" alt="{{title()}}">
     <div class="body">
-      <div class="flex  p-3" [class]="isNew2(post()?.created_at) ? 'justify-end': 'justify-between' ">
-        @if(isLock){
-          <div class="chip" style="    margin-right: auto;">
-              <mat-icon svgIcon="my-lock"></mat-icon>
-            <!-- <p>30min</p> -->
+      <div class="flex p-3" [class]="isNew2(setPost()?.created_at) ? 'justify-end' : 'justify-between'">
+        @if (isLock()) {
+          <div class="chip" style="margin-right: auto;">
+            <mat-icon svgIcon="my-lock"></mat-icon>
           </div>
         }
-       
-          <div *ngIf="isNew2(post()?.created_at)" class="chip new chipBoxshadow">
-            <span class="font-semibold text-[12px]"  >Nuevo</span>
-            <!-- <p>30min</p> -->
+        @if (isNew2(setPost()?.created_at)) {
+          <div class="chip new chipBoxshadow">
+            <span class="font-semibold text-[12px]">Nuevo</span>
           </div>
-
+        }
       </div>
-   
+
       <div class="content-title">
-        <span class="self-start font-sm text-white text-start leading-normal title"> {{limitText(title,'blog')}} </span>
+        <span class="self-start font-sm text-white text-start leading-normal title">{{ limitText(title(), 'blog') }}</span>
       </div>
     </div>
   </div>
 
-  
-  <div class="avatar-info" *ngIf="!isList">
-    <div class="avatar">
-      <img [src]=" getImg(user?.image) " alt="usuario">
+  @if (!isList()) {
+    <div class="avatar-info">
+      <div class="avatar">
+        <img [src]="getImg(user()?.image)" alt="usuario">
+      </div>
+      <div class="flex justify-between w-full items-center">
+        <h4 class="font-semibold txtCl">{{ user()?.firstname || "" }}{{ user()?.lastname ? " " + user()?.lastname : "" }}</h4>
+      </div>
     </div>
-
-    <div class="flex justify-between w-full items-center">
-      <h4 class="font-semibold txtCl">{{ user?.firstname || ""}}{{ user?.lastname ? " " + user?.lastname : "" }}</h4>
-      <!--aqui van los view-->
-      <!-- <div class="flex items-center">
-        <mat-icon class="material-symbols-rounded txtft">remove_red_eye</mat-icon>
-        <span class="text-sm txtft" > {{post()!.countViews}} </span>
-      </div> -->
-    </div>
-  </div>
+  }
 
   <ng-template #modalEvent>
     <app-modal-subscription></app-modal-subscription>
   </ng-template>
-
 </div>
