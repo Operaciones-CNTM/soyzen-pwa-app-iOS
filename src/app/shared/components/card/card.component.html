@@ -1,96 +1,71 @@
-<div class="content-card  animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList">
-  <div class="card "
-    [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "
+<div class="content-card animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList()">
+  <div class="card"
+    [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
     (click)="openDialog()">
     <img
-      [ngClass]="post()!.postType.name =='video' || post()!.postType.name =='ads' ? 'maxwidthVideo' : 'maxwidthAudio' "
-      [srcset]="getImg(post()?.postDetail?.thumbnail!)" alt="{{post()!.title}}">
-    <div class="body" [ngClass]=" post()?.postType?.name==='audio' ? 'audioBack' : 'videoAdsBack' ">
+      [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
+      [srcset]="getImg(setPost()?.postDetail?.thumbnail!)"
+      alt="{{setPost()!.title}}">
+    <div class="body" [ngClass]="setPost()?.postType?.name === 'audio' ? 'audioBack' : 'videoAdsBack'">
 
       <div class="flex justify-between">
-        <div class="chip chipBoxshadow" *ngIf="post()?.postType?.name != postTypes.ads">
-          <mat-icon class="material-symbols-rounded !w-[16px] !h-[16px] !text-[16px]">watch_later</mat-icon>
-          <p class="text-[12px] leading-[16.34px] font-bold"> {{ post() && post()?.duration ?
-            extractAndRoundTime(post()?.duration) : '0 min'}} </p>
-        </div>
+        @if (setPost()?.postType?.name !== postTypes.ads) {
+          <div class="chip chipBoxshadow">
+            <mat-icon class="material-symbols-rounded !w-[16px] !h-[16px] !text-[16px]">watch_later</mat-icon>
+            <p class="text-[12px] leading-[16.34px] font-bold">{{ extractAndRoundTime(setPost()?.duration) }}</p>
+          </div>
+        }
 
-        <div *ngIf="isNew2(post()?.created_at)" class="chip new chipBoxshadow">
-          <span class="font-[700] text-[12px]">Nuevo</span>
-        </div>
-
+        @if (isNew2(setPost()?.created_at)) {
+          <div class="chip new chipBoxshadow">
+            <span class="font-[700] text-[12px]">Nuevo</span>
+          </div>
+        }
       </div>
 
-      <h2
-        class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow">
-        {{
-        post()!.postType.name == postTypes.ads ||
-        titleSection==='Taróscopo' ||
-        titleSection==='Astrología' ? '' :
-        limitText(post()!.title,post()!.postType.name)}} </h2>
+      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow">
+        {{ setPost()!.postType.name === postTypes.ads || titleSection() === 'Taróscopo' || titleSection() === 'Astrología'
+          ? ''
+          : limitText(setPost()!.title, setPost()!.postType.name) }}
+      </h2>
 
       <div class="flex justify-between px-1 items-center hgt">
-        <p style="    width: 90%;"> {{post()?.postType?.name == postTypes.ads || titleSection==='Taróscopo' ||
-          titleSection==='Astrología' ? limitText(post()!.title,post()!.postType.name) : post()!.category ?
-          post()!.category.name : post()!.subcategory.name }} </p>
+        <p style="width: 90%;">
+          {{ setPost()?.postType?.name === postTypes.ads || titleSection() === 'Taróscopo' || titleSection() === 'Astrología'
+            ? limitText(setPost()!.title, setPost()!.postType.name)
+            : setPost()!.category ? setPost()!.category.name : setPost()!.subcategory.name }}
+        </p>
 
-        @if(!isUnLock() && post()?.postType?.name != postTypes.ads){
-        <mat-icon class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]"
-          svgIcon="my-lock"></mat-icon>
-        } @else if (post()?.postType?.name != postTypes.ads){
-        <mat-icon
-          class="material-symbols-rounded font-thin text-[40px] !w-[40px] !h-[40px] iconitoMpobile">play_circle_outline</mat-icon>
+        @if (!isUnLock() && setPost()?.postType?.name !== postTypes.ads) {
+          <mat-icon class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]" svgIcon="my-lock"></mat-icon>
+        } @else if (setPost()?.postType?.name !== postTypes.ads) {
+          <mat-icon class="material-symbols-rounded font-thin text-[40px] !w-[40px] !h-[40px] iconitoMpobile">play_circle_outline</mat-icon>
         }
       </div>
     </div>
   </div>
 
-  <div class="avatar-info" *ngIf="!isList">
-    <div class="avatar" *ngIf="post()?.postType?.name != postTypes.ads">
-      <img [src]=" getImg(post()!.user.image) " alt="{{post()!.title}}">
+  @if (!isList()) {
+    <div class="avatar-info">
+      @if (setPost()?.postType?.name !== postTypes.ads) {
+        <div class="avatar">
+          <img [src]="getImg(setPost()!.user.image)" alt="{{setPost()!.title}}">
+        </div>
+      }
+
+      <div class="grid mt-2">
+        @if (setPost()!.postType.name === postTypes.ads) {
+          <p style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
+        } @else {
+          <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p">
+            {{ setPost()!.user.firstname || "" }}{{ setPost()!.user.lastname ? " " + setPost()!.user.lastname : "" }}
+          </h4>
+        }
+      </div>
     </div>
-
-    <div class="grid mt-2">
-      <p *ngIf="post()!.postType.name == postTypes.ads"
-        style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
-      <ng-container *ngIf="post()!.postType.name != postTypes.ads">
-        <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p">{{
-          post()!.user.firstname || ""}}{{ post()!.user.lastname ? " " + post()!.user.lastname : "" }}</h4>
-        <!--aqui van los view y like-->
-        <!-- <div class="flex gap-2">
-          <div class="flex ">
-
-            <button (click)="likePost()">
-              @if(post()!.likeMe){
-                <mat-icon class="material-icons-sharp font-extralight text-red" >favorite</mat-icon>
-              }@else {
-                <mat-icon class="material-symbols-rounded font-extralight" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' ">favorite_border</mat-icon>
-              }
-            </button>
-            <span class="text-sm gray txtft mlf3" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' "> {{post()!.countLikes}} </span>
-          </div>
-
-          <div class="flex ">
-            <mat-icon class="material-symbols-rounded font-extralight " [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' ">remove_red_eye</mat-icon>
-            <span class="text-sm gray txtft mlf3" [ngClass]="textColor=='#373A40' || textColor=='#373a40' ? 'colorgray' : 'colorwhite' "> {{post()!.countViews}} </span>
-          </div>
-        </div> -->
-      </ng-container>
-
-    </div>
-  </div>
-
+  }
 </div>
-
 
 <ng-template #modalEvent>
   <app-modal-subscription></app-modal-subscription>
-</ng-template>
-
-<ng-template #modalVideo>
-  <app-videoplayer [urlPlayer]="post()?.postDetail?.videoUrl!" />
-</ng-template>
-
-<ng-template #modalAudio>
-  <app-audio-player [urlPlayer]="post()?.postDetail?.audioUrl! " [url_img]="post()!.postDetail.thumbnail"
-    [title]="post()!.title" [category]="post()!.category ? post()!.category.name : post()!.subcategory.name" />
 </ng-template>

@@ -9,7 +9,6 @@ import { onboardingRoutes } from "./pages/onboarding/onboarding.routes";
 import { paywallResolver } from "./pages/paywall/resolvers/paywall.resolver";
 import { userDataGuard } from "@shared/guards/user-data.guard";
 import { selectedPlanGuard } from "./pages/paywall/guards/selected-plan.guard";
-import { menuResolver } from "./pages/home/header/resolvers/menu.resolver";
 import { validateTokenGuard } from "./pages/auth/reset/guards/validate-token.guard";
 
 export const routes: Routes = [
@@ -165,9 +164,6 @@ export const routes: Routes = [
   },
   {
     path: "home",
-    resolve: {
-      menu: menuResolver,
-    },
     loadComponent: () =>
       import("./shared/components/layout/base_layout/base_layout.component"),
     children: [
@@ -198,9 +194,6 @@ export const routes: Routes = [
   },
   {
     path: "home",
-    resolve: {
-      menu: menuResolver,
-    },
     children: [
       { path: ":category/:subCategory/:slug", component: PlayerComponent },
     ],
@@ -211,9 +204,6 @@ export const routes: Routes = [
       import("./pages/alta-bitel/alta-bitel.component").then(
         (m) => m.AltaBitelPageComponent,
       ),
-    resolve: {
-      menu: menuResolver,
-    },
   },
 
   {
@@ -222,17 +212,11 @@ export const routes: Routes = [
       import("./pages/baja-bitel/baja-bitel.component").then(
         (m) => m.BajaBitelPageComponent,
       ),
-    resolve: {
-      menu: menuResolver,
-    },
   },
   {
     path: "",
     loadComponent: () =>
       import("./shared/components/layout/base_layout/base_layout.component"),
-    resolve: {
-      menu: menuResolver,
-    },
     children: [
       {
         path: "programa/:slug",

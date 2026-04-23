@@ -2,25 +2,19 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectionStrategy,
   Component,
-  Input,
   TemplateRef,
   ViewChild,
   booleanAttribute,
   inject,
-  signal,
+  input,
 } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
 import { MatDialog, MatDialogModule } from "@angular/material/dialog";
 import { Router, RouterModule } from "@angular/router";
 import { environment } from "../../../../environments/environment";
-import VideoplayerComponent from "../../../pages/videoplayer/videoplayer.component";
-import AudioPlayerComponent from "../../../pages/audio-player/audio-player.component";
-import { PostMediaType, Post } from "@interfaces/post";
+import { PostMediaType, PostSummary } from "@interfaces/post";
 import { AuthService } from "@services/auth.service";
-import { SectionService } from "@services/section.service";
 import { ModalSubscriptionComponent } from "../modal-subscription/modal-subscription.component";
-import { ReelService } from "@shared/services/reel.service";
-import { ReelComponent } from "../reel/reel.component";
 
 @Component({
   selector: "app-card",
@@ -30,8 +24,6 @@ import { ReelComponent } from "../reel/reel.component";
     MatIconModule,
     MatDialogModule,
     RouterModule,
-    VideoplayerComponent,
-    AudioPlayerComponent,
     ModalSubscriptionComponent,
   ],
   templateUrl: "./card.component.html",
@@ -42,169 +34,69 @@ export class CardComponent {
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private authService = inject(AuthService);
-  private sectionService = inject(SectionService);
-  private reelService = inject(ReelService);
 
-  @ViewChild("modalVideo") modalVideo!: TemplateRef<any>;
-  @ViewChild("modalAudio") modalAudio!: TemplateRef<any>;
-  @Input({ transform: booleanAttribute }) isNew: boolean = false;
-  @Input({ transform: booleanAttribute }) isList: boolean = false;
-  @Input() titleSection!: any;
-  @Input() urlPlayer: string = "";
-  @Input() textColor: any = "";
-  @Input() index: number = 0;
-  @Input() set setPost(post: Post) {
-    this.post.set(post);
-  }
-  @Input() set setPosts(posts: Post[]) {
-    this.posts.set(posts);
-  }
-
-  public post = signal<null | Post>(null);
-  public posts = signal<null | Post[]>(null);
-
-  public postTypes = PostMediaType;
-  public screenWidth: any;
-  public isMobile: boolean = false;
-  constructor() {
-    this.screenWidth = window.innerWidth;
-    this.detectDevice();
-  }
+  setPost = input<PostSummary | null>(null);
+  setPosts = input<PostSummary[]>([]);
+  isNew = input(false, { transform: booleanAttribute });
+  isList = input(false, { transform: booleanAttribute });
+  titleSection = input<string | null | undefined>("");
+  textColor = input<string | null | undefined>("");
+  index = input(0);
 
   @ViewChild("modalEvent") modalEvent!: TemplateRef<any>;
-  public urlMedia = environment.urlMedia;
+
+  readonly postTypes = PostMediaType;
+  readonly urlMedia = environment.urlMedia;
+  readonly isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 
   isNew2(createdAt: any): boolean {
     const createdDate = new Date(createdAt);
-
-    // Obtenemos solo la parte de la fecha (sin horas)
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // Establece la hora a 00:00 para hoy
-    createdDate.setHours(0, 0, 0, 0); // Establece la hora a 00:00 para la fecha de creación
-
-    const diffInDays = Math.floor(
-      (today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24)
-    );
-
-    return diffInDays <= 2;
+    today.setHours(0, 0, 0, 0);
+    createdDate.setHours(0, 0, 0, 0);
+    return Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24)) <= 2;
   }
 
   openDialog(): void {
-    if (!this.post() || !this.isUnLock()) {
+    if (!this.setPost() || !this.isUnLock()) {
       this.dialog.open(this.modalEvent, {
         width: this.isMobile ? "343px" : "505px",
         height: this.isMobile ? "251px" : "320px",
         panelClass: "full-screen-modal",
       });
+      return;
     }
 
-    const postTypeName = this.post()?.postType?.name; // Usa el operador opcional
-    const postDetailAdsUrl = this.post()?.postDetail?.adsUrl;
+    const postTypeName = this.setPost()?.postType?.name;
+    const adsUrl = this.setPost()?.postDetail?.adsUrl;
 
-    if (
-      postTypeName === PostMediaType.video ||
-      postTypeName === PostMediaType.audio
-    ) {
-      const slug = this.post()!.slug; // Obtén el slug completo
-      const slugParts = slug.split("/"); // Divide el slug en partes
+    if (postTypeName === PostMediaType.video || postTypeName === PostMediaType.audio) {
+      const slugParts = this.setPost()!.slug.split("/");
       this.router.navigate(["/home", slugParts[0], slugParts[1], slugParts[2]]);
-    } else if (postTypeName === PostMediaType.ads && postDetailAdsUrl) {
-      this.goToAds(postDetailAdsUrl);
+    } else if (postTypeName === PostMediaType.ads && adsUrl) {
+      window.open(adsUrl, "_blank");
     } else {
       this.router.navigateByUrl("home");
     }
   }
 
-  goToAds(url: string) {
-    window.open(url, "_blank");
-  }
-
-  openReel() {
-    if (!this.isUnLock()) return;
-    this.reelService.setSectionPost(this.posts()!, this.index);
-    this.dialog.open(ReelComponent, {
-      width: "100%",
-      height: "100%",
-      maxWidth: "100%",
-      panelClass: "full-screen-modal",
-    });
-  }
-
-  likePost() {
-    if (this.post()?.likeMe) {
-      this.sectionService.deleteLikePost(this.post()!.id)?.subscribe(() => {
-        this.post.update((dat) => ({
-          ...dat!,
-          likeMe: false,
-          countLikes: dat!.countLikes - 1,
-        }));
-      });
-    } else {
-      this.sectionService.setLikePost(this.post()!.id)?.subscribe(() => {
-        this.post.update((dat) => ({
-          ...dat!,
-          likeMe: true,
-          countLikes: dat!.countLikes + 1,
-        }));
-      });
-    }
-  }
-
-  getImg(url: string) {
+  getImg(url: string): string {
     return `${this.urlMedia}${url}`;
   }
 
-  isUnLock() {
-    return this.authService.isUnLock(this.post()!);
+  isUnLock(): boolean {
+    return this.authService.isUnLock(this.setPost()!);
   }
 
-  close() {
-    this.dialog.closeAll();
-  }
-
-  extractAndRoundTime(input: string | undefined | null) {
-    if (input == null || input == undefined) {
-      return null;
-    }
-    const match = input.match(/^([\d.]+)([a-zA-Z]+)$/);
-
-    if (match) {
-      const number = Math.floor(parseFloat(match[1]));
-      const unit = match[2];
-
-      return `${number} ${unit}`;
-    } else {
-      // Si el formato no es correcto, retornamos null o algún mensaje de error
-      return null;
-    }
+  extractAndRoundTime(value: string | undefined | null): string {
+    if (!value) return "0 min";
+    const match = value.match(/^([\d.]+)([a-zA-Z]+)$/);
+    return match ? `${Math.floor(parseFloat(match[1]))} ${match[2]}` : "0 min";
   }
 
   limitText(text: string, type: string): string {
-    let limit: number;
-
-    if (type === "video") {
-      limit = 48;
-    } else if (type === "audio") {
-      limit = 35;
-    } else {
-      limit = 54;
-    }
-
-    if (!text) {
-      return "";
-    }
-
-    // Asegurarnos de que el texto truncado (con '...') tiene exactamente `limit` caracteres
-    if (text.length > limit) {
-      const adjustedLimit = limit - 3; // Reservamos espacio para los '...'
-      return text.substring(0, adjustedLimit) + "...";
-    }
-
-    return text;
-  }
-
-  detectDevice() {
-    const userAgent = navigator.userAgent;
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
+    const limit = type === "video" ? 48 : type === "audio" ? 35 : 54;
+    if (!text) return "";
+    return text.length > limit ? text.substring(0, limit - 3) + "..." : text;
   }
 }
