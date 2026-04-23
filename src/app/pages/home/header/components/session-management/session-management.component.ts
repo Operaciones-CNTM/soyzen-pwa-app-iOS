@@ -1,6 +1,7 @@
 import { NgTemplateOutlet } from "@angular/common";
 import {
   Component,
+  computed,
   HostListener,
   inject,
   OnInit,
@@ -47,10 +48,22 @@ export class SessionManagementComponent implements OnInit {
 
   readonly isMobile = signal<boolean>(false);
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
-  readonly role = signal<string | null>(localStorage.getItem("role"));
-  readonly name = signal<string | null>(localStorage.getItem("name"));
-  readonly email = signal<string | null>(localStorage.getItem("email"));
-  readonly phone = signal<string | null>(localStorage.getItem("phone"));
+  readonly role = computed<string | null>(
+    () => this.authService.authData().role ?? localStorage.getItem("role"),
+  );
+  readonly name = computed<string | null>(() => {
+    const user = this.authService.authData().userAuth;
+    if (user) {
+      return [user.firstname, user.lastname].filter(Boolean).join(" ");
+    }
+    return localStorage.getItem("name");
+  });
+  readonly email = computed<string | null>(
+    () => this.authService.authData().userAuth?.email ?? localStorage.getItem("email"),
+  );
+  readonly phone = computed<string | null>(
+    () => this.authService.authData().userAuth?.phone ?? localStorage.getItem("phone"),
+  );
 
   ngOnInit() {
     this.onResize();
@@ -100,10 +113,6 @@ export class SessionManagementComponent implements OnInit {
   }
 
   logout(): void {
-    this.role.set(Roles.GUEST);
-    this.name.set(null);
-    this.email.set(null);
-    this.phone.set(null);
     // Limpiar la sesión y redirigir al home (el AuthService ya maneja la navegación)
     this.authService.logout();
     this.userLogout.emit();

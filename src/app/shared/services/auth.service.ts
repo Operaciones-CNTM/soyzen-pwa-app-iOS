@@ -130,6 +130,31 @@ export class AuthService {
     localStorage.setItem("userId", data.id.toString());
   }
 
+  syncUserProfileState(updatedUser: Partial<UserAuth>): void {
+    const currentState = this.#authData();
+    const currentUser = currentState.userAuth;
+    if (currentUser) {
+      const mergedUser = { ...currentUser, ...updatedUser };
+      this.#authData.update((value) => ({
+        ...value,
+        userAuth: mergedUser,
+      }));
+    }
+    if (updatedUser.firstname !== undefined) {
+      localStorage.setItem("name", updatedUser.firstname ?? "");
+    }
+    if (updatedUser.email !== undefined) {
+      localStorage.setItem("email", updatedUser.email ?? "");
+    }
+    if (updatedUser.phone !== undefined) {
+      if (updatedUser.phone) {
+        localStorage.setItem("phone", updatedUser.phone);
+      } else {
+        localStorage.removeItem("phone");
+      }
+    }
+  }
+
   updateAllAuthData(data: UserAuth) {
     this.clearOnboardingStorage();
     this.updateAuthState(data);
