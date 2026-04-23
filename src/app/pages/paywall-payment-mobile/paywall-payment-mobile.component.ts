@@ -154,6 +154,9 @@ export class PaywallPaymentMobileComponent implements OnInit {
       maxWidth: "95vw",
       height: "auto",
       panelClass: "how-it-works-modal-dialog",
+      data: {
+        tryAndBuy: this.tryAndBuy(),
+      },
     });
   }
 }
