@@ -289,6 +289,7 @@ export class ProfileFormComponent implements OnInit {
               .then((response) => {
                 if (response) {
                   this.userData().user = response;
+                  this.authService.syncUserProfileState(response);
                   this.snackbarService.success(
                     "Perfil actualizado exitosamente.",
                   );
@@ -315,6 +316,7 @@ export class ProfileFormComponent implements OnInit {
               .then((response) => {
                 if (response) {
                   this.userData().user = response;
+                  this.authService.syncUserProfileState(response);
                   this.snackbarService.success(
                     "Imagen actualizada correctamente",
                   );
@@ -330,6 +332,7 @@ export class ProfileFormComponent implements OnInit {
         // Ejecutar todas las promesas en paralelo
         if (promises.length > 0) {
           await Promise.all(promises);
+          this.loadProfile.emit();
           // Resetear el estado del formulario
           this.hasFormChanges.set(false);
         }
