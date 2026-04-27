@@ -1,14 +1,19 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Input, TemplateRef, ViewChild, booleanAttribute, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  TemplateRef,
+  ViewChild,
+  booleanAttribute,
+  inject,
+  input,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import {MatDialog, MatDialogModule} from '@angular/material/dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
-import VideoplayerComponent from '../../../pages/videoplayer/videoplayer.component';
-import AudioPlayerComponent from '../../../pages/audio-player/audio-player.component';
-import { Post } from '@interfaces/post';
+import { PostSummary } from '@interfaces/post';
 import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscription.component';
-
 
 @Component({
   selector: 'app-card-article',
@@ -18,111 +23,63 @@ import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscrip
     MatIconModule,
     MatDialogModule,
     RouterModule,
-    VideoplayerComponent,
-    AudioPlayerComponent,
-    ModalSubscriptionComponent
+    ModalSubscriptionComponent,
   ],
   templateUrl: './card_article.component.html',
-  styleUrls: ['./card_article.component.scss','./card_article-mobile.component.scss'],
+  styleUrls: ['./card_article.component.scss', './card_article-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CardArticleComponent {
-
   private dialog = inject(MatDialog);
   private router = inject(Router);
-  public isMobile: boolean = false;
 
-  @Input({transform: booleanAttribute}) isNew:boolean = false;
-  @Input({transform: booleanAttribute}) isLock:boolean = false;
-  @Input({transform: booleanAttribute}) isList:boolean = false;
-  @Input({required: true}) title!:string;
-  @Input() time!:string | null;
-  @Input() category!:string | null;
-  @Input({required: true}) url_img!:string;
-  @Input() user:any = null;
-  @Input() idSection:any = null;
-  @Input() idPost:any = null;
-  @Input() slug:any = null;
-  @Input() type:string = 'blog';
-  @Input() textColor:any = '';
-  @Input() set setPost(post:Post){
-    this.post.set(post);
-  };
-  @Input() set setPosts(posts:Post[]){
-    this.posts.set(posts);
-  };
+  setPost = input<PostSummary | null>(null);
+  isNew = input(false, { transform: booleanAttribute });
+  isLock = input(false, { transform: booleanAttribute });
+  isList = input(false, { transform: booleanAttribute });
+  title = input.required<string>();
+  time = input<string | null>(null);
+  category = input<string | null>(null);
+  url_img = input.required<string>();
+  user = input<any>(null);
+  idSection = input<any>(null);
+  idPost = input<any>(null);
+  slug = input<any>(null);
+  type = input<string>('blog');
+  textColor = input<any>('');
+
   @ViewChild('modalEvent') modalEvent!: TemplateRef<any>;
-  public urlMedia = environment.urlMedia;
-  public post = signal<null | Post>(null);
-  public posts = signal<null | Post[]>(null);
-  constructor(){
-    this.detectDevice();
-  }
+
+  readonly urlMedia = environment.urlMedia;
+  readonly isMobile = /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
 
   isNew2(createdAt: any): boolean {
     const createdDate = new Date(createdAt);
-    
-    // Obtenemos solo la parte de la fecha (sin horas)
     const today = new Date();
-    today.setHours(0, 0, 0, 0); // Establece la hora a 00:00 para hoy
-    createdDate.setHours(0, 0, 0, 0); // Establece la hora a 00:00 para la fecha de creación
-  
-    const diffInDays = Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24));
-
-    return diffInDays <= 2;
+    today.setHours(0, 0, 0, 0);
+    createdDate.setHours(0, 0, 0, 0);
+    return Math.floor((today.getTime() - createdDate.getTime()) / (1000 * 60 * 60 * 24)) <= 2;
   }
 
   openDialog(): void {
-
-    if(!this.isLock){
-
-        this.router.navigateByUrl('home/'+this.slug);
-
-    }else{
+    if (!this.isLock()) {
+      this.router.navigateByUrl('home/' + this.slug());
+    } else {
       this.dialog.open(this.modalEvent, {
         width: this.isMobile ? '343px' : '505px',
         height: this.isMobile ? '251px' : '320px',
-        panelClass: 'full-screen-modal'
+        panelClass: 'full-screen-modal',
       });
     }
   }
 
-  getImg(url:string){
+  getImg(url: string): string {
     return `${this.urlMedia}${url}`;
-  }
-  close(){
-    this.dialog.closeAll()
   }
 
   limitText(text: string, type: string): string {
-    let limit: number;
-  
-    if (type === 'video') {
-      limit = 48;
-    } else if (type === 'audio') {
-      limit = 35;
-    }else{
-      limit = 54;
-    }
-  
-    if (!text) {
-      return '';
-    }
-  
-    // Asegurarnos de que el texto truncado (con '...') tiene exactamente `limit` caracteres
-    if (text.length > limit) {
-      const adjustedLimit = limit - 3; // Reservamos espacio para los '...'
-      return text.substring(0, adjustedLimit) + '...';
-    }
-  
-    return text;
+    const limit = type === 'video' ? 48 : type === 'audio' ? 35 : 54;
+    if (!text) return '';
+    return text.length > limit ? text.substring(0, limit - 3) + '...' : text;
   }
-  
-  detectDevice() {
-    const userAgent = navigator.userAgent;
-
-    this.isMobile = /Android|iPhone|iPad|Mobile/i.test(userAgent);
-
-  }
-  
- }
+}

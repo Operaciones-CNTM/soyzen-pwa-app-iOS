@@ -19,7 +19,7 @@ import { AuthService, Roles } from "@services/auth.service";
 import { CardComponent } from "@shared/components/card/card.component";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { environment } from "../../../../../environments/environment";
-import { Post } from "@interfaces/post";
+import { PostSummary } from "@interfaces/post";
 import { LocationService } from "@shared/services/location.service";
 import { lastValueFrom } from "rxjs";
 import {
@@ -132,7 +132,7 @@ export class SectionHomeComponent implements OnInit {
     }
   }
 
-  itemIsBlog(item: Post): boolean {
+  itemIsBlog(item: PostSummary): boolean {
     return item.postType?.name === "blog";
   }
 
@@ -142,7 +142,7 @@ export class SectionHomeComponent implements OnInit {
     this.isMobile.set(isMobile);
   }
 
-  isUnLock(item: Post): boolean {
+  isUnLock(item: PostSummary): boolean {
     return this.authService.isUnLock(item);
   }
 
@@ -160,9 +160,9 @@ export class SectionHomeComponent implements OnInit {
     return `${this.urlMedia}${url}`;
   }
 
-  getIndexByItem(item: Post): number | undefined {
-    const filterPost = this.section()?.posts;
-    const index = filterPost?.findIndex((data) => data == item);
+  getIndexByItem(item: PostSummary): number | undefined {
+    const filterPostSummary = this.section()?.posts;
+    const index = filterPostSummary?.findIndex((data) => data == item);
     return index;
   }
 
