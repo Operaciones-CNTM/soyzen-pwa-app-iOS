@@ -110,10 +110,10 @@ export class SectionService {
   // Petición para obtener todas las secciones
   private getSectionsRequest(){
     return this.http.get<any>(`${this.urlApi}/sections`).pipe(
-      tap(value => 
+      tap(value =>
         this.#sectionData.update(data => ({
-          ...data, 
-          sections: value.sections, 
+          ...data,
+          sections: value.sections,
           categorias: [this.optAll, ...value.categories]
         }))
       ),
@@ -247,15 +247,14 @@ export class SectionService {
     return response;
   }
 
-  getCategory(id:any){
-    const response = this.http.get<Post>(`${this.urlApi}/posts/category/${id}`).pipe(
-      retry(2),
+  getCategory(id: any, perPage: number = 6) {
+    const params = new HttpParams().set('page', '1').set('perPage', String(perPage));
+    return this.http.get<any>(`${this.urlApi}/posts/category/${id}`, { params }).pipe(
       catchError(error => {
         console.error('❌ Error al cargar artículos de categoría:', error);
         return of({ content: [] });
       })
     );
-    return response;
   }
 
   getCustomSection(id:any){

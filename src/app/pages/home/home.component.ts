@@ -133,10 +133,12 @@ export default class HomeComponent implements OnInit, AfterViewInit {
         const currentRole = authData.role;
         const previousRole = this.lastKnownRole();
 
-        // Recargar secciones si:
-        // 1. Es la primera carga (previousRole === null)
-        // 2. El rol cambió de cualquier valor a cualquier otro valor
-        if (previousRole === null || currentRole !== previousRole) {
+        // Esperar a que el rol esté definido antes de cargar
+        // Así evitamos la doble llamada: (null→role) + (role→role)
+        if (currentRole === null) return;
+
+        // Recargar secciones solo si el rol cambió
+        if (currentRole !== previousRole) {
           this.loadSectionData();
         }
 

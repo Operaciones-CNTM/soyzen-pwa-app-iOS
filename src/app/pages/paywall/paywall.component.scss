@@ -8,11 +8,13 @@
   padding: 0;
   background-color: #ffffff;
   border-radius: 0;
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: visible;
   box-shadow: none;
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto;
+  min-height: 100vh;
   font-family: "Fira Sans", "Montserrat", sans-serif;
 
   &.mobile {
