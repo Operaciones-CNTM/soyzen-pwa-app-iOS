@@ -99,8 +99,6 @@ export class WelcomeBannerComponent {
   }
 
   goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(
-      this.isTryAndBuyActive() ? ["/auth/free-trial"] : ["/paywall"]
-    );
+    this.router.navigate(["/paywall"]);
   }
 }

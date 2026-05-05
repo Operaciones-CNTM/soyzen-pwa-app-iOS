@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, of, BehaviorSubject } from 'rxjs';
-import { map, catchError, tap } from 'rxjs/operators';
+import { map, catchError, tap, finalize, shareReplay } from 'rxjs/operators';
 
 // Interface para la respuesta de CountriesNow API
 export interface CountriesNowResponse {
@@ -55,6 +55,7 @@ export class CountriesService {
   private http = inject(HttpClient);
   private readonly COUNTRIES_NOW_API = 'https://countriesnow.space/api/v0.1/countries/codes';
   private countriesCache$ = new BehaviorSubject<Country[] | null>(null);
+  private countriesRequest$: Observable<Country[]> | null = null;
 
   /**
    * Get all available countries from CountriesNow API
@@ -64,9 +65,11 @@ export class CountriesService {
     if (cachedCountries) {
       return of(cachedCountries);
     }
+    if (this.countriesRequest$) {
+      return this.countriesRequest$;
+    }
 
-
-    return this.http.get<CountriesNowResponse>(this.COUNTRIES_NOW_API).pipe(
+    this.countriesRequest$ = this.http.get<CountriesNowResponse>(this.COUNTRIES_NOW_API).pipe(
       map(response => this.transformCountriesData(response)),
       tap(countries => {
     
@@ -80,8 +83,14 @@ export class CountriesService {
             this.countriesCache$.next(countries);
           })
         );
-      })
+      }),
+      finalize(() => {
+        this.countriesRequest$ = null;
+      }),
+      shareReplay(1)
     );
+
+    return this.countriesRequest$;
   }
 
   /**
@@ -330,6 +339,7 @@ export class CountriesService {
 
   clearCache(): void {
     this.countriesCache$.next(null);
+    this.countriesRequest$ = null;
   }
 
   getCountriesCount(): Observable<number> {

@@ -1,26 +1,111 @@
-<div class="paywall-payment-international-container">
-  <!-- Header común -->
-  <app-paywall-header 
-    [isPaywall]="false"
-    [paywallCommonHeader]="true"
-    (close)="onClose()" 
-    (back)="onBackClick()">
-  </app-paywall-header>
-  
-  <!-- Componente de métodos de pago -->
-  <app-paywall-payment 
-    [paymentMethods]="paymentMethods()"
-    [useGrayBackground]="true"
-    [customSectionWidth]="true"
-    (methodSelected)="onPaymentMethodSelected($event)"></app-paywall-payment>
-  
-  <!-- Footer común -->
-  <app-paywall-footer 
-    [isDisabled]="!selectedPaymentMethod() || isLoading()"
+<div class="paywall-payment-international-container" [class.mobile-layout]="isMobile()">
+  @if (isMobile()) {
+    <div class="mobile-top">
+      <div class="mobile-logo-wrap">
+        <img src="/assets/images/logo.webp" alt="Soy Zen Logo" class="mobile-logo" />
+      </div>
+    </div>
+
+    <div class="mobile-content">
+      <div class="benefits-card">
+        <h1>
+          Estás en el lugar correcto para empezar a sentirte mejor,
+          @if (isTryAndBuyActive) {
+            <span>disfruta {{ trialDaysText }} días gratis</span>
+          }
+        </h1>
+
+        <div class="benefit-item">
+          <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+          <p>+ de 500 meditaciones para calmar tu mente.</p>
+        </div>
+
+        <div class="benefit-item">
+          <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+          <p>Clases de yoga adaptadas a tu ritmo diario.</p>
+        </div>
+
+        <div class="benefit-item">
+          <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+          <p>Sonidos y guías diseñadas para un sueño profundo.</p>
+        </div>
+
+        @if (showAllBenefits()) {
+          <div class="benefit-item">
+            <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+            <p>Salud mental y bienestar al alcance de tu mano.</p>
+          </div>
+
+          <div class="benefit-item">
+            <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+            <p>Cancela cuando quieras.</p>
+          </div>
+        }
+
+        @if (shouldShowReadMore) {
+          <button class="read-more" type="button" (click)="onReadMoreClick()">
+            <span>Leer más</span>
+            <span class="arrow-wrap">
+              <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+            </span>
+          </button>
+        }
+
+        @if (shouldShowHowItWorksAfterExpand) {
+          <button class="read-more how-it-works-centered" type="button" (click)="onReadMoreClick()">
+            <span>Como funciona</span>
+            <span class="arrow-wrap">
+              <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+            </span>
+          </button>
+        }
+      </div>
+
+      <div class="mobile-payment-block">
+        <app-paywall-payment
+          [paymentMethods]="paymentMethods()"
+          [useGrayBackground]="false"
+          [showHeaderDescription]="false"
+          [useInternationalCardSize]="true"
+          [autoSelectFirstMethod]="true"
+          (methodSelected)="onPaymentMethodSelected($event)"
+        ></app-paywall-payment>
+
+        <app-paywall-plans-international
+          (planSelected)="onPlanSelected($event)"
+        ></app-paywall-plans-international>
+      </div>
+    </div>
+  } @else {
+    <!-- Header común -->
+    <app-paywall-header 
+      [isPaywall]="false"
+      [paywallCommonHeader]="true"
+      (close)="onClose()" 
+      (back)="onBackClick()">
+    </app-paywall-header>
+    
+    <div class="international-right-panel">
+      <app-paywall-payment
+        [paymentMethods]="paymentMethods()"
+        [useGrayBackground]="true"
+        [customSectionWidth]="true"
+        [showHeaderDescription]="false"
+        [useInternationalCardSize]="true"
+        [autoSelectFirstMethod]="true"
+        (methodSelected)="onPaymentMethodSelected($event)"
+      ></app-paywall-payment>
+      <app-paywall-plans-international
+        (planSelected)="onPlanSelected($event)"
+      ></app-paywall-plans-international>
+    </div>
+  }
+
+  <app-paywall-footer
+    [isDisabled]="!selectedPaymentMethod() || !selectedPlan() || isLoading()"
     [buttonText]="'Continuar'"
-    [showPlanInfo]="true"
-    [planTitle]="selectedPlan()?.name || 'Plan'"
-    [planPrice]="selectedPlan()?.price?.amount || '0.00'"
+    [showPlanInfo]="false"
     (continue)="onContinue()"
-    (termsClick)="onTermsClick()"></app-paywall-footer>
+    (termsClick)="onTermsClick()"
+  ></app-paywall-footer>
 </div>

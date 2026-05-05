@@ -14,24 +14,24 @@ import {
 } from "./components/paywall-payment/paywall-payment.component";
 import { PaywallFooterComponent } from "./components/paywall-footer/paywall-footer.component";
 import { PaywallHeaderComponent } from "./components/paywall-header/paywall-header.component";
-import {
-  Plan,
-} from "./components/paywall-plans/paywall-plans.component";
 import { PaywallPlansModalComponent } from "./components/paywall-plans-modal/paywall-plans-modal.component";
 import { PaywallPlansInternationalComponent } from "./components/paywall-plans-international/paywall-plans-international.component";
 import { PaywallPlansSheetComponent } from "../paywall-payment-mobile/paywall-plans-sheet/paywall-plans-sheet.component";
+import { PaywallHowItWorksModalComponent } from "./components/paywall-how-it-works-modal/paywall-how-it-works-modal.component";
 import { UtilsService } from "@shared/utils/utils.service";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { ModalService } from "@shared/services/modal.service";
 import { PaywallResolverData } from "./resolvers/paywall.resolver";
 import { COUNTRIES_PAYMENTS_NATIONAL, PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
 import { ClickTrackingService } from "@shared/services/click-tracking.service";
+import { MatIconModule } from "@angular/material/icon";
 
 @Component({
   selector: "app-paywall",
   standalone: true,
   imports: [
     CommonModule,
+    MatIconModule,
     PaywallDescriptionComponent,
     PaywallPaymentComponent,
     PaywallFooterComponent,
@@ -46,11 +46,13 @@ import { ClickTrackingService } from "@shared/services/click-tracking.service";
 export class PaywallComponent implements OnInit {
   isMobile = signal(false);
   selectedPaymentMethod = signal<PaymentMethod | null>(null);
-  selectedPlan = signal<Plan | null>(null);
+  selectedPlan = signal<any | null>(null);
   userData = signal<any>(null);
   isVenezuela = signal(true);
   isPE = signal(false);
   tryAndBuy = signal<ConfigGlobalDto | undefined | null>(null);
+  /** Móvil internacional: expande beneficios extra al pulsar "Leer más" */
+  showAllBenefitsInternational = signal(false);
   plans = signal<any[]>([]);
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
   countryCode = signal<string>("");
@@ -80,6 +82,9 @@ export class PaywallComponent implements OnInit {
     this.plans.set(resolverData.stripeProducts);
     this.isPE.set(resolverData.countryCode === "PE");
     this.paymentMethods.set(this.isPE() ? PAYMENT_METHODS_PE : PAYMENT_METHODS);
+    if (!this.countriesPaymentsNational.includes(this.countryCode())) {
+      this.selectedPaymentMethod.set(PAYMENT_CARD);
+    }
     this.onResize();
   }
 
@@ -97,7 +102,7 @@ export class PaywallComponent implements OnInit {
     this.selectedPaymentMethod.set(method);
   }
 
-  onPlanSelected(plan: Plan) {
+  onPlanSelected(plan: any) {
     this.selectedPlan.set(plan);
   }
 
@@ -119,8 +124,9 @@ export class PaywallComponent implements OnInit {
       this.router.navigate(["/paywall-payment-mobile"]);
       return;
     }
-    
-    this.openPlansSheet();
+
+    // Móvil internacional: planes y método ya están en esta pantalla
+    this.handleInternationalContinue();
   }
 
   private handleDesktopContinue(): void {
@@ -160,10 +166,18 @@ export class PaywallComponent implements OnInit {
   }
 
   private handleInternationalContinue(): void {
-    if (this.selectedPlan()) {
-      this.setPlanInLocalStorage();
-      this.router.navigate(['/paywall-payment-international']);
+    const defaultPlan = this.selectedPlan() || this.plans()?.[1] || this.plans()?.[0] || null;
+    if (!defaultPlan) {
+      return;
     }
+
+    // En internacional el método es siempre tarjeta.
+    if (defaultPlan) {
+      this.setPlanInLocalStorage(defaultPlan);
+    }
+
+    this.setPaymentMethodLocalStorage(PAYMENT_CARD);
+    this.router.navigate(['/paywall-register']);
   }
 
   private setPlanInLocalStorage(plan = this.selectedPlan()): void {
@@ -245,7 +259,52 @@ export class PaywallComponent implements OnInit {
     });
   }
 
+  openHowItWorksModal() {
+    this.modalService.openCustomModal(PaywallHowItWorksModalComponent, {
+      width: this.isMobile() ? "343px" : "406px",
+      maxWidth: "95vw",
+      height: this.isMobile() ? "auto" : "429px",
+      panelClass: "how-it-works-modal-dialog",
+      data: {
+        tryAndBuy: this.tryAndBuy(),
+      },
+    });
+  }
+
+  /** Móvil internacional: texto de días de prueba (misma lógica que paywall-payment-mobile) */
+  get internationalMobileTrialDaysText(): string {
+    return this.tryAndBuy()?.active ? `${this.tryAndBuy()?.days ?? 0}` : "x";
+  }
+
+  get isTryAndBuyActive(): boolean {
+    return !!this.tryAndBuy()?.active;
+  }
+
+  /** "Leer más" hasta que se desplieguen los ítems extra */
+  get shouldShowReadMoreInternational(): boolean {
+    return !this.showAllBenefitsInternational();
+  }
+
+  /** Tras expandir, "Como funciona" solo si hay try & buy activo */
+  get shouldShowHowItWorksAfterExpandInternational(): boolean {
+    return this.isTryAndBuyActive && this.showAllBenefitsInternational();
+  }
+
+  onInternationalMobileReadMoreClick(): void {
+    if (!this.showAllBenefitsInternational()) {
+      this.showAllBenefitsInternational.set(true);
+      return;
+    }
+    if (this.isTryAndBuyActive) {
+      this.openHowItWorksModal();
+    }
+  }
+
   closeSheet() {
     this.modalService.closeBottomSheets();
+  }
+
+  get internationalCardMethod(): PaymentMethod[] {
+    return [PAYMENT_CARD];
   }
 }

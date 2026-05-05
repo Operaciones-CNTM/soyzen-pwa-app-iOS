@@ -1,20 +1,72 @@
 <div class="paywall-payment-mobile-container">
-  <!-- Header -->
-  <app-paywall-header 
-    [isPaywall]="false"
-    [paywallCommonHeader]="true"
-    (close)="onClose()" 
-    (back)="onBackClick()">
-  </app-paywall-header>
-  
-  <!-- Componente de métodos de pago -->
-  <app-paywall-payment 
-    [paymentMethods]="paymentMethods()"
-    (methodSelected)="onPaymentMethodSelected($event)"></app-paywall-payment>
-  
-  <!-- Footer -->
-  <app-paywall-footer 
+  <div class="mobile-top">
+    <div class="mobile-logo-wrap">
+      <img src="/assets/images/logo.webp" alt="Soy Zen Logo" class="mobile-logo" />
+    </div>
+  </div>
+
+  <div class="mobile-content">
+    <div class="benefits-card">
+      <h1>
+        Estás en el lugar correcto para empezar a sentirte mejor,
+        <span>disfruta {{ trialDaysText }} días gratis</span>
+      </h1>
+
+      <div class="benefit-item">
+        <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+        <p>+ de 500 meditaciones para calmar tu mente.</p>
+      </div>
+
+      <div class="benefit-item">
+        <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+        <p>Clases de yoga adaptadas a tu ritmo diario.</p>
+      </div>
+
+      <div class="benefit-item">
+        <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+        <p>Sonidos y guías diseñadas para un sueño profundo.</p>
+      </div>
+
+      @if (showAllBenefits()) {
+        <div class="benefit-item">
+          <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+          <p>Salud mental y bienestar al alcance de tu mano.</p>
+        </div>
+
+        <div class="benefit-item">
+          <span class="check-icon"><mat-icon svgIcon="my-checknew"></mat-icon></span>
+          <p>Cancela cuando quieras.</p>
+        </div>
+      }
+
+      @if (shouldShowReadMore) {
+        <button class="read-more" type="button" (click)="onReadMoreClick()">
+          <span>Leer más</span>
+          <span class="arrow-wrap">
+            <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+          </span>
+        </button>
+      }
+
+      @if (shouldShowHowItWorksAfterExpand) {
+        <button class="read-more how-it-works-centered" type="button" (click)="onReadMoreClick()">
+          <span>Como funciona</span>
+          <span class="arrow-wrap">
+            <mat-icon svgIcon="my-arrow-forward"></mat-icon>
+          </span>
+        </button>
+      }
+    </div>
+
+    <app-paywall-payment
+      [paymentMethods]="paymentMethods()"
+      (methodSelected)="onPaymentMethodSelected($event)"
+    ></app-paywall-payment>
+  </div>
+
+  <app-paywall-footer
     [isDisabled]="!selectedPaymentMethod()"
     (continue)="onContinue()"
-    (termsClick)="onTermsClick()"></app-paywall-footer>
+    (termsClick)="onTermsClick()"
+  ></app-paywall-footer>
 </div>

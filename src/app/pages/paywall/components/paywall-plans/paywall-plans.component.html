@@ -26,17 +26,17 @@
           <span class="amount">{{getAmountPlan(plan)}}</span>
         </div>
         
-        @if (plan.trial?.days) {
-          <!-- Información de prueba gratuita -->
-          <div class="trial-info">
-            <span>Primeros <br>{{plan.trial?.days}} días gratis</span>
-          </div>
-        } @else {
-          <!-- Información adicional -->
-          <div class="plan-info">
-            <span>{{getDescriptionPlan(plan)}}</span>
-          </div>
-        }
+        <div class="plan-foot">
+          @if (plan.trial?.days) {
+            <div class="trial-info">
+              <span>Primeros {{ plan.trial?.days }} días gratis</span>
+            </div>
+          } @else {
+            <div class="plan-info">
+              <span>{{ getDescriptionPlan(plan) }}</span>
+            </div>
+          }
+        </div>
       </button>
     }
   </div>

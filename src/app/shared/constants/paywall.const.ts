@@ -39,10 +39,10 @@ export const PAYMENT_BITEL: PaymentMethod = {
   id: "bitel",
   name: "Bitel",
   type: "mobile",
-  logo: "assets/images/logo-bitel.png",
+  logo: "assets/images/logo-bitel.svg",
   htmlId: "suscripcion-bitel",
   url: "/alta",
-  logoOperator: "assets/images/logo-bitel.png",
+  logoOperator: "assets/images/logo-bitel.svg",
   countryCode: "PE",
   phoneCountryCode: "51"
 };

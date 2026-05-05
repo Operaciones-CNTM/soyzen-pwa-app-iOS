@@ -2,22 +2,23 @@ import { Component, OnInit, signal, HostListener, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { PaywallHeaderComponent } from '../paywall/components/paywall-header/paywall-header.component';
 import { PaywallFooterComponent } from '../paywall/components/paywall-footer/paywall-footer.component';
 import { PaywallPaymentComponent, PaymentMethod } from '../paywall/components/paywall-payment/paywall-payment.component';
 import { PaywallPlansSheetComponent } from './paywall-plans-sheet/paywall-plans-sheet.component';
+import { MatIconModule } from '@angular/material/icon';
 import { UtilsService } from '@shared/utils/utils.service';
 import { ConfigGlobalDto } from '@shared/interfaces/config-global.interface';
 import { ModalService } from '@shared/services/modal.service';
 import { PAYMENT_METHODS, PAYMENT_METHODS_PE } from '@shared/constants/paywall.const';
 import { PaywallResolverData } from '../paywall/resolvers/paywall.resolver';
+import { PaywallHowItWorksModalComponent } from '../paywall/components/paywall-how-it-works-modal/paywall-how-it-works-modal.component';
 
 @Component({
   selector: 'app-paywall-payment-mobile',
   standalone: true,
   imports: [
     CommonModule,
-    PaywallHeaderComponent,
+    MatIconModule,
     PaywallPaymentComponent,
     PaywallFooterComponent,
     MatBottomSheetModule
@@ -33,6 +34,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   paymentMethods = signal<PaymentMethod[]>(PAYMENT_METHODS);
   plans = signal<any[]>([]);
   isPE = signal(false);
+  showAllBenefits = signal(false);
   // Servicios inyectados
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
@@ -107,7 +109,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
 
   onBackClick(): void {
     if(this.tryAndBuy()?.active){
-      this.router.navigate(['/auth/free-trial']);
+      this.router.navigate(['/paywall']);
     } else {
       // Volver a la página anterior (planes)
       this.router.navigate(['/paywall']);
@@ -122,6 +124,39 @@ export class PaywallPaymentMobileComponent implements OnInit {
   onTermsClick(): void {
     this.modalService.openTermsAndConditions({
       panelClass: 'custom-bottom-sheet'
+    });
+  }
+
+  get trialDaysText(): string {
+    return this.tryAndBuy()?.active ? `${this.tryAndBuy()?.days || 0}` : 'x';
+  }
+
+  get isTryAndBuyActive(): boolean {
+    return !!this.tryAndBuy()?.active;
+  }
+
+  get shouldShowReadMore(): boolean {
+    return this.isTryAndBuyActive && !this.showAllBenefits();
+  }
+
+  get shouldShowHowItWorksAfterExpand(): boolean {
+    return this.isTryAndBuyActive && this.showAllBenefits();
+  }
+
+  onReadMoreClick(): void {
+    if (this.isTryAndBuyActive && !this.showAllBenefits()) {
+      this.showAllBenefits.set(true);
+      return;
+    }
+
+    this.modalService.openCustomModal(PaywallHowItWorksModalComponent, {
+      width: "343px",
+      maxWidth: "95vw",
+      height: "auto",
+      panelClass: "how-it-works-modal-dialog",
+      data: {
+        tryAndBuy: this.tryAndBuy(),
+      },
     });
   }
 }

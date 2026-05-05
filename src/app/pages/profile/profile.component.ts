@@ -8,13 +8,12 @@ import {
 import { ActivatedRoute } from "@angular/router";
 import { ProfileAvatarComponent } from "./components/profile-avatar/profile-avatar.component";
 import { UserServiceService } from "@shared/services/userService.service";
-import { CountriesService, Country } from "@shared/services/countries.service";
 import {
   StripePayment,
   UserAuth,
 } from "@shared/interfaces/user-request.interface";
 import { ProfileFormComponent } from "./components/profile-form/profile-form.component";
-import { Observable } from "rxjs";
+import { Observable, take } from "rxjs";
 import { AsyncPipe, CommonModule } from "@angular/common";
 import {
   MatChipSelectionChange,
@@ -23,6 +22,7 @@ import {
 import { SubscriptionStatusComponent } from "./components/subscription-status/subscription-status.component";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { ProfileProgressComponent } from "./components/profile-progress/profile-progress.component";
+import { AuthService } from "@shared/services/auth.service";
 
 @Component({
   selector: "app-profile",
@@ -45,12 +45,11 @@ export default class ProfileComponent implements OnInit {
   @ViewChild(ProfileAvatarComponent) profileAvatar!: ProfileAvatarComponent;
 
   private userService = inject(UserServiceService);
-  private countriesService = inject(CountriesService);
   private route = inject(ActivatedRoute);
+  private authService = inject(AuthService);
 
   userId = localStorage.getItem("userId") ?? "0";
   user$!: Observable<{ user: UserAuth; stripePayment: StripePayment }>;
-  countries$!: Observable<Country[]>;
   selectedAvatarFile: File | null = null;
 
   items = [
@@ -63,8 +62,20 @@ export default class ProfileComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadProfile();
-    this.loadCountries();
     this.checkQueryParams();
+    this.refreshUserDataInBackground();
+  }
+
+  private refreshUserDataInBackground(): void {
+    const userInfo$ = this.authService.getUserInfo();
+    if (!userInfo$) return;
+
+    userInfo$.pipe(take(1)).subscribe({
+      next: () => {
+        this.loadProfile();
+      },
+      error: () => {},
+    });
   }
 
   checkQueryParams() {
@@ -95,18 +106,6 @@ export default class ProfileComponent implements OnInit {
     if (this.profileAvatar) {
       this.profileAvatar.resetAvatar();
     }
-  }
-
-  loadCountries() {
-    this.countries$ = this.countriesService.getCountriesSorted();
-  }
-
-  /**
-   * Get countries data for use in child components
-   * @returns Observable<Country[]>
-   */
-  getCountries(): Observable<Country[]> {
-    return this.countriesService.getCountries();
   }
 
   onAvatarFileSelected(file: File | null) {
