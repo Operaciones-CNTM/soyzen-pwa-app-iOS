@@ -121,16 +121,14 @@ export class LocationService {
       });
     }
     
-    // Desactivar cache temporal para detectar cambios de VPN
-    // if (this.locationChecked) {
-    //   console.log('💾 Usando ubicación cacheada:', this._countryName.getValue(), '(' + this._countryCode.getValue() + ')');
-    //   return of({
-    //     isVenezuela: this._isVenezuela.getValue() || true,
-    //     countryName: this._countryName.getValue() || 'Venezuela',
-    //     countryCode: this._countryCode.getValue() || 'VE',
-    //   });
-    // }
-    
+    if (this.locationChecked) {
+      return of({
+        isVenezuela: this._isVenezuela.getValue(),
+        countryName: this._countryName.getValue(),
+        countryCode: this._countryCode.getValue(),
+      });
+    }
+
     return this.getIpInfo()
       .pipe(
         timeout(8000), // Aumentar timeout a 8 segundos

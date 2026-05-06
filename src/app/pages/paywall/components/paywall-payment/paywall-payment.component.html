@@ -1,32 +1,29 @@
-<div class="payment-container" [ngStyle]="containerStyle">
+<div
+  class="payment-container"
+  [ngStyle]="containerStyle"
+  [class.international-card-size]="useInternationalCardSize()"
+>
   <div class="header">
-    <h2>Métodos de Pago</h2>
-    <p>Selecciona tu medio de pago preferido.</p>
+    <h2>Métodos de pago</h2>
+    @if (showHeaderDescription()) {
+      <p>Selecciona tu medio de pago preferido.</p>
+    }
   </div>
   
   <!-- Operadores móviles -->
   @if (mobileOperators.length > 0) {
     <div class="payment-section" [ngStyle]="paymentSectionStyle">
-      <h3>Suscríbete con tu Operadora Móvil</h3>
+      <h3>Suscríbete con tu operadora móvil</h3>
       
       <div class="payment-options">
         @for (operator of mobileOperators; track operator.id) {
-          <button class="payment-option"
-               [id]="operator.htmlId"
-               [class.selected]="selectedMethodId() === operator.id" 
-               (click)="selectMethod(operator)"
+          <button
+            class="payment-option operator-option"
+            [id]="operator.htmlId"
+            [class.selected]="selectedMethodId() === operator.id"
+            (click)="selectMethod(operator)"
           >
-            <div class="option-selector">
-              <div class="custom-radio">
-                <!-- Radio personalizado -->
-                <div class="radio-outer" [class.checked]="selectedMethodId() === operator.id">
-                  @if (selectedMethodId() === operator.id) {
-                    <img src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
-                  }
-                </div>
-              </div>
-              <span>Suscribirse con {{ operator.name }}</span>
-            </div>
+            <span class="option-label">Suscribirse con {{ operator.name }}</span>
             <img [src]="operator.logo" [alt]="operator.name + ' logo'" class="provider-logo">
           </button>
         }
@@ -38,26 +35,17 @@
   <!-- Tarjetas -->
   @if (cardMethods.length > 0) {
     <div class="payment-section" [ngStyle]="paymentSectionStyle">
-      <h3>Suscríbete con Tarjeta</h3>
+      <h3>Suscríbete con tarjeta</h3>
       
       <div class="payment-options">
         @for (card of cardMethods; track card.id) {
-          <button class="payment-option"
-               [id]="card.htmlId"
-               [class.selected]="selectedMethodId() === card.id"
-               (click)="selectMethod(card)"
+          <button
+            class="payment-option card-option"
+            [id]="card.htmlId"
+            [class.selected]="selectedMethodId() === card.id"
+            (click)="selectMethod(card)"
           >
-            <div class="option-selector">
-              <div class="custom-radio">
-                <!-- Radio personalizado -->
-                <div class="radio-outer" [class.checked]="selectedMethodId() === card.id">
-                  @if (selectedMethodId() === card.id) {
-                    <img src="assets/images/icoCheckPaywall.png" alt="Seleccionado" class="check-icon">
-                  }
-                </div>
-              </div>
-              <span>Pagar con {{ card.name }}</span>
-            </div>
+            <span class="option-label">Pagar con tarjeta</span>
             <img [src]="card.logo" [alt]="card.name + ' logo'" class="provider-logo">
           </button>
         }

@@ -1,4 +1,4 @@
-import { Post } from "./post";
+import { PostSummary } from "./post";
 
 export interface SectionPost {
   id:          number;
@@ -9,7 +9,7 @@ export interface SectionPost {
   adsMobile?:   any;
   ads?:         any;
   url_ads?:     string;
-  posts:       Post[];
+  posts:       PostSummary[];
   collaborators?:Collaborators[];
   type: number;
   textColor?: string;

@@ -3,19 +3,25 @@
   max-width: 100%;
   padding: 20px 80px;
   height: 456px;
-  background-color: #fff;
-  border-radius: 20px;
+  border-radius: 24px;
+  background: linear-gradient(
+    180deg,
+    var(--White, #fff) 0%,
+    var(--Grey7, #f3f4f5) 50%
+  );
   overflow: hidden;
   display: flex;
   flex-direction: column;
   position: relative;
+  box-sizing: border-box;
 }
 
 .modal-header {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  padding: 24px 24px 0;
+  /* Figma: X más cerca del borde derecho; simétrico ~40–48px respecto al título a la izquierda */
+  padding: 24px 12px 0 24px;
 }
 
 .header-content {
@@ -49,15 +55,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   padding: 8px;
   width: 48px;
   height: 48px;
+  margin-top: 2px;
+  margin-right: -8px;
   
   mat-icon {
-    color: #686D76;
-    font-size: 48px;
-    height: 48px;
-    width: 48px;
+    color: #686d76;
+    width: 20.97px;
+    height: 20.97px;
+    font-size: 20.97px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  ::ng-deep mat-icon svg {
+    width: 20.97px;
+    height: 20.97px;
   }
 }
 
@@ -94,26 +111,61 @@
 }
 
 .continue-button {
-  width: 100%;
-  padding: 12px;
-  background-color: #2A5449;
-  color: white;
+  box-sizing: border-box;
+  display: flex;
+  width: 500px;
+  max-width: 100%;
+  height: 45px;
+  padding: 10px 135px;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
   border: none;
-  border-radius: 8px;
-  font-weight: 700;
-  font-size: 14px;
+  border-radius: 25px;
+  background: var(--SZ, linear-gradient(90deg, #004f49 0%, #5a8676 65.38%));
+  color: #fff;
+  font-family: "Fira Sans", sans-serif;
+  font-size: 18px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: normal;
   cursor: pointer;
-  
+  transition: filter 0.2s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(0.98);
+  }
+
   &:disabled {
-    background-color: #E8E8E8;
-    color: #686D76;
+    background: linear-gradient(90deg, #c2c2c2 25.96%, #b1b1b1 72.6%);
+    color: #fff;
     cursor: not-allowed;
+    opacity: 1;
   }
 }
 
 ::ng-deep {
   .mat-mdc-dialog-container .mdc-dialog__surface {
-    border-radius: 20px !important;
+    border-radius: 24px !important;
     overflow: hidden !important;
   }
-} 
+
+  /* Mismo borde degradado Pearl → Brunswick que el action sheet (plan seleccionado) */
+  app-paywall-plans .plan-card:not(.selected) {
+    border: 4px solid var(--Grey7, #f3f4f5);
+    background: #fcfffd;
+  }
+
+  app-paywall-plans .plan-card.selected {
+    border: 4px solid transparent;
+    background:
+      linear-gradient(#fcfffd, #fcfffd) padding-box,
+      linear-gradient(
+        180deg,
+        var(--PearlSZ, #ede8dc) 0%,
+        var(--BrunswickGreen-SZ, #2a5449) 100%
+      ) border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0px 2px 7px 0px rgba(0, 0, 0, 0.08);
+  }
+}

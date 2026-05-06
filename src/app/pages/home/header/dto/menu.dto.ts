@@ -1,25 +1,13 @@
 export interface Menu {
-  id:             string
-  name:           string
-  order:          number
-  isActive:       boolean
-  menuCategories: MenuCategory[]
+  name:           string;
+  menuCategories: MenuCategory[];
 }
 
 export interface MenuCategory {
-  id:       string
-  order:    number
-  isActive: boolean
-  category: Category
+  category: MenuCategoryItem;
 }
 
-export interface Category {
-  id:           number
-  name:         string
-  description:  string
-  show_to_user: boolean
-  program_type: number
-  slug:         string
-  created_at:   string
-  updated_at:   string
+export interface MenuCategoryItem {
+  name: string;
+  slug: string;
 }

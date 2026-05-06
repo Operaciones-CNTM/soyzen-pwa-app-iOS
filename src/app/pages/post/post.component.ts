@@ -77,17 +77,17 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() next: string = "";
   @Input() prev: string = "";
   $audio!: HTMLAudioElement;
+
   @Input() set setItem(item: any) {
+    if (!item) return;
     this.post.set(item);
-    if (item) {
+    this.next = item.nextSlug ?? "";
+    this.prev = item.prevSlug ?? "";
+    if (item.category?.id) {
       this.loadSection(item.category.id);
-      // Actualizar next y prev si vienen del elemento
-      if (item.nextSlug) {
-        this.next = item.nextSlug;
-      }
-      if (item.prevSlug) {
-        this.prev = item.prevSlug;
-      }
+    }
+    if (!this.checkAccessWithoutModal(item) && !this.modalShown) {
+      this.showSubscriptionModal();
     }
   }
 
@@ -158,46 +158,17 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   ngOnInit(): void {
     this.detectDevice();
-    // Resetear el estado de la modal al cargar un nuevo post
     this.modalShown = false;
 
     this.activatedRoute.params.subscribe((param) => {
       this.idpost = param["idPost"];
       this.idsection = param["idSection"];
 
-      // Si hay un idPost, cargar el post y verificar acceso
       if (this.idpost) {
         this.loadPostAndCheckAccess(this.idpost);
-
-        // Cargar relacionados después de un tiempo si no se han cargado
-        setTimeout(() => {
-          if (
-            !this.section ||
-            (Array.isArray(this.section) && this.section.length === 0)
-          ) {
-            if (
-              this.post() &&
-              this.post().category &&
-              this.post().category.id
-            ) {
-              this.loadSection(this.post().category.id);
-
-              // Último intento - Cargar posts recientes como fallback
-              setTimeout(() => {
-                if (
-                  !this.section ||
-                  (Array.isArray(this.section) && this.section.length === 0)
-                ) {
-                  this.loadFallbackRelated();
-                }
-              }, 5000);
-            }
-          }
-        }, 1500);
       }
     });
 
-    // IMPORTANTE: Solo mostrar modal si la clave showModalAfterNavigation existe y es true
     const showModal = localStorage.getItem("showModalAfterNavigation");
     if (showModal === "true") {
       setTimeout(() => {
@@ -205,7 +176,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
         localStorage.removeItem("showModalAfterNavigation");
       }, 500);
     } else {
-      // Asegurar que el flag está limpio
       localStorage.removeItem("showModalAfterNavigation");
     }
 
@@ -270,45 +240,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     this.timerSubscription?.unsubscribe();
   }
 
-  ngAfterViewInit(): void {
-    // Verificar acceso después de que la vista se inicialice
-    setTimeout(() => {
-      if (this.post() && !this.loading) {
-        // Verificar el acceso directamente PERO SIN MOSTRAR MODAL
-        const hasAccess = this.checkAccessWithoutModal(this.post());
-        // IMPORTANTE: Solo mostrar modal si NO tiene acceso
-        if (!hasAccess && !this.modalShown) {
-          this.showSubscriptionModal();
-        }
-
-        // Intentar cargar artículos relacionados después de que la vista se inicialice
-        if (
-          this.post() &&
-          this.post().category &&
-          (!this.section ||
-            (Array.isArray(this.section) && this.section.length === 0))
-        ) {
-          this.loadSection(this.post().category.id);
-
-          // Configurar intentos adicionales con tiempos de espera diferentes
-          const retryTimes = [1000, 2500, 5000]; // Tiempos de espera en ms
-
-          retryTimes.forEach((time) => {
-            setTimeout(() => {
-              if (
-                !this.section ||
-                (Array.isArray(this.section) && this.section.length === 0)
-              ) {
-                if (this.post() && this.post().category) {
-                  this.loadSection(this.post().category.id);
-                }
-              }
-            }, time);
-          });
-        }
-      }
-    }, 500);
-  }
+  ngAfterViewInit(): void { }
 
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
@@ -336,61 +268,31 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   loadPostAndCheckAccess(id: any) {
     this.loading = true;
-    // Resetear el estado de la modal al cargar un nuevo post
     this.modalShown = false;
-
-    // También resetear section para eliminar datos antiguos
     this.section = null;
 
     this.sectionService.getPost(id).subscribe(
       (data) => {
         this.post.set(data);
-
-        // Actualizar next y prev
-        if (data.nextSlug) {
-          this.next = data.nextSlug;
-        }
-        if (data.prevSlug) {
-          this.prev = data.prevSlug;
-        }
-
-        this.viewPost();
-        // Intentamos cargar la sección relacionada dos veces
-        // Primera carga inmediata
-        if (data.category && data.category.id) {
-          this.loadSection(data.category.id);
-
-          // Segunda carga después de un retraso (por si la primera falla)
-          setTimeout(() => {
-            if (
-              !this.section ||
-              (Array.isArray(this.section) && this.section.length === 0)
-            ) {
-              this.loadSection(data.category.id);
-            }
-          }, 1000);
-        }
-
+        this.next = data.nextSlug ?? "";
+        this.prev = data.prevSlug ?? "";
         this.loading = false;
 
-        // Verificar acceso sin mostrar modal
-        const accessGranted = this.checkAccessWithoutModal(data);
+        this.viewPost();
 
-        // IMPORTANTE: Sólo mostrar modal si NO tiene acceso Y no se ha mostrado antes
-        if (!accessGranted && !this.modalShown) {
+        if (data.category?.id) {
+          this.loadSection(data.category.id);
+        }
+
+        if (!this.checkAccessWithoutModal(data) && !this.modalShown) {
           this.showSubscriptionModal();
         }
 
-        if (data && data.postType.name !== "blog") {
+        if (data?.postType.name !== "blog") {
           this._snackBar.open(
             "Este post ha cambiado de tipo. Por favor, regrese al inicio e intente nuevamente.",
             "",
-            {
-              duration: 10000,
-              horizontalPosition: "left",
-              verticalPosition: "bottom",
-              panelClass: "snack-red",
-            }
+            { duration: 10000, horizontalPosition: "left", verticalPosition: "bottom", panelClass: "snack-red" }
           );
         }
       },
@@ -402,59 +304,19 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     );
   }
   loadSection(id: any) {
-    if (id) {
-      this.loadingRelated = true; // Indicar que está cargando
-
-      // Establecer un timeout máximo para el indicador de carga
-      const loadingTimeout = setTimeout(() => {
-        if (this.loadingRelated) {
-          this.loadingRelated = false; // Forzar final de carga después de 10 segundos
-          this.cdr.detectChanges(); // Forzar actualización de la vista
-        }
-      }, 10000);
-
-      this.sectionService.getCategory(id).subscribe(
-        (data: any) => {
-          clearTimeout(loadingTimeout); // Limpiar el timeout si la respuesta llega
-
-          // Forzar la actualización a false primero
-          this.loadingRelated = false;
-
-          // Procesar los datos solo si son válidos
-          if (
-            data &&
-            data.content &&
-            Array.isArray(data.content) &&
-            data.content.length > 0
-          ) {
-            // Convertimos a JSON y de vuelta para crear una copia limpia
-            const cleanData = JSON.parse(JSON.stringify(data.content));
-
-            // Asignamos datos limpios
-            this.section = cleanData;
-
-            // Asegurar actualización de la vista
-            setTimeout(() => {
-              this.cdr.detectChanges(); // Forzar actualización de la vista
-            }, 0);
-          } else {
-            this.section = null; // Asegurar que section sea null cuando no hay datos
-            this.cdr.detectChanges(); // Forzar actualización
-          }
-        },
-        (error) => {
-          clearTimeout(loadingTimeout); // Limpiar el timeout si hay error
-          console.error("Error al cargar artículos relacionados:", error);
-          this.loadingRelated = false; // Indicar que terminó de cargar (con error)
-          this.section = null; // Asegurar que section sea null en caso de error
-          this.cdr.detectChanges(); // Forzar actualización
-        }
-      );
-    } else {
-      this.loadingRelated = false;
-      this.section = null;
-      this.cdr.detectChanges(); // Forzar actualización
-    }
+    this.loadingRelated = true;
+    this.sectionService.getCategory(id).subscribe({
+      next: (data: any) => {
+        this.loadingRelated = false;
+        this.section = data?.content?.length > 0 ? data.content : null;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.loadingRelated = false;
+        this.section = null;
+        this.cdr.detectChanges();
+      },
+    });
   }
   goToPreviousPost() {
     if (!this.prev) {
@@ -663,7 +525,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   irASuscripcion() {
     this.dialog.closeAll();
-    this.router.navigate(["/auth/free-trial"]);
+    this.router.navigate(["/paywall"]);
   }
 
   // Método sencillo para verificar acceso sin mostrar modal
@@ -675,43 +537,4 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     return this.authService.isUnLock(item);
   }
 
-  // Nuevo método para cargar artículos relacionados como último recurso
-  loadFallbackRelated() {
-    if (this.post() && this.post().category && this.post().category.id) {
-      this.loadingRelated = true;
-
-      // Establecer un timeout para asegurar que termina el indicador de carga
-      const fallbackTimeout = setTimeout(() => {
-        if (this.loadingRelated) {
-          this.loadingRelated = false;
-        }
-      }, 8000);
-
-      // Intentar obtener posts recientes de la misma categoría como fallback
-      this.sectionService.getRecentPosts(4).subscribe(
-        (data: any) => {
-          clearTimeout(fallbackTimeout);
-          this.loadingRelated = false;
-
-          if (data && Array.isArray(data) && data.length > 0) {
-            // Filtrar el post actual para que no aparezca en relacionados
-            this.section = data
-              .filter((post: any) => post.id !== this.post()?.id)
-              .slice(0, 4);
-          } else {
-            this.section = null;
-            this.loadingRelated = false;
-          }
-        },
-        (error: any) => {
-          clearTimeout(fallbackTimeout);
-          console.error("❌ Error al cargar artículos fallback:", error);
-          this.section = null;
-          this.loadingRelated = false;
-        }
-      );
-    } else {
-      this.loadingRelated = false;
-    }
-  }
 }

@@ -19,6 +19,7 @@ import { register } from "swiper/element/bundle";
 import { CUSTOM_ELEMENTS_SCHEMA } from "@angular/core";
 import { ConfigGlobalDto } from "@shared/interfaces/config-global.interface";
 import { StripeProduct } from "@shared/services/payment.service";
+import { getFormattedPlanAmount } from "@shared/utils/plan-amount.helper";
 // Registrar Swiper
 register();
 
@@ -217,9 +218,7 @@ export class PaywallPlansSheetComponent implements OnInit, AfterViewInit {
   }
 
   getAmountPlan(plan: StripeProduct): string {
-    return plan.metadata?.monto
-      ? plan.metadata?.monto
-      : `$${plan.price?.amount}`;
+    return getFormattedPlanAmount(plan);
   }
 
   getDescriptionPlan(plan: StripeProduct): string {

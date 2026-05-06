@@ -1,128 +1,251 @@
 .description-container {
-  color: var(--white);
-  padding: 20% 40px;
-  justify-content: center;
+  color: #5b7769;
   border-radius: 0;
-  height: 100%;
+  height: auto;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   position: relative;
+  width: 100%;
 
-  // Fondo para versión web
-  background: linear-gradient(
-      142deg,
-      rgba(42, 84, 73, 0.9) 61.34%,
-      rgba(8, 30, 24, 0.9) 91.8%
-    ),
-    url("/assets/images/bg_paywall.webp") lightgray 50% / cover no-repeat;
-
-  .header {
-    margin-bottom: 0;
-    text-align: center;
-    padding-inline: 16px;
-    h1 {
-      line-height: 1.3;
-      margin: 0;
-      color: var(--white);
-      font-feature-settings: "liga" off, "clig" off;
-      font-family: "Montserrat";
-      font-size: 30px;
-      font-style: normal;
-      font-weight: 600;
-      line-height: normal;
-      align-self: stretch;
-      span {
-        font-size: 30px;
-        font-style: normal;
-        font-weight: 800;
-        line-height: normal;
-      }
-    }
-  }
-
-  .benefits {
-    margin-top: 40px;
-    margin-bottom: 40px;
-    padding-inline: 16px;
-    .benefit-item {
-      display: flex;
-      align-items: flex-start;
-      margin-bottom: 15px;
-
-      mat-icon {
-        flex-shrink: 0;
-        font-size: 16px;
-        width: 16px;
-        height: 16px;
-        margin-right: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-top: 5px;
-      }
-
-      p {
-        margin: 0;
-        font-size: 16px;
-        font-feature-settings: "liga" off, "clig" off;
-        font-family: "Montserrat";
-        font-style: normal;
-        font-weight: 600;
-        line-height: normal;
-      }
-    }
-  }
-
-  .additional-info {
-    margin-top: 0;
-    padding-inline: 16px;
+  .content-card {
+    width: 100%;
+    min-height: 502px;
+    border-radius: 25px;
+    border: 1px solid #ebebeb;
+    background: #fff;
+    box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.25);
+    padding: 34px 34px 28px 36px;
     display: flex;
     flex-direction: column;
-    background-color: transparent;
-    position: relative;
-    z-index: 1;
+    box-sizing: border-box;
 
-    ul {
-      list-style-type: none;
+    &--no-try-buy {
+      width: 440px;
+      max-width: 100%;
+      height: 440px;
+      min-height: 440px;
+      overflow-y: auto;
+    }
+
+    .header {
+      margin-bottom: 21px;
+
+      h1 {
+        margin: 0;
+        color: var(--Color-3, #5b7769);
+        font-family: "Fira Sans";
+        font-size: 24px;
+        font-style: normal;
+        font-weight: 400;
+        line-height: normal;
+
+        span {
+          color: var(--Color-6, #e28c71);
+          font-family: "Fira Sans";
+          font-size: 24px;
+          font-style: normal;
+          font-weight: 500;
+          line-height: normal;
+          display: block;
+          margin-top: 2px;
+        }
+      }
+    }
+
+    .benefits {
+      margin-top: 0;
+
+      .benefit-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 0;
+
+        &:not(:last-child) {
+          margin-bottom: 21px;
+        }
+
+        .check-icon {
+          width: 32px;
+          height: 32px;
+          border-radius: 16px;
+          background-color: #004f49;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex-shrink: 0;
+
+          mat-icon {
+            width: 18px;
+            height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+          }
+        }
+
+        p {
+          margin: 0;
+          color: var(--Color-3, #5b7769);
+          font-family: "Fira Sans";
+          font-size: 16px;
+          font-style: normal;
+          font-weight: 400;
+          line-height: normal;
+        }
+      }
+    }
+
+    .how-it-works {
+      margin-top: 21px;
+      align-self: center;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 0;
+      background: transparent;
+      color: #004f49;
+      font-feature-settings: "liga" off, "clig" off;
+      font-family: "Montserrat";
+      font-size: 14px;
+      font-style: normal;
+      font-weight: 500;
+      line-height: 22px;
+      cursor: default;
       padding: 0;
 
-      li {
-        position: relative;
-        padding-left: 15px;
-        margin-bottom: 10px;
-        line-height: 1.4;
-        color: var(--white);
-        font-feature-settings: "liga" off, "clig" off;
-        font-family: "Montserrat";
-        font-size: 16px;
-        font-style: normal;
-        font-weight: 500;
-        line-height: normal;
-        &:before {
-          content: "•";
-          position: absolute;
-          left: 0;
+      .arrow-wrap {
+        width: 31px;
+        height: 31px;
+        border-radius: 50%;
+        background-color: #cae4dc;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          width: 12.098px;
+          height: 12.098px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
         }
       }
     }
   }
 
-  // Estilos para la versión móvil
   &.mobile {
-    background: transparent;
-    padding: 24px 0 0 0;
+    color: var(--white);
+    padding: 24px 0 0;
     justify-content: space-between;
     min-height: calc(100vh - 192px);
-    .header,
-    .benefits {
-      position: relative;
-      z-index: 1;
+    background: transparent;
+
+    .content-mobile {
+      padding: 0;
+
+      .header {
+        text-align: left;
+
+        h1 {
+          margin: 0;
+          color: var(--white);
+          font-family: "Montserrat", sans-serif;
+          font-size: 30px;
+          font-weight: 600;
+          line-height: normal;
+
+          span {
+            color: var(--white);
+            font-weight: 800;
+            display: inline;
+            margin-top: 0;
+          }
+        }
+      }
+
+      .benefits {
+        margin-top: 32px;
+
+        .benefit-item {
+          margin-bottom: 15px;
+
+          .check-icon {
+            width: 16px;
+            height: 16px;
+            background: transparent;
+
+            mat-icon {
+              width: 16px;
+              height: 16px;
+            }
+          }
+
+          p {
+            color: var(--white);
+            font-family: "Montserrat", sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: normal;
+          }
+        }
+      }
     }
-    .header {
-      text-align: left;
-    }
-    .benefits {
-      margin-top: 32px;
+
+    .content-card {
+      min-height: auto;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
+      padding: 0;
+
+      .header {
+        text-align: left;
+
+        h1 {
+          color: var(--white);
+          font-family: "Montserrat", sans-serif;
+          font-size: 30px;
+          font-weight: 600;
+          line-height: normal;
+
+          span {
+            color: var(--white);
+            font-weight: 800;
+            display: inline;
+          }
+        }
+      }
+
+      .benefits {
+        margin-top: 32px;
+
+        .benefit-item {
+          .check-icon {
+            width: 16px;
+            height: 16px;
+            background: transparent;
+
+            mat-icon {
+              width: 16px;
+              height: 16px;
+            }
+          }
+
+          p {
+            color: var(--white);
+            font-family: "Montserrat", sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: normal;
+          }
+        }
+      }
+
+      .how-it-works {
+        display: none;
+      }
     }
 
     &::before {
@@ -131,28 +254,14 @@
       top: 0;
       left: 0;
       right: 0;
+      height: 100%;
+      z-index: 0;
       background: linear-gradient(
           142deg,
           rgba(42, 84, 73, 0.9) 61.34%,
           rgba(8, 30, 24, 0.9) 91.8%
         ),
         url("/assets/images/bg_paywall.webp") lightgray 50% / cover no-repeat;
-      z-index: 0;
-      // Cubrir desde el top de la página hasta donde terminen los beneficios
-      height: 100%; // Usar un porcentaje de la ventana
-    }
-
-    .additional-info {
-      background: linear-gradient(180deg, var(--white) 0%, var(--gray7) 50%);
-      padding-top: 24px;
-
-      ul li {
-        color: #464c55;
-      }
-      ul {
-        padding-top: 24px;
-        padding-bottom: 24px;
-      }
     }
   }
 }
