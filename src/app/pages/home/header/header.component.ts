@@ -1,5 +1,6 @@
 import { UtilsService } from "./../../../shared/utils/utils.service";
 import {
+  AfterViewInit,
   ChangeDetectionStrategy,
   Component,
   HostListener,
@@ -17,6 +18,8 @@ import { MenuComponent } from "./components/menu/menu.component";
 import { SessionManagementComponent } from "./components/session-management/session-management.component";
 import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.component";
 import { RouterLink } from "@angular/router";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+
 @Component({
   selector: "app-header",
   standalone: true,
@@ -32,12 +35,16 @@ import { RouterLink } from "@angular/router";
   styleUrls: ["./header.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class HeaderComponent implements OnInit {
+export default class HeaderComponent implements OnInit, AfterViewInit {
   private readonly utilsService = inject(UtilsService);
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
 
   readonly role = signal<string | null>(localStorage.getItem("role"));
   readonly isMobile = signal<boolean>(false);
   readonly headerScrolled = signal<boolean>(false);
+  readonly languageMenuOpen = signal<boolean>(false);
+  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
+  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
   // Configuración del nuevo componente de búsqueda
   searchConfig: SearchConfig = {
@@ -51,6 +58,30 @@ export default class HeaderComponent implements OnInit {
 
   ngOnInit() {
     this.onResize();
+  }
+
+  ngAfterViewInit() {
+    this.weglotLanguageService.init();
+  }
+
+  toggleLanguageMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.languageMenuOpen.update((isOpen) => !isOpen);
+  }
+
+  selectLanguage(language: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.languageMenuOpen.set(false);
+    void this.weglotLanguageService.switchLanguage(language);
+  }
+
+  getLanguageLabel(language: string): string {
+    return this.weglotLanguageService.getLanguageLabel(language);
+  }
+
+  @HostListener("document:click")
+  onDocumentClick() {
+    this.languageMenuOpen.set(false);
   }
 
   @HostListener("window:resize")

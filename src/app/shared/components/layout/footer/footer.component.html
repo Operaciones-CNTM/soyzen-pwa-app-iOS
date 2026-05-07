@@ -47,6 +47,42 @@
       <button class="conditions hover-effect" (click)="openPrivacyPolicy()">
         {{ privacyPolicyTitle }}
       </button>
+      <div class="footer-language-switcher-wrapper">
+        <button
+          type="button"
+          class="footer-language-switcher"
+          aria-label="Cambiar idioma"
+          title="Cambiar idioma"
+          (click)="toggleLanguageMenu($event)"
+        >
+          <span
+            class="material-symbols-rounded notranslate"
+            translate="no"
+            data-wg-notranslate
+            aria-hidden="true"
+          >
+            language
+          </span>
+          <span class="footer-language-current notranslate" translate="no" data-wg-notranslate>
+            {{ getLanguageLabel(currentLanguage()) }}
+          </span>
+        </button>
+
+        @if (languageMenuOpen()) {
+          <div class="footer-language-dropdown">
+            @for (language of availableLanguages(); track language) {
+              <button
+                type="button"
+                class="footer-language-option"
+                [class.active]="language === currentLanguage()"
+                (click)="selectLanguage(language, $event)"
+              >
+                {{ getLanguageLabel(language) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
     </div>
   </div>
 </div>
