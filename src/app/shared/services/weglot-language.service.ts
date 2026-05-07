@@ -1,0 +1,579 @@
+import { Injectable, NgZone, inject, signal } from "@angular/core";
+import { NavigationEnd, Router } from "@angular/router";
+import { filter } from "rxjs/operators";
+
+@Injectable({
+  providedIn: "root",
+})
+export class WeglotLanguageService {
+  private readonly ngZone = inject(NgZone);
+  private readonly router = inject(Router);
+  private readonly STORAGE_KEY = "weglot_selected_language";
+  private readonly ENABLE_FORCED_RETRANSLATION = false;
+
+  readonly currentLanguage = signal<string>("es");
+  readonly availableLanguages = signal<string[]>([]);
+
+  private listenersBound = false;
+  private routeSyncBound = false;
+  private syncAttempt = 0;
+  private initBootstrapped = false;
+  private weglotInitPolling = false;
+  private initSkipLogged = false;
+  private lastForceRetranslateAt = 0;
+  private readonly FORCE_RETRANSLATE_MIN_INTERVAL_MS = 1200;
+  private hasForcedRetranslateForCurrentRoute = false;
+
+  /** IDs de los setTimeout pendientes de traducción — se cancelan en cada nueva navegación. */
+  private pendingTranslationIds: number[] = [];
+  private debugEnabled = true;
+  private isApplyingTranslation = false;
+  private applyStep2Id: number | null = null;
+
+  init(): void {
+    if (!this.initBootstrapped) {
+      this.initBootstrapped = true;
+      this.debug("init bootstrap", {
+        path: window.location.pathname,
+        stored: localStorage.getItem(this.STORAGE_KEY),
+      });
+      this.bindRouteSync();
+      this.waitForWeglotAndInit();
+      this.hideNativeWeglotWidget();
+      return;
+    }
+
+    if (!this.initSkipLogged) {
+      this.initSkipLogged = true;
+      this.debug("init skipped (already bootstrapped)", {
+        path: window.location.pathname,
+        stored: localStorage.getItem(this.STORAGE_KEY),
+      });
+    }
+
+    this.syncCurrentLanguageFromWeglot();
+    this.syncLanguages();
+  }
+
+  forceRetranslateCurrentView(): void {
+    if (!this.ENABLE_FORCED_RETRANSLATION) return;
+    if (this.hasForcedRetranslateForCurrentRoute) {
+      return;
+    }
+
+    const now = Date.now();
+    if (now - this.lastForceRetranslateAt < this.FORCE_RETRANSLATE_MIN_INTERVAL_MS) {
+      return;
+    }
+    this.lastForceRetranslateAt = now;
+    this.hasForcedRetranslateForCurrentRoute = true;
+
+    this.syncCurrentLanguageFromWeglot();
+    this.syncLanguages();
+    this.syncLanguagesFromDOM();
+    this.scheduleTranslation([200, 600, 1200]);
+    window.setTimeout(() => this.syncLanguagesFromDOM(), 400);
+  }
+
+  refreshForDynamicContent(): void {
+    if (!this.ENABLE_FORCED_RETRANSLATION) return;
+    // Cancela timeouts previos (de NavigationEnd) y programa nuevos
+    // con delays escalonados para cubrir el render lazy del paywall.
+    this.syncCurrentLanguageFromWeglot();
+    this.syncLanguages();
+    this.scheduleTranslation([200, 500, 1000, 1800, 2800]);
+  }
+
+  /**
+   * Programa llamadas a applyTranslation en los delays indicados.
+   * Cancela cualquier traducción programada previamente para evitar
+   * conflictos entre llamadas concurrentes de switchTo.
+   */
+  private scheduleTranslation(delays: number[]): void {
+    if (!this.ENABLE_FORCED_RETRANSLATION) return;
+    this.cancelPendingTranslations(false);
+    this.debug("scheduleTranslation", { delays, path: window.location.pathname });
+    delays.forEach((delay) => {
+      const id = window.setTimeout(() => {
+        this.debug("scheduleTranslation tick", { delay, path: window.location.pathname });
+        this.applyTranslation();
+      }, delay);
+      this.pendingTranslationIds.push(id);
+    });
+  }
+
+  private cancelPendingTranslations(cancelActiveApply = true): void {
+    this.pendingTranslationIds.forEach((id) => window.clearTimeout(id));
+    this.pendingTranslationIds = [];
+    if (cancelActiveApply && this.applyStep2Id !== null) {
+      window.clearTimeout(this.applyStep2Id);
+      this.applyStep2Id = null;
+      this.isApplyingTranslation = false;
+    }
+  }
+
+  /**
+   * Fuerza re-traducción del DOM actual haciendo un doble switchTo:
+   * original → target. Esto obliga a Weglot a re-procesar todo el DOM
+   * aunque crea que ya está en el idioma correcto.
+   *
+   * NO usa flags de concurrencia — en su lugar, cancelPendingTranslations
+   * evita que haya múltiples cadenas de switchTo en vuelo.
+   */
+  private applyTranslation(): void {
+    if (!this.ENABLE_FORCED_RETRANSLATION) return;
+    if (this.isApplyingTranslation) {
+      this.debug("applyTranslation skipped: already running");
+      return;
+    }
+
+    const switchTo = window.Weglot?.switchTo;
+    if (!switchTo) {
+      this.debug("switchTo not available");
+      return;
+    }
+
+    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    const pivot = this.getRetranslationPivotLanguage(persisted);
+    const weglotCurrent = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+
+    this.debug("applyTranslation", { persisted, pivot, weglotCurrent });
+
+    if (!persisted) return;
+    if (!pivot) {
+      this.debug("No pivot language available, switching directly to persisted", { persisted });
+      try {
+        switchTo(persisted);
+      } catch (e) {
+        this.debug("Error switching directly to persisted", { error: e });
+      }
+      return;
+    }
+
+    // Paso 1: cambiar a un idioma pivote válido para forzar re-procesado del DOM
+    this.debug("Step 1: switching to pivot", { pivot });
+    this.isApplyingTranslation = true;
+    try {
+      switchTo(pivot);
+    } catch (e) {
+      this.debug("Error switching to pivot", { error: e });
+    }
+
+    // Paso 2: tras delay generoso, forzar al idioma destino
+    this.applyStep2Id = window.setTimeout(() => {
+      this.debug("Step 2: switching to persisted", { persisted });
+      try {
+        switchTo(persisted);
+      } catch (e) {
+        this.debug("Error switching to persisted", { error: e });
+      }
+      const afterLang = window.Weglot?.getCurrentLang?.();
+      this.debug("After switch, Weglot reports", { afterLang });
+      this.ngZone.run(() => this.currentLanguage.set(persisted));
+      this.isApplyingTranslation = false;
+      this.applyStep2Id = null;
+    }, 250);
+  }
+
+  async switchLanguage(language: string): Promise<void> {
+    const switchTo = window.Weglot?.switchTo;
+    if (!switchTo) return;
+
+    // Cancelar traducciones automáticas para que no interfieran con la del usuario.
+    this.cancelPendingTranslations(true);
+
+    const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
+    // Guardamos la intención del usuario inmediatamente para mantener consistencia
+    // entre rutas aunque Weglot tarde en aplicar el cambio.
+    this.persistSelectedLanguage(normalized);
+    const current = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.()) || "es";
+    const base = normalized.split("-")[0];
+
+    const candidates = [
+      normalized,
+      base,
+      ...this.availableLanguages().filter((code) => code === base || code.startsWith(`${base}-`)),
+      ...this.extractLanguagesFromWeglot(window.Weglot).filter(
+        (code) => code === base || code.startsWith(`${base}-`)
+      ),
+    ].filter(Boolean);
+
+    const uniqueCandidates = [...new Set(candidates)];
+
+    for (const candidate of uniqueCandidates) {
+      try {
+        await Promise.resolve(switchTo(candidate));
+      } catch {
+        // Intentar siguiente variante.
+      }
+
+      await new Promise<void>((resolve) => window.setTimeout(resolve, 120));
+      const after = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+      if (after && (after === candidate || after === base || after.startsWith(`${base}-`))) {
+        this.currentLanguage.set(after);
+        this.persistSelectedLanguage(after);
+        return;
+      }
+      if (after && after !== current) {
+        this.currentLanguage.set(after);
+        this.persistSelectedLanguage(after);
+        return;
+      }
+    }
+
+    // Fallback: si no hubo match explícito, resincronizar con estado real de Weglot.
+    this.syncLanguages();
+  }
+
+  getLanguageLabel(language: string): string {
+    const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
+    try {
+      const label = window.Weglot?.getLanguageName?.(normalized);
+      if (typeof label === "string" && label.trim().length > 0) {
+        return label;
+      }
+    } catch {
+      // Weglot puede no tener lista interna en los primeros ciclos.
+    }
+    return normalized.toUpperCase();
+  }
+
+  private waitForWeglotAndInit(): void {
+    if (this.weglotInitPolling) return;
+    this.weglotInitPolling = true;
+
+    const MAX_ATTEMPTS = 40;
+    let attempts = 0;
+
+    this.ngZone.runOutsideAngular(() => {
+      const interval = window.setInterval(() => {
+        attempts++;
+
+        if (window.Weglot) {
+          window.clearInterval(interval);
+          this.weglotInitPolling = false;
+          this.ngZone.run(() => this.setupWeglot());
+        } else if (attempts >= MAX_ATTEMPTS) {
+          window.clearInterval(interval);
+          this.weglotInitPolling = false;
+          this.ngZone.run(() => this.availableLanguages.set(["es", "en"]));
+        }
+      }, 250);
+    });
+  }
+
+  private setupWeglot(): void {
+    if (!window.Weglot) return;
+
+    if (!this.listenersBound) {
+      this.listenersBound = true;
+
+      window.Weglot.on?.("languageChanged", (newLang?: unknown) => {
+        this.ngZone.run(() => {
+          const normalized = this.normalizeLanguageCode(newLang);
+          if (normalized) {
+            this.currentLanguage.set(normalized);
+          }
+        });
+      });
+
+      window.Weglot.on?.("initialized", () => {
+        this.ngZone.run(() => {
+          this.syncLanguages();
+          this.scheduleTranslation([100, 400]);
+        });
+      });
+
+      window.Weglot.on?.("switchersReady", () => {
+        this.ngZone.run(() => {
+          this.syncLanguagesFromDOM();
+          this.scheduleTranslation([100, 400]);
+        });
+      });
+    }
+
+    if (!window.__weglotInitialized) {
+      window.Weglot.initialize({
+        api_key: "wg_aad3fa7808b2b14904a5a94a6a75884e2",
+        excluded_blocks:
+          ".material-symbols-rounded, .material-icons, .notranslate, [data-wg-notranslate]",
+        // Ayuda a incluir nodos dinámicos/lazy en SPA (paywall incluido).
+        extra_merged_selectors: [
+          "body",
+          ".paywall-container",
+          ".paywall-web",
+          ".paywall-mobile",
+          ".paywall-international-mobile",
+        ],
+      });
+      window.__weglotInitialized = true;
+    } else {
+      this.syncLanguages();
+    }
+
+    // Refuerzo inmediato para evitar estado visual desfasado tras navegación.
+    this.syncCurrentLanguageFromWeglot();
+    this.scheduleTranslation([100, 500]);
+  }
+
+  private syncLanguagesFromDOM(): void {
+    const currentLang = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.()) || "es";
+    const langNodes = document.querySelectorAll<HTMLElement>(
+      "[data-l], [data-language-to], .wg-li, .country-selector li, aside[data-wg-notranslate] li"
+    );
+
+    const langs: string[] = [];
+    langNodes.forEach((el) => {
+      const code =
+        el.getAttribute("data-l") ||
+        el.getAttribute("data-language-to") ||
+        el.getAttribute("lang");
+      const normalizedCode = this.normalizeLanguageCode(code);
+      if (normalizedCode) {
+        langs.push(normalizedCode);
+      }
+    });
+
+    const fromWeglotOptions = this.extractLanguagesFromWeglot(window.Weglot);
+    this.setAvailableLanguages([...langs, ...fromWeglotOptions, currentLang], currentLang);
+  }
+
+  private syncLanguages(): void {
+    if (!window.Weglot) return;
+
+    const wg = window.Weglot as any;
+    const currentLang = this.normalizeLanguageCode(wg.getCurrentLang?.()) || "es";
+    const fromWeglotOptions = this.extractLanguagesFromWeglot(wg);
+    const hasEnoughLanguages = this.setAvailableLanguages(
+      [...fromWeglotOptions, currentLang],
+      currentLang
+    );
+
+    if (!hasEnoughLanguages) {
+      this.ngZone.runOutsideAngular(() => {
+        if (this.syncAttempt < 20) {
+          this.syncAttempt += 1;
+          window.setTimeout(() => this.ngZone.run(() => this.syncLanguages()), 300);
+        } else {
+          this.ngZone.run(() => this.setAvailableLanguages([currentLang], currentLang));
+        }
+      });
+    }
+  }
+
+  private syncCurrentLanguageFromWeglot(): void {
+    const currentLang = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+    if (!currentLang) return;
+
+    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    if (persisted) {
+      // Si hay un idioma guardado por el usuario, el signal debe reflejarlo —
+      // aunque Weglot aún no lo haya aplicado (se forzará después).
+      this.currentLanguage.set(persisted);
+    } else {
+      this.currentLanguage.set(currentLang);
+      this.persistSelectedLanguage(currentLang);
+    }
+  }
+
+  private extractLanguagesFromWeglot(weglot: unknown): string[] {
+    const wg = weglot as any;
+    if (!wg) return [];
+
+    const options = wg.options || {};
+    const languages = new Set<string>();
+
+    const addLanguage = (value: unknown) => {
+      const normalized = this.normalizeLanguageCode(value);
+      if (normalized) languages.add(normalized);
+    };
+
+    const addMany = (value: unknown) => {
+      if (!value) return;
+
+      if (Array.isArray(value)) {
+        value.forEach((entry) => {
+          if (typeof entry === "string") {
+            addLanguage(entry);
+            return;
+          }
+          if (entry && typeof entry === "object") {
+            addLanguage((entry as any).language_to);
+            addLanguage((entry as any).language_from);
+            addLanguage((entry as any).code);
+            addLanguage((entry as any).value);
+          }
+        });
+        return;
+      }
+
+      if (typeof value === "string") {
+        value.split(",").forEach((entry) => addLanguage(entry.trim()));
+        return;
+      }
+
+      if (typeof value === "object") {
+        Object.keys(value as Record<string, unknown>).forEach((key) => addLanguage(key));
+      }
+    };
+
+    addLanguage(options.language_from);
+    addLanguage(options.originalLanguage);
+    addLanguage(wg.data?.request_url_language);
+    addMany(options.languages);
+    addMany(options.destinationLanguages);
+    addMany(wg.languages);
+
+    return [...languages];
+  }
+
+  private setAvailableLanguages(candidates: string[], currentLang: string): boolean {
+    const normalizedCandidates = candidates
+      .map((lang) => this.normalizeLanguageCode(lang))
+      .filter(Boolean) as string[];
+
+    const merged = [...new Set([...this.availableLanguages(), ...normalizedCandidates, currentLang])];
+    const uniqueByLabel = new Set<string>();
+    const dedupedByVisibleLabel: string[] = [];
+
+    for (const language of merged) {
+      const visibleLabel = this.getLanguageLabel(language).trim().toLowerCase();
+      if (!visibleLabel) continue;
+      if (uniqueByLabel.has(visibleLabel)) continue;
+      uniqueByLabel.add(visibleLabel);
+      dedupedByVisibleLabel.push(language);
+    }
+
+    if (dedupedByVisibleLabel.length > 0) {
+      this.availableLanguages.set(dedupedByVisibleLabel);
+      this.currentLanguage.set(currentLang);
+    }
+
+    return dedupedByVisibleLabel.length >= 2;
+  }
+
+  private normalizeLanguageCode(code: unknown): string | null {
+    if (typeof code !== "string") return null;
+    const normalized = code.trim().replace("_", "-").toLowerCase();
+    return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(normalized) ? normalized : null;
+  }
+
+  private bindRouteSync(): void {
+    if (this.routeSyncBound) return;
+    this.routeSyncBound = true;
+
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationEnd))
+      .subscribe(() => {
+        this.debug("NavigationEnd", {
+          path: window.location.pathname,
+          weglotCurrent: window.Weglot?.getCurrentLang?.(),
+          stored: localStorage.getItem(this.STORAGE_KEY),
+        });
+        // Cancelar traducciones programadas de la ruta anterior para evitar
+        // que switchTo de la ruta vieja interfiera con la nueva.
+        this.cancelPendingTranslations(true);
+        this.hasForcedRetranslateForCurrentRoute = false;
+
+        this.syncCurrentLanguageFromWeglot();
+        this.syncLanguages();
+
+        // Releer idiomas del widget DOM tras la navegación.
+        window.setTimeout(() => {
+          this.ngZone.run(() => this.syncLanguagesFromDOM());
+        }, 300);
+
+        // Programar traducción del nuevo DOM con delays escalonados.
+        // El DOM de la nueva ruta necesita tiempo para renderizar.
+        this.scheduleTranslation([300, 800, 1500]);
+      });
+  }
+
+  private debug(message: string, data?: unknown): void {
+    if (!this.debugEnabled) return;
+    if (data !== undefined) {
+      console.warn(`[Weglot] ${message}`, data);
+      return;
+    }
+    console.warn(`[Weglot] ${message}`);
+  }
+
+  private persistSelectedLanguage(language: string): void {
+    const normalized = this.normalizeLanguageCode(language);
+    if (!normalized) return;
+    localStorage.setItem(this.STORAGE_KEY, normalized);
+  }
+
+  private getRetranslationPivotLanguage(persisted: string | null): string | null {
+    if (!persisted) return null;
+
+    const persistedBase = persisted.split("-")[0];
+    const destinations = this.getConfiguredDestinationLanguages();
+
+    // Pivot estrictamente válido para Weglot: debe salir de destination languages.
+    // Así evitamos errores tipo "xx isn't a language you have added".
+    const strictPivot = destinations.find((lang) => {
+      const base = lang.split("-")[0];
+      return lang !== persisted && base !== persistedBase;
+    });
+    if (strictPivot) return strictPivot;
+
+    // Si no hay base distinta, permitimos cualquier destino distinto.
+    const fallbackPivot = destinations.find((lang) => lang !== persisted);
+    return fallbackPivot || null;
+  }
+
+  private getConfiguredDestinationLanguages(): string[] {
+    const options = window.Weglot?.options as any;
+    if (!options) return [];
+
+    const langs = new Set<string>();
+    const add = (value: unknown) => {
+      const normalized = this.normalizeLanguageCode(value);
+      if (normalized) langs.add(normalized);
+    };
+
+    const addMany = (value: unknown) => {
+      if (!value) return;
+      if (Array.isArray(value)) {
+        value.forEach((entry) => {
+          if (typeof entry === "string") {
+            add(entry);
+            return;
+          }
+          if (entry && typeof entry === "object") {
+            add((entry as any).language_to);
+            add((entry as any).code);
+            add((entry as any).value);
+          }
+        });
+        return;
+      }
+      if (typeof value === "string") {
+        value.split(",").forEach((entry) => add(entry.trim()));
+      }
+    };
+
+    addMany(options.destinationLanguages);
+    addMany(options.languages);
+    return [...langs];
+  }
+
+  private hideNativeWeglotWidget(): void {
+    const style = document.createElement("style");
+    style.id = "weglot-hide-native";
+    style.textContent = `
+      .weglot-container,
+      #weglot-listbox,
+      .wg-default,
+      .country-selector,
+      [class*="weglot"] .wg-drop {
+        display: none !important;
+        visibility: hidden !important;
+      }
+    `;
+    if (!document.getElementById("weglot-hide-native")) {
+      document.head.appendChild(style);
+    }
+  }
+}
