@@ -91,8 +91,8 @@ header {
   height: 50px;
 
   &.mobile {
-    width: 42px;
-    height: 42px;
+    width: 30px;
+    height: 30px;
     margin-right: 8px;
   }
 }
@@ -108,7 +108,7 @@ header {
   background: rgba(81, 88, 99, 0.1);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 2px 2px 24px 0 rgba(99, 86, 143, 0.12);
+  filter: drop-shadow(2px 2px 24px rgba(99, 86, 143, 0.12));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -120,7 +120,7 @@ header {
 
   .material-symbols-rounded {
     font-size: 24px;
-    color: #515863;
+    color: var(--dark-gray);
     line-height: 1;
   }
 
@@ -135,7 +135,7 @@ header {
 
   &.mobile {
     .material-symbols-rounded {
-      font-size: 20px;
+      font-size: 15px;
     }
   }
 }
