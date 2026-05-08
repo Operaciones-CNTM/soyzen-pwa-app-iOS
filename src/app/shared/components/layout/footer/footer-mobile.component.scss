@@ -49,8 +49,17 @@
       margin-bottom: 14px;
     }
 
-    .terms {
+    .footer-language-switcher-mobile {
       order: 4;
+      display: inline-flex !important;
+      justify-self: center;
+      margin-left: 0;
+      margin-top: 0;
+      margin-bottom: 14px;
+    }
+
+    .terms {
+      order: 5;
       justify-self: center;
       display: flex;
       flex-direction: column;
@@ -89,6 +98,10 @@
     .footer-language-switcher-wrapper {
       margin-left: 0;
       margin-top: 6px;
+    }
+
+    .footer-language-switcher-desktop {
+      display: none !important;
     }
   }
   
