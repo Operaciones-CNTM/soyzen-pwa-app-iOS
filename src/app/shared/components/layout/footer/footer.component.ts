@@ -135,6 +135,11 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     return this.weglotLanguageService.getLanguageLabel(language);
   }
 
+  getLanguagePrefix(language: string): string {
+    if (!language) return '';
+    return language.split('-')[0].toUpperCase();
+  }
+
   @HostListener('document:click')
   onDocumentClick(): void {
     this.languageMenuOpen.set(false);
