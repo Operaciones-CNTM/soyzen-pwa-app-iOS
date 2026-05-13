@@ -23,6 +23,13 @@ export class WeglotLanguageService {
   private lastForceRetranslateAt = 0;
   private readonly FORCE_RETRANSLATE_MIN_INTERVAL_MS = 1200;
   private hasForcedRetranslateForCurrentRoute = false;
+  private lastOverlayNudgeAt = 0;
+  private readonly OVERLAY_NUDGE_MIN_INTERVAL_MS = 320;
+  /** Tras `switchLanguage`, el overlay del menú puede quedar sin traducir hasta un refuerzo puntual. */
+  private pendingOverlayTranslationSync = false;
+  private overlaySyncTargetLanguage: string | null = null;
+  private overlaySyncBackupTimerId: ReturnType<typeof setTimeout> | null = null;
+  private readonly OVERLAY_SYNC_BACKUP_MS = 1000;
 
   /** IDs de los setTimeout pendientes de traducción — se cancelan en cada nueva navegación. */
   private pendingTranslationIds: number[] = [];
@@ -82,6 +89,139 @@ export class WeglotLanguageService {
     this.syncCurrentLanguageFromWeglot();
     this.syncLanguages();
     this.scheduleTranslation([200, 500, 1000, 1800, 2800]);
+  }
+
+  /**
+   * Llamar desde `mat-menu` al abrir (`menuOpened`). Solo hace el refuerzo **una vez**
+   * si aún estaba pendiente tras `switchLanguage` — no parpadea en cada apertura normal.
+   */
+  notifyMatMenuOverlayOpened(): void {
+    if (!this.pendingOverlayTranslationSync) {
+      return;
+    }
+    this.clearOverlaySyncBackupTimer();
+    this.pendingOverlayTranslationSync = false;
+    this.nudgeTranslationForCdkOverlays({
+      extraMenuFrames: true,
+      forceTargetLanguage: this.overlaySyncTargetLanguage,
+    });
+    this.overlaySyncTargetLanguage = null;
+  }
+
+  /**
+   * Refuerzo interno: overlays CDK (mat-menu, etc.) a veces quedan desincronizados.
+   * No enganchar a `languageChanged` (bucle de parpadeos con doble `switchTo`).
+   */
+  private nudgeTranslationForCdkOverlays(nudgeOpts?: {
+    extraMenuFrames?: boolean;
+    forceTargetLanguage?: string | null;
+  }): void {
+    const switchTo = window.Weglot?.switchTo;
+    if (!switchTo) return;
+
+    const currentFromWeglot = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+    const forcedTarget = this.normalizeLanguageCode(nudgeOpts?.forceTargetLanguage);
+    const targetLanguage = forcedTarget || currentFromWeglot;
+    if (!targetLanguage) return;
+
+    const weglotOptions = window.Weglot?.options as
+      | { language_from?: string; originalLanguage?: string }
+      | undefined;
+    const original = this.normalizeLanguageCode(weglotOptions?.language_from || weglotOptions?.originalLanguage);
+    if (!original) return;
+
+    const destinations = this.getConfiguredDestinationLanguages();
+
+    const pickHop = (): string | null => {
+      if (targetLanguage !== original) {
+        return original;
+      }
+      const others = destinations.filter((code) => code !== targetLanguage);
+      if (others.length === 0) {
+        return null;
+      }
+      const nonEn = others.find((c) => c.split("-")[0] !== "en");
+      return nonEn ?? others[0];
+    };
+
+    const hop = pickHop();
+    if (!hop || hop === targetLanguage) {
+      return;
+    }
+
+    const now = Date.now();
+    if (!nudgeOpts?.extraMenuFrames && now - this.lastOverlayNudgeAt < this.OVERLAY_NUDGE_MIN_INTERVAL_MS) {
+      return;
+    }
+    this.lastOverlayNudgeAt = now;
+
+    this.ngZone.runOutsideAngular(() => {
+      const finish = (target: string) => {
+        try {
+          switchTo(target);
+        } catch {
+          /* noop */
+        }
+        this.ngZone.run(() => {
+          const after = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+          if (after) {
+            this.currentLanguage.set(after);
+            this.persistSelectedLanguage(after);
+          }
+        });
+      };
+
+      const run = () => {
+        try {
+          switchTo(hop);
+        } catch {
+          /* noop */
+        }
+        if (nudgeOpts?.extraMenuFrames) {
+          window.setTimeout(() => finish(targetLanguage), 70);
+          return;
+        }
+        requestAnimationFrame(() => finish(targetLanguage));
+      };
+
+      const scheduleEntry = () => {
+        if (nudgeOpts?.extraMenuFrames) {
+          requestAnimationFrame(() => requestAnimationFrame(run));
+          return;
+        }
+        requestAnimationFrame(run);
+      };
+
+      scheduleEntry();
+    });
+  }
+
+  private clearOverlaySyncBackupTimer(): void {
+    if (this.overlaySyncBackupTimerId !== null) {
+      clearTimeout(this.overlaySyncBackupTimerId);
+      this.overlaySyncBackupTimerId = null;
+    }
+  }
+
+  /**
+   * Marca que hace falta un refuerzo del overlay (mat-menu). Se ejecuta al **primer**
+   * `menuOpened` o, si no abren menú, tras `OVERLAY_SYNC_BACKUP_MS` (sin bucles).
+   * El respaldo NO limpia el flag pendiente: si el overlay aún no existe, el refuerzo
+   * definitivo se hace al abrir el menú.
+   */
+  private markPendingOverlayTranslationSync(): void {
+    this.pendingOverlayTranslationSync = true;
+    this.overlaySyncTargetLanguage = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    this.clearOverlaySyncBackupTimer();
+    this.overlaySyncBackupTimerId = setTimeout(() => {
+      this.overlaySyncBackupTimerId = null;
+      if (!this.pendingOverlayTranslationSync) {
+        return;
+      }
+      this.nudgeTranslationForCdkOverlays({
+        forceTargetLanguage: this.overlaySyncTargetLanguage,
+      });
+    }, this.OVERLAY_SYNC_BACKUP_MS);
   }
 
   /**
@@ -181,6 +321,9 @@ export class WeglotLanguageService {
 
     // Cancelar traducciones automáticas para que no interfieran con la del usuario.
     this.cancelPendingTranslations(true);
+    this.clearOverlaySyncBackupTimer();
+    this.pendingOverlayTranslationSync = false;
+    this.overlaySyncTargetLanguage = null;
 
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
     // Guardamos la intención del usuario inmediatamente para mantener consistencia
@@ -212,11 +355,15 @@ export class WeglotLanguageService {
       if (after && (after === candidate || after === base || after.startsWith(`${base}-`))) {
         this.currentLanguage.set(after);
         this.persistSelectedLanguage(after);
+        this.overlaySyncTargetLanguage = after;
+        this.markPendingOverlayTranslationSync();
         return;
       }
       if (after && after !== current) {
         this.currentLanguage.set(after);
         this.persistSelectedLanguage(after);
+        this.overlaySyncTargetLanguage = after;
+        this.markPendingOverlayTranslationSync();
         return;
       }
     }
@@ -300,6 +447,7 @@ export class WeglotLanguageService {
         // Ayuda a incluir nodos dinámicos/lazy en SPA (paywall incluido).
         extra_merged_selectors: [
           "body",
+          ".cdk-overlay-container",
           ".paywall-container",
           ".paywall-web",
           ".paywall-mobile",
