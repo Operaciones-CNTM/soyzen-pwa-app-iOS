@@ -18,6 +18,7 @@ import { RouterLink } from "@angular/router";
 import { AuthService, Roles } from "@shared/services/auth.service";
 import { ModalService } from "@shared/services/modal.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { UtilsService } from "@shared/utils/utils.service";
 
 @Component({
@@ -43,6 +44,7 @@ export class SessionManagementComponent implements OnInit {
   private readonly utilsService = inject(UtilsService);
   private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
 
   private readonly menuTrigger = viewChild(MatMenuTrigger);
 
@@ -67,6 +69,11 @@ export class SessionManagementComponent implements OnInit {
 
   ngOnInit() {
     this.onResize();
+  }
+
+  /** Solo dispara refuerzo Weglot si quedó pendiente tras cambiar idioma (no en cada apertura). */
+  onGuestMenuOpened(): void {
+    this.weglotLanguageService.notifyMatMenuOverlayOpened();
   }
 
   @HostListener("window:resize", ["$event"])
