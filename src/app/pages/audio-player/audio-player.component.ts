@@ -2,6 +2,7 @@ import { CommonModule,Location } from '@angular/common';
 import { ChangeDetectionStrategy, Component, EventEmitter, Input, OnInit, OnDestroy, Output, TemplateRef, ViewChild, inject, signal } from '@angular/core';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { VgBufferingModule } from '@videogular/ngx-videogular/buffering';
 import { VgControlsModule } from '@videogular/ngx-videogular/controls';
 import { VgApiService, VgCoreModule } from '@videogular/ngx-videogular/core';
@@ -27,6 +28,7 @@ import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.e
     VgOverlayPlayModule,
     VgBufferingModule,
     MatIconModule,
+    MatTooltipModule,
     MatBottomSheetModule,
     MatDialogModule,
     RouterModule,
