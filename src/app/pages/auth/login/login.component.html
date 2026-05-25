@@ -3,7 +3,7 @@
   <header class="header">
     <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn" routerLink="/">
+    <button class="btn" routerLink="/" aria-label="Cerrar">
       <mat-icon class="icon-close" svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </header>
@@ -12,7 +12,7 @@
     <div class="flex flex-row gap-[18px] items-center">
       @if (typeLogin() !== typesLogin.email) {
         <button class="flex items-center" id="btn-close"
-          (click)="setTypeLogin(typesLogin.email)">
+          (click)="setTypeLogin(typesLogin.email)" aria-label="Volver">
           <mat-icon class="icon-arrow material-symbols-rounded !w-[30px] !h-[30px] text-[30px]">
               arrow_back
           </mat-icon>
@@ -50,8 +50,8 @@
     @if(typeLogin() === typesLogin.email){
     <form class="form" [formGroup]="form">
       <div class="form-group input-icon-right mb-[16px]">
-        <input type="text" class="input" [class.input-error]="getInputError('email')"
-          formControlName="email" placeholder="Email">
+        <input type="email" class="input" [class.input-error]="getInputError('email')"
+          formControlName="email" placeholder="Email" autocomplete="email">
         <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-email"
           [class.colorIcon]="getInputError('email')"></mat-icon>
       </div>
@@ -59,11 +59,14 @@
       <div class="form-group input-icon-right {{emailFormHasError ? 'mb-[55px]' : 'mb-[25px]'}}">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" class="input"
           [class.input-error]="getInputError('password')" formControlName="password"
-          placeholder="Contraseña">
-        <mat-icon (click)="togglePasswordVisibility()"
-          class="input-icon material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
-          [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
-          [class.colorIcon]="getInputError('password')"></mat-icon>
+          placeholder="Contraseña" autocomplete="current-password">
+        <button type="button" (click)="togglePasswordVisibility()"
+          class="input-icon absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center"
+          [attr.aria-label]="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'">
+          <mat-icon class="material-symbols-rounded !w-[20px] !h-[20px] !text-[20px]"
+            [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"
+            [class.colorIcon]="getInputError('password')"></mat-icon>
+        </button>
         <div>
 
           @if(getTypeError('email', 'required') || getTypeError('password', 'required')){
@@ -77,7 +80,7 @@
 
       </div>
 
-      <button class="btn-green" id="btn-signup" [ngClass]="form.invalid ? 'desa' : '' " (click)="login()">
+      <button class="btn-green" id="btn-signup" [disabled]="authData().loading || form.invalid" [ngClass]="(authData().loading || form.invalid) ? 'desa' : '' " (click)="login()">
         Ingresar
         @if (authData().loading) {
           <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
@@ -125,7 +128,7 @@
         }
       </div>
 
-      <button class="btn-green items-center flex justify-center" id="btn-signup" (click)="login()">
+      <button class="btn-green items-center flex justify-center" id="btn-signup" [disabled]="authData().loading || formNumber.invalid" [ngClass]="(authData().loading || formNumber.invalid) ? 'desa' : ''" (click)="login()">
         Ingresar
         @if (authData().loading) {
         <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
