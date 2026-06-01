@@ -38,7 +38,7 @@
             [class.subscriber]="roleService.isSubscriber"
           >
             <div class="flex items-center">
-              <button class="btn" (click)="clearSearch()">
+              <button class="btn" (click)="clearSearch()" aria-label="Volver">
                 <mat-icon class="material-symbols-rounded font-light"
                   >arrow_back</mat-icon
                 >
@@ -53,21 +53,36 @@
                   class="input-style"
                 />
               } @else {
-                <div style="width: 250px" (click)="enableEditing()">
+                <div
+                  style="width: 250px"
+                  (click)="enableEditing()"
+                  role="button"
+                  tabindex="0"
+                  (keydown.enter)="enableEditing()"
+                  (keydown.space)="$event.preventDefault(); enableEditing()"
+                  aria-label="Editar búsqueda"
+                >
                   <span style="width: 250px">{{ searchText() }}</span>
                 </div>
               }
             </div>
-            <button class="btn" (click)="clearSearch()">
+            <button class="btn" (click)="clearSearch()" aria-label="Cerrar búsqueda">
               <mat-icon class="material-symbols-rounded font-light"
                 >close</mat-icon
               >
             </button>
           </div>
-          <div class="body-filter grid-content-scroll">
+          <div class="body-filter grid-content-scroll" role="listbox" aria-label="Resultados de búsqueda">
             @if (listSearch(); as searchResults) {
               @for (item of searchResults; track item.id) {
-                <div class="item-result" (click)="onItemClick(item)">
+                <div
+                  class="item-result focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500 outline-none"
+                  (click)="onItemClick(item)"
+                  role="option"
+                  tabindex="0"
+                  (keydown.enter)="onItemClick(item)"
+                  (keydown.space)="$event.preventDefault(); onItemClick(item)"
+                >
                   <div class="img">
                     <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
                   </div>
@@ -89,10 +104,17 @@
         </div>
       } @else {
         <!-- Dropdown para escritorio -->
-        <div class="content-result" #searchResults>
+        <div class="content-result" #searchResults role="listbox" aria-label="Resultados de búsqueda">
           @if (listSearch(); as searchResults) {
             @for (item of searchResults; track item.id) {
-              <div class="item-result" (click)="onItemClick(item)">
+              <div
+                class="item-result focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-500 outline-none"
+                (click)="onItemClick(item)"
+                role="option"
+                tabindex="0"
+                (keydown.enter)="onItemClick(item)"
+                (keydown.space)="$event.preventDefault(); onItemClick(item)"
+              >
                 <div class="img">
                   <img [src]="getImage(item.thumbnail)" [alt]="item.title" />
                 </div>
