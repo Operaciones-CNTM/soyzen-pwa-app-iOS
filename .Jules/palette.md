@@ -9,3 +9,7 @@
 ## 2025-05-15 — Autocomplete y Visibilidad en Formularios de Auth
 **Aprendizaje:** Los formularios de login en móvil ganan mucha fluidez con `autocomplete` correcto, permitiendo que el gestor de contraseñas del SO actúe rápido. Además, el toggle de visibilidad de contraseña es una necesidad de accesibilidad y usabilidad crítica para evitar errores de entrada.
 **Acción:** Implementar siempre `autocomplete` ("email", "current-password", "new-password") y botones de visibilidad con `aria-label` dinámico en campos sensibles.
+
+## 2025-05-16 — Accesibilidad en resultados de búsqueda y listas
+**Aprendizaje:** Los resultados de búsqueda dinámicos a menudo se ignoran por lectores de pantalla si no tienen roles semánticos. El uso de `role="listbox"` y `role="option"` mejora drásticamente la navegación.
+**Acción:** En componentes de búsqueda o selección, usar siempre `role="listbox"` para el contenedor y `role="option"` para los elementos, asegurando que sean focusables con `tabindex="0"` y operables con Enter/Espacio.
