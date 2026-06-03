@@ -16,6 +16,7 @@ import { VgControlsModule } from "@videogular/ngx-videogular/controls";
 import { VgOverlayPlayModule } from "@videogular/ngx-videogular/overlay-play";
 import { VgBufferingModule } from "@videogular/ngx-videogular/buffering";
 import { MatIconModule } from "@angular/material/icon";
+import { MatTooltipModule } from "@angular/material/tooltip";
 import {
   MatDialogModule,
 } from "@angular/material/dialog";
@@ -44,6 +45,7 @@ import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.e
     VgBufferingModule,
     MatDialogModule,
     MatIconModule,
+    MatTooltipModule,
     MatBottomSheetModule,
     RouterModule,
     ModalSubscriptionComponent,

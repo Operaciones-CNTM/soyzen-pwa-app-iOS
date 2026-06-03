@@ -1,18 +1,34 @@
 <div class="temp-footer">
   <div class="logo-soyzen">
-    <button (click)="scrollToTop()">
+    <button
+      (click)="scrollToTop()"
+      aria-label="Ir al inicio"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <img srcset="/assets/images/logo.webp" width="180" alt="SoyZen">
     </button>
   </div>
 
   <div class="social-networks">
-    <button (click)="goToExternalLink(ExternalLinks.FACEBOOK)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.FACEBOOK)"
+      aria-label="Facebook"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-facebook-white"></mat-icon>
     </button>
-    <button (click)="goToExternalLink(ExternalLinks.INSTAGRAM)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.INSTAGRAM)"
+      aria-label="Instagram"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-instagram-white"></mat-icon>
     </button>
-    <button (click)="goToExternalLink(ExternalLinks.TIKTOK)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.TIKTOK)"
+      aria-label="TikTok"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-tiktok-white"></mat-icon>
     </button>
   </div>
@@ -56,7 +72,11 @@
 
   <div class="logo-conectium">
     <p>Powered by</p>
-    <button (click)="goToExternalLink(ExternalLinks.CONECTIUM)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.CONECTIUM)"
+      aria-label="Ir a Conectium"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="conectium"></mat-icon>
     </button>
   </div>

@@ -18,10 +18,9 @@
         ></h1>
 
         <div class="endTopPlayer">
-          <button class="btn close grid place-content-center">
+          <button class="btn close grid place-content-center rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" aria-label="Cerrar reproductor" matTooltip="Cerrar" (click)="goBack()">
             <mat-icon
               class="material-symbols-rounded !font-thin !w-[30px] !h-[30px] !text-[30px]"
-              (click)="goBack()"
               >close</mat-icon
             >
           </button>
@@ -48,13 +47,13 @@
           <div
             class="flex w-full items-center justify-center gap-3 md:gap-7 h-[50px] btns-controls desktoponly"
           >
-            <button (click)="!isLock && ReplayMore()">
+            <button (click)="!isLock && ReplayMore()" aria-label="Anterior" matTooltip="Anterior" class="rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none">
               <mat-icon
                 class="material-symbols-rounded font-thin !h-[55px] !w-[55px] !text-[55px]"
                 >skip_previous</mat-icon
               >
             </button>
-            <button (click)="!isLock && Replay()">
+            <button (click)="!isLock && Replay()" aria-label="Retroceder 10 segundos" matTooltip="Retroceder 10s" class="rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none">
               <mat-icon
                 class="material-symbols-rounded font-thin !h-[38px] !w-[38px] !text-[38px]"
                 >replay_10</mat-icon
@@ -62,14 +61,14 @@
             </button>
 
             @if (isLock) {
-              <button class="text-white">
+              <button class="text-white rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" aria-label="Contenido bloqueado" matTooltip="Premium">
                 <mat-icon
                   class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]"
                   svgIcon="my-lock"
                 ></mat-icon>
               </button>
             } @else {
-              <button class="text-white" id="play" (click)="playPause()">
+              <button class="text-white rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" id="play" (click)="playPause()" [attr.aria-label]="isPlaying() ? 'Pausar' : 'Reproducir'" [matTooltip]="isPlaying() ? 'Pausar' : 'Reproducir'">
                 @if (isPlaying()) {
                   <mat-icon
                     class="material-symbols-rounded font-thin !h-[48px] !w-[48px] !text-[48px]"
@@ -83,14 +82,14 @@
                 }
               </button>
             }
-            <button (click)="!isLock && Forward()">
+            <button (click)="!isLock && Forward()" aria-label="Adelantar 10 segundos" matTooltip="Adelantar 10s" class="rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none">
               <mat-icon
                 class="material-symbols-rounded font-thin !h-[38px] !w-[38px] !text-[38px]"
                 >forward_10</mat-icon
               >
             </button>
 
-            <button (click)="!isLock && ForwardMore()">
+            <button (click)="!isLock && ForwardMore()" aria-label="Siguiente" matTooltip="Siguiente" class="rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none">
               <mat-icon
                 class="material-symbols-rounded font-thin !h-[55px] !w-[55px] !text-[55px]"
               >
