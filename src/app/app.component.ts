@@ -8,6 +8,7 @@ import { PwaNotificationComponent } from "@shared/components/pwa-notification/pw
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import packageJson from "../../package.json"
 
 @Component({
@@ -26,6 +27,7 @@ export class AppComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
@@ -41,6 +43,8 @@ export class AppComponent implements OnInit {
   }
   
   ngOnInit() {
+    this.weglotLanguageService.init();
+
     // Escuchar cambios de navegación para limpiar click_id si es necesario
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))

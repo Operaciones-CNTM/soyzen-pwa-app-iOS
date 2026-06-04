@@ -33,6 +33,9 @@ export class WeglotLanguageService {
 
   /** IDs de los setTimeout pendientes de traducción — se cancelan en cada nueva navegación. */
   private pendingTranslationIds: number[] = [];
+  private pendingPersistedRestoreIds: number[] = [];
+  private lastPersistedRestoreAt = 0;
+  private readonly PERSISTED_RESTORE_MIN_INTERVAL_MS = 400;
   private debugEnabled = true;
   private isApplyingTranslation = false;
   private applyStep2Id: number | null = null;
@@ -89,6 +92,15 @@ export class WeglotLanguageService {
     this.syncCurrentLanguageFromWeglot();
     this.syncLanguages();
     this.scheduleTranslation([200, 500, 1000, 1800, 2800]);
+  }
+
+  /**
+   * Reaplica el idioma guardado tras render dinámico (p. ej. subscription-success tras Stripe).
+   */
+  syncDynamicView(): void {
+    if (!window.Weglot) return;
+    this.syncCurrentLanguageFromWeglot();
+    this.schedulePersistedLanguageRestore([0, 200, 600, 1200]);
   }
 
   /**
@@ -245,10 +257,62 @@ export class WeglotLanguageService {
   private cancelPendingTranslations(cancelActiveApply = true): void {
     this.pendingTranslationIds.forEach((id) => window.clearTimeout(id));
     this.pendingTranslationIds = [];
+    this.cancelPendingPersistedRestore();
     if (cancelActiveApply && this.applyStep2Id !== null) {
       window.clearTimeout(this.applyStep2Id);
       this.applyStep2Id = null;
       this.isApplyingTranslation = false;
+    }
+  }
+
+  private cancelPendingPersistedRestore(): void {
+    this.pendingPersistedRestoreIds.forEach((id) => window.clearTimeout(id));
+    this.pendingPersistedRestoreIds = [];
+  }
+
+  private schedulePersistedLanguageRestore(delays: number[]): void {
+    this.cancelPendingPersistedRestore();
+    this.debug("schedulePersistedLanguageRestore", { delays, path: window.location.pathname });
+    delays.forEach((delay) => {
+      const id = window.setTimeout(() => this.restorePersistedLanguageIfNeeded(), delay);
+      this.pendingPersistedRestoreIds.push(id);
+    });
+  }
+
+  private restorePersistedLanguageIfNeeded(): void {
+    const switchTo = window.Weglot?.switchTo;
+    if (!switchTo || !window.__weglotInitialized) return;
+
+    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    if (!persisted) return;
+
+    const now = Date.now();
+    if (now - this.lastPersistedRestoreAt < this.PERSISTED_RESTORE_MIN_INTERVAL_MS) {
+      return;
+    }
+    this.lastPersistedRestoreAt = now;
+
+    const weglotCurrent = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+    const weglotOptions = window.Weglot?.options as
+      | { language_from?: string; originalLanguage?: string }
+      | undefined;
+    const original =
+      this.normalizeLanguageCode(weglotOptions?.language_from || weglotOptions?.originalLanguage) || "es";
+    const persistedBase = persisted.split("-")[0];
+    const currentBase = (weglotCurrent || original).split("-")[0];
+    const isSubscriptionSuccessPage = window.location.pathname.includes("subscription-success");
+
+    this.syncCurrentLanguageFromWeglot();
+
+    if (isSubscriptionSuccessPage && persisted !== original) {
+      this.debug("restorePersistedLanguageIfNeeded: nudge subscription-success", { persisted });
+      this.nudgeTranslationForCdkOverlays({ forceTargetLanguage: persisted });
+      return;
+    }
+
+    if (currentBase !== persistedBase) {
+      this.debug("restorePersistedLanguageIfNeeded: switchLanguage", { persisted, weglotCurrent });
+      void this.switchLanguage(persisted);
     }
   }
 
@@ -428,6 +492,7 @@ export class WeglotLanguageService {
         this.ngZone.run(() => {
           this.syncLanguages();
           this.scheduleTranslation([100, 400]);
+          this.schedulePersistedLanguageRestore([100, 400]);
         });
       });
 
@@ -435,6 +500,7 @@ export class WeglotLanguageService {
         this.ngZone.run(() => {
           this.syncLanguagesFromDOM();
           this.scheduleTranslation([100, 400]);
+          this.schedulePersistedLanguageRestore([100, 400]);
         });
       });
     }
@@ -452,6 +518,7 @@ export class WeglotLanguageService {
           ".paywall-web",
           ".paywall-mobile",
           ".paywall-international-mobile",
+          ".content-success",
         ],
       });
       window.__weglotInitialized = true;
@@ -462,6 +529,7 @@ export class WeglotLanguageService {
     // Refuerzo inmediato para evitar estado visual desfasado tras navegación.
     this.syncCurrentLanguageFromWeglot();
     this.scheduleTranslation([100, 500]);
+    this.schedulePersistedLanguageRestore([100, 500, 1200]);
   }
 
   private syncLanguagesFromDOM(): void {
@@ -634,6 +702,7 @@ export class WeglotLanguageService {
         // Programar traducción del nuevo DOM con delays escalonados.
         // El DOM de la nueva ruta necesita tiempo para renderizar.
         this.scheduleTranslation([300, 800, 1500]);
+        this.schedulePersistedLanguageRestore([300, 800, 1500]);
       });
   }
 
