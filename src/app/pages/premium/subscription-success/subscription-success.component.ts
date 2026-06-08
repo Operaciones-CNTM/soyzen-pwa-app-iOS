@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, ActivatedRoute } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -7,6 +7,7 @@ import { lastValueFrom } from 'rxjs';
 import { LocationService } from '@shared/services/location.service';
 import { ClickTrackingService } from '@shared/services/click-tracking.service';
 import { OperatorEnum } from '@shared/enums/operators.enums';
+import { WeglotLanguageService } from '@shared/services/weglot-language.service';
 
 @Component({
   selector: 'app-subscription-success',
@@ -19,12 +20,13 @@ import { OperatorEnum } from '@shared/enums/operators.enums';
   templateUrl: './subscription-success.component.html',
   styleUrls: ['./subscription-success.component.scss', './subscription-success-mobile.component.scss']
 })
-export default class SubscriptionSuccessComponent implements OnInit {
+export default class SubscriptionSuccessComponent implements OnInit, AfterViewInit {
   
   private route = inject(ActivatedRoute);
   private userService = inject(UserServiceService);
   private locationService = inject(LocationService);
   private clickTrackingService = inject(ClickTrackingService);
+  private weglotLanguageService = inject(WeglotLanguageService);
   private readonly subscriptionOperatorStorageKey = 'subscriptionSuccessOperator';
 
   isDigitel = false;
@@ -51,6 +53,10 @@ export default class SubscriptionSuccessComponent implements OnInit {
         console.log('🏁 SubscriptionSuccessComponent: ❌ No se encontró session_id en los parámetros');
       }
     });
+  }
+
+  ngAfterViewInit(): void {
+    this.weglotLanguageService.syncDynamicView();
   }
 
   private async verifySession(sessionId: string): Promise<void> {
