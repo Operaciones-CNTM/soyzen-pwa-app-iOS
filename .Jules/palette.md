@@ -13,3 +13,7 @@
 ## 2025-05-16 — Accesibilidad en resultados de búsqueda y listas
 **Aprendizaje:** Los resultados de búsqueda dinámicos a menudo se ignoran por lectores de pantalla si no tienen roles semánticos. El uso de `role="listbox"` y `role="option"` mejora drásticamente la navegación.
 **Acción:** En componentes de búsqueda o selección, usar siempre `role="listbox"` para el contenedor y `role="option"` para los elementos, asegurando que sean focusables con `tabindex="0"` y operables con Enter/Espacio.
+
+## 2025-05-16 — Feedback de carga y autocompletado en perfil
+**Aprendizaje:** Los formularios de perfil de usuario a menudo se descuidan en accesibilidad. Añadir `autocomplete` semántico (`given-name`, `family-name`, `tel`, `bday`) mejora significativamente la experiencia en móvil. Además, proporcionar un estado de carga visual (`animate-spin`) en el botón de guardado previene clics duplicados y reduce la ansiedad del usuario durante la latencia de red.
+**Acción:** Aplicar siempre `autocomplete` específico a campos de perfil y usar el icono `progress_activity` con `animate-spin` para botones de acción principal que disparen procesos asíncronos.
