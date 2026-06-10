@@ -110,13 +110,14 @@ export class SectionService {
   // Petición para obtener todas las secciones
   private getSectionsRequest(){
     return this.http.get<any>(`${this.urlApi}/sections`).pipe(
-      tap(value => 
-        this.#sectionData.update(data => ({
+      tap(value => {
+console.log('Secciones obtenidas:', value);
+       return this.#sectionData.update(data => ({
           ...data, 
           sections: value.sections, 
           categorias: [this.optAll, ...value.categories]
         }))
-      ),
+      }),
       catchError((error) => {
         if (error.status === 401) {
           this.router.navigate(['/auth/login']);

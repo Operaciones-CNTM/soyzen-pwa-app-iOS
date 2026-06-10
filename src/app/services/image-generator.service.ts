@@ -2,7 +2,9 @@ import { Injectable } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { SLOGAN } from "@shared/constants/general.const";
 import { DEFAULT_BACKGROUND } from "../pages/home/banner/banner.component";
-
+import { Share } from '@capacitor/share';
+import { Filesystem, Directory } from '@capacitor/filesystem';
+import { Capacitor } from '@capacitor/core';
 // Interfaz para los datos de la imagen
 export interface ImageData {
   quote: string;
@@ -1093,13 +1095,75 @@ export class ImageGeneratorService {
     return lines;
   }
 
-  /**
+async shareImage(dataUrl: string, fileName: string = "soyzen-image.png", shareText: string = "Imagen inspiradora"): Promise<void> {
+  
+  // 1. CHEQUEO NATIVO (CAPACITOR) - PRIORIDAD PARA EL APK
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const base64Data = dataUrl.split(',')[1];
+      
+      // Guardamos en el Directorio de Cache (temporal)
+      const savedFile = await Filesystem.writeFile({
+        path: fileName,
+        data: base64Data,
+        directory: Directory.Cache
+      });
+
+      // Compartimos usando la URI nativa del archivo guardado
+      await Share.share({
+        title: 'SoyZen',
+        text: shareText,
+        url: savedFile.uri, // Esta es la clave para Android
+        dialogTitle: 'Compartir imagen con SoyZen',
+      });
+      return;
+    } catch (error) {
+      console.error('Error en Share Nativo:', error);
+      // Si falla lo nativo, intentamos descargar como último recurso
+       this.snackBar.open("Descargando imagen...", "", {
+        duration: 2000,
+      });
+      this.downloadImage(dataUrl, fileName);
+      return;
+    }
+  }
+
+  // 2. LÓGICA PARA WEB (Navegador móvil)
+  if (navigator.share) {
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], fileName, { type: blob.type });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({
+          files: [file],
+          title: 'SoyZen',
+          text: shareText,
+        });
+      } else {
+        throw new Error("No se pueden compartir archivos en este navegador");
+      }
+    } catch (err) {
+      console.error('Error en compartir imagen Navigator:', err);
+      if (err instanceof Error && err.name !== 'AbortError') {
+        this.downloadImage(dataUrl, fileName);
+      }
+    }
+  } else {
+     this.snackBar.open("Descargando imagen...", "", {
+        duration: 2000,
+      });
+    this.downloadImage(dataUrl, fileName);
+  }
+}
+ /**
    * Comparte una imagen usando la Web Share API
    * @param dataUrl URL de datos de la imagen
    * @param fileName Nombre del archivo
    * @param shareText Texto opcional para compartir junto con la imagen
    */
-  async shareImage(
+  
+  async shareImage2(
     dataUrl: string,
     fileName: string = "soyzen-image.jpg",
     shareText: string = "Imagen creada con SoyZen"
@@ -1165,15 +1229,51 @@ export class ImageGeneratorService {
         throw new Error("Web Share API no está disponible");
       }
     } catch (error) {
-      console.error("Error al compartir la imagen:", error);
+      console.error("Error al compartir la imagen2:", error);
 
       // Fallback: descargar la imagen
       this.snackBar.open("Descargando imagen...", "", {
         duration: 2000,
       });
 
+
       this.downloadImage(dataUrl, fileName);
     }
+  }
+
+  /**
+   * Comparte un objeto File (centraliza la conversión y fallback)
+   */
+  async shareFile(file: File, shareText: string = 'Imagen creada con SoyZen', fileName?: string): Promise<void> {
+    try {
+      // Convertir File a dataURL
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = (err) => reject(err);
+        reader.readAsDataURL(file);
+      });
+
+      await this.shareImage(dataUrl, fileName || file.name, shareText);
+    } catch (err) {
+      console.error('Error al convertir File para compartir:', err);
+      // Como último recurso, ofrecer descarga directa
+      try {
+        this.downloadImage(await this.fileToDataUrl(file), fileName || file.name);
+      } catch (e) {
+        console.error('No se pudo descargar el archivo como último recurso:', e);
+      }
+      throw err;
+    }
+  }
+
+  private fileToDataUrl(file: File): Promise<string> {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (err) => reject(err);
+      reader.readAsDataURL(file);
+    });
   }
 
   /**

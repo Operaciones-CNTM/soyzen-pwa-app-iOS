@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'com.soyzen.myapp',
-  appName: 'SoyZenApp',
+  appName: 'SoyZen',
   webDir: 'dist/soy-zen/browser',
   server:{
     hostname: 'soyzenapp.com',
