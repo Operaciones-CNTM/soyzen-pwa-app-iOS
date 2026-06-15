@@ -58,7 +58,15 @@
       <!-- Botón de cargar más -->
       @if (showLoadMoreButton) {
       <div class="grid place-content-center p-4">
-        <button class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8" (click)="loadpaginate()">
+        <button
+          class="btn-border-green !text-[16px] !font-bold !px-10 !py-3 !mt-14 !mb-8 flex items-center justify-center gap-2"
+          (click)="loadpaginate()"
+          [disabled]="sectionData().loading"
+          aria-label="Cargar más contenido"
+        >
+          @if (sectionData().loading) {
+            <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+          }
           Ver más
         </button>
       </div>
