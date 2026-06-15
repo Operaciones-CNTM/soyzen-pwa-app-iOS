@@ -355,6 +355,47 @@ body.bottom-sheet-open {
   }
 }
 
+.account-deleted-snackbar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+  pointer-events: auto;
+  cursor: default;
+}
+
+.account-deleted-snackbar-container {
+  position: fixed !important;
+  bottom: 24px !important;
+  left: 50% !important;
+  transform: translateX(-50%) !important;
+  width: min(420px, calc(100vw - 32px)) !important;
+  max-width: 420px !important;
+  z-index: 1000 !important;
+  pointer-events: auto !important;
+
+  &.mat-mdc-snack-bar-container {
+    margin: 0 !important;
+    min-width: unset !important;
+    width: 100% !important;
+
+    .mdc-snackbar__surface {
+      background-color: transparent !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+
+    .mat-mdc-snack-bar-label {
+      padding: 0 !important;
+      margin: 0 !important;
+      width: 100% !important;
+    }
+  }
+}
+
 
 // Estilos para el bottom sheet a pantalla completa
 // .mat-bottom-sheet-container-medium.fullscreen-bottom-sheet {

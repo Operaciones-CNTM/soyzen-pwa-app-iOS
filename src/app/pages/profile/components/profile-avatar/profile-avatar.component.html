@@ -1,5 +1,5 @@
 <div class="profile-avatar-container">
-  <button class="back-button" routerLink="/home">
+  <button class="back-button" routerLink="/home" aria-label="Volver">
     <mat-icon class="material-symbols-rounded font-extralight !w-[40px] !h-[40px] text-[40px]">
       arrow_back
     </mat-icon>
@@ -28,6 +28,7 @@
         class="edit-avatar-btn"
         (click)="avatarFileInput.click()"
         type="button"
+        aria-label="Editar foto de perfil"
       >
       <mat-icon svgIcon="my-edit-pencil"></mat-icon>
       </button>

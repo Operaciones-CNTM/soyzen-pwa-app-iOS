@@ -308,7 +308,7 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
     return !this.showAllBenefitsInternational();
   }
 
-  /** Tras expandir, "Como funciona" solo si hay try & buy activo */
+  /** Tras expandir, "Cómo funciona" solo si hay try & buy activo */
   get shouldShowHowItWorksAfterExpandInternational(): boolean {
     return this.isTryAndBuyActive && this.showAllBenefitsInternational();
   }
@@ -393,7 +393,7 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
 
       const paywallTextStillInOriginal = !!document.querySelector(
         ".paywall-container h1, .paywall-container p, .paywall-container button"
-      ) && /estás en el lugar correcto|leer más|continuar|como funciona/i.test(
+      ) && /estás en el lugar correcto|leer más|continuar|cómo funciona/i.test(
         document.body.innerText || ""
       );
 

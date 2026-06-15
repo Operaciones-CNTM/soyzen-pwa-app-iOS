@@ -1,18 +1,41 @@
+.profile-form-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 100%;
+}
+
 .form-content {
-  padding: 0 32px 32px;
-  max-width: 600px;
+  width: 100%;
+  max-width: 360px;
+  padding: 0 16px;
+  margin: 0 auto;
+}
+
+.delete-account-section {
+  width: 100%;
+  max-width: 392px;
+  padding: 0 16px;
   margin: 0 auto;
 }
 
 .form-group {
   margin-bottom: 12px;
+  width: 100%;
 
   label {
     display: block;
-    color: #686D76;
-    font-size: 14px;
+    color: var(--DarkGrey, #373a40);
+    font-family: "Noto Sans", sans-serif;
+    font-size: 12px;
     font-weight: 400;
-    margin-bottom: 8px;
+    line-height: normal;
+    margin-bottom: 6px;
+  }
+
+  &--gender label {
+    margin-bottom: 2px;
   }
 }
 
@@ -29,8 +52,10 @@
     right: 12px;
     top: 50%;
     transform: translateY(-50%);
-    color: #686D76;
-    font-size: 18px;
+    color: #686d76;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
   }
 
   .input {
@@ -40,120 +65,140 @@
 
 .input {
   width: 100%;
-  padding: 12px;
-  border: 1px solid #E8E8E8;
+  height: 40px;
+  padding: 8px 12px;
+  border: none;
   border-radius: 8px;
-  color: var(--BrunswickGreen-SZ, #2A5449);
+  color: var(--BrunswickGreen-SZ, #2a5449);
+  font-family: "Noto Sans", sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
   line-height: normal;
-  background: #FFFFFF;
+  background: rgba(255, 255, 255, 0.72);
+  box-sizing: border-box;
 
   &::placeholder {
-    color: #A0A3BD;
+    color: var(--Grey2, #686d76);
+    font-weight: 500;
+  }
+
+  &:placeholder-shown {
+    font-weight: 500;
   }
 
   &:focus {
     outline: none;
-    border-color: #005245;
+    background: rgba(255, 255, 255, 0.9);
   }
 
   &:disabled {
-    background: #F8F8F8;
-    color: #686D76;
+    background: rgba(255, 255, 255, 0.5);
+    color: #686d76;
+    font-weight: 500;
   }
 }
 
 .clear-button {
   position: absolute;
   right: 12px;
-  top: 56%;
+  top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
   cursor: pointer;
   padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
   mat-icon {
-    color: #686D76;
-    font-size: 18px;
+    color: #686d76;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
   }
 }
 
 .gender-group {
   display: flex;
-  gap: 24px;
+  gap: 16px;
+  width: 100%;
 
   ::ng-deep .mat-mdc-radio-button {
-    height: 24px;
-    
+    height: 48px;
+
     .mdc-form-field {
-      color: #1C1C28;
-      font-size: 14px;
+      color: var(--DarkGrey, #373a40);
+      font-family: "Noto Sans", sans-serif;
+      font-size: 16px;
+      font-weight: 500;
       display: flex;
       align-items: center;
       height: 100%;
 
       &:hover {
         .mdc-radio__background {
-          border-color: var(--BrunswickGreen-SZ, #2A5449) !important;
+          border-color: var(--BrunswickGreen-SZ, #2a5449) !important;
         }
       }
     }
 
     .mdc-radio {
-      padding: 0;
+      padding: 8px;
       margin: 0;
       display: flex;
       align-items: center;
-      
+      width: 48px;
+      height: 48px;
+      box-sizing: border-box;
+
       &:hover {
         .mdc-radio__background {
-          border-color: var(--BrunswickGreen-SZ, #2A5449);
+          border-color: var(--BrunswickGreen-SZ, #2a5449);
         }
       }
-      
+
       .mdc-radio__background {
-        border-color: #686D76;
-        width: 20px;
-        height: 20px;
+        border-color: #686d76;
+        width: 24px;
+        height: 24px;
         background-color: transparent;
         transition: border-color 0.3s ease;
       }
 
       .mdc-radio__outer-circle {
         border-width: 2px;
-        min-width: 20px;
+        min-width: 24px;
       }
 
       .mdc-radio__inner-circle {
-        width: 20px;
-        height: 20px;
-        min-width: 20px !important;
-        min-height: 20px !important;
+        width: 24px;
+        height: 24px;
+        min-width: 24px !important;
+        min-height: 24px !important;
       }
     }
 
     &:hover {
       .mdc-radio__background {
-        border-color: var(--BrunswickGreen-SZ, #2A5449);
+        border-color: var(--BrunswickGreen-SZ, #2a5449);
       }
     }
 
     &.mat-mdc-radio-checked {
       .mdc-form-field {
-        color: var(--BrunswickGreen-SZ, #2A5449);
+        color: var(--BrunswickGreen-SZ, #2a5449);
         font-weight: 700;
       }
 
       .mdc-radio__background {
-        border-color: var(--BrunswickGreen-SZ, #2A5449);
+        border-color: var(--BrunswickGreen-SZ, #2a5449);
       }
-      
+
       .mdc-radio__inner-circle {
-        background-color: var(--BrunswickGreen-SZ, #2A5449);
-        transform: scale(.5);
+        background-color: var(--BrunswickGreen-SZ, #2a5449);
+        transform: scale(0.5);
       }
     }
   }
@@ -163,10 +208,12 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
+  width: 100%;
 
   ::ng-deep mat-form-field {
-    width: 120px;
+    width: 96px;
     margin-top: 0;
+    flex-shrink: 0;
 
     .mat-mdc-text-field-wrapper {
       background-color: transparent;
@@ -174,12 +221,13 @@
     }
 
     .mat-mdc-form-field-flex {
-      border: 1px solid #E8E8E8;
+      border: none;
       border-radius: 8px;
-      height: 50px;
-      padding: 12px;
-      background: #FFFFFF;
+      height: 40px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.72);
       align-items: center;
+      box-sizing: border-box;
     }
 
     .mdc-line-ripple {
@@ -193,7 +241,8 @@
     }
 
     .mat-mdc-select-value {
-      color: var(--BrunswickGreen-SZ, #2A5449);
+      color: var(--BrunswickGreen-SZ, #2a5449);
+      font-family: "Noto Sans", sans-serif;
       font-size: 16px;
       font-style: normal;
       font-weight: 700;
@@ -205,7 +254,7 @@
     }
 
     .mat-mdc-select-arrow {
-      color: #686D76;
+      color: #686d76;
     }
 
     .mat-mdc-form-field-subscript-wrapper {
@@ -214,76 +263,85 @@
 
     &.mat-focused {
       .mat-mdc-form-field-flex {
-        border-color: #005245;
+        background: rgba(255, 255, 255, 0.9);
       }
     }
   }
 
   .input-container {
     flex: 1;
+    min-width: 0;
+
+    .input {
+      background: #fff;
+    }
   }
 }
 
 .submit-button {
   width: 100%;
-  padding: 16px;
-  background-color: #005245;
-  color: white;
+  max-width: 361px;
+  height: 56px;
+  padding: 10px 24px;
+  background-color: var(--BrunswickGreen-SZ, #2a5449);
+  color: #fff;
   border: none;
-  border-radius: 8px;
+  border-radius: 16px;
+  font-family: "Noto Sans", sans-serif;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
+  line-height: 19.6px;
+  letter-spacing: 0.32px;
   cursor: pointer;
-  margin-top: 32px;
   transition: background-color 0.3s ease;
+  box-sizing: border-box;
 
-  &:hover {
-    background-color: darken(#005245, 5%);
+  &:hover:not(:disabled) {
+    background-color: darken(#2a5449, 5%);
   }
 
   &:disabled {
-    background-color: #E8E8E8;
-    color: #686D76;
+    background-color: #e8e8e8;
+    color: #686d76;
     cursor: not-allowed;
   }
 }
-.input, .input-rounded {
 
+.input,
+.input-rounded {
   outline: none;
 }
+
 .mat-mdc-radio-button.mat-accent {
-  --mdc-radio-selected-icon-color: #2A5449;
-  --mdc-radio-selected-hover-icon-color: #2A5449;
-  --mdc-radio-unselected-hover-icon-color: #2A5449;
-  --mdc-radio-unselected-icon-color: #686D76;
-  --mdc-radio-selected-focus-icon-color: #2A5449;
-  --mdc-radio-unselected-focus-icon-color: #2A5449;
-  --mdc-radio-selected-pressed-icon-color: #2A5449;
-  --mdc-radio-unselected-pressed-icon-color: #2A5449;
-  --mat-radio-checked-ripple-color: #2A5449;
+  --mdc-radio-selected-icon-color: #2a5449;
+  --mdc-radio-selected-hover-icon-color: #2a5449;
+  --mdc-radio-unselected-hover-icon-color: #2a5449;
+  --mdc-radio-unselected-icon-color: #686d76;
+  --mdc-radio-selected-focus-icon-color: #2a5449;
+  --mdc-radio-unselected-focus-icon-color: #2a5449;
+  --mdc-radio-selected-pressed-icon-color: #2a5449;
+  --mdc-radio-unselected-pressed-icon-color: #2a5449;
+  --mat-radio-checked-ripple-color: #2a5449;
 }
 
 .mdc-radio__outer-circle {
-
-  width: 20px !important;
-  height: 20px !important;
-  min-width: 20px !important;
-  min-height: 20px !important;
-}
-.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked+.mdc-radio__background .mdc-radio__outer-circle {
-
-  width: 20px;
-  height: 20px;
-  min-width: 20px !important;
-  min-height: 20px !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px !important;
+  min-height: 24px !important;
 }
 
-input[type=radio]:checked {
-  width: 0px !important;
-
+.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__outer-circle {
+  width: 24px;
+  height: 24px;
+  min-width: 24px !important;
+  min-height: 24px !important;
 }
 
-// Agregar estilos para el mensaje de error
+input[type="radio"]:checked {
+  width: 0 !important;
+}
+
 .error-message {
   color: #f44336;
   font-size: 12px;
@@ -293,26 +351,26 @@ input[type=radio]:checked {
 
 .input-container {
   .input.ng-invalid.ng-touched {
-    border-color: #005245;
+    background: rgba(255, 255, 255, 0.9);
   }
 }
+
 .mb-0 {
   margin-bottom: 0 !important;
 }
 
-// Estilos para el datepicker
 ::ng-deep {
   .mat-calendar-body-selected {
-    background-color: #2A5449 !important;
+    background-color: #2a5449 !important;
     color: white !important;
   }
 
   .mat-calendar-body-today:not(.mat-calendar-body-selected) {
-    border-color: #2A5449 !important;
+    border-color: #2a5449 !important;
   }
 
   .mat-datepicker-toggle {
-    color: #2A5449 !important;
+    color: #2a5449 !important;
   }
 
   .mat-calendar-body-cell:not(.mat-calendar-body-disabled):hover > .mat-calendar-body-cell-content:not(.mat-calendar-body-selected):not(.mat-calendar-body-comparison-identical) {
@@ -320,35 +378,31 @@ input[type=radio]:checked {
   }
 
   .mat-calendar-arrow {
-    border-top-color: #2A5449 !important;
+    border-top-color: #2a5449 !important;
   }
 
   .mat-calendar-table-header,
   .mat-calendar-body-label {
-    color: #2A5449 !important;
+    color: #2a5449 !important;
   }
 
   .mat-calendar-previous-button,
   .mat-calendar-next-button,
   .mat-calendar-period-button {
-    color: #2A5449 !important;
+    color: #2a5449 !important;
   }
 }
 
-// Agregar este estilo para indicar que el input es clickeable
 .input[readonly] {
   cursor: pointer;
 }
 
-// Forzar snackbar abajo
 ::ng-deep .bottom-snackbar {
   bottom: 20px !important;
   top: auto !important;
   transform: none !important;
 }
 
-
-// Estilos para el selector de país
 .country-dropdown {
   .country-select-wrapper {
     position: relative;
@@ -364,12 +418,13 @@ input[type=radio]:checked {
       }
 
       ::ng-deep .mat-mdc-form-field-flex {
-        border: 1px solid #E8E8E8;
+        border: none;
         border-radius: 8px;
-        height: 50px;
-        padding: 12px;
-        background: #FFFFFF;
+        height: 40px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.72);
         align-items: center;
+        box-sizing: border-box;
       }
 
       ::ng-deep .mdc-line-ripple {
@@ -383,7 +438,8 @@ input[type=radio]:checked {
       }
 
       ::ng-deep .mat-mdc-select-value {
-        color: var(--BrunswickGreen-SZ, #2A5449);
+        color: var(--BrunswickGreen-SZ, #2a5449);
+        font-family: "Noto Sans", sans-serif;
         font-size: 16px;
         font-style: normal;
         font-weight: 700;
@@ -392,12 +448,12 @@ input[type=radio]:checked {
 
       ::ng-deep .mat-mdc-select-arrow-wrapper {
         transform: translateY(0);
-        display: none; // Ocultar la flecha por defecto
+        display: none;
       }
 
       ::ng-deep .mat-mdc-select-arrow {
-        color: #686D76;
-        display: none; // Ocultar la flecha por defecto
+        color: #686d76;
+        display: none;
       }
 
       ::ng-deep .mat-mdc-form-field-subscript-wrapper {
@@ -406,31 +462,30 @@ input[type=radio]:checked {
 
       &.mat-focused {
         ::ng-deep .mat-mdc-form-field-flex {
-          border-color: #005245;
+          background: rgba(255, 255, 255, 0.9);
         }
       }
 
       &.disabled {
         ::ng-deep .mat-mdc-form-field-flex {
-          background: #F8F8F8;
-          border-color: #E8E8E8;
+          background: rgba(255, 255, 255, 0.5);
         }
 
         ::ng-deep .mat-mdc-select-value {
-          color: #686D76;
+          color: #686d76;
         }
 
         ::ng-deep .mat-mdc-select-arrow {
-          color: #A0A3BD;
+          color: #a0a3bd;
         }
 
         .custom-dropdown-arrow {
-          color: #A0A3BD;
+          color: #a0a3bd;
         }
 
         .country-option {
           span {
-            color: #686D76;
+            color: #686d76;
           }
         }
       }
@@ -441,10 +496,10 @@ input[type=radio]:checked {
       right: 12px;
       top: 50%;
       transform: translateY(-50%);
-      color: #686D76;
-      width: 20px;
-      height: 20px;
-      font-size: 20px;
+      color: #686d76;
+      width: 14px;
+      height: 8px;
+      font-size: 14px;
       pointer-events: none;
     }
   }
@@ -453,39 +508,40 @@ input[type=radio]:checked {
 .country-option {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
 
   .flag-icon {
-    width: 20px;
-    height: 15px;
+    width: 22px;
+    height: 22px;
     object-fit: cover;
-    border-radius: 22px;
+    border-radius: 50%;
   }
 
   span {
+    font-family: "Noto Sans", sans-serif;
     font-size: 16px;
     font-weight: 700;
-    color: var(--BrunswickGreen-SZ, #2A5449);
+    color: var(--BrunswickGreen-SZ, #2a5449);
   }
 }
 
-// Estilos para el panel del select de país
 ::ng-deep .custom-country-panel {
   .mat-mdc-option {
     padding: 12px 16px;
-    
+
     .country-option {
       .flag-icon {
-        width: 20px;
-        height: 15px;
+        width: 22px;
+        height: 22px;
         object-fit: cover;
-        border-radius: 22px;
+        border-radius: 50%;
       }
-      
+
       span {
+        font-family: "Noto Sans", sans-serif;
         font-size: 16px;
         font-weight: 700;
-        color: var(--BrunswickGreen-SZ, #2A5449);
+        color: var(--BrunswickGreen-SZ, #2a5449);
       }
     }
   }
