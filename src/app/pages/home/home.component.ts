@@ -26,6 +26,7 @@ import { FormsModule } from "@angular/forms";
 import { notifyItem } from "@interfaces/notify-item";
 import { AuthService } from "@services/auth.service";
 import { ModalService } from "@shared/services/modal.service";
+import { SnackbarService, SHOW_ACCOUNT_DELETED_SNACKBAR_KEY } from "@shared/services/snackbar.service";
 import { UtilsService } from "@shared/utils/utils.service";
 import { CardComponent } from "@shared/components/card/card.component";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
@@ -105,6 +106,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   private titleService = inject(Title);
   private metaService = inject(Meta);
   private gamificationService = inject(GamificationService);
+  private snackbarService = inject(SnackbarService);
   private isStreakModalOpen = false;
 
   constructor(
@@ -171,6 +173,11 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.setHomeSEO();
 
     localStorage.setItem("goback", "home");
+
+    if (sessionStorage.getItem(SHOW_ACCOUNT_DELETED_SNACKBAR_KEY) === "1") {
+      sessionStorage.removeItem(SHOW_ACCOUNT_DELETED_SNACKBAR_KEY);
+      this.snackbarService.showAccountDeleted();
+    }
 
     // Cargar progreso de gamificación para verificar invitaciones
     if (this.authService.isAuthenticated()) {

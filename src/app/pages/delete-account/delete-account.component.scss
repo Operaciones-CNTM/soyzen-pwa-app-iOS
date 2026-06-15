@@ -1,0 +1,393 @@
+@font-face {
+  font-family: "Visby CF";
+  src: url("/assets/font/Fontspring-DEMO-visbycf-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.delete-account-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #fff 0%, #f3f4f5 50%);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80px;
+    padding: 10px 40px 8px;
+    background: #fff;
+    border-bottom: 1px solid var(--Grey5, #e0e2e7);
+    box-sizing: border-box;
+  }
+
+  &__logo {
+    width: 183.109px;
+    height: 39.997px;
+    flex-shrink: 0;
+    object-fit: contain;
+    cursor: pointer;
+  }
+
+  &__close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    mat-icon {
+      width: 48px;
+      height: 48px;
+      font-size: 48px;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    min-height: 716px;
+    padding: 24px 40px 16px;
+    box-sizing: border-box;
+  }
+
+  &__title {
+    width: 100%;
+    max-width: 420px;
+    margin: 0;
+    text-align: center;
+    word-break: break-word;
+
+    p {
+      margin: 0;
+      color: var(--BrunswickGreen-SZ, #2a5449);
+      font-family: "Magistral Honesty", serif;
+      font-size: 20px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: normal;
+      letter-spacing: 0.4px;
+    }
+
+    p:first-child {
+      margin-bottom: 0;
+    }
+
+    @media (min-width: 769px) {
+      width: 420px;
+      max-width: 420px;
+
+      p {
+        font-size: 24px;
+        letter-spacing: 0.48px;
+      }
+    }
+  }
+
+  &__loading {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+  }
+
+  &__reasons {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 420px;
+    border: none;
+    padding: 0;
+    margin: 0;
+
+    @media (min-width: 769px) {
+      width: 420px;
+      max-width: 420px;
+    }
+  }
+
+  &__reason {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    align-items: center;
+    width: 100%;
+    padding: 6px 8px;
+    border-radius: 8px;
+    background: var(--Tono-Verde-4, #e5e9e8);
+    cursor: pointer;
+    box-sizing: border-box;
+    outline: none;
+
+    &:focus,
+    &:focus-within {
+      outline: none;
+    }
+  }
+
+  &__reason-label {
+    margin: 0 !important;
+    padding: 0;
+    color: var(--DarkGrey, #373a40);
+    font-family: "Noto Sans", sans-serif;
+    font-size: 16px !important;
+    font-style: normal;
+    font-weight: 500;
+    line-height: 18px;
+    text-align: left;
+    word-break: break-word;
+  }
+
+  &__radio {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    padding: 0;
+
+    ::ng-deep {
+      .mat-internal-form-field,
+      .mdc-form-field {
+        margin: 0;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+      }
+
+      .mdc-label {
+        display: none;
+      }
+
+      .mat-mdc-focus-indicator,
+      .mat-mdc-radio-ripple,
+      .mdc-radio__ripple,
+      .mat-ripple-element {
+        display: none !important;
+        opacity: 0 !important;
+      }
+
+      .mdc-radio__native-control:focus + .mdc-radio__background::before {
+        opacity: 0 !important;
+      }
+
+      .mdc-radio {
+        position: relative;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        width: 48px;
+        height: 48px;
+        padding: 0 !important;
+        margin: 0;
+        box-sizing: border-box;
+        background: transparent;
+      }
+
+      .mdc-radio:hover .mdc-radio__native-control:not([disabled]) ~ .mdc-radio__background::before,
+      .mdc-radio__native-control:enabled:focus + .mdc-radio__background::before {
+        opacity: 0 !important;
+        background-color: transparent !important;
+      }
+
+      .mat-mdc-radio-touch-target,
+      .mdc-radio__native-control {
+        width: 48px;
+        height: 48px;
+        top: 0;
+        left: 0;
+      }
+
+      .mdc-radio__background {
+        position: relative !important;
+        top: auto !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+      }
+
+      .mdc-radio__outer-circle {
+        width: 24px;
+        height: 24px;
+        min-width: 24px;
+        min-height: 24px;
+        border-width: 2px;
+        border-color: #686d76;
+      }
+
+      .mdc-radio__inner-circle {
+        width: 24px;
+        height: 24px;
+        min-width: 24px !important;
+        min-height: 24px !important;
+      }
+    }
+
+    &.mat-mdc-radio-checked {
+      ::ng-deep {
+        .mdc-radio__outer-circle {
+          border-color: var(--BrunswickGreen-SZ, #2a5449);
+        }
+
+        .mdc-radio__inner-circle {
+          background-color: var(--BrunswickGreen-SZ, #2a5449);
+          transform: scale(0.42);
+          transform-origin: center;
+        }
+      }
+    }
+  }
+
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  &__submit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 40px;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--Grey5, #e0e2e7);
+    color: #fff;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 19.6px;
+    letter-spacing: 0.28px;
+    cursor: not-allowed;
+    transition: background-color 0.2s ease;
+    box-sizing: border-box;
+
+    &--enabled {
+      background: var(--BrunswickGreen-SZ, #2a5449);
+      cursor: pointer;
+
+      &:hover {
+        background: darken(#2a5449, 5%);
+      }
+    }
+
+    &:disabled {
+      opacity: 1;
+    }
+
+    mat-spinner {
+      --mdc-circular-progress-active-indicator-color: #fff;
+    }
+  }
+
+  &__disclaimer {
+    margin: 0;
+    padding: 0;
+    color: var(--DarkGrey, #373a40);
+    font-family: "Visby CF", "Noto Sans", sans-serif;
+    font-size: 12px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: normal;
+    text-align: center;
+    word-break: break-word;
+    opacity: 0.32;
+
+    &--active {
+      opacity: 1;
+    }
+  }
+}
+
+.mat-mdc-radio-button.mat-accent {
+  --mdc-radio-selected-icon-color: #2a5449;
+  --mdc-radio-selected-hover-icon-color: #2a5449;
+  --mdc-radio-unselected-hover-icon-color: #2a5449;
+  --mdc-radio-unselected-icon-color: #686d76;
+  --mdc-radio-selected-focus-icon-color: #2a5449;
+  --mdc-radio-unselected-focus-icon-color: #2a5449;
+  --mdc-radio-selected-pressed-icon-color: #2a5449;
+  --mdc-radio-unselected-pressed-icon-color: #2a5449;
+  --mat-radio-checked-ripple-color: #2a5449;
+}
+
+.delete-account-page__radio.mat-mdc-radio-button {
+  --mat-radio-touch-target-size: 48px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 48px;
+  height: 48px;
+  margin: 0 !important;
+  line-height: 0;
+  vertical-align: middle;
+
+  .mat-internal-form-field {
+    line-height: 0;
+  }
+}
+
+.delete-account-page__radio.mat-mdc-radio-button .mdc-radio .mdc-radio__native-control:enabled:checked + .mdc-radio__background .mdc-radio__outer-circle {
+  width: 24px;
+  height: 24px;
+  min-width: 24px !important;
+  min-height: 24px !important;
+}
+
+@media (max-width: 768px) {
+  .delete-account-page {
+    &__header {
+      height: auto;
+      padding: 16px;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.9) 19.12%,
+        rgba(255, 255, 255, 0) 100%
+      );
+      border-bottom: none;
+    }
+
+    &__logo {
+      width: 146px;
+      height: 32px;
+    }
+
+    &__close {
+      width: 32px;
+      height: 32px;
+
+      mat-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 32px;
+      }
+    }
+
+    &__content {
+      padding: 24px 16px 16px;
+    }
+  }
+}

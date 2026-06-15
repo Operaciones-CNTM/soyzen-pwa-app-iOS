@@ -1,10 +1,10 @@
 <div class="profile-form-container">
-  <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-content">
+  <form id="profileForm" [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="form-content">
     <div class="form-group">
       <label for="firstname">Nombre</label>
       <div class="input-container">
         <input id="firstname" type="text" formControlName="firstname" (keypress)="allowOnlyLetters($event, 40)" class="input"
-          placeholder="Nombre" maxlength="40" autocomplete="given-name">
+          placeholder="Ingresa tu nombre" maxlength="40" autocomplete="given-name">
         <button type="button" class="clear-button" *ngIf="profileForm.get('firstname')?.value"
           title="Limpiar nombre"
           aria-label="Limpiar nombre"
@@ -18,7 +18,7 @@
       <label for="lastname">Apellido</label>
       <div class="input-container">
         <input id="lastname" type="text" formControlName="lastname" (keypress)="allowOnlyLetters($event, 40)" class="input"
-          placeholder="Apellido" maxlength="40" autocomplete="family-name">
+          placeholder="Ingresa tu apellido" maxlength="40" autocomplete="family-name">
         <button type="button" class="clear-button" *ngIf="profileForm.get('lastname')?.value"
           title="Limpiar apellido"
           aria-label="Limpiar apellido"
@@ -31,7 +31,7 @@
     <div class="form-group">
       <label for="birthdate">Fecha de Nacimiento</label>
       <div class="input-container">
-        <input id="birthdate" type="text" formControlName="birthdate" class="input" placeholder="DD/MM/AAAA" [maxlength]="10" readonly
+        <input id="birthdate" type="text" formControlName="birthdate" class="input" placeholder="DD / MM / AA" [maxlength]="10" readonly
           (click)="picker.open()" [max]="maxDate" [matDatepicker]="picker" autocomplete="bday">
         <button type="button" class="clear-button" *ngIf="profileForm.get('birthdate')?.value"
           title="Limpiar fecha de nacimiento"
@@ -43,7 +43,7 @@
       </div>
     </div>
 
-    <div class="form-group">
+    <div class="form-group form-group--gender">
       <label for="gender">Sexo</label>
       <mat-radio-group formControlName="gender" class="gender-group">
         <mat-radio-button value="F">Femenino</mat-radio-button>
@@ -95,7 +95,7 @@
     </div>
 
     <div class="form-group mb-0">
-      <label for="phone">Número de Teléfono</label>
+      <label for="phone">Número de teléfono</label>
       <div class="phone-container">
         @if (selectedCountry() === 'VE') {
           <mat-form-field floatLabel="always">
@@ -110,7 +110,7 @@
           <input id="phone" type="text" formControlName="phone" class="input" 
             [maxlength]="selectedCountry() === 'VE' ? 7 : (selectedCountry() === 'PE' ? 9 : 10)" 
             onlyNumber 
-            [placeholder]="selectedCountry() === 'VE' ? 'Ej: 1234567' : (selectedCountry() === 'PE' ? 'Ej: 123456789' : 'Ej: 1234567890')"
+            [placeholder]="selectedCountry() === 'VE' ? 'Ej. 1234567' : (selectedCountry() === 'PE' ? 'Ej. 123456789' : 'Ej. 1234567890')"
             autocomplete="tel">
           <mat-icon class="input-icon material-symbols-rounded" svgIcon="my-smartphone"
             *ngIf="!profileForm.get('phone')?.value"></mat-icon>
@@ -123,12 +123,16 @@
         </div>
       </div>
     </div>
-
-    <button type="submit" class="submit-button flex justify-center items-center gap-2" [disabled]="!hasFormChanges() || !profileForm.valid || isSaving()">
-      Guardar
-      @if (isSaving()) {
-        <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
-      }
-    </button>
   </form>
+
+  <button type="submit" form="profileForm" class="submit-button flex justify-center items-center gap-2" [disabled]="!hasFormChanges() || !profileForm.valid || isSaving()">
+    Guardar
+    @if (isSaving()) {
+      <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+    }
+  </button>
+
+  <div class="delete-account-section">
+    <app-delete-account-card />
+  </div>
 </div>

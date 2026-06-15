@@ -1,9 +1,17 @@
 import { Injectable, inject } from "@angular/core";
-import { MatSnackBar, MatSnackBarConfig } from "@angular/material/snack-bar";
+import {
+  MatSnackBar,
+  MatSnackBarConfig,
+  MatSnackBarRef,
+} from "@angular/material/snack-bar";
 import {
   CustomSnackbarComponent,
   SnackbarData,
 } from "../components/custom-snackbar/custom-snackbar.component";
+import { AccountDeletedSnackbarComponent } from "../components/account-deleted-snackbar/account-deleted-snackbar.component";
+
+export const SHOW_ACCOUNT_DELETED_SNACKBAR_KEY = "showAccountDeletedSnackbar";
+export const ACCOUNT_DELETED_SNACKBAR_DURATION_MS = 20000;
 
 @Injectable({
   providedIn: "root",
@@ -96,5 +104,34 @@ export class SnackbarService {
    */
   alert(message: string, config?: MatSnackBarConfig) {
     return this.openCustomSnackbar(message, "alert", config);
+  }
+
+  showAccountDeleted(config?: MatSnackBarConfig) {
+    const snackBarRef = this.snackBar.openFromComponent(
+      AccountDeletedSnackbarComponent,
+      {
+        duration: ACCOUNT_DELETED_SNACKBAR_DURATION_MS,
+        horizontalPosition: "center",
+        verticalPosition: "bottom",
+        panelClass: ["account-deleted-snackbar-container"],
+        ...config,
+      },
+    );
+
+    this.attachBackdropDismiss(snackBarRef);
+    return snackBarRef;
+  }
+
+  private attachBackdropDismiss(
+    snackBarRef: MatSnackBarRef<AccountDeletedSnackbarComponent>,
+  ): void {
+    snackBarRef.afterOpened().subscribe(() => {
+      const backdrop = document.createElement("div");
+      backdrop.className = "account-deleted-snackbar-backdrop";
+      backdrop.addEventListener("click", () => snackBarRef.dismiss());
+      document.body.appendChild(backdrop);
+
+      snackBarRef.afterDismissed().subscribe(() => backdrop.remove());
+    });
   }
 }
