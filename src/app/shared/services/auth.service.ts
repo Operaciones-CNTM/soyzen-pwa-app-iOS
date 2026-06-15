@@ -211,6 +211,7 @@ export class AuthService {
   }
 
   logoutAfterAccountDeletion(): void {
+    console.log("[DeleteAccount] limpiando sesión y navegando a /home");
     localStorage.clear();
     sessionStorage.clear();
     this.resetInMemoryAuthState();
