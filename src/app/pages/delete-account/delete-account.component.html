@@ -1,0 +1,71 @@
+<div class="delete-account-page">
+  <header class="delete-account-page__header">
+    <img
+      class="delete-account-page__logo"
+      routerLink="/home"
+      srcset="/assets/images/logozen.svg"
+      alt="Logo soyzen"
+    />
+    <button
+      type="button"
+      class="delete-account-page__close"
+      routerLink="/profile"
+      aria-label="Cerrar"
+    >
+      <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
+    </button>
+  </header>
+
+  <main class="delete-account-page__content">
+    <div class="delete-account-page__title text-magistral">
+      <p>¿Seguro que quieres eliminar</p>
+      <p>tu cuenta?</p>
+    </div>
+
+    @if (isLoadingReasons()) {
+      <div class="delete-account-page__loading">
+        <mat-spinner diameter="32"></mat-spinner>
+      </div>
+    } @else {
+      <mat-radio-group
+        class="delete-account-page__reasons"
+        [value]="selectedReasonId()"
+        (change)="onReasonChange($event.value)"
+      >
+        @for (reason of reasons(); track reason.id) {
+          <label class="delete-account-page__reason">
+            <mat-radio-button
+              [value]="reason.id"
+              class="delete-account-page__radio"
+              disableRipple
+            />
+            <p class="delete-account-page__reason-label">{{ reason.label }}</p>
+          </label>
+        }
+      </mat-radio-group>
+
+      <div class="delete-account-page__bottom">
+        <button
+          type="button"
+          class="delete-account-page__submit"
+          [class.delete-account-page__submit--enabled]="canSubmit()"
+          [disabled]="!canSubmit() || isDeleting()"
+          (click)="onDeleteAccount()"
+        >
+          @if (isDeleting()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            Eliminar Cuenta
+          }
+        </button>
+
+        <p
+          class="delete-account-page__disclaimer"
+          [class.delete-account-page__disclaimer--active]="canSubmit()"
+        >
+          Al eliminar tu cuenta, perderás de forma permanente tus progresos, bagdes, historial. Esta acción no se puede deshacer.
+        </p>
+      </div>
+    }
+  </main>
+</div>
