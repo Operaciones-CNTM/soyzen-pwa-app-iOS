@@ -113,15 +113,13 @@ export class PlayerComponent implements OnInit {
         this.next = response.nextSlug;
         this.prev = response.prevSlug;
 
-        if (response.postType?.name === "blog") {
-          this.eventCatcherService.trackContentView({
-            content_id: response.id?.toString() ?? "",
-            content_type: response.postType?.name ?? "",
-            content_category: response.category?.name ?? "",
-            content_subcategory: response.subcategory?.name ?? "",
-            content_title: response.title ?? "",
-          });
-        }
+        this.eventCatcherService.trackContentView({
+          content_id: response.id?.toString() ?? "",
+          content_type: response.postType?.name ?? "",
+          content_category: response.category?.name ?? "",
+          content_subcategory: response.subcategory?.name ?? "",
+          content_title: response.title ?? "",
+        });
 
         // Forzar detección de cambios
         this.cdr.detectChanges();

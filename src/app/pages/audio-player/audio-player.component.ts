@@ -18,7 +18,6 @@ import { ClevertapService } from '@shared/services/clevertap.service';
 import { NavigationService } from '@shared/services/navigation.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.enum';
-import { EventCatcherService } from '@shared/services/event-catcher.service';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -71,9 +70,7 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
   private ctrlModals:MatDialogRef<any> | null = null;
 
   private engagementSent = false;
-  private contentViewTracked = false;
   private readonly gamificationService = inject(GamificationService);
-  private readonly eventCatcherService = inject(EventCatcherService);
 
   @Input() set setItem(item:Post){
     this.post.set(item);
@@ -118,10 +115,6 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
           this.viewPost()
       })
 
-    this.vgPlayer.getDefaultMedia().subscriptions.play.subscribe(() => {
-      this.trackContentViewOnce();
-    });
-
     this.vgPlayer.getDefaultMedia().subscriptions.timeUpdate.subscribe(() => {
       this.checkEngagement();
     });
@@ -145,20 +138,6 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
         },
       });
     }
-  }
-
-  private trackContentViewOnce(): void {
-    if (this.contentViewTracked) return;
-    const item = this.post();
-    if (!item) return;
-    this.contentViewTracked = true;
-    this.eventCatcherService.trackContentView({
-      content_id: item.id?.toString() ?? '',
-      content_type: item.postType?.name ?? 'audio',
-      content_category: item.category?.name ?? '',
-      content_subcategory: item.subcategory?.name ?? '',
-      content_title: item.title ?? '',
-    });
   }
 
   ngOnDestroy() {
