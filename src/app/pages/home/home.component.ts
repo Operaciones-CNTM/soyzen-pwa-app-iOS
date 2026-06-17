@@ -176,6 +176,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
 
     if (sessionStorage.getItem(SHOW_ACCOUNT_DELETED_SNACKBAR_KEY) === "1") {
       sessionStorage.removeItem(SHOW_ACCOUNT_DELETED_SNACKBAR_KEY);
+      console.log("[AccountDeletedSnackbar] flag detectado en home — mostrando snackbar");
       this.snackbarService.showAccountDeleted();
     }
 

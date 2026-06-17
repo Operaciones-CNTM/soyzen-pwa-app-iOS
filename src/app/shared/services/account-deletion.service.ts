@@ -1,6 +1,10 @@
-import { HttpClient, HttpResponse } from "@angular/common/http";
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpResponse,
+} from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
-import { from, Observable } from "rxjs";
+import { Observable, catchError, of, switchMap, throwError } from "rxjs";
 import { environment } from "../../../environments/environment";
 import {
   AccountDeletionReason,
@@ -24,56 +28,54 @@ export class AccountDeletionService {
   deleteAccount(
     payload: DeleteAccountRequest,
   ): Observable<HttpResponse<DeleteAccountResponse>> {
-    const token = localStorage.getItem("token");
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    };
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-
-    // Usa fetch en lugar de XHR para evitar interferencia de scripts
-    // de terceros (p. ej. Adjust) que parchean XMLHttpRequest.
-    return from(
-      fetch(`${this.urlApi}/account/deletion`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-      }).then(async (response) => {
-        const body = await this.parseDeleteAccountResponse(response);
-
-        if (!response.ok) {
-          throw new HttpResponse({
-            body,
-            status: response.status,
-            statusText: response.statusText,
-            url: response.url,
-          });
-        }
-
-        return new HttpResponse({
-          body: body ?? { deleted: true },
-          status: response.status,
-          statusText: response.statusText,
-          url: response.url,
-        });
-      }),
-    );
+    return this.http
+      .post<DeleteAccountResponse>(`${this.urlApi}/account/deletion`, payload, {
+        observe: "response",
+      })
+      .pipe(
+        catchError((error: unknown) =>
+          this.recoverFromDeletionTransportError(error),
+        ),
+      );
   }
 
-  private async parseDeleteAccountResponse(
-    response: Response,
-  ): Promise<DeleteAccountResponse | null> {
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.includes("application/json")) {
-      return response.ok ? { deleted: true } : null;
+  private recoverFromDeletionTransportError(
+    error: unknown,
+  ): Observable<HttpResponse<DeleteAccountResponse>> {
+    if (!this.isDeletionTransportError(error)) {
+      return throwError(() => error);
     }
 
-    try {
-      return (await response.json()) as DeleteAccountResponse;
-    } catch {
-      return response.ok ? { deleted: true } : null;
+    return this.http
+      .get<unknown>(`${this.urlApi}/auth/user`, { observe: "response" })
+      .pipe(
+        switchMap((userResponse) => {
+          if (userResponse.status === 401) {
+            return of(
+              new HttpResponse<DeleteAccountResponse>({
+                body: { deleted: true },
+                status: 200,
+                statusText: "OK",
+              }),
+            );
+          }
+          return throwError(() => error);
+        }),
+        catchError(() => throwError(() => error)),
+      );
+  }
+
+  private isDeletionTransportError(error: unknown): boolean {
+    if (error instanceof HttpErrorResponse) {
+      return error.status === 0 || error.error instanceof ProgressEvent;
     }
+
+    if (error instanceof Error) {
+      return /content.?length|failed to fetch|network error|networkerror/i.test(
+        error.message,
+      );
+    }
+
+    return false;
   }
 }

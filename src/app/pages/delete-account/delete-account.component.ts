@@ -50,25 +50,31 @@ export class DeleteAccountComponent implements OnInit {
       return;
     }
     this.isDeleting.set(true);
+    console.log("[DeleteAccount] POST /account/deletion — reasonId:", reasonId);
     this.accountDeletionService.deleteAccount({ reasonId }).subscribe({
       next: (response) => {
+        console.log("[DeleteAccount] respuesta API status:", response.status);
         if (response.status === 200) {
+          console.log("[DeleteAccount] cuenta eliminada — iniciando logout + snackbar");
           this.completeAccountDeletion();
           return;
         }
-        this.handleDeletionFailure();
+        this.handleDeletionFailure("status-" + response.status);
       },
-      error: () => {
-        this.handleDeletionFailure();
+      error: (error) => {
+        console.error("[DeleteAccount] error API:", error);
+        this.handleDeletionFailure("request-error");
       },
     });
   }
 
   private completeAccountDeletion(): void {
+    console.log("[DeleteAccount] logoutAfterAccountDeletion()");
     this.authService.logoutAfterAccountDeletion();
   }
 
-  private handleDeletionFailure(): void {
+  private handleDeletionFailure(reason: string): void {
+    console.warn("[DeleteAccount] falló eliminación —", reason);
     this.isDeleting.set(false);
     this.snackbarService.error(
       "No se pudo eliminar la cuenta. Intenta nuevamente.",
