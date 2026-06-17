@@ -18,6 +18,7 @@ import { RouterLink } from "@angular/router";
 import { AuthService, Roles } from "@shared/services/auth.service";
 import { ModalService } from "@shared/services/modal.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { UtilsService } from "@shared/utils/utils.service";
 
 @Component({
@@ -43,11 +44,13 @@ export class SessionManagementComponent implements OnInit {
   private readonly utilsService = inject(UtilsService);
   private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
 
   private readonly menuTrigger = viewChild(MatMenuTrigger);
 
   readonly isMobile = signal<boolean>(false);
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
+  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
   readonly role = computed<string | null>(
     () => this.authService.authData().role ?? localStorage.getItem("role"),
   );
@@ -106,6 +109,81 @@ export class SessionManagementComponent implements OnInit {
     }
 
     return this.phone() || "";
+  }
+
+  private get menuLang(): "es" | "en" | "ro" {
+    const base = (this.currentLanguage() || "es").split("-")[0];
+    if (base === "en" || base === "ro") return base;
+    return "es";
+  }
+
+  private readonly menuCopy: Record<
+    "es" | "en" | "ro",
+    {
+      signUp: string;
+      signIn: string;
+      mySubscription: string;
+      profile: string;
+      logout: string;
+      subscribe: string;
+      trialDays: (days: number) => string;
+    }
+  > = {
+    es: {
+      signUp: "Regístrate",
+      signIn: "Iniciar sesión",
+      mySubscription: "Mi suscripción",
+      profile: "Mi perfil",
+      logout: "Cerrar sesión",
+      subscribe: "Suscríbete",
+      trialDays: (days) => `Prueba gratis ${days} días`,
+    },
+    en: {
+      signUp: "Sign up",
+      signIn: "Sign in",
+      mySubscription: "My subscription",
+      profile: "My profile",
+      logout: "Log out",
+      subscribe: "Subscribe",
+      trialDays: (days) => `${days}-day free trial`,
+    },
+    ro: {
+      signUp: "Înregistrează-te",
+      signIn: "Autentificare",
+      mySubscription: "Abonamentul meu",
+      profile: "Profilul meu",
+      logout: "Deconectare",
+      subscribe: "Abonează-te",
+      trialDays: (days) => `Încearcă gratuit ${days} zile`,
+    },
+  };
+
+  get signUpLabel(): string {
+    return this.menuCopy[this.menuLang].signUp;
+  }
+
+  get signInLabel(): string {
+    return this.menuCopy[this.menuLang].signIn;
+  }
+
+  get mySubscriptionLabel(): string {
+    return this.menuCopy[this.menuLang].mySubscription;
+  }
+
+  get profileLabel(): string {
+    return this.menuCopy[this.menuLang].profile;
+  }
+
+  get logoutLabel(): string {
+    return this.menuCopy[this.menuLang].logout;
+  }
+
+  get subscriptionLabel(): string {
+    return this.menuCopy[this.menuLang].subscribe;
+  }
+
+  get trialDaysLabel(): string {
+    return this.menuCopy[this.menuLang].trialDays(this.tryAndBuyDays);
   }
 
   openAlertSubscribe() {

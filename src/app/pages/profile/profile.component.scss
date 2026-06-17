@@ -5,8 +5,8 @@
 }
 
 app-profile-form {
-  margin-top: 40px;
-  margin-bottom: 40px;
+  margin-top: 0;
+  margin-bottom: 0;
 }
 
 .tabs-mobile {
@@ -74,7 +74,7 @@ input[type=radio]:checked {
   overflow-x: hidden;
   border-radius: 40px 40px 0px 0px;
   background: #EDEEF1;
-  padding-bottom: 40px;
+  padding-bottom: 56px;
   padding-top: 40px;
   position: relative;
   min-height: auto;
@@ -85,8 +85,8 @@ input[type=radio]:checked {
     overflow: hidden;
   }
 
-  .content{ 
-    margin-top: 24px;
+  .content{
+    margin-top: 32px;
     width: 100%;
   }
 }

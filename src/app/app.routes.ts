@@ -30,6 +30,14 @@ export const routes: Routes = [
       ),
   },
   {
+    path: "eliminar-cuenta",
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import("./pages/delete-account/delete-account.component").then(
+        (m) => m.DeleteAccountComponent,
+      ),
+  },
+  {
     path: "recursos/:category/:subCategory/:slug",
     loadComponent: () =>
       import("./pages/bibliotecas/biblioteca-details/biblioteca-details.component"),

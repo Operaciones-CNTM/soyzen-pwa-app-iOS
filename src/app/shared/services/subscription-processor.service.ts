@@ -16,6 +16,7 @@ export interface SubscriptionRequest {
   email: string;
   password?: string;
   productIdStripe: string;
+  locale?: string;
 }
 
 /**
@@ -136,7 +137,29 @@ export class SubscriptionProcessorService {
       };
     }
 
+    subscriptionData.locale = this.resolveStripeLocale();
     return subscriptionData;
+  }
+
+  private resolveStripeLocale(): string {
+    const rawWeglot = (window as any).Weglot?.getCurrentLang?.();
+    const fromWeglot = this.normalizeStripeLocale(rawWeglot);
+    if (fromWeglot) return fromWeglot;
+
+    const fromStorage = this.normalizeStripeLocale(localStorage.getItem("weglot_selected_language"));
+    if (fromStorage) return fromStorage;
+
+    const fromBrowser = this.normalizeStripeLocale(
+      typeof navigator !== "undefined" ? navigator.language : null
+    );
+    return fromBrowser || "auto";
+  }
+
+  private normalizeStripeLocale(value: unknown): string | null {
+    if (typeof value !== "string" || !value.trim()) return null;
+    const base = value.trim().toLowerCase().replace("_", "-").split("-")[0];
+    const supported = new Set(["es", "en", "ro"]);
+    return supported.has(base) ? base : null;
   }
 
   /**

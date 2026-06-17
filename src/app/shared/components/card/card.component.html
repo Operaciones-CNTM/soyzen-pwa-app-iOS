@@ -1,7 +1,12 @@
 <div class="content-card animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList()">
-  <div class="card"
+  <div class="card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 outline-none"
     [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
-    (click)="openDialog()">
+    (click)="openDialog()"
+    role="button"
+    tabindex="0"
+    (keydown.enter)="openDialog()"
+    (keydown.space)="$event.preventDefault(); openDialog()"
+    [attr.aria-label]="'Ver contenido: ' + setPost()?.title">
     <img
       [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
       [srcset]="getImg(setPost()?.postDetail?.thumbnail!)"

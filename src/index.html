@@ -25,6 +25,15 @@
   <meta property="twitter:image" content="https://soyzen.com/assets/images/logozen.svg">
   
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+
+  <!-- Preload de ambos posters del hero (cubre los 2 estados: onboarding completo o no) -->
+  <link rel="preload" as="image" href="assets/images/welcome-banner/bg-hero.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/images/welcome-banner/bg-hero-complete-onboarding.webp" fetchpriority="high">
+
+  <!-- Preconnect a Google Fonts para acelerar descarga de stylesheets -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
   <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@200;300;400;500&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/icon?family=Material+Icons|Material+Icons+Sharp:opsz,wght,FILL,GRAD@24,200,0,0" rel="stylesheet">
@@ -80,6 +89,7 @@
   
   <!-- Stripe.js -->
   <script src="https://js.stripe.com/v3/"></script>
+  <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
 </head>
 <body class="mat-typography">
   <!--Esto comentado para qa solamente-->

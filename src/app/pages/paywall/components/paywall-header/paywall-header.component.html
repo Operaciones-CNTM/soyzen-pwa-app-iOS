@@ -11,8 +11,45 @@
           <img srcset="/assets/images/logozen.svg" alt="Soy Zen Logo" class="logo">
         }
       </a>
-      <div class="close-button" [ngClass]="{'paywall-close': isPaywall()}" (click)="onClose()">
-        <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
+      <div class="header-mobile-actions">
+        <!-- Weglot: selector de idioma temporalmente oculto
+        <div class="language-switcher-wrapper mobile">
+          <button
+            type="button"
+            class="language-switcher mobile"
+            aria-label="Cambiar idioma"
+            title="Cambiar idioma"
+            (click)="toggleLanguageMenu($event)"
+          >
+            <span
+              class="material-symbols-rounded notranslate"
+              translate="no"
+              data-wg-notranslate
+              aria-hidden="true"
+            >
+              language
+            </span>
+          </button>
+
+          @if (languageMenuOpen()) {
+            <div class="language-dropdown">
+              @for (language of availableLanguages(); track language) {
+                <button
+                  type="button"
+                  class="language-option"
+                  [class.active]="language === currentLanguage()"
+                  (click)="selectLanguage(language, $event)"
+                >
+                  {{ getLanguageLabel(language) }}
+                </button>
+              }
+            </div>
+          }
+        </div>
+        -->
+        <div class="close-button" [ngClass]="{'paywall-close': isPaywall()}" (click)="onClose()">
+          <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
+        </div>
       </div>
     </div>
   } @else {
@@ -21,6 +58,41 @@
       <a class="logo-container" [routerLink]="['/home']">
         <img srcset="/assets/images/logo.webp" alt="Soy Zen Logo" class="logo">
       </a>
+      <!-- Weglot: selector de idioma temporalmente oculto
+      <div class="language-switcher-wrapper">
+        <button
+          type="button"
+          class="language-switcher"
+          aria-label="Cambiar idioma"
+          title="Cambiar idioma"
+          (click)="toggleLanguageMenu($event)"
+        >
+          <span
+            class="material-symbols-rounded notranslate"
+            translate="no"
+            data-wg-notranslate
+            aria-hidden="true"
+          >
+            language
+          </span>
+        </button>
+
+        @if (languageMenuOpen()) {
+          <div class="language-dropdown">
+            @for (language of availableLanguages(); track language) {
+              <button
+                type="button"
+                class="language-option"
+                [class.active]="language === currentLanguage()"
+                (click)="selectLanguage(language, $event)"
+              >
+                {{ getLanguageLabel(language) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      -->
       <div class="close-button" (click)="onClose()">
         <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
       </div>

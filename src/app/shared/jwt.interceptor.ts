@@ -79,6 +79,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   };
 
   const isUserInfoEndpointRequest = req.url?.includes('auth/user');
+  const isAccountDeletionRequest = req.url?.includes('account/deletion');
   const hasReachedRefreshWindow =
     lastUserInfoRefreshAt === null ||
     Date.now() - lastUserInfoRefreshAt >= USER_INFO_REFRESH_INTERVAL_MS;
@@ -87,6 +88,7 @@ export const jwtInterceptor: HttpInterceptorFn = (req, next) => {
   if (
     authToken &&
     !isUserInfoEndpointRequest &&
+    !isAccountDeletionRequest &&
     !isUserInfoRequestInFlight &&
     hasReachedRefreshWindow
   ) {

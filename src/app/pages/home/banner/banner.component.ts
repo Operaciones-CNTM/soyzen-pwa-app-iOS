@@ -1,5 +1,5 @@
 import { UtilsService } from './../../../shared/utils/utils.service';
-import { CommonModule } from '@angular/common';
+import { CommonModule, NgOptimizedImage } from '@angular/common';
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal, HostListener } from '@angular/core';
 import { RouterModule, Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
@@ -21,7 +21,8 @@ export const DEFAULT_QUOTE = 'Tu mente merece la misma atención que tu cuerpo. 
     CommonModule,
     RouterModule,
     MatIconModule,
-    MatDialogModule
+    MatDialogModule,
+    NgOptimizedImage
   ],
   templateUrl: './banner.component.html',
   styleUrls: ['./banner.component.scss','./banner-mobile.component.scss'],

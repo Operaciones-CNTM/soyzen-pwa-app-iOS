@@ -1,25 +1,84 @@
 <div class="temp-footer">
   <div class="logo-soyzen">
-    <button (click)="scrollToTop()">
+    <button
+      (click)="scrollToTop()"
+      aria-label="Ir al inicio"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <img srcset="/assets/images/logo.webp" width="180" alt="SoyZen">
     </button>
   </div>
 
   <div class="social-networks">
-    <button (click)="goToExternalLink(ExternalLinks.FACEBOOK)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.FACEBOOK)"
+      aria-label="Facebook"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-facebook-white"></mat-icon>
     </button>
-    <button (click)="goToExternalLink(ExternalLinks.INSTAGRAM)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.INSTAGRAM)"
+      aria-label="Instagram"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-instagram-white"></mat-icon>
     </button>
-    <button (click)="goToExternalLink(ExternalLinks.TIKTOK)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.TIKTOK)"
+      aria-label="TikTok"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="my-tiktok-white"></mat-icon>
     </button>
   </div>
 
+  <!-- Weglot: selector de idioma temporalmente oculto
+  <div class="footer-language-switcher-wrapper footer-language-switcher-mobile">
+    <button
+      type="button"
+      class="footer-language-switcher"
+      aria-label="Cambiar idioma"
+      title="Cambiar idioma"
+      (click)="toggleLanguageMenu($event)"
+    >
+      <span
+        class="material-symbols-rounded notranslate"
+        translate="no"
+        data-wg-notranslate
+        aria-hidden="true"
+      >
+        language
+      </span>
+      <span class="footer-language-current notranslate" translate="no" data-wg-notranslate>
+        {{ getLanguagePrefix(currentLanguage()) }}
+      </span>
+    </button>
+
+    @if (languageMenuOpen()) {
+      <div class="footer-language-dropdown">
+        @for (language of availableLanguages(); track language) {
+          <button
+            type="button"
+            class="footer-language-option"
+            [class.active]="language === currentLanguage()"
+            (click)="selectLanguage(language, $event)"
+          >
+            {{ getLanguagePrefix(language) }}
+          </button>
+        }
+      </div>
+    }
+  </div>
+  -->
+
   <div class="logo-conectium">
     <p>Powered by</p>
-    <button (click)="goToExternalLink(ExternalLinks.CONECTIUM)">
+    <button
+      (click)="goToExternalLink(ExternalLinks.CONECTIUM)"
+      aria-label="Ir a Conectium"
+      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
+    >
       <mat-icon svgIcon="conectium"></mat-icon>
     </button>
   </div>
@@ -47,6 +106,44 @@
       <button class="conditions hover-effect" (click)="openPrivacyPolicy()">
         {{ privacyPolicyTitle }}
       </button>
+      <!-- Weglot: selector de idioma temporalmente oculto
+      <div class="footer-language-switcher-wrapper footer-language-switcher-desktop">
+        <button
+          type="button"
+          class="footer-language-switcher"
+          aria-label="Cambiar idioma"
+          title="Cambiar idioma"
+          (click)="toggleLanguageMenu($event)"
+        >
+          <span
+            class="material-symbols-rounded notranslate"
+            translate="no"
+            data-wg-notranslate
+            aria-hidden="true"
+          >
+            language
+          </span>
+          <span class="footer-language-current notranslate" translate="no" data-wg-notranslate>
+            {{ getLanguageLabel(currentLanguage()) }}
+          </span>
+        </button>
+
+        @if (languageMenuOpen()) {
+          <div class="footer-language-dropdown">
+            @for (language of availableLanguages(); track language) {
+              <button
+                type="button"
+                class="footer-language-option"
+                [class.active]="language === currentLanguage()"
+                (click)="selectLanguage(language, $event)"
+              >
+                {{ getLanguageLabel(language) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      -->
     </div>
   </div>
 </div>
