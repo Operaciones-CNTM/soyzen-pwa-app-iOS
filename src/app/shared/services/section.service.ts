@@ -129,6 +129,7 @@ export class SectionService {
 
   // Petición para filtrar por categoría/subcategoría
   private getFilterCategorySubcategoryRequest(id:string, idSub:string){
+    this.#sectionData.update(state => ({...state, loading: true}));
     const url = idSub ? 
       `${this.urlApi}/posts/subcategory/${idSub}?page=${this.#sectionData().page ?? 1}&perPage=${this.perPage}` :
       `${this.urlApi}/sections/filter-by-category?category=${id}`;
@@ -141,7 +142,7 @@ export class SectionService {
     }).pipe(
       tap(({ subcategories, data: value }) => {
         // Actualizar subcategorías
-        this.#sectionData.update(state => ({...state, subcategories}));
+        this.#sectionData.update(state => ({...state, subcategories, loading: false}));
 
         // Actualizar datos según el tipo de petición
         if(idSub) {
@@ -367,6 +368,7 @@ export class SectionService {
 
   getPostDetail(id: any) {
     const currentPage = this.#sectionData().pageDetail ?? 1;
+    this.#sectionData.update(state => ({...state, loading: true}));
 
     this.http.get<any>(`${this.urlApi}/posts/subcategory/${id}?page=${currentPage}&perPage=${this.perPage}`).pipe(
       tap((value) => {
@@ -377,7 +379,8 @@ export class SectionService {
             pageDetail: 1,
             postsDetail: value.content,
             total: value.total,
-            sectionDetail: null
+            sectionDetail: null,
+            loading: false
           }));
 
           if (value.content.length < value.total) {
@@ -389,10 +392,16 @@ export class SectionService {
             return {
               ...data,
               postsDetail: [...data.postsDetail, ...value.content],
-              pageDetail: totalPostsAfterUpdate < value.total ? data.pageDetail! + 1 : null
+              pageDetail: totalPostsAfterUpdate < value.total ? data.pageDetail! + 1 : null,
+              loading: false
             };
           });
         }
+      }),
+      catchError(error => {
+        console.error('Error en getPostDetail:', error);
+        this.#sectionData.update(state => ({...state, loading: false}));
+        return of(null);
       })
     ).subscribe();
   }

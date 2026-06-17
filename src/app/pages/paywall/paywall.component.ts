@@ -1,5 +1,7 @@
 import {
+  AfterViewInit,
   Component,
+  OnDestroy,
   OnInit,
   HostListener,
   inject,
@@ -25,6 +27,7 @@ import { PaywallResolverData } from "./resolvers/paywall.resolver";
 import { COUNTRIES_PAYMENTS_NATIONAL, PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_METHODS_PE } from "@shared/constants/paywall.const";
 import { ClickTrackingService } from "@shared/services/click-tracking.service";
 import { MatIconModule } from "@angular/material/icon";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 
 @Component({
   selector: "app-paywall",
@@ -43,7 +46,7 @@ import { MatIconModule } from "@angular/material/icon";
   templateUrl: "./paywall.component.html",
   styleUrls: ["./paywall.component.scss"],
 })
-export class PaywallComponent implements OnInit {
+export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   isMobile = signal(false);
   selectedPaymentMethod = signal<PaymentMethod | null>(null);
   selectedPlan = signal<any | null>(null);
@@ -63,6 +66,12 @@ export class PaywallComponent implements OnInit {
   private modalService = inject(ModalService);
   private utilsService = inject(UtilsService);
   private clickTrackingService = inject(ClickTrackingService);
+  private weglotLanguageService = inject(WeglotLanguageService);
+  private mutationObserver: MutationObserver | null = null;
+  private mutationDebounceId: number | null = null;
+  private observerStopId: number | null = null;
+  private translationFallbackTimerId: number | null = null;
+  private hasTriggeredObserverRetranslate = false;
 
   ngOnInit() {
     const resolverData: PaywallResolverData =
@@ -86,6 +95,20 @@ export class PaywallComponent implements OnInit {
       this.selectedPaymentMethod.set(PAYMENT_CARD);
     }
     this.onResize();
+    this.weglotLanguageService.init();
+  }
+
+  ngAfterViewInit(): void {
+    // Pausado temporalmente por solicitud:
+    // flujo de "forzar traducción" (observer + fallback reload).
+  }
+
+  ngOnDestroy(): void {
+    this.stopTranslationObserver();
+    if (this.translationFallbackTimerId) {
+      window.clearTimeout(this.translationFallbackTimerId);
+      this.translationFallbackTimerId = null;
+    }
   }
 
   @HostListener("window:resize", ["$event"])
@@ -285,7 +308,7 @@ export class PaywallComponent implements OnInit {
     return !this.showAllBenefitsInternational();
   }
 
-  /** Tras expandir, "Como funciona" solo si hay try & buy activo */
+  /** Tras expandir, "Cómo funciona" solo si hay try & buy activo */
   get shouldShowHowItWorksAfterExpandInternational(): boolean {
     return this.isTryAndBuyActive && this.showAllBenefitsInternational();
   }
@@ -306,5 +329,81 @@ export class PaywallComponent implements OnInit {
 
   get internationalCardMethod(): PaymentMethod[] {
     return [PAYMENT_CARD];
+  }
+
+  private startTranslationObserver(): void {
+    const root = document.querySelector(".paywall-container");
+    if (!root) {
+      window.setTimeout(() => this.startTranslationObserver(), 120);
+      return;
+    }
+
+    this.stopTranslationObserver();
+    this.hasTriggeredObserverRetranslate = false;
+    this.mutationObserver = new MutationObserver(() => {
+      if (this.hasTriggeredObserverRetranslate) return;
+
+      if (this.mutationDebounceId) {
+        window.clearTimeout(this.mutationDebounceId);
+      }
+      this.mutationDebounceId = window.setTimeout(() => {
+        if (this.hasTriggeredObserverRetranslate) return;
+        this.hasTriggeredObserverRetranslate = true;
+        this.weglotLanguageService.forceRetranslateCurrentView();
+        this.stopTranslationObserver();
+      }, 180);
+    });
+
+    this.mutationObserver.observe(root, {
+      childList: true,
+      subtree: true,
+      characterData: false,
+    });
+
+    // Evita costo permanente: observar solo durante la fase de render inicial.
+    this.observerStopId = window.setTimeout(() => this.stopTranslationObserver(), 5000);
+  }
+
+  private stopTranslationObserver(): void {
+    if (this.mutationObserver) {
+      this.mutationObserver.disconnect();
+      this.mutationObserver = null;
+    }
+    if (this.mutationDebounceId) {
+      window.clearTimeout(this.mutationDebounceId);
+      this.mutationDebounceId = null;
+    }
+    if (this.observerStopId) {
+      window.clearTimeout(this.observerStopId);
+      this.observerStopId = null;
+    }
+  }
+
+  private scheduleTranslationFallbackReload(): void {
+    this.translationFallbackTimerId = window.setTimeout(() => {
+      const currentLang = (window.Weglot?.getCurrentLang?.() || "").toLowerCase();
+      const originalLang =
+        (
+          window.Weglot?.options?.language_from ||
+          window.Weglot?.options?.originalLanguage ||
+          "es"
+        ).toLowerCase();
+
+      if (!currentLang || currentLang === originalLang) return;
+
+      const paywallTextStillInOriginal = !!document.querySelector(
+        ".paywall-container h1, .paywall-container p, .paywall-container button"
+      ) && /estás en el lugar correcto|leer más|continuar|cómo funciona/i.test(
+        document.body.innerText || ""
+      );
+
+      if (!paywallTextStillInOriginal) return;
+
+      const reloadKey = `wg_paywall_reload_${currentLang}_${window.location.pathname}`;
+      if (sessionStorage.getItem(reloadKey) === "1") return;
+
+      sessionStorage.setItem(reloadKey, "1");
+      window.location.reload();
+    }, 1800);
   }
 }

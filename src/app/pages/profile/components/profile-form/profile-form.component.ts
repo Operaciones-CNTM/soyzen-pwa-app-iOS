@@ -38,6 +38,7 @@ import {
 import { PERU, VENEZUELA } from "@shared/constants/countries.const";
 import { AuthService } from "@shared/services/auth.service";
 import { HttpErrorResponse } from "@angular/common/http";
+import { DeleteAccountCardComponent } from "../delete-account-card/delete-account-card.component";
 
 // Inicializar los plugins de dayjs
 dayjs.extend(customParseFormat);
@@ -58,6 +59,7 @@ dayjs.extend(utc);
     MatDatepickerModule,
     MatNativeDateModule,
     AsyncPipe,
+    DeleteAccountCardComponent,
   ],
   providers: [
     {

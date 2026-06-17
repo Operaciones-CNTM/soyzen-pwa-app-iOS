@@ -17,6 +17,9 @@ import { OperatorEnum } from "@shared/enums/operators.enums";
 import { AuthSocialDto } from "@interfaces/auth-social.dto";
 import { UrlParamManagerService } from "../../services/url-param-manager.service";
 import { GamificationService } from "@shared/services/gamification.service";
+import {
+  SHOW_ACCOUNT_DELETED_SNACKBAR_KEY,
+} from "@shared/services/snackbar.service";
 
 export enum Roles {
   GUEST = "guest",
@@ -200,17 +203,30 @@ export class AuthService {
   }
 
   logout() {
-    // Limpiar localStorage
     localStorage.clear();
-
-    // Establecer rol de invitado
     localStorage.setItem("role", "guest");
-
-    // Actualizar estado de autenticación
+    this.resetInMemoryAuthState();
     this.updateInitialAuthState();
-
-    // Redirigir a la página de login
     this.router.navigate(["/home"]);
+  }
+
+  logoutAfterAccountDeletion(): void {
+    console.log("[DeleteAccount] limpiando sesión y navegando a /home");
+    localStorage.clear();
+    sessionStorage.clear();
+    this.resetInMemoryAuthState();
+    localStorage.setItem("role", "guest");
+    this.updateInitialAuthState();
+    sessionStorage.setItem(SHOW_ACCOUNT_DELETED_SNACKBAR_KEY, "1");
+    this.router.navigate(["/home"]);
+  }
+
+  private resetInMemoryAuthState(): void {
+    this.token = null;
+    this.userInfoRequest$ = null;
+    this._user.set(null);
+    this.#resumenData.set(null);
+    this.#resumenData2.set(null);
   }
 
   signup(data: any) {

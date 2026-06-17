@@ -1,0 +1,66 @@
+<nav class="mobile-nav" aria-label="Navegación principal móvil">
+  <div class="mobile-nav__container">
+
+    <!-- Home -->
+    <button
+      class="mobile-nav__btn"
+      [class.mobile-nav__btn--active]="isHomeActive()"
+      (click)="navigateToHome()"
+      aria-label="Ir al inicio"
+    >
+      <span class="mobile-nav__icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M12.5 17.5V10.8333C12.5 10.6123 12.4122 10.4004 12.2559 10.2441C12.0996 10.0878 11.8877 10 11.6667 10H8.33333C8.11232 10 7.90036 10.0878 7.74408 10.2441C7.5878 10.4004 7.5 10.6123 7.5 10.8333V17.5" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M2.5 8.33333C2.49994 8.09089 2.55278 7.85135 2.65482 7.63143C2.75687 7.41151 2.90566 7.2165 3.09083 7.06L8.92417 2.06083C9.22499 1.80659 9.60613 1.6671 10 1.6671C10.3939 1.6671 10.775 1.80659 11.0758 2.06083L16.9092 7.06C17.0943 7.2165 17.2431 7.41151 17.3452 7.63143C17.4472 7.85135 17.5001 8.09089 17.5 8.33333V15.8333C17.5 16.2754 17.3244 16.6993 17.0118 17.0118C16.6993 17.3244 16.2754 17.5 15.8333 17.5H4.16667C3.72464 17.5 3.30072 17.3244 2.98816 17.0118C2.67559 16.6993 2.5 16.2754 2.5 15.8333V8.33333Z" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      @if (isHomeActive()) {
+        <span class="mobile-nav__label">Home</span>
+      }
+    </button>
+
+    <!-- Explorar -->
+    <button
+      class="mobile-nav__btn"
+      [class.mobile-nav__btn--active]="isExplorarActive()"
+      (click)="navigateToExplorar()"
+      aria-label="Ir a explorar"
+    >
+      <span class="mobile-nav__icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <g clip-path="url(#nav-clip-explorar)">
+            <path d="M13.5333 6.46667L12.03 10.9758C11.9482 11.2213 11.8103 11.4444 11.6274 11.6274C11.4444 11.8103 11.2213 11.9482 10.9758 12.03L6.46667 13.5333L7.97 9.02417C8.05182 8.77868 8.18967 8.55562 8.37265 8.37265C8.55562 8.18967 8.77868 8.05182 9.02417 7.97L13.5333 6.46667Z" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M10 18.3333C14.6024 18.3333 18.3333 14.6024 18.3333 10C18.3333 5.39763 14.6024 1.66667 10 1.66667C5.39763 1.66667 1.66667 5.39763 1.66667 10C1.66667 14.6024 5.39763 18.3333 10 18.3333Z" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <defs>
+            <clipPath id="nav-clip-explorar">
+              <rect width="20" height="20" fill="white"/>
+            </clipPath>
+          </defs>
+        </svg>
+      </span>
+      @if (isExplorarActive()) {
+        <span class="mobile-nav__label">Explorar</span>
+      }
+    </button>
+
+    <!-- Perfil -->
+    <button
+      class="mobile-nav__btn"
+      [class.mobile-nav__btn--active]="isPerfilActive()"
+      (click)="navigateToPerfil()"
+      aria-label="Ir al perfil"
+    >
+      <span class="mobile-nav__icon">
+        <svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M15.8333 17.5V15.8333C15.8333 14.9493 15.4821 14.1014 14.857 13.4763C14.2319 12.8512 13.3841 12.5 12.5 12.5H7.5C6.61595 12.5 5.7681 12.8512 5.14298 13.4763C4.51786 14.1014 4.16667 14.9493 4.16667 15.8333V17.5" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 9.16667C11.8409 9.16667 13.3333 7.67428 13.3333 5.83333C13.3333 3.99238 11.8409 2.5 10 2.5C8.15905 2.5 6.66667 3.99238 6.66667 5.83333C6.66667 7.67428 8.15905 9.16667 10 9.16667Z" stroke="var(--stroke-0)" stroke-width="1.66667" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      @if (isPerfilActive()) {
+        <span class="mobile-nav__label">Perfil</span>
+      }
+    </button>
+
+  </div>
+</nav>
