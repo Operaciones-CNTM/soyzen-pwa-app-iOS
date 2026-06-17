@@ -9,6 +9,10 @@ export const authGuard: CanActivateFn = (route, state) => {
     return true;
   }
 
+  if (state.url.startsWith("/eliminar-cuenta")) {
+    return router.createUrlTree(["/auth/login"]);
+  }
+
   // Si no hay token, redirigimos a la raíz
   return router.createUrlTree(["/"]);
 };
