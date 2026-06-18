@@ -28,7 +28,6 @@ import { VgBufferingModule } from "@videogular/ngx-videogular/buffering";
 import { Post } from "@interfaces/post";
 import { DomSanitizer } from "@angular/platform-browser";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { ClevertapService } from "@shared/services/clevertap.service";
 import {
   MatDialogModule,
   MatDialog,
@@ -109,7 +108,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   public email = signal<string | null>("");
   public phone = signal<string | null>("");
   // public role = signal<string | null>('');
-  clevertapService = inject(ClevertapService);
   @ViewChild("modalEvent") modalEvent!: TemplateRef<any>;
   private dialog = inject(MatDialog);
   private dialogRef: MatDialogRef<any> | null = null;
@@ -179,7 +177,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
       localStorage.removeItem("showModalAfterNavigation");
     }
 
-    this.sendEventClevertap();
     this.startEngagementTracking();
   }
 
@@ -458,19 +455,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   goBack() {
     // Usar el NavigationService unificado para la navegación de retorno
     this.navigationService.goBack();
-  }
-  sendEventClevertap() {
-    const userId = this.phone() ?? this.email();
-    const dataClevertap = {
-      timestamp: new Date(),
-      user_id: userId ?? "",
-      device_type: this.clevertapService.detectDevice(),
-      user_subscription: this.role ?? "guest",
-      category: this.post()?.category.name,
-      title: this.post()?.title,
-    };
-    const category = this.post()?.category.name + " Iniciada";
-    this.clevertapService.sendEvent(category, dataClevertap);
   }
 
   // Método unificado para mostrar el modal

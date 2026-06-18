@@ -92,22 +92,6 @@ export class AppComponent implements OnInit {
       });
   } */
 
-  /* ngAfterViewInit() {
-    this.registerServiceWorker();
-  } */
-
-  registerServiceWorker() {
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("/clevertap_sw.js")
-          .then()
-          .catch((err) => {
-            console.error("Service Worker registration failed: ", err);
-          });
-      });
-    }
-  }
   requestNotificationPermission() {
     if ("Notification" in window) {
       Notification.requestPermission().then();
