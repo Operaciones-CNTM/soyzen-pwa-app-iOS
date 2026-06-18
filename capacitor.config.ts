@@ -10,6 +10,11 @@ const config: CapacitorConfig = {
     iosScheme: "https",
     //cleartext: true
   },
+  plugins: {
+    PushNotifications: {
+      presentationOptions: ["badge", "sound", "alert"],
+    },
+  },
 };
 
 export default config;

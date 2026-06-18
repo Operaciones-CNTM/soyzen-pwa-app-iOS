@@ -1,5 +1,17 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, inject, OnInit } from "@angular/core";
-import { Router, RouterOutlet, NavigationEnd, ActivatedRoute, NavigationStart, UrlTree } from "@angular/router";
+import {
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  inject,
+  OnInit,
+} from "@angular/core";
+import {
+  Router,
+  RouterOutlet,
+  NavigationEnd,
+  ActivatedRoute,
+  NavigationStart,
+  UrlTree,
+} from "@angular/router";
 import { UserServiceService } from "@shared/services/userService.service";
 import { CommonModule } from "@angular/common";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
@@ -10,7 +22,8 @@ import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { EventCatcherService } from "@shared/services/event-catcher.service";
-import packageJson from "../../package.json"
+import { PushNotificationService } from "./services/push-notification.service";
+import packageJson from "../../package.json";
 
 @Component({
   selector: "app-root",
@@ -31,6 +44,7 @@ export class AppComponent implements OnInit {
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   // Warm up public IP rxResource at boot so analytics events don't fire with 'pending'.
   private readonly eventCatcherService = inject(EventCatcherService);
+  private readonly pushService = inject(PushNotificationService);
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
@@ -44,19 +58,22 @@ export class AppComponent implements OnInit {
       localStorage.setItem("role", "guest");
     }
   }
-  
+
   ngOnInit() {
     this.weglotLanguageService.init();
+    this.pushService.initialize();
 
     // Escuchar cambios de navegación para limpiar click_id si es necesario
     this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
+      .pipe(filter((event) => event instanceof NavigationEnd))
       .subscribe((event) => {
         // Verificar si estamos fuera del flujo de paywall y limpiar si es necesario
         const navigationEvent = event as NavigationEnd;
-        this.clickTrackingService.checkRouteAndCleanup(navigationEvent.urlAfterRedirects);
+        this.clickTrackingService.checkRouteAndCleanup(
+          navigationEvent.urlAfterRedirects,
+        );
       });
-    
+
     this.parameterBP();
   }
 
@@ -110,28 +127,31 @@ export class AppComponent implements OnInit {
    * Gestiona el parámetro 'bp' en la URL para preservarlo durante la navegación.
    */
   private parameterBP(): void {
-    this.activatedRoute.queryParams.subscribe(params => {
-      const bpFromUrl = params['bp'];
+    this.activatedRoute.queryParams.subscribe((params) => {
+      const bpFromUrl = params["bp"];
       if (bpFromUrl) {
         this.urlParamManagerService.bp = bpFromUrl;
       }
     });
 
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationStart)
-    ).subscribe((event: any) => {
-      const bpToPreserve = this.urlParamManagerService.bp;
-      
-      if (bpToPreserve) {
-        const targetUrlTree: UrlTree = this.router.parseUrl(event.url);
-        const bpInTargetUrl = targetUrlTree.queryParams['bp'];
+    this.router.events
+      .pipe(filter((event) => event instanceof NavigationStart))
+      .subscribe((event: any) => {
+        const bpToPreserve = this.urlParamManagerService.bp;
 
-        if (!bpInTargetUrl) {
-          targetUrlTree.queryParams = { ...targetUrlTree.queryParams, bp: bpToPreserve };
+        if (bpToPreserve) {
+          const targetUrlTree: UrlTree = this.router.parseUrl(event.url);
+          const bpInTargetUrl = targetUrlTree.queryParams["bp"];
 
-          this.router.navigateByUrl(targetUrlTree);
+          if (!bpInTargetUrl) {
+            targetUrlTree.queryParams = {
+              ...targetUrlTree.queryParams,
+              bp: bpToPreserve,
+            };
+
+            this.router.navigateByUrl(targetUrlTree);
+          }
         }
-      }
-    });
+      });
   }
 }
