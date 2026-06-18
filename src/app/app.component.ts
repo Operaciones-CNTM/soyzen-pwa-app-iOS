@@ -9,6 +9,7 @@ import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { EventCatcherService } from "@shared/services/event-catcher.service";
 import packageJson from "../../package.json"
 
 @Component({
@@ -28,6 +29,8 @@ export class AppComponent implements OnInit {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  // Warm up public IP rxResource at boot so analytics events don't fire with 'pending'.
+  private readonly eventCatcherService = inject(EventCatcherService);
   // public width = 0;
 
   constructor(private readonly iconService: IconService) {
