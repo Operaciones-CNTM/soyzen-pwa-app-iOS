@@ -21,7 +21,6 @@ import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
-import { EventCatcherService } from "@shared/services/event-catcher.service";
 import { PushNotificationService } from "./services/push-notification.service";
 import packageJson from "../../package.json";
 
@@ -42,10 +41,7 @@ export class AppComponent implements OnInit {
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
-  // Warm up public IP rxResource at boot so analytics events don't fire with 'pending'.
-  private readonly eventCatcherService = inject(EventCatcherService);
   private readonly pushService = inject(PushNotificationService);
-  // public width = 0;
 
   constructor(private readonly iconService: IconService) {
     console.info(`Versión ${packageJson.version}`);
@@ -77,21 +73,6 @@ export class AppComponent implements OnInit {
     this.parameterBP();
   }
 
-  /*ngOnInit() {
-    // Detectar tamaño de pantalla para responsive design
-    this.width = window.innerWidth;
-    window.addEventListener("resize", () => {
-      this.width = window.innerWidth;
-    });
-    // Escuchar cada vez que se navega a una nueva ruta
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
-        // Hacer la consulta cada vez que se navegue
-        this.tryAndBuyService.loadTryAndBuyConfig();
-      });
-  } */
-
   requestNotificationPermission() {
     if ("Notification" in window) {
       Notification.requestPermission().then();
@@ -102,6 +83,7 @@ export class AppComponent implements OnInit {
     // Esta función se puede llamar desde la UI para pedir permisos
     this.requestNotificationPermission();
   }
+
   // Getter para exponer el observable del servicio
   public get tryAndBuy$() {
     return this.tryAndBuyService.tryAndBuy$;

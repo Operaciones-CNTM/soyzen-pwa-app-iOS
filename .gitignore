@@ -10,3 +10,4 @@ dist
 .claude/settings.local.json
 documents/
 .codegraph/
+android/google-services.json

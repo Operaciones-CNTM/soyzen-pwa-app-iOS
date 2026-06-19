@@ -8,6 +8,10 @@ import {
   PushNotificationSchema,
 } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import {
+  DevicePlatform,
+  DevicesService,
+} from "../shared/services/devices.service";
 
 @Injectable({
   providedIn: "root",
@@ -15,6 +19,10 @@ import { LocalNotifications } from "@capacitor/local-notifications";
 export class PushNotificationService {
   private readonly router = inject(Router);
   private readonly zone = inject(NgZone);
+  private readonly devicesService = inject(DevicesService);
+
+  /** Last token registered locally — kept so logout can call unregister. */
+  private currentToken: string | null = null;
 
   /**
    * Initializes push notification listeners.
@@ -67,13 +75,46 @@ export class PushNotificationService {
     await PushNotifications.register();
   }
 
+  /**
+   * Call on logout to remove this device's token from the backend so it
+   * stops receiving notifications meant for the previous user.
+   */
+  async unregisterCurrentDevice(): Promise<void> {
+    if (!this.currentToken) return;
+    const tokenToRemove = this.currentToken;
+    this.currentToken = null;
+    this.devicesService.unregister(tokenToRemove).subscribe({
+      error: (err) =>
+        console.warn(
+          "[PushNotificationService] Failed to unregister token:",
+          err,
+        ),
+    });
+  }
+
+  private saveTokenToBackend(token: string): void {
+    const platform = Capacitor.getPlatform() as DevicePlatform;
+    this.devicesService.register({ token, platform }).subscribe({
+      next: () =>
+        console.log(
+          "[PushNotificationService] Token registered on backend",
+        ),
+      error: (err) =>
+        console.error(
+          "[PushNotificationService] Failed to register token on backend:",
+          err,
+        ),
+    });
+  }
+
   private addListeners() {
     PushNotifications.addListener("registration", (token: Token) => {
       console.log(
         "[PushNotificationService] Push registration success, token:",
         token.value,
       );
-      // TODO: Save token to backend or service
+      this.currentToken = token.value;
+      this.saveTokenToBackend(token.value);
     });
 
     PushNotifications.addListener("registrationError", (error: any) => {
