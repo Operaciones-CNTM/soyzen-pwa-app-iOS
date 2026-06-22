@@ -17,6 +17,7 @@ export class PaywallFooterComponent implements OnInit {
   
   isMobile = signal(false);
   isDisabled = input<boolean>(true);
+  isLoading = input<boolean>(false);
   buttonText = input<string>(BUTTON_TEXT_DEFAULT);
   showPlanInfo = input<boolean>(false);
   showButton = input<boolean>(true);

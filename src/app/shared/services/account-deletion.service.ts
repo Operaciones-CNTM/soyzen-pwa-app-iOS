@@ -26,8 +26,8 @@ export class AccountDeletionService {
   ): Observable<HttpResponse<DeleteAccountResponse>> {
     const token = localStorage.getItem("token");
     const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      Accept: "application/json",
+      ["Content-Type"]: "application/json",
+      ["Accept"]: "application/json",
     };
     if (token) {
       headers.Authorization = `Bearer ${token}`;
