@@ -15,7 +15,6 @@ import { AuthService } from "@services/auth.service";
 import { tap } from "rxjs";
 import { MatBottomSheetModule } from "@angular/material/bottom-sheet";
 import { ModalService } from "../../../shared/services/modal.service";
-import { ClevertapService } from "@shared/services/clevertap.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
 import { SnackbarService } from "@shared/services/snackbar.service";
 
@@ -35,7 +34,6 @@ import { SnackbarService } from "@shared/services/snackbar.service";
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class SignupComponent implements AfterViewInit {
-  private clevertapService = inject(ClevertapService);
   private formBuilder = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -152,11 +150,6 @@ export default class SignupComponent implements AfterViewInit {
       inputField.value = inputField.value.slice(0, maxLength);
     }
   }
-  sendEventClevertap(dataLogin: any, dataClevertap: any) {
-    this.clevertapService.sendEventLogin(dataLogin);
-    this.clevertapService.sendEvent("Login", dataClevertap);
-  }
-
   // Método para iniciar sesión con Google
   async signInWithGoogle(): Promise<void> {
     try {

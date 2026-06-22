@@ -17,6 +17,7 @@ import { OperatorEnum } from "@shared/enums/operators.enums";
 import { AuthSocialDto } from "@interfaces/auth-social.dto";
 import { UrlParamManagerService } from "../../services/url-param-manager.service";
 import { GamificationService } from "@shared/services/gamification.service";
+import { PushNotificationService } from "../../services/push-notification.service";
 import {
   SHOW_ACCOUNT_DELETED_SNACKBAR_KEY,
 } from "@shared/services/snackbar.service";
@@ -47,6 +48,7 @@ export class AuthService {
   private router = inject(Router);
   private urlApi = environment.apiUrl;
   private _snackBar = inject(MatSnackBar);
+  private pushService = inject(PushNotificationService);
   private token = localStorage.getItem("token");
   private userInfoRequest$: Observable<any> | null = null;
   private _user = signal<any>(null);
@@ -162,6 +164,9 @@ export class AuthService {
     this.clearOnboardingStorage();
     this.updateAuthState(data);
     this.saveUserInLocalStorage(data);
+    if (data?.tier?.name !== "guest") {
+      setTimeout(() => this.pushService.getUserToken(), 0);
+    }
   }
 
   login(data: any) {
@@ -203,6 +208,9 @@ export class AuthService {
   }
 
   logout() {
+    // Unregister FCM token while the JWT is still in localStorage so the
+    // DELETE /devices/:token request can authenticate.
+    this.pushService.unregisterCurrentDevice();
     localStorage.clear();
     localStorage.setItem("role", "guest");
     this.resetInMemoryAuthState();

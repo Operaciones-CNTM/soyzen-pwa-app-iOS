@@ -4,7 +4,6 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
-import { ClevertapService } from '@shared/services/clevertap.service';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 
 @Component({
@@ -32,8 +31,7 @@ export class ModalSubscriptionComponent {
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private tryAndBuyService = inject(TryAndBuyService);
-  clevertapService = inject(ClevertapService);
-  
+
   constructor(
     private cdr: ChangeDetectorRef,
   ){
@@ -49,23 +47,9 @@ export class ModalSubscriptionComponent {
   }
   
   goSubscription(){
-    // this.sendEventClevertapTryAndBuy();
     window.location.href = '/paywall';
   }
-  
-  sendEventClevertapTryAndBuy(){
-    if (this.tryandbuy) {
-      const userId= this.phone() ?? this.email()
-        const dataClevertap = {
-        timestamp: new Date(),
-        user_id: userId ?? '',
-        device_type: this.clevertapService.detectDevice(),
-        user_subscription: this.role() ?? 'guest'
-      }
-      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
-    }
-  }
-  
+
   close(){
     if(this.dialog.openDialogs.length > 0){
       this.dialog.closeAll();
