@@ -164,6 +164,9 @@ export class AuthService {
     this.clearOnboardingStorage();
     this.updateAuthState(data);
     this.saveUserInLocalStorage(data);
+    if (data?.tier?.name !== "guest") {
+      setTimeout(() => this.pushService.getUserToken(), 0);
+    }
   }
 
   login(data: any) {

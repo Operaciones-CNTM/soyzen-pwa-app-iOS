@@ -72,7 +72,9 @@ export class PushNotificationService {
       return;
     }
 
+    console.log("[PushNotificationService] Calling register()...");
     await PushNotifications.register();
+    console.log("[PushNotificationService] register() returned");
   }
 
   /**
@@ -94,6 +96,16 @@ export class PushNotificationService {
 
   private saveTokenToBackend(token: string): void {
     const platform = Capacitor.getPlatform() as DevicePlatform;
+    console.log(
+      "[PushNotificationService] POST device-token apiUrl=",
+      this.devicesService.apiUrlForDebug,
+      "origin=",
+      typeof window !== "undefined" ? window.location.origin : "n/a",
+      "platform=",
+      platform,
+      "tokenPreview=",
+      token.slice(0, 12) + "...",
+    );
     this.devicesService.register({ token, platform }).subscribe({
       next: () =>
         console.log(
@@ -102,7 +114,10 @@ export class PushNotificationService {
       error: (err) =>
         console.error(
           "[PushNotificationService] Failed to register token on backend:",
-          err,
+          "status=", err?.status,
+          "message=", err?.message,
+          "url=", err?.url,
+          "body=", JSON.stringify(err?.error),
         ),
     });
   }
@@ -136,7 +151,10 @@ export class PushNotificationService {
               body: notification.body || "",
               id: new Date().getTime(),
               extra: notification.data,
-              smallIcon: "fcm_push_icon",
+              smallIcon: "ic_stat_soyzen",
+              iconColor: "#004F49",
+              largeBody: notification.body || "",
+              summaryText: "SoyZen",
             },
           ],
         });

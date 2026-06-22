@@ -8,7 +8,8 @@ const config: CapacitorConfig = {
     hostname: "soyzenapp.com",
     androidScheme: "https",
     iosScheme: "https",
-    //cleartext: true
+    // requiere agregar android:usesCleartextTraffic="true" en AndroidManifest.xml
+    cleartext: true,
   },
   plugins: {
     PushNotifications: {

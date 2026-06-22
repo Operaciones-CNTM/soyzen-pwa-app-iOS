@@ -55,9 +55,13 @@ export class AppComponent implements OnInit {
     }
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     this.weglotLanguageService.init();
-    this.pushService.initialize();
+    await this.pushService.initialize();
+    const role = localStorage.getItem("role");
+    if (localStorage.getItem("token") && role && role !== "guest") {
+      this.pushService.getUserToken();
+    }
 
     // Escuchar cambios de navegación para limpiar click_id si es necesario
     this.router.events
