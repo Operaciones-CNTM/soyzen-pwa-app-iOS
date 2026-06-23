@@ -1,4 +1,4 @@
-import { Injectable, NgZone, inject } from "@angular/core";
+import { Injectable, NgZone, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -8,10 +8,36 @@ import {
   PushNotificationSchema,
 } from "@capacitor/push-notifications";
 import { LocalNotifications } from "@capacitor/local-notifications";
+import { initializeApp, getApps, getApp } from "firebase/app";
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  isSupported,
+} from "firebase/messaging";
 import {
   DevicePlatform,
   DevicesService,
 } from "../shared/services/devices.service";
+import { environment } from "../../environments/environment";
+
+const FCM_SW_SCOPE = "/firebase-cloud-messaging-push-scope";
+const FCM_SW_PATH = "/firebase-messaging-sw.js";
+
+/** localStorage key used to skip auto re-prompt for N days after dismissal. */
+const PUSH_PROMPT_DISMISS_KEY = "soyzen.push.prompt.dismissed_at";
+const PUSH_PROMPT_DISMISS_DAYS = 7;
+
+/**
+ * UI state for the in-app custom permission prompt.
+ *  - hidden      → nothing to show (granted/unsupported/already-dismissed).
+ *  - pre-prompt  → show our custom "enable notifications" modal before the
+ *                  native browser prompt. Native prompt fires only after the
+ *                  user accepts here.
+ *  - instructions → permission is "denied" at browser level. Native prompt
+ *                  can no longer fire; show instructions to re-enable.
+ */
+export type PushPromptState = "hidden" | "pre-prompt" | "instructions";
 
 @Injectable({
   providedIn: "root",
@@ -24,12 +50,19 @@ export class PushNotificationService {
   /** Last token registered locally — kept so logout can call unregister. */
   private currentToken: string | null = null;
 
+  /** Reactive prompt state consumed by <app-push-permission-prompt>. */
+  readonly promptState = signal<PushPromptState>("hidden");
+
   /**
    * Initializes push notification listeners.
    * Best to call this on app startup.
    */
   async initialize() {
     if (Capacitor.getPlatform() === "web") {
+      // Listen for "click on background notification" messages from the
+      // firebase-messaging-sw.js service worker so we can navigate via
+      // Angular Router without a page reload.
+      this.wireWebSwClickListener();
       return;
     }
 
@@ -53,9 +86,7 @@ export class PushNotificationService {
    */
   async getUserToken() {
     if (Capacitor.getPlatform() === "web") {
-      console.log(
-        "[PushNotificationService] Push notifications are not supported on web.",
-      );
+      await this.registerWebPush();
       return;
     }
 
@@ -72,9 +103,7 @@ export class PushNotificationService {
       return;
     }
 
-    console.log("[PushNotificationService] Calling register()...");
     await PushNotifications.register();
-    console.log("[PushNotificationService] register() returned");
   }
 
   /**
@@ -96,21 +125,7 @@ export class PushNotificationService {
 
   private saveTokenToBackend(token: string): void {
     const platform = Capacitor.getPlatform() as DevicePlatform;
-    console.log(
-      "[PushNotificationService] POST device-token apiUrl=",
-      this.devicesService.apiUrlForDebug,
-      "origin=",
-      typeof window !== "undefined" ? window.location.origin : "n/a",
-      "platform=",
-      platform,
-      "tokenPreview=",
-      token.slice(0, 12) + "...",
-    );
     this.devicesService.register({ token, platform }).subscribe({
-      next: () =>
-        console.log(
-          "[PushNotificationService] Token registered on backend",
-        ),
       error: (err) =>
         console.error(
           "[PushNotificationService] Failed to register token on backend:",
@@ -122,12 +137,217 @@ export class PushNotificationService {
     });
   }
 
+  /**
+   * Web push entry-point called from the auth flow after login.
+   * Decides what to do based on the current Notification permission:
+   *   - granted     → register the token silently.
+   *   - default     → fire the native browser prompt directly.
+   *   - denied      → show the instructions modal (browser blocks re-asking).
+   *   - unsupported → stay hidden, log.
+   */
+  private async registerWebPush(): Promise<void> {
+    if (typeof window === "undefined" || typeof navigator === "undefined") {
+      return;
+    }
+
+    if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+      console.warn(
+        "[PushNotificationService] Web push not supported by this browser.",
+      );
+      this.promptState.set("hidden");
+      return;
+    }
+
+    const supported = await isSupported().catch(() => false);
+    if (!supported) {
+      console.warn(
+        "[PushNotificationService] Firebase messaging not supported here.",
+      );
+      this.promptState.set("hidden");
+      return;
+    }
+
+    const permission = Notification.permission;
+
+    if (permission === "granted") {
+      await this.completeWebPushRegistration();
+      return;
+    }
+
+    if (permission === "denied") {
+      // Browser remembers denial — native prompt won't appear again.
+      // Show instructions if we haven't nagged recently.
+      if (this.shouldShowPrompt()) {
+        this.promptState.set("instructions");
+      }
+      return;
+    }
+
+    // "default" — fire native browser prompt directly. If the user
+    // dismisses or denies, the next login lands in the 'denied' branch.
+    try {
+      const result = await Notification.requestPermission();
+      if (result === "granted") {
+        await this.completeWebPushRegistration();
+      } else if (result === "denied" && this.shouldShowPrompt()) {
+        this.promptState.set("instructions");
+      }
+    } catch (err: any) {
+      console.error(
+        "[PushNotificationService] native prompt failed:",
+        err?.message,
+      );
+    }
+  }
+
+  /**
+   * Triggered when the user clicks "Activar" on the pre-prompt modal.
+   * Fires the native permission request, then completes registration.
+   */
+  async enablePushFromPrompt(): Promise<void> {
+    if (typeof window === "undefined" || !("Notification" in window)) return;
+
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission === "granted") {
+        this.promptState.set("hidden");
+        await this.completeWebPushRegistration();
+      } else if (permission === "denied") {
+        this.promptState.set("instructions");
+      } else {
+        // "default" again (user closed the prompt without choosing).
+        this.promptState.set("hidden");
+        this.rememberDismissed();
+      }
+    } catch (err: any) {
+      console.error(
+        "[PushNotificationService] requestPermission failed:",
+        err?.message,
+      );
+      this.promptState.set("hidden");
+    }
+  }
+
+  /** Dismiss any open prompt and remember it for PUSH_PROMPT_DISMISS_DAYS. */
+  dismissPushPrompt(): void {
+    this.promptState.set("hidden");
+    this.rememberDismissed();
+  }
+
+  /**
+   * Actual Firebase getToken + SW + backend registration.
+   * Called when permission is (or has just become) "granted".
+   */
+  private async completeWebPushRegistration(): Promise<void> {
+    try {
+      const app = getApps().length
+        ? getApp()
+        : initializeApp(environment.firebaseConfig);
+      const messaging = getMessaging(app);
+
+      const existing = await navigator.serviceWorker.getRegistration(
+        FCM_SW_SCOPE,
+      );
+      const registration =
+        existing ??
+        (await navigator.serviceWorker.register(FCM_SW_PATH, {
+          scope: FCM_SW_SCOPE,
+        }));
+
+      const token = await getToken(messaging, {
+        vapidKey: environment.vapidPublicKey,
+        serviceWorkerRegistration: registration,
+      });
+
+      if (!token) {
+        console.warn(
+          "[PushNotificationService] getToken returned empty token.",
+        );
+        return;
+      }
+
+      this.currentToken = token;
+      this.saveTokenToBackend(token);
+
+      onMessage(messaging, (payload) => {
+        const data = payload.data as Record<string, string> | undefined;
+        const title =
+          data?.["title"] ?? payload.notification?.title ?? "Soyzen";
+        const body = data?.["body"] ?? payload.notification?.body ?? "";
+
+        if (
+          "Notification" in window &&
+          Notification.permission === "granted"
+        ) {
+          const notification = new Notification(title, {
+            body,
+            icon: "/assets/icons/icon-192x192.png",
+            data,
+          });
+          // Foreground notifications go through this Notification instance,
+          // NOT through the SW notificationclick listener. We have to wire
+          // navigation ourselves.
+          notification.onclick = (event) => {
+            event.preventDefault();
+            const route = data?.["route"];
+            window.focus();
+            notification.close();
+            if (route) {
+              this.zone.run(() => this.router.navigateByUrl(route));
+            }
+          };
+        }
+      });
+    } catch (err: any) {
+      console.error(
+        "[PushNotificationService] Web push registration failed:",
+        err?.code,
+        err?.message,
+      );
+    }
+  }
+
+  /**
+   * Subscribes to `message` events on navigator.serviceWorker. The web SW
+   * (`firebase-messaging-sw.js`) posts `{ type: 'SOYZEN_PUSH_CLICK', route }`
+   * when a user clicks a background notification. We can't use client.navigate
+   * because the SW lives on a narrow scope outside the Angular app's scope.
+   */
+  private wireWebSwClickListener(): void {
+    if (
+      typeof navigator === "undefined" ||
+      !("serviceWorker" in navigator)
+    ) {
+      return;
+    }
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      const msg = event.data as
+        | { type?: string; route?: string }
+        | undefined;
+      if (msg?.type !== "SOYZEN_PUSH_CLICK") return;
+      const route = msg.route ?? "/";
+      this.zone.run(() => this.router.navigateByUrl(route));
+    });
+  }
+
+  /** Returns true if no dismissal stored or it's older than the cooloff window. */
+  private shouldShowPrompt(): boolean {
+    if (typeof localStorage === "undefined") return true;
+    const raw = localStorage.getItem(PUSH_PROMPT_DISMISS_KEY);
+    if (!raw) return true;
+    const dismissedAt = Number(raw);
+    if (!Number.isFinite(dismissedAt)) return true;
+    const ageDays = (Date.now() - dismissedAt) / (1000 * 60 * 60 * 24);
+    return ageDays >= PUSH_PROMPT_DISMISS_DAYS;
+  }
+
+  private rememberDismissed(): void {
+    if (typeof localStorage === "undefined") return;
+    localStorage.setItem(PUSH_PROMPT_DISMISS_KEY, String(Date.now()));
+  }
+
   private addListeners() {
     PushNotifications.addListener("registration", (token: Token) => {
-      console.log(
-        "[PushNotificationService] Push registration success, token:",
-        token.value,
-      );
       this.currentToken = token.value;
       this.saveTokenToBackend(token.value);
     });
@@ -142,8 +362,6 @@ export class PushNotificationService {
     PushNotifications.addListener(
       "pushNotificationReceived",
       (notification: PushNotificationSchema) => {
-        console.log("Push recibida en foreground:", notification);
-
         LocalNotifications.schedule({
           notifications: [
             {
@@ -164,11 +382,6 @@ export class PushNotificationService {
     PushNotifications.addListener(
       "pushNotificationActionPerformed",
       (notification: ActionPerformed) => {
-        console.log(
-          "[PushNotificationService] Push action performed:",
-          notification,
-        );
-
         const data = notification.notification.data;
         if (data?.route) {
           this.zone.run(() => {

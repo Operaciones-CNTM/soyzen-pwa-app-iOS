@@ -17,6 +17,7 @@ import { CommonModule } from "@angular/common";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { ClickTrackingService } from "@shared/services/click-tracking.service";
 import { PwaNotificationComponent } from "@shared/components/pwa-notification/pwa-notification.component";
+import { PushPermissionPromptComponent } from "@shared/components/push-permission-prompt/push-permission-prompt.component";
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
@@ -27,7 +28,12 @@ import packageJson from "../../package.json";
 @Component({
   selector: "app-root",
   standalone: true,
-  imports: [RouterOutlet, CommonModule, PwaNotificationComponent],
+  imports: [
+    RouterOutlet,
+    CommonModule,
+    PwaNotificationComponent,
+    PushPermissionPromptComponent,
+  ],
   templateUrl: "./app.component.html",
   styleUrl: "./app.component.scss",
   schemas: [CUSTOM_ELEMENTS_SCHEMA],

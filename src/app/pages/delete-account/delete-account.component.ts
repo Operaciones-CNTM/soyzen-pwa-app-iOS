@@ -50,12 +50,9 @@ export class DeleteAccountComponent implements OnInit {
       return;
     }
     this.isDeleting.set(true);
-    console.log("[DeleteAccount] POST /account/deletion — reasonId:", reasonId);
     this.accountDeletionService.deleteAccount({ reasonId }).subscribe({
       next: (response) => {
-        console.log("[DeleteAccount] respuesta API status:", response.status);
         if (response.status === 200) {
-          console.log("[DeleteAccount] cuenta eliminada — iniciando logout + snackbar");
           this.completeAccountDeletion();
           return;
         }
@@ -69,7 +66,6 @@ export class DeleteAccountComponent implements OnInit {
   }
 
   private completeAccountDeletion(): void {
-    console.log("[DeleteAccount] logoutAfterAccountDeletion()");
     this.authService.logoutAfterAccountDeletion();
   }
 
