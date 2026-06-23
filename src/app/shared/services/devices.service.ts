@@ -23,10 +23,6 @@ export class DevicesService {
   private readonly http = inject(HttpClient);
   private readonly urlApi = environment.apiUrl;
 
-  get apiUrlForDebug(): string {
-    return this.urlApi;
-  }
-
   register(payload: RegisterDevicePayload): Observable<DeviceResponse> {
     return this.http.post<DeviceResponse>(
       `${this.urlApi}/devices/register`,

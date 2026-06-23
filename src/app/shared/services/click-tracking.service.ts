@@ -206,12 +206,5 @@ export class ClickTrackingService {
    * Se puede llamar desde la consola del navegador
    */
   debugStatus(): void {
-    console.log('=== CLICK TRACKING SERVICE DEBUG ===');
-    console.log('Temporary click_id:', this.temporaryClickId);
-    console.log('Current click_id (BehaviorSubject):', this.clickIdSubject.value);
-    console.log('SessionStorage value:', sessionStorage.getItem(this.STORAGE_KEY));
-    console.log('Has valid click_id:', this.hasValidClickId());
-    console.log('Current URL:', typeof window !== 'undefined' ? window.location.pathname : 'N/A');
-    console.log('====================================');
   }
 }
