@@ -17,3 +17,7 @@
 ## 2025-05-16 — Feedback de carga y autocompletado en perfil
 **Aprendizaje:** Los formularios de perfil de usuario a menudo se descuidan en accesibilidad. Añadir `autocomplete` semántico (`given-name`, `family-name`, `tel`, `bday`) mejora significativamente la experiencia en móvil. Además, proporcionar un estado de carga visual (`animate-spin`) en el botón de guardado previene clics duplicados y reduce la ansiedad del usuario durante la latencia de red.
 **Acción:** Aplicar siempre `autocomplete` específico a campos de perfil y usar el icono `progress_activity` con `animate-spin` para botones de acción principal que disparen procesos asíncronos.
+
+## 2025-05-16 — Solución a error de compilación TS4111 en Headers
+**Aprendizaje:** En servicios que definen cabeceras como `Record<string, string>`, TypeScript (bajo configuraciones estrictas) lanza el error `TS4111` si se intenta acceder a propiedades con notación de punto (e.g., `headers.Authorization`).
+**Acción:** Usar siempre notación de corchetes para cabeceras dinámicas (e.g., `headers["Authorization"] = ...`) para asegurar la compatibilidad con el compilador de Angular y evitar bloqueos en el build de producción.

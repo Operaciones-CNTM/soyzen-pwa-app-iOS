@@ -30,7 +30,7 @@ export class AccountDeletionService {
       ["Accept"]: "application/json",
     };
     if (token) {
-      headers.Authorization = `Bearer ${token}`;
+      headers["Authorization"] = `Bearer ${token}`;
     }
 
     // Usa fetch en lugar de XHR para evitar interferencia de scripts
