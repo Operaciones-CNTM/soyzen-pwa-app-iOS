@@ -337,6 +337,8 @@ export class AuthService {
   }
 
   isUnLock(item: Post | PostSummary) {
+    // EMERGENCY-TERREMOTO-24JUN2026: contenido liberado temporalmente. Revertir borrando esta línea.
+    return true;
     const rol = localStorage.getItem("role");
     const tier = item.tier?.name ?? item.tier;
     return (
