@@ -50,6 +50,20 @@ export class PushNotificationService {
   /** Last token registered locally — kept so logout can call unregister. */
   private currentToken: string | null = null;
 
+  /**
+   * Guard against double-initialization. `initialize()` is invoked on every
+   * login/app-start; without this flag, each call would register a NEW set of
+   * Capacitor listeners on top of the previous ones, so a single FCM push
+   * would fan out into N LocalNotifications (observed: 49+ duplicates).
+   */
+  private listenersBound = false;
+
+  /** Same guard but for the web `onMessage` handler (different code path). */
+  private webOnMessageBound = false;
+
+  /** Top-level guard so initialize() is effectively a no-op after first call. */
+  private initialized = false;
+
   /** Reactive prompt state consumed by <app-push-permission-prompt>. */
   readonly promptState = signal<PushPromptState>("hidden");
 
@@ -58,6 +72,9 @@ export class PushNotificationService {
    * Best to call this on app startup.
    */
   async initialize() {
+    if (this.initialized) return;
+    this.initialized = true;
+
     if (Capacitor.getPlatform() === "web") {
       // Listen for "click on background notification" messages from the
       // firebase-messaging-sw.js service worker so we can navigate via
@@ -269,35 +286,41 @@ export class PushNotificationService {
       this.currentToken = token;
       this.saveTokenToBackend(token);
 
-      onMessage(messaging, (payload) => {
-        const data = payload.data as Record<string, string> | undefined;
-        const title =
-          data?.["title"] ?? payload.notification?.title ?? "Soyzen";
-        const body = data?.["body"] ?? payload.notification?.body ?? "";
+      // Idempotency: completeWebPushRegistration() can be called more than
+      // once per session (re-login, re-prompt). Without this guard each call
+      // would stack another onMessage handler → N duplicate notifications.
+      if (!this.webOnMessageBound) {
+        this.webOnMessageBound = true;
+        onMessage(messaging, (payload) => {
+          const data = payload.data as Record<string, string> | undefined;
+          const title =
+            data?.["title"] ?? payload.notification?.title ?? "Soyzen";
+          const body = data?.["body"] ?? payload.notification?.body ?? "";
 
-        if (
-          "Notification" in window &&
-          Notification.permission === "granted"
-        ) {
-          const notification = new Notification(title, {
-            body,
-            icon: "/assets/icons/icon-192x192.png",
-            data,
-          });
-          // Foreground notifications go through this Notification instance,
-          // NOT through the SW notificationclick listener. We have to wire
-          // navigation ourselves.
-          notification.onclick = (event) => {
-            event.preventDefault();
-            const route = data?.["route"];
-            window.focus();
-            notification.close();
-            if (route) {
-              this.zone.run(() => this.router.navigateByUrl(route));
-            }
-          };
-        }
-      });
+          if (
+            "Notification" in window &&
+            Notification.permission === "granted"
+          ) {
+            const notification = new Notification(title, {
+              body,
+              icon: "/assets/icons/icon-192x192.png",
+              data,
+            });
+            // Foreground notifications go through this Notification instance,
+            // NOT through the SW notificationclick listener. We have to wire
+            // navigation ourselves.
+            notification.onclick = (event) => {
+              event.preventDefault();
+              const route = data?.["route"];
+              window.focus();
+              notification.close();
+              if (route) {
+                this.zone.run(() => this.router.navigateByUrl(route));
+              }
+            };
+          }
+        });
+      }
     } catch (err: any) {
       console.error(
         "[PushNotificationService] Web push registration failed:",
@@ -346,7 +369,17 @@ export class PushNotificationService {
     localStorage.setItem(PUSH_PROMPT_DISMISS_KEY, String(Date.now()));
   }
 
-  private addListeners() {
+  private async addListeners(): Promise<void> {
+    // Idempotency: bail if listeners already wired in this process. Without
+    // this, every call to initialize() would stack ANOTHER set of listeners
+    // on top of the previous ones (1 push → N duplicate notifications).
+    if (this.listenersBound) return;
+    this.listenersBound = true;
+
+    // Defensive: clear any listeners left over from a previous Angular
+    // bootstrap (e.g. hot-reload during development) before registering ours.
+    await PushNotifications.removeAllListeners();
+
     PushNotifications.addListener("registration", (token: Token) => {
       this.currentToken = token.value;
       this.saveTokenToBackend(token.value);
@@ -362,6 +395,13 @@ export class PushNotificationService {
     PushNotifications.addListener(
       "pushNotificationReceived",
       (notification: PushNotificationSchema) => {
+        // When the app is in background, Android already renders the system
+        // tray notification from the FCM `notification` field. Re-scheduling
+        // a LocalNotification here would duplicate it. So we only render
+        // locally in foreground (Android does NOT render `notification` in
+        // foreground by design; you opt in by showing it yourself).
+        if (document.visibilityState !== "visible") return;
+
         LocalNotifications.schedule({
           notifications: [
             {
