@@ -2,6 +2,8 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
+  HostListener,
+  OnDestroy,
   TemplateRef,
   ViewChild,
   inject,
@@ -35,6 +37,14 @@ import { PAYMENT_METHODS_ALL } from "@shared/constants/paywall.const";
 import { RoleService } from "../../../services/role.service";
 import { MatMenuContent } from "@angular/material/menu";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { UtilsService } from "@shared/utils/utils.service";
+import {
+  DigitelNetworkService,
+  DigitelNetworkState,
+} from "@shared/services/digitel-network.service";
+import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
+
+const DIGITEL_DETECTION_DELAY_MS = 2500;
 @Component({
   selector: "app-operator",
   standalone: true,
@@ -51,17 +61,20 @@ import { MatProgressSpinner } from "@angular/material/progress-spinner";
     TermConditionsOperatorComponent,
     MatMenuContent,
     MatProgressSpinner,
+    DigitelLineFieldComponent,
   ],
   templateUrl: "./operator.component.html",
   styleUrls: ["./operator.component.scss", "operator-mobile.component.scss"],
 })
-export default class OperatorComponent {
+export default class OperatorComponent implements OnDestroy {
   emailForm: FormGroup;
   public errMessage = signal<string | null>(null);
   private _snackBar = inject(MatSnackBar);
   private router = inject(Router);
   private authService = inject(AuthService);
   private readonly roleService = inject(RoleService);
+  private readonly utilsService = inject(UtilsService);
+  private readonly digitelNetworkService = inject(DigitelNetworkService);
   @ViewChild("modalTerm") modalInfo!: TemplateRef<any>;
   private _bottomSheet = inject(MatBottomSheet);
   operador: any;
@@ -73,6 +86,8 @@ export default class OperatorComponent {
   };
   isLoadingOperator = signal<boolean>(true);
   isLoading = signal<boolean>(false);
+  isMobile = signal<boolean>(false);
+  networkState = signal<DigitelNetworkState>("connecting");
   responseTry: any;
   tryandbuy: boolean = false;
   fechaMarcaje = new Date();
@@ -81,6 +96,8 @@ export default class OperatorComponent {
   public role = signal<string | null>("");
   orpetorsEnum = OperatorEnum;
   paymentMethods = PAYMENT_METHODS_ALL;
+  private detectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private digitelFlowInitialized = false;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -101,11 +118,15 @@ export default class OperatorComponent {
       this.operador = params.get("operator");
       if (this.operador) {
         this.loadOperatorDetail();
-        // Actualizar el código de teléfono según el operador
         this.emailForm
           .get("phoneCode")
           ?.setValue(this.operador == "digitel" ? "412" : "414");
-        this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
+        if (!this.isDigitelMobileFlow()) {
+          this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
+        } else if (!this.digitelFlowInitialized) {
+          this.digitelFlowInitialized = true;
+          this.initDigitelOneClickFlow();
+        }
       }
     });
 
@@ -124,6 +145,94 @@ export default class OperatorComponent {
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
     });
+    this.onResize();
+  }
+
+  ngOnDestroy(): void {
+    if (this.detectionTimeoutId) {
+      clearTimeout(this.detectionTimeoutId);
+    }
+  }
+
+  @HostListener("window:resize")
+  onResize(): void {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+  }
+
+  isDigitelMobileFlow(): boolean {
+    return this.isMobile() && this.operador === OperatorEnum.DIGITEL;
+  }
+
+  get isSubscribeDisabled(): boolean {
+    if (this.isLoading()) {
+      return true;
+    }
+    if (this.isDigitelMobileFlow()) {
+      return (
+        this.networkState() !== "detected" ||
+        !!this.emailForm.get("phone")?.invalid
+      );
+    }
+    return this.emailForm.invalid;
+  }
+
+  get subscribeButtonLabel(): string {
+    if (this.isDigitelMobileFlow()) {
+      return "Suscríbete en 1 Clic";
+    }
+    return "Aceptar";
+  }
+
+  get displayPhoneCode(): string {
+    const code = this.emailForm.get("phoneCode")?.value;
+    return code ? `0${code}` : "--";
+  }
+
+  get displayPhoneNumber(): string {
+    const phone = this.emailForm.get("phone")?.value;
+    return phone || "--";
+  }
+
+  private initDigitelOneClickFlow(): void {
+    this.networkState.set("connecting");
+    this.emailForm.get("firstname")?.clearValidators();
+    this.emailForm.get("lastname")?.clearValidators();
+    this.emailForm.get("firstname")?.updateValueAndValidity();
+    this.emailForm.get("lastname")?.updateValueAndValidity();
+    this.emailForm.patchValue({ phoneCode: "", phone: "" });
+    this.detectionTimeoutId = setTimeout(() => {
+      this.completeDigitelDetection();
+    }, DIGITEL_DETECTION_DELAY_MS);
+  }
+
+  private completeDigitelDetection(): void {
+    const msisdn = this.digitelNetworkService.resolveMsisdn(this.route.snapshot);
+    if (msisdn) {
+      this.applyDetectedLine(msisdn);
+      this.networkState.set("detected");
+      this.cdr.markForCheck();
+      return;
+    }
+    if (!this.digitelNetworkService.hasAttemptedCapture()) {
+      this.digitelNetworkService.redirectToOperatorCapture();
+      return;
+    }
+    this.networkState.set("undetected");
+    this.cdr.markForCheck();
+  }
+
+  private applyDetectedLine(msisdn: string): void {
+    const parsed = this.digitelNetworkService.parseVenezuelaPhone(msisdn);
+    if (!parsed) {
+      return;
+    }
+    this.emailForm.patchValue({
+      phoneCode: parsed.phoneCode,
+      phone: parsed.phoneNumber,
+    });
+    localStorage.setItem("phone", parsed.fullPhone);
+    this.phone.set(parsed.fullPhone);
   }
 
   loadUserData() {
@@ -226,8 +335,10 @@ export default class OperatorComponent {
   }
 
   save() {
-    if (this.emailForm.invalid) {
-      this.emailForm.markAllAsTouched();
+    if (this.isSubscribeDisabled) {
+      if (!this.isDigitelMobileFlow()) {
+        this.emailForm.markAllAsTouched();
+      }
       return;
     }
 
@@ -238,8 +349,8 @@ export default class OperatorComponent {
     const phone = this.emailForm.get("phone")?.value;
 
     const subscriptionData = {
-      firstname: this.emailForm.get("firstname")?.value,
-      lastname: this.emailForm.get("lastname")?.value,
+      firstname: this.emailForm.get("firstname")?.value || "",
+      lastname: this.emailForm.get("lastname")?.value || "",
       phone: "58" + phoneCode + phone,
     };
 

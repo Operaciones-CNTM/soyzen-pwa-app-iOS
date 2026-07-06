@@ -670,3 +670,71 @@ line-height: normal;
   margin-top: 16px;
   width: 100%;
 }
+
+.digitel-mobile-flow {
+  .boxHe-digitel-mobile {
+    text-align: left;
+  }
+
+  .boxHe-tryandbuy {
+    .titles.tryandbuy {
+      font-size: 22px;
+      line-height: 22px;
+      font-weight: 700;
+      color: #1a191f;
+    }
+
+    .content.mb-tryandbuy {
+      color: #1a191f;
+      font-weight: 400;
+    }
+  }
+
+  .boxHe {
+    text-align: left;
+  }
+
+  .marcaje,
+  .titles,
+  .content {
+    text-align: left;
+  }
+
+  .classFoot {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 2;
+  }
+
+  .cancela-container {
+    padding-bottom: 170px;
+  }
+
+  .tipoGraf,
+  .tipoGrafLink {
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  .tipoGraf {
+    color: #201f28;
+    width: auto;
+  }
+
+  .btn-green {
+    height: 48px;
+    border-radius: 12px;
+    background: #004f49;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.32px;
+
+    &--disabled-pending:disabled {
+      opacity: 0.4;
+      background: #004f49;
+      color: #fff;
+    }
+  }
+}

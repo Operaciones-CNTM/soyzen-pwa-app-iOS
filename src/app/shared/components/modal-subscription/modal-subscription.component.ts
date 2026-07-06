@@ -5,6 +5,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 
 @Component({
   selector: 'app-modal-subscription',
@@ -31,6 +32,7 @@ export class ModalSubscriptionComponent {
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private tryAndBuyService = inject(TryAndBuyService);
+  private subscriptionNavigationService = inject(SubscriptionNavigationService);
 
   constructor(
     private cdr: ChangeDetectorRef,
@@ -47,7 +49,7 @@ export class ModalSubscriptionComponent {
   }
   
   goSubscription(){
-    window.location.href = '/paywall';
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   close(){
@@ -61,10 +63,7 @@ export class ModalSubscriptionComponent {
   }
   
   openOperatorsModal() {
-    // Cerrar cualquier modal abierto antes de navegar
     this.dialog.closeAll();
-    
-    // Navegar a la ruta /paywall
-    this.router.navigate(['/paywall']);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 }

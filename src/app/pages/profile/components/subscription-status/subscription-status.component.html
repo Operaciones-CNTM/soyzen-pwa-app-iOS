@@ -53,7 +53,7 @@
       </div>
 
       <div class="card-actions">
-        <button class="button-subscription" [routerLink]="'/paywall'">Suscribirme</button>
+        <button class="button-subscription" (click)="navigateToSubscription()">Suscribirme</button>
       </div>
     </div>
   </div>
@@ -77,7 +77,7 @@
       </div>
 
       <div class="card-actions">
-        <button class="button-subscription" mat-button [routerLink]="'/paywall'">Prueba gratis</button>
+        <button class="button-subscription" mat-button (click)="navigateToSubscription()">Prueba gratis</button>
       </div>
     </div>
   </div>
