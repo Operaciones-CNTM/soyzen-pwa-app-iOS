@@ -4,6 +4,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AppComponent } from '../../app.component';
 import { RoleService } from '../../services/role.service';
 import { Roles } from '@shared/services/auth.service';
+import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -22,6 +23,7 @@ export class LandingComponent {
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
   private readonly roleService = inject(RoleService);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
   
 constructor(
   private appComponent: AppComponent,
@@ -43,6 +45,10 @@ constructor(
     this.router.navigateByUrl('/home').then(() => {
       window.location.reload();
     });
+  }
+
+  navigateToSubscription(): void {
+    this.subscriptionNavigationService.navigateToSubscription();
   }
   loadTypeformScript() {
     const script = document.createElement('script');

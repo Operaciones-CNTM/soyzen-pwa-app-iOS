@@ -17,6 +17,7 @@ import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
 import { RouterModule, Router } from "@angular/router";
 import { AuthService, Roles } from "@services/auth.service";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { SectionService } from "@services/section.service";
 import { ActivatedRoute } from "@angular/router";
@@ -103,6 +104,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   private urlMedia = environment.urlMedia;
 
   private router = inject(Router);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
   private sectionService = inject(SectionService);
   private activatedRoute = inject(ActivatedRoute);
   public email = signal<string | null>("");
@@ -509,7 +511,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   irASuscripcion() {
     this.dialog.closeAll();
-    this.router.navigate(["/paywall"]);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   // Método sencillo para verificar acceso sin mostrar modal

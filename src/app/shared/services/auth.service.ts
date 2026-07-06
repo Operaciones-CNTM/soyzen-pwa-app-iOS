@@ -179,6 +179,24 @@ export class AuthService {
     );
   }
 
+  /**
+   * Auto-login by phone number (Digitel HE header flow).
+   * When silent is true, subscription/login failures are ignored so the
+   * user stays on the current screen without side effects.
+   */
+  userLogin(phoneNumber: string, silent = false): void {
+    if (this.isAuthenticated()) {
+      return;
+    }
+    this.login({ phoneNumber }).subscribe({
+      error: (err) => {
+        if (!silent) {
+          console.error("[AuthService] userLogin failed:", err);
+        }
+      },
+    });
+  }
+
   loginSocial(data: AuthSocialDto) {
     this.startLoading();
     return this.http.post<UserAuth>(`${this.urlApi}/auth/social`, data).pipe(

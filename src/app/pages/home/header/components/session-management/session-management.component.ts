@@ -20,6 +20,7 @@ import { ModalService } from "@shared/services/modal.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { UtilsService } from "@shared/utils/utils.service";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 
 @Component({
   selector: "app-session-management",
@@ -45,6 +46,7 @@ export class SessionManagementComponent implements OnInit {
   private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
 
   private readonly menuTrigger = viewChild(MatMenuTrigger);
 
@@ -188,6 +190,10 @@ export class SessionManagementComponent implements OnInit {
 
   openAlertSubscribe() {
     this.modalService.openManageSubscriptionModal();
+  }
+
+  navigateToSubscription(): void {
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   logout(): void {
