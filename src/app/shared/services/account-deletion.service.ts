@@ -1,4 +1,8 @@
-import { HttpClient, HttpErrorResponse, HttpResponse } from "@angular/common/http";
+import {
+  HttpClient,
+  HttpErrorResponse,
+  HttpResponse,
+} from "@angular/common/http";
 import { Injectable, inject } from "@angular/core";
 import { Observable, catchError, of, switchMap, throwError } from "rxjs";
 import { environment } from "../../../environments/environment";
@@ -29,7 +33,9 @@ export class AccountDeletionService {
         observe: "response",
       })
       .pipe(
-        catchError((error: unknown) => this.recoverFromDeletionTransportError(error)),
+        catchError((error: unknown) =>
+          this.recoverFromDeletionTransportError(error),
+        ),
       );
   }
 

@@ -19,16 +19,12 @@ export class AccountDeletedSnackbarComponent implements OnInit {
   private componentAutoCloseTimer: ReturnType<typeof setTimeout> | null = null;
 
   ngOnInit(): void {
-    console.log(`${LOG_PREFIX} componente montado — backup timer 20s`);
-
     this.componentAutoCloseTimer = window.setTimeout(() => {
-      console.log(`${LOG_PREFIX} componente backup timer — ejecutando dismiss`);
       this.dismissSnackbar("component-backup-timer");
     }, ACCOUNT_DELETED_SNACKBAR_DURATION_MS);
   }
 
   close(): void {
-    console.log(`${LOG_PREFIX} botón X clickeado`);
     this.dismissSnackbar("close-button");
   }
 
@@ -37,8 +33,6 @@ export class AccountDeletedSnackbarComponent implements OnInit {
       window.clearTimeout(this.componentAutoCloseTimer);
       this.componentAutoCloseTimer = null;
     }
-
-    console.log(`${LOG_PREFIX} component dismiss — motivo: ${reason}`);
 
     this.ngZone.run(() => {
       this.snackBarRef.dismiss();

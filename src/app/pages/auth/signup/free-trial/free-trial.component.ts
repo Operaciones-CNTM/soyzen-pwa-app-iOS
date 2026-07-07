@@ -70,42 +70,6 @@ export default class FreeTrialComponent implements OnInit {
     this.isDesktop.set(isDesktop);
   }
 
-  /*closeSheet(): void {
-    this.modalService.closeBottomSheets();
-  }
-
-  sendEventClevertapTryAndBuy() {
-    const userId = this.phone() ?? this.email();
-    const dataClevertap = {
-      timestamp: new Date(),
-      user_id: userId ?? "",
-      device_type: this.clevertapService.detectDevice(),
-      user_subscription: this.role() ?? "guest",
-    };
-
-    this.clevertapService.sendEvent("Try And Buy", dataClevertap);
-  }
-
-  openOperatorsModal() {
-    if (this.isMobile()) {
-      const config = {
-        panelClass: ["custom-bottom-sheet", "free-trial-bottom-sheet"],
-        disableClose: false,
-        hasBackdrop: true,
-      };
-      this.modalService.openBottomSheet(OperatorsComponent, config);
-    } else {
-      this.modalService.openCustomModal(OperatorsComponent, {
-        width: "770px",
-        maxWidth: "770px",
-        panelClass: "operators-modal",
-        height: "384px",
-        maxHeight: "384px",
-      });
-    }
-    this.sendEventClevertapTryAndBuy();
-  }*/
-
     openPlansSheet(): void {
         const bottomSheetRef = this.modalService.openBottomSheet(PaywallPlansSheetComponent, {
           data: { 

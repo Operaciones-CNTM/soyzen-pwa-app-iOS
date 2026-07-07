@@ -36,12 +36,10 @@ export class AltaBitelComponent {
   }
 
   get mainTitle(): string {
-    console.log('contentTitle ss', this.contentTitle);
     return this.contentTitle
   }
 
   get subtitle(): string {
-    console.log('contentSubtitle ss', this.contentSubtitle);
     return this.contentSubtitle
   }
 

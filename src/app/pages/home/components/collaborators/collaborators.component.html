@@ -2,45 +2,72 @@
 <app-banner />
 
 <div class="temp-collaborators animate__animated animate__fadeIn">
-  <h1
-    class="ml-[16.5px] font-semibold sm:font-medium text-stat sm:text-center text-[20px] leading-[28px] sm:text-[24px]"
-  >
-    {{ section()?.name }}
-  </h1>
-
-  @if(this.isMobile()) {
-    <swiper-container
-      slides-per-view="auto"
-      speed="500"
-      loop="false"
-      freemode="true"
-      class="overflow-auto"
+    <h1
+        class="ml-[16.5px] font-semibold sm:font-medium text-stat sm:text-center text-[20px] leading-[28px] sm:text-[24px]"
     >
-      @for (item of section()?.collaborators; track item.id) {
-        <swiper-slide>
-          <div class="content-collab">
-            <div class="avatar">
-              <a [routerLink]="['/home/section', item?.category?.slug]">
-                <img [srcset]="getImg(item?.image)" alt="{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}"
-              /></a>
-            </div>
-            <span class="font-semibold text-[14px]">{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}</span>
-          </div>
-        </swiper-slide>
-      }
-    </swiper-container>
-  } @else {
-    <div class="list-collabs">
-      @for (item of section()?.collaborators; track item.id) {
-        <div class="content-collab">
-          <div class="avatar">
-            <a [routerLink]="['/home/section', item?.category?.slug]"
-              ><img [srcset]="getImg(item.image)" alt="{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}"
-            /></a>
-          </div>
-          <span class="font-semibold sm:text-[20px]">{{ item?.firstname || '' }}{{ item?.lastname ? ' ' + item?.lastname : '' }}</span>
+        {{ section()?.name }}
+    </h1>
+
+    @if (this.isMobile()) {
+        <swiper-container
+            slides-per-view="auto"
+            speed="500"
+            loop="false"
+            freemode="true"
+            class="overflow-auto"
+        >
+            @for (item of section()?.collaborators; track item.id) {
+                <swiper-slide>
+                    <div class="content-collab">
+                        <div class="avatar">
+                            <a
+                                [routerLink]="[
+                                    '/home/section',
+                                    item?.category?.slug,
+                                ]"
+                            >
+                                <img
+                                    [srcset]="getImg(item?.image)"
+                                    alt="{{ item?.firstname || '' }}{{
+                                        item?.lastname
+                                            ? ' ' + item?.lastname
+                                            : ''
+                                    }}"
+                            /></a>
+                        </div>
+                        <span class="font-semibold text-[14px]"
+                            >{{ item?.firstname || ""
+                            }}{{
+                                item?.lastname ? " " + item?.lastname : ""
+                            }}</span
+                        >
+                    </div>
+                </swiper-slide>
+            }
+        </swiper-container>
+    } @else {
+        <div class="list-collabs">
+            @for (item of section()?.collaborators; track item.id) {
+                <div class="content-collab">
+                    <div class="avatar">
+                        <a
+                            [routerLink]="[
+                                '/home/section',
+                                item?.category?.slug,
+                            ]"
+                            ><img
+                                [srcset]="getImg(item.image)"
+                                alt="{{ item?.firstname || '' }}{{
+                                    item?.lastname ? ' ' + item?.lastname : ''
+                                }}"
+                        /></a>
+                    </div>
+                    <span class="font-semibold sm:text-[20px]"
+                        >{{ item?.firstname || ""
+                        }}{{ item?.lastname ? " " + item?.lastname : "" }}</span
+                    >
+                </div>
+            }
         </div>
-      }
-    </div>
-  }
+    }
 </div>

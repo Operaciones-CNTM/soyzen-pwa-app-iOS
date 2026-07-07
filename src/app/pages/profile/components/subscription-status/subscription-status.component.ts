@@ -16,6 +16,7 @@ import {
   PAYMENT_CARD,
   PAYMENT_BITEL,
 } from "@shared/constants/paywall.const";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 
 @Component({
   selector: "app-subscription-status",
@@ -32,6 +33,7 @@ export class SubscriptionStatusComponent implements OnInit {
   constructor(
     private readonly authService: AuthService,
     private readonly tryAndBuyService: TryAndBuyService,
+    private readonly subscriptionNavigationService: SubscriptionNavigationService,
   ) {}
 
   ngOnInit(): void {
@@ -107,5 +109,9 @@ export class SubscriptionStatusComponent implements OnInit {
       return PAYMENT_CARD.name;
     }
     return "";
+  }
+
+  navigateToSubscription(): void {
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 }

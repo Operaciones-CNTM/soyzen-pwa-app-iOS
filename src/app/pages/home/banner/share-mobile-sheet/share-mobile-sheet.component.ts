@@ -1063,7 +1063,7 @@ export class ShareMobileSheetComponent {
           break;
       }
     } catch (error) {
-      console.error('Error al compartir:', error);
+      console.error('Error al compartir 1:', error);
       
       // Mostrar mensaje de error al usuario
       this.snackBar.open('No se pudo compartir la imagen. Intentando alternativa...', 'OK', {
@@ -1107,40 +1107,15 @@ export class ShareMobileSheetComponent {
 
   // Método para compartir genéricamente con cualquier plataforma
   private genericShare(file: File, shareText: string, platform: string) {
-    try {
-      // Primero intentamos usar Web Share API si está disponible
-      if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-        // Usar setTimeout con 0ms para asegurar que se ejecute en el próximo ciclo de eventos
-        setTimeout(async () => {
-          try {
-            await navigator.share({
-              files: [file],
-              text: shareText
-            });
-            this.bottomSheetRef.dismiss();
-          } catch (shareError: any) {
-            console.error(`Error al compartir con Web Share API para ${platform}:`, shareError);
-            
-            // Manejar específicamente el error NotAllowedError
-            if (shareError.name === 'NotAllowedError') {
-              console.warn('Error de permiso en Web Share API, probablemente no se ejecutó como respuesta a un gesto del usuario');
-              this.snackBar.open('Por favor, intenta compartir nuevamente haciendo clic en el botón', 'OK', {
-                duration: 3000
-              });
-            } else if ((shareError as { name?: string }).name !== 'AbortError') {
-              // Si no es un error de cancelación por el usuario, mostramos alternativa
-              this.downloadImage(file, `Guarda esta imagen y súbela a ${platform} manualmente`);
-            }
-          }
-        }, 0);
-      } else {
-        // Si Web Share API no está disponible, ofrecemos descargar la imagen
-        this.downloadImage(file, `Guarda esta imagen y súbela a ${platform} manualmente`);
-      }
-    } catch (error) {
-      console.error(`Error en genericShare para ${platform}:`, error);
-      this.handleSharingError(file, platform);
-    }
+    // Usar el servicio centralizado que ya maneja Web Share API y Capacitor como fallback
+    this.imageGenerator.shareFile(file, shareText, file.name)
+      .then(() => {
+        this.bottomSheetRef.dismiss();
+      })
+      .catch(err => {
+        console.error(`Error en genericShare para ${platform}:`, err);
+        this.handleSharingError(file, platform);
+      });
   }
   
   // Método para manejar errores generales de compartir

@@ -18,6 +18,7 @@ import PostComponent from "../post/post.component";
 import HeaderComponent from "../home/header/header.component";
 import { FooterComponent } from "@shared/components/layout/footer/footer.component";
 import { RoleService } from "../../services/role.service";
+import { EventCatcherService } from "@shared/services/event-catcher.service";
 @Component({
   selector: "app-player",
   standalone: true,
@@ -40,6 +41,7 @@ export class PlayerComponent implements OnInit {
   private sectionService = inject(SectionService);
   private authservice = inject(AuthService);
   readonly roleService = inject(RoleService);
+  private eventCatcherService = inject(EventCatcherService);
 
   isVideo: boolean = false;
   isAudio: boolean = false;
@@ -110,6 +112,14 @@ export class PlayerComponent implements OnInit {
         this.setItem = response;
         this.next = response.nextSlug;
         this.prev = response.prevSlug;
+
+        this.eventCatcherService.trackContentView({
+          content_id: response.id?.toString() ?? "",
+          content_type: response.postType?.name ?? "",
+          content_category: response.category?.name ?? "",
+          content_subcategory: response.subcategory?.name ?? "",
+          content_title: response.title ?? "",
+        });
 
         // Forzar detección de cambios
         this.cdr.detectChanges();
