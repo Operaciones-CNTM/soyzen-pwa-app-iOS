@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import HeaderComponent from '../../../../pages/home/header/header.component';
 import { FooterComponent } from '../footer/footer.component';
-import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
 import { ActivatedRoute, RouterModule } from '@angular/router';
 
 @Component({
@@ -13,7 +12,6 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
     CommonModule,
     HeaderComponent,
     FooterComponent,
-    MobileNavComponent,
     RouterModule
   ],
   templateUrl: './base_layout.component.html',
