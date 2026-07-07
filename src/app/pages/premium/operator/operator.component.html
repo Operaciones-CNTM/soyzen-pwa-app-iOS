@@ -9,10 +9,16 @@
       alt="{{ operador }}"
     />
 
-    <button class="btn close" [routerLink]="['/home']">
-      <mat-icon class="material-symbols-rounded font-extralight"
-        >close</mat-icon
-      >
+    <button
+      class="btn close"
+      [class.close--digitel-mobile]="isDigitelMobileFlow()"
+      [routerLink]="['/home']"
+    >
+      @if (isDigitelMobileFlow()) {
+        <mat-icon class="close__icon" svgIcon="digitel-close"></mat-icon>
+      } @else {
+        <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon>
+      }
     </button>
   </header>
 
@@ -79,14 +85,27 @@
     />
   }
 
-  <div class="px-6 py-0 txtcenter cancela-container">
-    <p class="titles" [ngClass]="{ 'cancel-tryandbuy': tryandbuy }">
-      Cancela cuando quieras...
-    </p>
-    <p class="content wdthdesktop2">
-      Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
-      desde tu Perfil/Manejar Suscripción.
-    </p>
+  <div
+    class="cancela-container"
+    [class.cancela-container--digitel-mobile]="isDigitelMobileFlow()"
+  >
+    @if (isDigitelMobileFlow()) {
+      <div class="cancela-container__copy">
+        <p class="cancela-container__title">Cancela cuando quieras...</p>
+        <p class="cancela-container__description">
+          Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
+          desde tu Perfil/Manejar Suscripción.
+        </p>
+      </div>
+    } @else {
+      <p class="titles" [ngClass]="{ 'cancel-tryandbuy': tryandbuy }">
+        Cancela cuando quieras...
+      </p>
+      <p class="content wdthdesktop2">
+        Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
+        desde tu Perfil/Manejar Suscripción.
+      </p>
+    }
 
     @if (!isDigitelMobileFlow()) {
       <div class="wdthdesktop">
@@ -188,32 +207,63 @@
     }
   </div>
 
-  <div class="mt67 classFoot">
-    <p class="txtTerm tipoGraf mb27">
-      Al crear la cuenta aceptas nuestros<br />
-      <a (click)="openBottomSheet()" class="underline tipoGrafLink">
-        @if (isDigitelMobileFlow()) {
-          Términos y Condiciones y Uso del Servicio
-        } @else {
+  @if (isDigitelMobileFlow()) {
+    <footer class="digitel-subscribe-footer">
+      <div class="digitel-subscribe-footer__content">
+        <div class="digitel-subscribe-footer__terms">
+          <p class="digitel-subscribe-footer__terms-intro">
+            Al crear la cuenta aceptas nuestros
+          </p>
+          <button
+            type="button"
+            class="digitel-subscribe-footer__terms-link"
+            (click)="openBottomSheet()"
+          >
+            Términos y Condiciones y Uso del Servicio
+          </button>
+        </div>
+        <button
+          type="button"
+          class="digitel-subscribe-footer__button"
+          [class.digitel-subscribe-footer__button--disabled]="
+            isSubscribeDisabled && !isLoading()
+          "
+          [id]="'suscripcion-' + operador"
+          [disabled]="isSubscribeDisabled"
+          (click)="save()"
+        >
+          @if (isLoading()) {
+            <span>Procesando</span>
+            <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
+          } @else {
+            <span>{{ subscribeButtonLabel }}</span>
+          }
+        </button>
+      </div>
+    </footer>
+  } @else {
+    <div class="mt67 classFoot">
+      <p class="txtTerm tipoGraf mb27">
+        Al crear la cuenta aceptas nuestros<br />
+        <a (click)="openBottomSheet()" class="underline tipoGrafLink">
           Términos y Condiciones
+        </a>
+      </p>
+      <button
+        class="btn-green"
+        [id]="'suscripcion-' + operador"
+        [disabled]="isSubscribeDisabled"
+        (click)="save()"
+      >
+        @if (isLoading()) {
+          <span>Procesando</span>
+          <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
+        } @else {
+          <span>{{ subscribeButtonLabel }}</span>
         }
-      </a>
-    </p>
-    <button
-      class="btn-green"
-      [class.btn-green--disabled-pending]="isSubscribeDisabled && !isLoading()"
-      [id]="'suscripcion-' + operador"
-      [disabled]="isSubscribeDisabled"
-      (click)="save()"
-    >
-      @if(isLoading()){
-        <span>Procesando</span>
-        <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
-      } @else {
-        <span>{{ subscribeButtonLabel }}</span>
-      }
-    </button>
-  </div>
+      </button>
+    </div>
+  }
 </div>
 
 <ng-template #modalTerm>

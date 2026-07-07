@@ -33,9 +33,10 @@ export default class SubscriptionSuccessComponent implements OnInit, AfterViewIn
   hasActiveSession = false;
 
   ngOnInit() {
-    // Obtener el session_id de los query parameters
     this.route.queryParams.subscribe(params => {
-      this.hasActiveSession = !!localStorage.getItem('token');
+      const token = localStorage.getItem('token');
+      const role = localStorage.getItem('role')?.toLowerCase();
+      this.hasActiveSession = !!token && role !== 'guest';
       const sessionId = params['session_id'];
       const operatorFromQuery = (params['operator'] as string | undefined)?.toLowerCase();
       const operatorFromStorage = !sessionId

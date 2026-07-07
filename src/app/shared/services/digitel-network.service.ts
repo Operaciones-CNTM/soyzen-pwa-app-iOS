@@ -1,10 +1,19 @@
 import { Injectable } from "@angular/core";
 import { ActivatedRouteSnapshot } from "@angular/router";
+import { AuthService } from "@services/auth.service";
 
 export const DIGITEL_MSISDN_KEY = "digitel_msisdn";
 export const DIGITEL_ATTEMPTED_KEY = "digitel_attempted";
 export const DIGITEL_OPERATOR_URL = "http://www.conectium.site/headersAWG.jsp";
 const DIGITEL_PREFIXES = ["58412", "58422"];
+const HE_CAPTURE_ORIGINS = [
+  "https://front-dev.soyzen.com",
+  "https://front-qa.soyzen.com",
+  "https://front-prod.soyzen.com",
+  "https://soyzen.com",
+  "https://www.soyzen.com",
+];
+const HE_CAPTURE_FALLBACK_ORIGIN = "https://front-dev.soyzen.com";
 
 export type DigitelNetworkState = "connecting" | "detected" | "undetected";
 
@@ -18,9 +27,15 @@ export interface ParsedDigitelPhone {
   providedIn: "root",
 })
 export class DigitelNetworkService {
+  private heAutoLoginTriggered = false;
+
   decodePhoneNumber(encoded: string): string | null {
     try {
-      return parseInt(encoded, 36).toString();
+      const decoded = parseInt(encoded, 36);
+      if (Number.isNaN(decoded)) {
+        return null;
+      }
+      return decoded.toString();
     } catch (error) {
       console.error("Error al decodificar el número de Digitel", error);
       return null;
@@ -43,7 +58,26 @@ export class DigitelNetworkService {
     if (decodedDigits && this.isDigitelPhone(decodedDigits)) {
       return decodedDigits;
     }
-    return directDigits || decodedDigits;
+    return null;
+  }
+
+  getHeParam(route?: ActivatedRouteSnapshot): string | null {
+    if (route) {
+      let current: ActivatedRouteSnapshot | null = route;
+      while (current) {
+        const heParam =
+          current.queryParamMap.get("HE") ?? current.queryParamMap.get("he");
+        if (heParam) {
+          return heParam;
+        }
+        current = current.parent;
+      }
+    }
+    if (typeof window === "undefined") {
+      return null;
+    }
+    const params = new URLSearchParams(window.location.search);
+    return params.get("HE") ?? params.get("he");
   }
 
   getStoredMsisdn(): string | null {
@@ -57,7 +91,10 @@ export class DigitelNetworkService {
     if (typeof window === "undefined") {
       return;
     }
-    const normalizedMsisdn = this.normalizeMsisdn(msisdn) ?? msisdn;
+    const normalizedMsisdn = this.normalizeMsisdn(msisdn);
+    if (!normalizedMsisdn) {
+      return;
+    }
     localStorage.setItem(DIGITEL_MSISDN_KEY, normalizedMsisdn);
   }
 
@@ -75,21 +112,97 @@ export class DigitelNetworkService {
     sessionStorage.setItem(DIGITEL_ATTEMPTED_KEY, "true");
   }
 
-  resolveMsisdn(route?: ActivatedRouteSnapshot): string | null {
-    const fromQuery = this.normalizeMsisdn(route?.queryParamMap.get("HE"));
-    if (fromQuery) {
-      this.storeMsisdn(fromQuery);
-      return fromQuery;
+  clearCaptureAttempted(): void {
+    if (typeof window === "undefined") {
+      return;
     }
-    const stored = this.getStoredMsisdn();
-    if (stored) {
-      return stored;
+    sessionStorage.removeItem(DIGITEL_ATTEMPTED_KEY);
+  }
+
+  isMobileDevice(): boolean {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    return /Android|iPhone|iPod|BlackBerry|Windows Phone|Mobile/i.test(
+      navigator.userAgent
+    );
+  }
+
+  buildHeCaptureReturnUrl(): string {
+    if (typeof window === "undefined") {
+      return HE_CAPTURE_FALLBACK_ORIGIN;
+    }
+    const url = new URL(window.location.href);
+    url.searchParams.delete("HE");
+    url.searchParams.delete("he");
+    return url.toString();
+  }
+
+  isHeCaptureOrigin(): boolean {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    return HE_CAPTURE_ORIGINS.includes(window.location.origin);
+  }
+
+  resolveHeMsisdn(route?: ActivatedRouteSnapshot): string | null {
+    const heParam = this.getHeParam(route);
+    if (heParam) {
+      const fromHe = this.normalizeMsisdn(heParam);
+      if (fromHe) {
+        this.storeMsisdn(fromHe);
+        this.clearCaptureAttempted();
+        return fromHe;
+      }
+    }
+    return this.getStoredMsisdn();
+  }
+
+  shouldRedirectToHeCapture(route?: ActivatedRouteSnapshot): boolean {
+    if (typeof window === "undefined" || !this.isMobileDevice()) {
+      return false;
+    }
+    if (this.getHeParam(route)) {
+      return false;
+    }
+    if (this.getStoredMsisdn()) {
+      return false;
+    }
+    if (this.hasAttemptedCapture()) {
+      console.warn(
+        "[Digitel HE] Ya se intentó capturar en esta sesión sin éxito. " +
+          "Limpia sessionStorage.digitel_attempted y recarga."
+      );
+      return false;
+    }
+    return true;
+  }
+
+  resolveMsisdn(route?: ActivatedRouteSnapshot): string | null {
+    const fromHe = this.resolveHeMsisdn(route);
+    if (fromHe) {
+      return fromHe;
     }
     const phone = localStorage.getItem("phone");
-    if (phone && this.isDigitelPhone(phone)) {
-      return phone;
+    if (phone) {
+      return this.normalizeMsisdn(phone);
     }
     return null;
+  }
+
+  attemptHeAutoLogin(
+    authService: AuthService,
+    route?: ActivatedRouteSnapshot
+  ): boolean {
+    const msisdn = this.resolveHeMsisdn(route);
+    if (!msisdn) {
+      return false;
+    }
+    if (!this.heAutoLoginTriggered) {
+      this.heAutoLoginTriggered = true;
+      authService.userLogin(msisdn, true);
+    }
+    return true;
   }
 
   isDigitelPhone(phone: string | null | undefined): boolean {
@@ -142,8 +255,14 @@ export class DigitelNetworkService {
     if (typeof window === "undefined") {
       return;
     }
-    const urlRetorno = returnUrl ?? window.location.href;
+    const urlRetorno = returnUrl ?? this.buildHeCaptureReturnUrl();
     this.markCaptureAttempted();
-    window.location.href = `${DIGITEL_OPERATOR_URL}?content=${encodeURIComponent(urlRetorno)}`;
+    const captureUrl = `${DIGITEL_OPERATOR_URL}?content=${encodeURIComponent(urlRetorno)}`;
+    console.info("[Digitel HE] Redirigiendo a Conectium", {
+      returnUrl: urlRetorno,
+      captureUrl,
+      isRegisteredOrigin: this.isHeCaptureOrigin(),
+    });
+    window.location.href = captureUrl;
   }
 }

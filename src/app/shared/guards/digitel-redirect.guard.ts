@@ -25,16 +25,23 @@ export class DigitelRedirectGuard implements CanActivate {
     if (typeof window === "undefined") {
       return true;
     }
-    const msisdn = this.digitelNetworkService.resolveMsisdn(route);
-    if (msisdn) {
-      this.digitelNetworkService.storeMsisdn(msisdn);
-      this.authService.userLogin(msisdn, true);
+    if (this.digitelNetworkService.attemptHeAutoLogin(this.authService, route)) {
       return true;
     }
-    if (this.digitelNetworkService.hasAttemptedCapture()) {
-      return true;
+    if (this.digitelNetworkService.shouldRedirectToHeCapture(route)) {
+      this.digitelNetworkService.redirectToOperatorCapture();
+      return false;
     }
-    this.digitelNetworkService.redirectToOperatorCapture();
-    return false;
+    if (
+      this.digitelNetworkService.isMobileDevice() &&
+      !this.digitelNetworkService.getHeParam(route)
+    ) {
+      console.info("[Digitel HE] Sin captura HE en esta visita", {
+        attempted: this.digitelNetworkService.hasAttemptedCapture(),
+        storedMsisdn: this.digitelNetworkService.getStoredMsisdn(),
+        url: window.location.href,
+      });
+    }
+    return true;
   }
 }

@@ -18,16 +18,27 @@ export class DigitelLineFieldComponent {
 
   get statusLabel(): string {
     if (this.networkState() === "detected") {
-      return "Línea Detectada:";
+      return "Línea detectada:";
+    }
+    if (this.networkState() === "undetected") {
+      return "No pudimos detectar tu línea";
     }
     return "Conectándonos a tu red móvil...";
   }
 
+  get isDetected(): boolean {
+    return this.networkState() === "detected";
+  }
+
   get isPending(): boolean {
-    return this.networkState() !== "detected";
+    return !this.isDetected;
+  }
+
+  get isConnecting(): boolean {
+    return this.networkState() === "connecting";
   }
 
   get showLoadingIcon(): boolean {
-    return this.networkState() === "connecting";
+    return this.isConnecting;
   }
 }

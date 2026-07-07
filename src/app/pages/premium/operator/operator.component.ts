@@ -123,9 +123,8 @@ export default class OperatorComponent implements OnDestroy {
           ?.setValue(this.operador == "digitel" ? "412" : "414");
         if (!this.isDigitelMobileFlow()) {
           this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
-        } else if (!this.digitelFlowInitialized) {
-          this.digitelFlowInitialized = true;
-          this.initDigitelOneClickFlow();
+        } else {
+          this.tryInitDigitelMobileFlow();
         }
       }
     });
@@ -158,6 +157,16 @@ export default class OperatorComponent implements OnDestroy {
   onResize(): void {
     const [isMobile] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile);
+    this.tryInitDigitelMobileFlow();
+    this.cdr.markForCheck();
+  }
+
+  private tryInitDigitelMobileFlow(): void {
+    if (!this.isDigitelMobileFlow() || this.digitelFlowInitialized) {
+      return;
+    }
+    this.digitelFlowInitialized = true;
+    this.initDigitelOneClickFlow();
   }
 
   isDigitelMobileFlow(): boolean {
@@ -195,11 +204,20 @@ export default class OperatorComponent implements OnDestroy {
   }
 
   private initDigitelOneClickFlow(): void {
-    this.networkState.set("connecting");
     this.emailForm.get("firstname")?.clearValidators();
     this.emailForm.get("lastname")?.clearValidators();
     this.emailForm.get("firstname")?.updateValueAndValidity();
     this.emailForm.get("lastname")?.updateValueAndValidity();
+
+    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
+      this.route.snapshot
+    );
+    if (msisdn) {
+      this.applyDetectedLine(msisdn);
+      return;
+    }
+
+    this.networkState.set("connecting");
     this.emailForm.patchValue({ phoneCode: "", phone: "" });
     this.detectionTimeoutId = setTimeout(() => {
       this.completeDigitelDetection();
@@ -207,11 +225,11 @@ export default class OperatorComponent implements OnDestroy {
   }
 
   private completeDigitelDetection(): void {
-    const msisdn = this.digitelNetworkService.resolveMsisdn(this.route.snapshot);
+    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
+      this.route.snapshot
+    );
     if (msisdn) {
       this.applyDetectedLine(msisdn);
-      this.networkState.set("detected");
-      this.cdr.markForCheck();
       return;
     }
     if (!this.digitelNetworkService.hasAttemptedCapture()) {
@@ -227,12 +245,18 @@ export default class OperatorComponent implements OnDestroy {
     if (!parsed) {
       return;
     }
+    if (this.detectionTimeoutId) {
+      clearTimeout(this.detectionTimeoutId);
+      this.detectionTimeoutId = null;
+    }
     this.emailForm.patchValue({
       phoneCode: parsed.phoneCode,
       phone: parsed.phoneNumber,
     });
     localStorage.setItem("phone", parsed.fullPhone);
     this.phone.set(parsed.fullPhone);
+    this.networkState.set("detected");
+    this.cdr.markForCheck();
   }
 
   loadUserData() {
@@ -245,7 +269,18 @@ export default class OperatorComponent implements OnDestroy {
           // Cargar nombre y apellido
           this.emailForm.get("firstname")?.setValue(userData.firstname || "");
           this.emailForm.get("lastname")?.setValue(userData.lastname || "");
-          this.prefillPhoneFromUserData(userData.phone);
+          if (this.isDigitelMobileFlow()) {
+            const msisdn =
+              this.digitelNetworkService.resolveHeMsisdn(this.route.snapshot) ||
+              userData.phone;
+            if (msisdn) {
+              this.applyDetectedLine(
+                this.digitelNetworkService.normalizeMsisdn(msisdn) ?? msisdn
+              );
+            }
+          } else {
+            this.prefillPhoneFromUserData(userData.phone);
+          }
         }
       },
       error: (err) => {

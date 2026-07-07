@@ -16,6 +16,11 @@
   width: 100%;
   max-width: 361px;
   padding: 4px 0;
+  box-sizing: border-box;
+
+  &--detected {
+    min-height: auto;
+  }
 }
 
 .linea-digitel__loading {
@@ -28,13 +33,15 @@
   border-radius: 4px;
   background: rgba(237, 238, 241, 0.42);
   flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .linea-digitel__loading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 20px;
   height: 20px;
-  font-size: 20px;
-  color: #373a40;
   animation: digitel-line-spin 1s linear infinite;
 }
 
@@ -49,6 +56,10 @@
   white-space: nowrap;
 }
 
+.linea-digitel__status--detected .linea-digitel__status-text {
+  font-size: 14px;
+}
+
 .linea-digitel__form-carrier {
   display: flex;
   flex-direction: column;
@@ -60,6 +71,11 @@
   &--pending {
     opacity: 0.52;
     pointer-events: none;
+  }
+
+  &--detected {
+    opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -97,11 +113,15 @@
 
 .linea-digitel__value {
   color: #201f28;
-  font-family: "Noto Sans", sans-serif;
+  font-family: "Fira Sans", sans-serif;
   font-size: 14px;
   font-weight: 400;
   line-height: normal;
   white-space: nowrap;
+
+  &--placeholder {
+    font-family: "Noto Sans", sans-serif;
+  }
 }
 
 .linea-digitel__chevron {
