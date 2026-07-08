@@ -1,76 +1,144 @@
-<div class="content-card animate__animated animate__fadeInRight animate__fast" [class.card-list]="isList()">
-  <div class="card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 outline-none"
-    [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
-    (click)="openDialog()"
-    role="button"
-    tabindex="0"
-    (keydown.enter)="openDialog()"
-    (keydown.space)="$event.preventDefault(); openDialog()"
-    [attr.aria-label]="'Ver contenido: ' + setPost()?.title">
-    <img
-      [ngClass]="setPost()!.postType.name === 'video' || setPost()!.postType.name === 'ads' ? 'maxwidthVideo' : 'maxwidthAudio'"
-      [srcset]="getImg(setPost()?.postDetail?.thumbnail!)"
-      alt="{{setPost()!.title}}">
-    <div class="body" [ngClass]="setPost()?.postType?.name === 'audio' ? 'audioBack' : 'videoAdsBack'">
+<div
+    class="content-card animate__animated animate__fadeInRight animate__fast"
+    [class.card-list]="isList()"
+>
+    <div
+        class="card focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-teal-500 outline-none"
+        [ngClass]="
+            setPost()!.postType.name === 'video' ||
+            setPost()!.postType.name === 'ads'
+                ? 'maxwidthVideo'
+                : 'maxwidthAudio'
+        "
+        (click)="openDialog()"
+        role="button"
+        tabindex="0"
+        (keydown.enter)="openDialog()"
+        (keydown.space)="$event.preventDefault(); openDialog()"
+        [attr.aria-label]="'Ver contenido: ' + setPost()?.title"
+    >
+        <img
+            [ngClass]="
+                setPost()!.postType.name === 'video' ||
+                setPost()!.postType.name === 'ads'
+                    ? 'maxwidthVideo'
+                    : 'maxwidthAudio'
+            "
+            [srcset]="getImg(setPost()?.postDetail?.thumbnail!)"
+            alt="{{ setPost()!.title }}"
+        />
+        <div
+            class="body"
+            [ngClass]="
+                setPost()?.postType?.name === 'audio'
+                    ? 'audioBack'
+                    : 'videoAdsBack'
+            "
+        >
+            <div class="flex justify-between">
+                @if (setPost()?.postType?.name !== postTypes.ads) {
+                    <div class="chip chipBoxshadow">
+                        <mat-icon
+                            class="material-symbols-rounded !w-[16px] !h-[16px] !text-[16px]"
+                            >watch_later</mat-icon
+                        >
+                        <p class="text-[12px] leading-[16.34px] font-bold">
+                            {{ extractAndRoundTime(setPost()?.duration) }}
+                        </p>
+                    </div>
+                }
 
-      <div class="flex justify-between">
-        @if (setPost()?.postType?.name !== postTypes.ads) {
-          <div class="chip chipBoxshadow">
-            <mat-icon class="material-symbols-rounded !w-[16px] !h-[16px] !text-[16px]">watch_later</mat-icon>
-            <p class="text-[12px] leading-[16.34px] font-bold">{{ extractAndRoundTime(setPost()?.duration) }}</p>
-          </div>
-        }
+                @if (isNew2(setPost()?.created_at)) {
+                    <div class="chip new chipBoxshadow">
+                        <span class="font-[700] text-[12px]">Nuevo</span>
+                    </div>
+                }
+            </div>
 
-        @if (isNew2(setPost()?.created_at)) {
-          <div class="chip new chipBoxshadow">
-            <span class="font-[700] text-[12px]">Nuevo</span>
-          </div>
-        }
-      </div>
+            <h2
+                class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow"
+            >
+                {{
+                    setPost()!.postType.name === postTypes.ads ||
+                    titleSection() === "Taróscopo" ||
+                    titleSection() === "Astrología"
+                        ? ""
+                        : limitText(setPost()!.title, setPost()!.postType.name)
+                }}
+            </h2>
 
-      <h2 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow">
-        {{ setPost()!.postType.name === postTypes.ads || titleSection() === 'Taróscopo' || titleSection() === 'Astrología'
-          ? ''
-          : limitText(setPost()!.title, setPost()!.postType.name) }}
-      </h2>
+            <div class="flex justify-between px-1 items-center hgt">
+                <p style="width: 90%">
+                    {{
+                        setPost()?.postType?.name === postTypes.ads ||
+                        titleSection() === "Taróscopo" ||
+                        titleSection() === "Astrología"
+                            ? limitText(
+                                  setPost()!.title,
+                                  setPost()!.postType.name
+                              )
+                            : setPost()!.category
+                              ? setPost()!.category.name
+                              : setPost()!.subcategory.name
+                    }}
+                </p>
 
-      <div class="flex justify-between px-1 items-center hgt">
-        <p style="width: 90%;">
-          {{ setPost()?.postType?.name === postTypes.ads || titleSection() === 'Taróscopo' || titleSection() === 'Astrología'
-            ? limitText(setPost()!.title, setPost()!.postType.name)
-            : setPost()!.category ? setPost()!.category.name : setPost()!.subcategory.name }}
-        </p>
-
-        @if (!isUnLock() && setPost()?.postType?.name !== postTypes.ads) {
-          <mat-icon class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]" svgIcon="my-lock"></mat-icon>
-        } @else if (setPost()?.postType?.name !== postTypes.ads) {
-          <mat-icon class="material-symbols-rounded font-thin text-[40px] !w-[40px] !h-[40px] iconitoMpobile">play_circle_outline</mat-icon>
-        }
-      </div>
-    </div>
-  </div>
-
-  @if (!isList()) {
-    <div class="avatar-info">
-      @if (setPost()?.postType?.name !== postTypes.ads) {
-        <div class="avatar">
-          <img [src]="getImg(setPost()!.user.image)" alt="{{setPost()!.title}}">
+                @if (
+                    !isUnLock() && setPost()?.postType?.name !== postTypes.ads
+                ) {
+                    <mat-icon
+                        class="material-symbols-rounded font-thin text-[32px] !w-[32px] !h-[32px]"
+                        svgIcon="my-lock"
+                    ></mat-icon>
+                } @else if (setPost()?.postType?.name !== postTypes.ads) {
+                    <mat-icon
+                        class="material-symbols-rounded font-thin text-[40px] !w-[40px] !h-[40px] iconitoMpobile"
+                        >play_circle_outline</mat-icon
+                    >
+                }
+            </div>
         </div>
-      }
-
-      <div class="grid mt-2">
-        @if (setPost()!.postType.name === postTypes.ads) {
-          <p style="color:rgba(104, 109, 118, 1);font-size:12px;line-height: 16.34px;">Publicidad</p>
-        } @else {
-          <h4 class="!font-semibold !text-[16px] !leading-[22px] mb3p">
-            {{ setPost()!.user.firstname || "" }}{{ setPost()!.user.lastname ? " " + setPost()!.user.lastname : "" }}
-          </h4>
-        }
-      </div>
     </div>
-  }
+
+    @if (!isList()) {
+        <div class="avatar-info">
+            @if (setPost()?.postType?.name !== postTypes.ads) {
+                <div class="avatar">
+                    <img
+                        [src]="getImg(setPost()!.user.image)"
+                        alt="{{ setPost()!.title }}"
+                    />
+                </div>
+            }
+
+            <div class="grid mt-2">
+                @if (setPost()!.postType.name === postTypes.ads) {
+                    <p
+                        style="
+                            color: rgba(104, 109, 118, 1);
+                            font-size: 12px;
+                            line-height: 16.34px;
+                        "
+                    >
+                        Publicidad
+                    </p>
+                } @else {
+                    <h4
+                        class="!font-semibold !text-[16px] !leading-[22px] mb3p"
+                    >
+                        {{ setPost()!.user.firstname || ""
+                        }}{{
+                            setPost()!.user.lastname
+                                ? " " + setPost()!.user.lastname
+                                : ""
+                        }}
+                    </h4>
+                }
+            </div>
+        </div>
+    }
 </div>
 
 <ng-template #modalEvent>
-  <app-modal-subscription></app-modal-subscription>
+    <app-modal-subscription></app-modal-subscription>
 </ng-template>

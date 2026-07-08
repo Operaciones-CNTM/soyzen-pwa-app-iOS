@@ -10,11 +10,14 @@
   @if (showButton()) {
     <div class="button-container">
       <button 
-        class="continue-button" 
-        [disabled]="isDisabled()"
-        [ngClass]="{'disabled': isDisabled()}"
+        class="continue-button flex items-center justify-center gap-2"
+        [disabled]="isDisabled() || isLoading()"
+        [ngClass]="{'disabled': isDisabled() || isLoading()}"
         (click)="onContinue()">
         {{ getButtonText() }}
+        @if (isLoading()) {
+          <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>
+        }
       </button>
     </div>
   }

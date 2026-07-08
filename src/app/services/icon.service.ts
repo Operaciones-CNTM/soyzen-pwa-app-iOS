@@ -104,6 +104,26 @@ export class IconService {
     { name: "my-barr", path: "/assets/images/icons/barr.svg" },
     { name: "my-warm", path: "/assets/images/icons/warning.svg" },
     { name: "my-arrow-down", path: "/assets/images/icons/arrow-down.svg" },
+    {
+      name: "digitel-refresh",
+      path: "/assets/images/icons/digitel-refresh.svg",
+    },
+    {
+      name: "digitel-nav-arrow-down",
+      path: "/assets/images/icons/digitel-nav-arrow-down.svg",
+    },
+    {
+      name: "digitel-smartphone-device",
+      path: "/assets/images/icons/digitel-smartphone-device.svg",
+    },
+    {
+      name: "digitel-close",
+      path: "/assets/images/icons/digitel-close.svg",
+    },
+    {
+      name: "digitel-cancel",
+      path: "/assets/images/icons/digitel-cancel.svg",
+    },
     { name: "my-arrow-right", path: "/assets/images/icons/arrow-right.svg" },
     { name: "my-start", path: "/assets/images/icons/start.svg" },
     { name: "my-check", path: "/assets/images/icons/check.svg" },

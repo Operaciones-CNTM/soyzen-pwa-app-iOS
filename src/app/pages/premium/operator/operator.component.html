@@ -1,4 +1,7 @@
-<div class="temp-create-account-success">
+<div
+  class="temp-create-account-success"
+  [class.digitel-mobile-flow]="isDigitelMobileFlow()"
+>
   <header class="header">
     <img
       class="btn-boton-logo"
@@ -6,17 +9,24 @@
       alt="{{ operador }}"
     />
 
-    <button class="btn close" [routerLink]="['/home']">
-      <mat-icon class="material-symbols-rounded font-extralight"
-        >close</mat-icon
-      >
+    <button
+      class="btn close"
+      [class.close--digitel-mobile]="isDigitelMobileFlow()"
+      [routerLink]="['/home']"
+    >
+      @if (isDigitelMobileFlow()) {
+        <mat-icon class="close__icon" svgIcon="digitel-close"></mat-icon>
+      } @else {
+        <mat-icon class="material-symbols-rounded font-extralight">close</mat-icon>
+      }
     </button>
   </header>
 
   <div
     class="boxHe"
     [ngClass]="{
-      'boxHe-tryandbuy': tryandbuy && operador === orpetorsEnum.DIGITEL
+      'boxHe-tryandbuy': tryandbuy && operador === orpetorsEnum.DIGITEL,
+      'boxHe-digitel-mobile': isDigitelMobileFlow()
     }"
   >
     <p class="titles tryandbuy" *ngIf="tryandbuy">
@@ -67,136 +77,193 @@
     </p>
   </div>
 
-  <div class="px-6 py-0 txtcenter cancela-container">
-    <p class="titles" [ngClass]="{ 'cancel-tryandbuy': tryandbuy }">
-      Cancela cuando quieras...
-    </p>
-    <p class="content wdthdesktop2">
-      Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
-      desde tu Perfil/Manejar Suscripción.
-    </p>
-    <div class="wdthdesktop">
-      <ng-container [formGroup]="emailForm">
-        <div class="form-group w-full sm:w-11/12 input-icon-right mt14">
-          <input
-            type="text"
-            maxlength="40"
-            [class.input-error]="getInputError('firstname')"
-            (keypress)="allowOnlyLetters($event)"
-            (input)="limitInputLength($event)"
-            class="input w-full"
-            placeholder="Nombre"
-            formControlName="firstname"
-          />
-          <mat-icon
-            [class.colorIcon]="getInputError('firstname')"
-            class="input-icon material-symbols-rounded"
-            svgIcon="my-user"
-          ></mat-icon>
-        </div>
-        <div class="form-group w-full sm:w-11/12 input-icon-right">
-          <input
-            type="text"
-            maxlength="40"
-            [class.input-error]="getInputError('lastname')"
-            (keypress)="allowOnlyLetters($event)"
-            (input)="limitInputLength($event)"
-            class="input w-full"
-            placeholder="Apellido"
-            formControlName="lastname"
-          />
-          <mat-icon
-            [class.colorIcon]="getInputError('lastname')"
-            class="input-icon material-symbols-rounded"
-            svgIcon="my-user"
-          ></mat-icon>
-        </div>
-        <div
-          class="form-group w-full sm:w-11/12 input-icon-right flex gap-2 mb0"
-        >
-          <!-- Campo del código telefónico -->
-          <div class="w-1/3 form-group input-icon-right relative">
-            <select
-              formControlName="phoneCode"
-              [class.input-error]="getInputError('phoneCode')"
-              class="input w-full mobile"
-            >
-              <option
-                value="412"
-                *ngIf="operador == 'digitel'"
-                [selected]="operador == 'digitel'"
-              >
-                0412
-              </option>
-              <option value="422" *ngIf="operador == 'digitel'">0422</option>
-              <option
-                value="414"
-                *ngIf="operador == 'movistar'"
-                [selected]="operador == 'movistar'"
-              >
-                0414
-              </option>
-              <option value="424" *ngIf="operador == 'movistar'">0424</option>
-            </select>
-          </div>
+  @if (isDigitelMobileFlow()) {
+    <app-digitel-line-field
+      [networkState]="networkState()"
+      [phoneCodeDisplay]="displayPhoneCode"
+      [phoneNumberDisplay]="displayPhoneNumber"
+    />
+  }
 
-          <!-- Campo del número de teléfono -->
-          <div class="w-2/3 form-group input-icon-right relative">
+  <div
+    class="cancela-container"
+    [class.cancela-container--digitel-mobile]="isDigitelMobileFlow()"
+  >
+    @if (isDigitelMobileFlow()) {
+      <div class="cancela-container__copy">
+        <p class="cancela-container__title">Cancela cuando quieras...</p>
+        <p class="cancela-container__description">
+          Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
+          desde tu Perfil/Manejar Suscripción.
+        </p>
+      </div>
+    } @else {
+      <p class="titles" [ngClass]="{ 'cancel-tryandbuy': tryandbuy }">
+        Cancela cuando quieras...
+      </p>
+      <p class="content wdthdesktop2">
+        Sin compromisos ni sorpresas. Cancela tu suscripción en cualquier momento
+        desde tu Perfil/Manejar Suscripción.
+      </p>
+    }
+
+    @if (!isDigitelMobileFlow()) {
+      <div class="wdthdesktop">
+        <ng-container [formGroup]="emailForm">
+          <div class="form-group w-full sm:w-11/12 input-icon-right mt14">
             <input
-              type="tel"
-              maxlength="7"
-              pattern="[0-9]*"
-              inputmode="numeric"
-              (keypress)="allowOnlyNumbers($event)"
-              (input)="limitPhoneLength($event)"
-              [class.input-error]="getInputError('phone')"
+              type="text"
+              maxlength="40"
+              [class.input-error]="getInputError('firstname')"
+              (keypress)="allowOnlyLetters($event)"
+              (input)="limitInputLength($event)"
               class="input w-full"
-              placeholder="Ej. 1234567"
-              formControlName="phone"
+              placeholder="Nombre"
+              formControlName="firstname"
             />
             <mat-icon
-              [class.colorIcon]="getInputError('phone')"
+              [class.colorIcon]="getInputError('firstname')"
               class="input-icon material-symbols-rounded"
-              svgIcon="my-smartphone"
+              svgIcon="my-user"
             ></mat-icon>
           </div>
-        </div>
+          <div class="form-group w-full sm:w-11/12 input-icon-right">
+            <input
+              type="text"
+              maxlength="40"
+              [class.input-error]="getInputError('lastname')"
+              (keypress)="allowOnlyLetters($event)"
+              (input)="limitInputLength($event)"
+              class="input w-full"
+              placeholder="Apellido"
+              formControlName="lastname"
+            />
+            <mat-icon
+              [class.colorIcon]="getInputError('lastname')"
+              class="input-icon material-symbols-rounded"
+              svgIcon="my-user"
+            ></mat-icon>
+          </div>
+          <div
+            class="form-group w-full sm:w-11/12 input-icon-right flex gap-2 mb0"
+          >
+            <div class="w-1/3 form-group input-icon-right relative">
+              <select
+                formControlName="phoneCode"
+                [class.input-error]="getInputError('phoneCode')"
+                class="input w-full mobile"
+              >
+                <option
+                  value="412"
+                  *ngIf="operador == 'digitel'"
+                  [selected]="operador == 'digitel'"
+                >
+                  0412
+                </option>
+                <option value="422" *ngIf="operador == 'digitel'">0422</option>
+                <option
+                  value="414"
+                  *ngIf="operador == 'movistar'"
+                  [selected]="operador == 'movistar'"
+                >
+                  0414
+                </option>
+                <option value="424" *ngIf="operador == 'movistar'">0424</option>
+              </select>
+            </div>
 
-        <div class="wdth">
-          @if(getTypeError('firstname', 'required')|| getTypeError('lastname',
-          'required') || getTypeError('phone', 'required')){
-          <span class="text-error"
-            ><mat-icon class="icon">error_outline</mat-icon
-            ><span class="ft-text"> Campo requerido.</span>
-          </span>
+            <div class="w-2/3 form-group input-icon-right relative">
+              <input
+                type="tel"
+                maxlength="7"
+                pattern="[0-9]*"
+                inputmode="numeric"
+                (keypress)="allowOnlyNumbers($event)"
+                (input)="limitPhoneLength($event)"
+                [class.input-error]="getInputError('phone')"
+                class="input w-full"
+                placeholder="Ej. 1234567"
+                formControlName="phone"
+              />
+              <mat-icon
+                [class.colorIcon]="getInputError('phone')"
+                class="input-icon material-symbols-rounded"
+                svgIcon="my-smartphone"
+              ></mat-icon>
+            </div>
+          </div>
+
+          <div class="wdth">
+            @if(getTypeError('firstname', 'required')|| getTypeError('lastname',
+            'required') || getTypeError('phone', 'required')){
+            <span class="text-error"
+              ><mat-icon class="icon">error_outline</mat-icon
+              ><span class="ft-text"> Campo requerido.</span>
+            </span>
+            }
+          </div>
+        </ng-container>
+      </div>
+    }
+  </div>
+
+  @if (isDigitelMobileFlow()) {
+    <footer class="digitel-subscribe-footer">
+      <div class="digitel-subscribe-footer__content">
+        <div class="digitel-subscribe-footer__terms">
+          <p class="digitel-subscribe-footer__terms-intro">
+            Al crear la cuenta aceptas nuestros
+          </p>
+          <button
+            type="button"
+            class="digitel-subscribe-footer__terms-link"
+            (click)="openBottomSheet()"
+          >
+            Términos y Condiciones y Uso del Servicio
+          </button>
+        </div>
+        <button
+          type="button"
+          class="digitel-subscribe-footer__button"
+          [class.digitel-subscribe-footer__button--disabled]="
+            isSubscribeDisabled && !isLoading()
+          "
+          [id]="'suscripcion-' + operador"
+          [disabled]="isSubscribeDisabled"
+          (click)="save()"
+        >
+          @if (isLoading()) {
+            <span>Procesando</span>
+            <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
+          } @else {
+            <span>{{ subscribeButtonLabel }}</span>
           }
-        </div>
-      </ng-container>
-    </div>
-  </div>
-
-  <!-- Términos y Condiciones -->
-  <div class="mt67 classFoot">
-    <p class="txtTerm tipoGraf mb27">
-      Al crear la cuenta aceptas nuestros<br />
-      <a (click)="openBottomSheet()" class="underline tipoGrafLink"
-        >Términos y Condiciones</a
+        </button>
+      </div>
+    </footer>
+  } @else {
+    <div class="mt67 classFoot">
+      <p class="txtTerm tipoGraf mb27">
+        Al crear la cuenta aceptas nuestros<br />
+        <a (click)="openBottomSheet()" class="underline tipoGrafLink">
+          Términos y Condiciones
+        </a>
+      </p>
+      <button
+        class="btn-green"
+        [id]="'suscripcion-' + operador"
+        [disabled]="isSubscribeDisabled"
+        (click)="save()"
       >
-    </p>
-    <button
-      class="btn-green"
-      [id]="'suscripcion-' + operador"
-      [disabled]="isLoading()"
-      (click)="save()"
-    >
-      @if(isLoading()){
-        <span>Procesando</span>
-        <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
-      } @else {
-        <span>Aceptar</span>
-      }
-    </button>
-  </div>
+        @if (isLoading()) {
+          <span>Procesando</span>
+          <mat-spinner class="spinner-white" diameter="18"></mat-spinner>
+        } @else {
+          <span>{{ subscribeButtonLabel }}</span>
+        }
+      </button>
+    </div>
+  }
 </div>
 
 <ng-template #modalTerm>

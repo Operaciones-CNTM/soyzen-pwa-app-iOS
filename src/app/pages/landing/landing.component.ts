@@ -2,9 +2,9 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal, ChangeDetectorRef } from '@angular/core';
 import { Router, RouterModule } from '@angular/router';
 import { AppComponent } from '../../app.component';
-import { ClevertapService } from '@shared/services/clevertap.service';
 import { RoleService } from '../../services/role.service';
 import { Roles } from '@shared/services/auth.service';
+import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 @Component({
   selector: 'app-landing',
   standalone: true,
@@ -22,8 +22,8 @@ export class LandingComponent {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
-  clevertapService = inject(ClevertapService);
   private readonly roleService = inject(RoleService);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
   
 constructor(
   private appComponent: AppComponent,
@@ -46,6 +46,10 @@ constructor(
       window.location.reload();
     });
   }
+
+  navigateToSubscription(): void {
+    this.subscriptionNavigationService.navigateToSubscription();
+  }
   loadTypeformScript() {
     const script = document.createElement('script');
     script.src = 'https://embed.typeform.com/next/embed.js';
@@ -53,16 +57,4 @@ constructor(
     document.body.appendChild(script);
   }
 
-  sendEventClevertapTryAndBuy(){
-    if (this.tryandbuy) {
-      const userId= this.phone() ?? this.email()
-        const dataClevertap = {
-        timestamp: new Date(),
-        user_id: userId ?? '',
-        device_type: this.clevertapService.detectDevice(),
-        user_subscription: this.role() ?? 'guest'
-      }
-      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
-    }
-  }
 }

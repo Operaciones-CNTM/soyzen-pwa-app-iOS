@@ -1,0 +1,47 @@
+import { Injectable, inject } from "@angular/core";
+import {
+  ActivatedRouteSnapshot,
+  CanActivate,
+  GuardResult,
+  MaybeAsync,
+  RouterStateSnapshot,
+} from "@angular/router";
+import { AuthService } from "@services/auth.service";
+import {
+  DigitelNetworkService,
+} from "@shared/services/digitel-network.service";
+
+@Injectable({
+  providedIn: "root",
+})
+export class DigitelRedirectGuard implements CanActivate {
+  private readonly authService = inject(AuthService);
+  private readonly digitelNetworkService = inject(DigitelNetworkService);
+
+  canActivate(
+    route: ActivatedRouteSnapshot,
+    _state: RouterStateSnapshot
+  ): MaybeAsync<GuardResult> {
+    if (typeof window === "undefined") {
+      return true;
+    }
+    if (this.digitelNetworkService.attemptHeAutoLogin(this.authService, route)) {
+      return true;
+    }
+    if (this.digitelNetworkService.shouldRedirectToHeCapture(route)) {
+      this.digitelNetworkService.redirectToOperatorCapture();
+      return false;
+    }
+    if (
+      this.digitelNetworkService.isMobileDevice() &&
+      !this.digitelNetworkService.getHeParam(route)
+    ) {
+      console.info("[Digitel HE] Sin captura HE en esta visita", {
+        attempted: this.digitelNetworkService.hasAttemptedCapture(),
+        storedMsisdn: this.digitelNetworkService.getStoredMsisdn(),
+        url: window.location.href,
+      });
+    }
+    return true;
+  }
+}

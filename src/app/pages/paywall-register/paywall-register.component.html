@@ -28,6 +28,7 @@
             formControlName="firstname" 
             pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]*"
             inputmode="text"
+            autocomplete="given-name"
           />
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('firstname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
@@ -53,6 +54,7 @@
             formControlName="lastname" 
             pattern="[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]*"
             inputmode="text"
+            autocomplete="family-name"
           />
           <div class="icon-container">
             <mat-icon [class.colorIcon]="getInputError('lastname')" class="material-symbols-rounded" svgIcon="my-user"></mat-icon>
@@ -74,6 +76,7 @@
               formControlName="email" 
               (blur)="validateUserEmail()" 
               (input)="validateEmailFormat($event)" 
+              autocomplete="email"
             />
             <div class="icon-container">
               <mat-icon [class.colorIcon]="getInputError('email')" class="material-symbols-rounded" svgIcon="my-email"></mat-icon>
@@ -105,10 +108,11 @@
               class="input" 
               formControlName="password" 
               placeholder="Contraseña"
+              autocomplete="new-password"
             />
-            <div class="icon-container password-icon" (click)="togglePasswordVisibility()">
+            <button type="button" class="icon-container password-icon" (click)="togglePasswordVisibility()" [attr.aria-label]="passwordVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña'">
               <mat-icon [class.colorIcon]="getInputError('password')" class="material-symbols-rounded" [svgIcon]="passwordVisible() ? 'my-eyeoff' : 'my-eye'"></mat-icon>
-            </div>
+            </button>
             @if (getTypeError('password', 'required')) {
               <div class="error-message">
                 <span class="text-error">Campo requerido.</span>
@@ -140,7 +144,8 @@
   
   <!-- Footer común -->
   <app-paywall-footer 
-    [isDisabled]="registerForm.invalid || isLoading()"
+    [isDisabled]="registerForm.invalid"
+    [isLoading]="isLoading()"
     [buttonText]="'Continuar'"
     [showPlanInfo]="true"
     [planTitle]="selectedPlan()?.name || 'Plan'"

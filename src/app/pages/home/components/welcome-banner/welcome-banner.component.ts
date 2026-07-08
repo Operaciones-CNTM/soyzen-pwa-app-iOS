@@ -17,6 +17,7 @@ import { RoleService } from "../../../../services/role.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { OnboardingStateService } from "../../../onboarding/services/onboarding-state.service";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 
 /**
  * Diccionario de mensajes
@@ -54,6 +55,7 @@ export class WelcomeBannerComponent {
   readonly utilsService = inject(UtilsService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly onboardingStateService = inject(OnboardingStateService);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
@@ -99,6 +101,6 @@ export class WelcomeBannerComponent {
   }
 
   goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(["/paywall"]);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 }

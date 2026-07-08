@@ -182,7 +182,7 @@ export class SectionHomeComponent implements OnInit {
     const script = document.createElement("script");
     script.src = "https://cdn77.aj3021.bid/c76be367.js";
     script.async = true;
-    script.onload = () => console.log("Script Epom cargado correctamente");
+    script.onload = () => {};
     script.onerror = (e) => console.error("Error al cargar script Epom:", e);
     document.body.appendChild(script);
   }
@@ -197,7 +197,7 @@ export class SectionHomeComponent implements OnInit {
     const script = document.createElement("script");
     script.src = "https://cdn77.aj3021.bid/c76be367.js";
     script.async = true;
-    script.onload = () => console.log("Script Epom cargado correctamente");
+    script.onload = () => {};
     script.onerror = (e) => console.error("Error al cargar script Epom:", e);
     document.body.appendChild(script);
   }
