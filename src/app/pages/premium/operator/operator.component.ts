@@ -2,6 +2,8 @@ import { CommonModule } from "@angular/common";
 import {
   ChangeDetectorRef,
   Component,
+  HostListener,
+  OnDestroy,
   TemplateRef,
   ViewChild,
   inject,
@@ -29,13 +31,20 @@ import { MatSelectModule } from "@angular/material/select";
 
 import { MatButtonModule } from "@angular/material/button";
 import { AppComponent } from "../../../app.component";
-import { ClevertapService } from "@shared/services/clevertap.service";
 import { OperatorEnum } from "@shared/enums/operators.enums";
 import { TermConditionsOperatorComponent } from "@shared/components/term-conditions-operator/term-conditions-operator.component";
 import { PAYMENT_METHODS_ALL } from "@shared/constants/paywall.const";
 import { RoleService } from "../../../services/role.service";
 import { MatMenuContent } from "@angular/material/menu";
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { UtilsService } from "@shared/utils/utils.service";
+import {
+  DigitelNetworkService,
+  DigitelNetworkState,
+} from "@shared/services/digitel-network.service";
+import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
+
+const DIGITEL_DETECTION_DELAY_MS = 2500;
 @Component({
   selector: "app-operator",
   standalone: true,
@@ -52,18 +61,20 @@ import { MatProgressSpinner } from "@angular/material/progress-spinner";
     TermConditionsOperatorComponent,
     MatMenuContent,
     MatProgressSpinner,
+    DigitelLineFieldComponent,
   ],
   templateUrl: "./operator.component.html",
   styleUrls: ["./operator.component.scss", "operator-mobile.component.scss"],
 })
-export default class OperatorComponent {
+export default class OperatorComponent implements OnDestroy {
   emailForm: FormGroup;
   public errMessage = signal<string | null>(null);
   private _snackBar = inject(MatSnackBar);
   private router = inject(Router);
   private authService = inject(AuthService);
-  clevertapService = inject(ClevertapService);
   private readonly roleService = inject(RoleService);
+  private readonly utilsService = inject(UtilsService);
+  private readonly digitelNetworkService = inject(DigitelNetworkService);
   @ViewChild("modalTerm") modalInfo!: TemplateRef<any>;
   private _bottomSheet = inject(MatBottomSheet);
   operador: any;
@@ -75,6 +86,8 @@ export default class OperatorComponent {
   };
   isLoadingOperator = signal<boolean>(true);
   isLoading = signal<boolean>(false);
+  isMobile = signal<boolean>(false);
+  networkState = signal<DigitelNetworkState>("connecting");
   responseTry: any;
   tryandbuy: boolean = false;
   fechaMarcaje = new Date();
@@ -83,6 +96,8 @@ export default class OperatorComponent {
   public role = signal<string | null>("");
   orpetorsEnum = OperatorEnum;
   paymentMethods = PAYMENT_METHODS_ALL;
+  private detectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
+  private digitelFlowInitialized = false;
   constructor(
     private fb: FormBuilder,
     private route: ActivatedRoute,
@@ -103,11 +118,14 @@ export default class OperatorComponent {
       this.operador = params.get("operator");
       if (this.operador) {
         this.loadOperatorDetail();
-        // Actualizar el código de teléfono según el operador
         this.emailForm
           .get("phoneCode")
           ?.setValue(this.operador == "digitel" ? "412" : "414");
-        this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
+        if (!this.isDigitelMobileFlow()) {
+          this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
+        } else {
+          this.tryInitDigitelMobileFlow();
+        }
       }
     });
 
@@ -126,6 +144,119 @@ export default class OperatorComponent {
       this.tryandbuy = tryAndBuy ? tryAndBuy.active : false;
       this.cdr.markForCheck();
     });
+    this.onResize();
+  }
+
+  ngOnDestroy(): void {
+    if (this.detectionTimeoutId) {
+      clearTimeout(this.detectionTimeoutId);
+    }
+  }
+
+  @HostListener("window:resize")
+  onResize(): void {
+    const [isMobile] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile);
+    this.tryInitDigitelMobileFlow();
+    this.cdr.markForCheck();
+  }
+
+  private tryInitDigitelMobileFlow(): void {
+    if (!this.isDigitelMobileFlow() || this.digitelFlowInitialized) {
+      return;
+    }
+    this.digitelFlowInitialized = true;
+    this.initDigitelOneClickFlow();
+  }
+
+  isDigitelMobileFlow(): boolean {
+    return this.isMobile() && this.operador === OperatorEnum.DIGITEL;
+  }
+
+  get isSubscribeDisabled(): boolean {
+    if (this.isLoading()) {
+      return true;
+    }
+    if (this.isDigitelMobileFlow()) {
+      return (
+        this.networkState() !== "detected" ||
+        !!this.emailForm.get("phone")?.invalid
+      );
+    }
+    return this.emailForm.invalid;
+  }
+
+  get subscribeButtonLabel(): string {
+    if (this.isDigitelMobileFlow()) {
+      return "Suscríbete en 1 Clic";
+    }
+    return "Aceptar";
+  }
+
+  get displayPhoneCode(): string {
+    const code = this.emailForm.get("phoneCode")?.value;
+    return code ? `0${code}` : "--";
+  }
+
+  get displayPhoneNumber(): string {
+    const phone = this.emailForm.get("phone")?.value;
+    return phone || "--";
+  }
+
+  private initDigitelOneClickFlow(): void {
+    this.emailForm.get("firstname")?.clearValidators();
+    this.emailForm.get("lastname")?.clearValidators();
+    this.emailForm.get("firstname")?.updateValueAndValidity();
+    this.emailForm.get("lastname")?.updateValueAndValidity();
+
+    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
+      this.route.snapshot
+    );
+    if (msisdn) {
+      this.applyDetectedLine(msisdn);
+      return;
+    }
+
+    this.networkState.set("connecting");
+    this.emailForm.patchValue({ phoneCode: "", phone: "" });
+    this.detectionTimeoutId = setTimeout(() => {
+      this.completeDigitelDetection();
+    }, DIGITEL_DETECTION_DELAY_MS);
+  }
+
+  private completeDigitelDetection(): void {
+    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
+      this.route.snapshot
+    );
+    if (msisdn) {
+      this.applyDetectedLine(msisdn);
+      return;
+    }
+    if (!this.digitelNetworkService.hasAttemptedCapture()) {
+      this.digitelNetworkService.redirectToOperatorCapture();
+      return;
+    }
+    this.networkState.set("undetected");
+    this.cdr.markForCheck();
+  }
+
+  private applyDetectedLine(msisdn: string): void {
+    const parsed = this.digitelNetworkService.parseVenezuelaPhone(msisdn);
+    if (!parsed) {
+      return;
+    }
+    if (this.detectionTimeoutId) {
+      clearTimeout(this.detectionTimeoutId);
+      this.detectionTimeoutId = null;
+    }
+    this.emailForm.patchValue({
+      phoneCode: parsed.phoneCode,
+      phone: parsed.phoneNumber,
+    });
+    localStorage.setItem("phone", parsed.fullPhone);
+    this.phone.set(parsed.fullPhone);
+    this.networkState.set("detected");
+    this.cdr.markForCheck();
   }
 
   loadUserData() {
@@ -138,7 +269,18 @@ export default class OperatorComponent {
           // Cargar nombre y apellido
           this.emailForm.get("firstname")?.setValue(userData.firstname || "");
           this.emailForm.get("lastname")?.setValue(userData.lastname || "");
-          this.prefillPhoneFromUserData(userData.phone);
+          if (this.isDigitelMobileFlow()) {
+            const msisdn =
+              this.digitelNetworkService.resolveHeMsisdn(this.route.snapshot) ||
+              userData.phone;
+            if (msisdn) {
+              this.applyDetectedLine(
+                this.digitelNetworkService.normalizeMsisdn(msisdn) ?? msisdn
+              );
+            }
+          } else {
+            this.prefillPhoneFromUserData(userData.phone);
+          }
         }
       },
       error: (err) => {
@@ -228,8 +370,10 @@ export default class OperatorComponent {
   }
 
   save() {
-    if (this.emailForm.invalid) {
-      this.emailForm.markAllAsTouched();
+    if (this.isSubscribeDisabled) {
+      if (!this.isDigitelMobileFlow()) {
+        this.emailForm.markAllAsTouched();
+      }
       return;
     }
 
@@ -240,8 +384,8 @@ export default class OperatorComponent {
     const phone = this.emailForm.get("phone")?.value;
 
     const subscriptionData = {
-      firstname: this.emailForm.get("firstname")?.value,
-      lastname: this.emailForm.get("lastname")?.value,
+      firstname: this.emailForm.get("firstname")?.value || "",
+      lastname: this.emailForm.get("lastname")?.value || "",
       phone: "58" + phoneCode + phone,
     };
 
@@ -252,23 +396,12 @@ export default class OperatorComponent {
         next: (response: any) => {
           // Desactivar el estado de carga
           this.isLoading.set(false);
-          const phoneUserId = `58${phoneCode}${phone}`;
           const isDigitelFlow = this.operador === OperatorEnum.DIGITEL;
 
           // Digitel ahora responde con { success: true, message: ... }.
           // No se debe hacer auto login ni guardar token/usuario.
           if (isDigitelFlow) {
             if (response?.success === true) {
-              const dataClevertap = {
-                timestamp: new Date(),
-                user_id: phoneUserId ?? "",
-                device_type: this.clevertapService.detectDevice(),
-                carrier: this.operador,
-                subscription_status: "pending",
-                user_subscription: this.role() ?? "guest",
-              };
-              this.sendEventClevertapOperator(dataClevertap);
-
               sessionStorage.setItem(
                 "subscriptionSuccessOperator",
                 this.operador
@@ -300,17 +433,6 @@ export default class OperatorComponent {
             localStorage.setItem("token", response.token);
           }
 
-          const userId = response?.phone ?? response?.email ?? phoneUserId;
-          const dataClevertap = {
-            timestamp: new Date(),
-            user_id: userId ?? "",
-            device_type: this.clevertapService.detectDevice(),
-            carrier: this.operador,
-            subscription_status: "pending",
-            user_subscription: response?.tier?.name ?? "guest",
-          };
-          this.sendEventClevertapOperator(dataClevertap);
-
           sessionStorage.setItem("subscriptionSuccessOperator", this.operador);
           this.router.navigate(["/premium/subscription-success"], {
             queryParams: { operator: this.operador },
@@ -320,18 +442,6 @@ export default class OperatorComponent {
           // Desactivar el estado de carga
           this.isLoading.set(false);
           this.authService.finalLoading();
-          const phoneCode = this.emailForm.get("phoneCode")?.value;
-          const phone = this.emailForm.get("phone")?.value;
-          const userId = "58" + phoneCode + phone;
-          const dataClevertap = {
-            timestamp: new Date(),
-            user_id: userId ?? "",
-            device_type: this.clevertapService.detectDevice(),
-            carrier: this.operador,
-            subscription_status: "failed",
-            user_subscription: this.role() ?? "guest",
-          };
-          this.sendEventClevertapOperator(dataClevertap);
           // Verificar si es un error 401 y mostrar el mensaje específico
           if (err.status === 401 && err.error && err.error.message) {
             this.showSnackBar(err.error.message, "snack-red snack-bottom");
@@ -451,13 +561,6 @@ export default class OperatorComponent {
 
     // Actualiza el valor en el formulario
     this.emailForm.get("phone")?.setValue(inputField.value);
-  }
-
-  sendEventClevertapOperator(dataClevertap: any) {
-    this.clevertapService.sendEvent(
-      "direct_subscription_started",
-      dataClevertap
-    );
   }
 
   getLogoOperator() {

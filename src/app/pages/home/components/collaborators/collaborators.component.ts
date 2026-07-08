@@ -29,13 +29,13 @@ import { UtilsService } from "@shared/utils/utils.service";
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class CollaboratorsComponent implements OnInit {
-  @Input({ required: true }) set setSection(section: SectionPost) {
+  @Input({ required: true }) set setSection(section: any) {
     this.section.set(section);
   }
 
   private readonly utilsService = inject(UtilsService);
 
-  public section = signal<SectionPost | null>(null);
+  public section = signal<any | null>(null);
   private urlMedia = environment.urlMedia;
   isMobile = signal<boolean>(false);
 

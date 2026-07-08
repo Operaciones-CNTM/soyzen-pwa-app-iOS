@@ -4,8 +4,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
-import { ClevertapService } from '@shared/services/clevertap.service';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 
 @Component({
   selector: 'app-modal-subscription',
@@ -32,8 +32,8 @@ export class ModalSubscriptionComponent {
   private dialog = inject(MatDialog);
   private router = inject(Router);
   private tryAndBuyService = inject(TryAndBuyService);
-  clevertapService = inject(ClevertapService);
-  
+  private subscriptionNavigationService = inject(SubscriptionNavigationService);
+
   constructor(
     private cdr: ChangeDetectorRef,
   ){
@@ -49,23 +49,9 @@ export class ModalSubscriptionComponent {
   }
   
   goSubscription(){
-    // this.sendEventClevertapTryAndBuy();
-    window.location.href = '/paywall';
+    this.subscriptionNavigationService.navigateToSubscription();
   }
-  
-  sendEventClevertapTryAndBuy(){
-    if (this.tryandbuy) {
-      const userId= this.phone() ?? this.email()
-        const dataClevertap = {
-        timestamp: new Date(),
-        user_id: userId ?? '',
-        device_type: this.clevertapService.detectDevice(),
-        user_subscription: this.role() ?? 'guest'
-      }
-      this.clevertapService.sendEvent("Try And Buy", dataClevertap);
-    }
-  }
-  
+
   close(){
     if(this.dialog.openDialogs.length > 0){
       this.dialog.closeAll();
@@ -77,10 +63,7 @@ export class ModalSubscriptionComponent {
   }
   
   openOperatorsModal() {
-    // Cerrar cualquier modal abierto antes de navegar
     this.dialog.closeAll();
-    
-    // Navegar a la ruta /paywall
-    this.router.navigate(['/paywall']);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 }

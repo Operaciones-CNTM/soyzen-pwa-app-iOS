@@ -17,6 +17,7 @@ import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
 import { RouterModule, Router } from "@angular/router";
 import { AuthService, Roles } from "@services/auth.service";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { SectionService } from "@services/section.service";
 import { ActivatedRoute } from "@angular/router";
@@ -28,7 +29,6 @@ import { VgBufferingModule } from "@videogular/ngx-videogular/buffering";
 import { Post } from "@interfaces/post";
 import { DomSanitizer } from "@angular/platform-browser";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { ClevertapService } from "@shared/services/clevertap.service";
 import {
   MatDialogModule,
   MatDialog,
@@ -104,12 +104,12 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   private urlMedia = environment.urlMedia;
 
   private router = inject(Router);
+  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
   private sectionService = inject(SectionService);
   private activatedRoute = inject(ActivatedRoute);
   public email = signal<string | null>("");
   public phone = signal<string | null>("");
   // public role = signal<string | null>('');
-  clevertapService = inject(ClevertapService);
   @ViewChild("modalEvent") modalEvent!: TemplateRef<any>;
   private dialog = inject(MatDialog);
   private dialogRef: MatDialogRef<any> | null = null;
@@ -179,7 +179,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
       localStorage.removeItem("showModalAfterNavigation");
     }
 
-    this.sendEventClevertap();
     this.startEngagementTracking();
   }
 
@@ -459,19 +458,6 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     // Usar el NavigationService unificado para la navegación de retorno
     this.navigationService.goBack();
   }
-  sendEventClevertap() {
-    const userId = this.phone() ?? this.email();
-    const dataClevertap = {
-      timestamp: new Date(),
-      user_id: userId ?? "",
-      device_type: this.clevertapService.detectDevice(),
-      user_subscription: this.role ?? "guest",
-      category: this.post()?.category.name,
-      title: this.post()?.title,
-    };
-    const category = this.post()?.category.name + " Iniciada";
-    this.clevertapService.sendEvent(category, dataClevertap);
-  }
 
   // Método unificado para mostrar el modal
   showSubscriptionModal() {
@@ -525,7 +511,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   irASuscripcion() {
     this.dialog.closeAll();
-    this.router.navigate(["/paywall"]);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   // Método sencillo para verificar acceso sin mostrar modal

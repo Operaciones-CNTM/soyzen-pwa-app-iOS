@@ -14,7 +14,6 @@ import { SectionService } from '@services/section.service';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
-import { ClevertapService } from '@shared/services/clevertap.service';
 import { NavigationService } from '@shared/services/navigation.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.enum';
@@ -94,7 +93,6 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
   public email = signal<string | null>('');
   public phone = signal<string | null>('');
   public role = signal<string | null>('');
-  clevertapService = inject(ClevertapService);
 
   getMedia(){
     return `${this.urlMedia}${this.urlPlayer}`;
@@ -149,7 +147,6 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
       this.vgPlayer?.pause() :
       this.vgPlayer?.play();
     this.isPlaying.update(e=> !e);
-    this.sendEventClevertap();
   }
 
   Replay(){
@@ -282,21 +279,5 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
   }
   isLock2(item: Post) {
     return !this.authService.isUnLock(item);
-  }
-
-  sendEventClevertap(){
-    if (this.isPlaying()) {
-      const userId= this.phone() ?? this.email()
-        const dataClevertap = {
-        timestamp: new Date(),
-        user_id: userId ?? '',
-        device_type: this.clevertapService.detectDevice(),
-        user_subscription: this.role() ?? 'guest',
-        category:this.post()?.category.name,
-        title:this.post()?.title
-      }
-      const category = this.post()?.category.name + " Iniciada";
-      this.clevertapService.sendEvent(category, dataClevertap);
-    }
   }
  }

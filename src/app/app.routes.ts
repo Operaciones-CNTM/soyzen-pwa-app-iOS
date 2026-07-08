@@ -3,6 +3,7 @@ import { authGuard, unauthGuard } from "@shared/guards/auth.guard";
 import { PhoneNumberComponent } from "./pages/phone-number/phone-number.component";
 import { PlayerComponent } from "./pages/player/player.component";
 import { BannerComponent } from "./pages/home/banner/banner.component";
+import { DigitelRedirectGuard } from "./shared/guards/digitel-redirect.guard";
 import { SocialRedirectGuard } from "./shared/guards/social-redirect.guard";
 import { errorRoutes } from "./pages/error/error.routes";
 import { onboardingRoutes } from "./pages/onboarding/onboarding.routes";
@@ -24,6 +25,7 @@ export const routes: Routes = [
   },*/
   {
     path: "baja-suscripcion",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./pages/baja-digitel/baja-digitel.component").then(
         (m) => m.BajaDigitelComponent,
@@ -39,11 +41,13 @@ export const routes: Routes = [
   },
   {
     path: "recursos/:category/:subCategory/:slug",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./pages/bibliotecas/biblioteca-details/biblioteca-details.component"),
   },
   {
     path: "paywall",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./pages/paywall/paywall.component").then(
         (m) => m.PaywallComponent,
@@ -160,6 +164,7 @@ export const routes: Routes = [
     children: [
       {
         path: "operator/:operator",
+        canActivate: [DigitelRedirectGuard],
         loadComponent: () =>
           import("./pages/premium/operator/operator.component"),
       },
@@ -172,6 +177,7 @@ export const routes: Routes = [
   },
   {
     path: "home",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./shared/components/layout/base_layout/base_layout.component"),
     children: [
@@ -202,12 +208,14 @@ export const routes: Routes = [
   },
   {
     path: "home",
+    canActivate: [DigitelRedirectGuard],
     children: [
       { path: ":category/:subCategory/:slug", component: PlayerComponent },
     ],
   },
   {
     path: "alta",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./pages/alta-bitel/alta-bitel.component").then(
         (m) => m.AltaBitelPageComponent,
@@ -216,6 +224,7 @@ export const routes: Routes = [
 
   {
     path: "baja",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./pages/baja-bitel/baja-bitel.component").then(
         (m) => m.BajaBitelPageComponent,
@@ -223,6 +232,7 @@ export const routes: Routes = [
   },
   {
     path: "",
+    canActivate: [DigitelRedirectGuard],
     loadComponent: () =>
       import("./shared/components/layout/base_layout/base_layout.component"),
     children: [
@@ -276,12 +286,12 @@ export const routes: Routes = [
   {
     path: "motivacion-diaria",
     component: BannerComponent,
-    canActivate: [SocialRedirectGuard],
+    canActivate: [DigitelRedirectGuard, SocialRedirectGuard],
   },
   {
     path: "motivacion-diaria/**",
     component: BannerComponent,
-    canActivate: [SocialRedirectGuard],
+    canActivate: [DigitelRedirectGuard, SocialRedirectGuard],
   },
   {
     path: ":encodedPhoneNumber",

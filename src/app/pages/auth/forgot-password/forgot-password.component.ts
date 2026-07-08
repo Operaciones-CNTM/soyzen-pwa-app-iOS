@@ -9,7 +9,6 @@ import {MatSelectModule} from '@angular/material/select';
 import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { ClevertapService } from '@shared/services/clevertap.service';
 import { SnackbarService } from '@shared/services/snackbar.service';
 enum TypeLogin { email, movistar, digitel};
 
@@ -43,7 +42,6 @@ export default class ForgotPasswordComponent {
   public typesLogin = TypeLogin;
   public codePhoneList = signal<any[]>([]);
   public errorType = signal<number | null>(null);
-  clevertapService = inject(ClevertapService);
   public form = this.formBuilder.group({
     email: [null, [Validators.required, Validators.email]],
     password: [null, Validators.required]
@@ -79,27 +77,6 @@ export default class ForgotPasswordComponent {
         next:(response)=>{
           if(response.active){
             this.router.navigate(['/home']);
-            const dataLogin: any = {
-              "Name": [response.firstname, response.lastname]
-                .filter(Boolean)
-                .join(' '),
-              "Identity": response.id,
-              "Email": response.email,
-            }
-            
-            if (response.phone) {
-              dataLogin.Phone = `+${response.phone}`;
-            }
-            this.clevertapService.sendEventLogin(dataLogin);
-
-            const dataClevertap = {
-              timestamp: new Date(),
-              user_id: response.email,
-              device_type: this.clevertapService.detectDevice(),
-              user_subscription: response.tier.name ?? ''
-            }
-
-            this.clevertapService.sendEvent("Login", dataClevertap);
           }else{
             this.snackBarService.error('Usuario Inactivo');
             localStorage.clear()
@@ -131,29 +108,8 @@ export default class ForgotPasswordComponent {
       }
 
       this.authService.login({phoneNumber:`58${this.formNumber.value.code}${this.formNumber.value.phone}`}).subscribe({
-        next:(response)=>{
+        next:()=>{
           this.router.navigate(['/home']);
-          const dataLogin: any = {
-            "Name": [response.firstname, response.lastname]
-              .filter(Boolean)
-              .join(' '),
-            "Identity": response.id,
-            "Email": response.email,
-          }
-          
-          if (response.phone) {
-            dataLogin.Phone = `+${response.phone}`;
-          }
-          this.clevertapService.sendEventLogin(dataLogin);
-          
-          const dataClevertap = {
-            timestamp: new Date(),
-            user_id: response.phone,
-            device_type: this.clevertapService.detectDevice(),
-            user_subscription: response.tier.name ?? ''
-          }
-
-          this.clevertapService.sendEvent("Login", dataClevertap);
         },
         error:({error})=>{
           this.authService.finalLoading()

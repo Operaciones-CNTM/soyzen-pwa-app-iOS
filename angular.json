@@ -28,11 +28,11 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
-              "src/clevertap_sw.js",
               "src/manifest.webmanifest",
               "src/robots.txt",
               "src/sitemap.xml",
-              "src/sitemap.xsl"
+              "src/sitemap.xsl",
+              "src/firebase-messaging-sw.js"
             ],
             "styles": [
               "node_modules/@videogular/ngx-videogular/fonts/videogular.css",
@@ -42,7 +42,6 @@
             ],
             "scripts": [],
             "allowedCommonJsDependencies": [
-              "clevertap-web-sdk",
               "dayjs",
               "dom-to-image"
             ]
@@ -108,7 +107,6 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
-              "src/clevertap_sw.js",
               "src/manifest.webmanifest"
             ],
             "styles": [
