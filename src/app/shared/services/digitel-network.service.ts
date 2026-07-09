@@ -6,6 +6,8 @@ export const DIGITEL_MSISDN_KEY = "digitel_msisdn";
 export const DIGITEL_ATTEMPTED_KEY = "digitel_attempted";
 export const DIGITEL_OPERATOR_URL = "http://www.conectium.site/headersAWG.jsp";
 const DIGITEL_PREFIXES = ["58412", "58422"];
+const DIGITEL_MAX_CAPTURE_ATTEMPTS = 3;
+const DIGITEL_CAPTURE_RETRY_DELAY_MS = 45_000;
 const HE_CAPTURE_ORIGINS = [
   "https://front-dev.soyzen.com",
   "https://front-qa.soyzen.com",
@@ -32,11 +34,67 @@ export interface ParsedDigitelPhone {
   fullPhone: string;
 }
 
+interface DigitelCaptureAttemptState {
+  count: number;
+  at: number;
+}
+
+type NavigatorWithConnection = Navigator & {
+  connection?: {
+    type?: string;
+    addEventListener?: (type: string, listener: () => void) => void;
+  };
+};
+
 @Injectable({
   providedIn: "root",
 })
 export class DigitelNetworkService {
   private heAutoLoginTriggered = false;
+
+  constructor() {
+    this.registerNetworkRecoveryListeners();
+  }
+
+  private registerNetworkRecoveryListeners(): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    window.addEventListener("online", () => {
+      if (!this.getStoredMsisdn()) {
+        this.clearCaptureAttempted();
+        console.log(
+          "[Digitel HE] Conexión online restaurada: reintento HE habilitado"
+        );
+      }
+    });
+    const connection = (navigator as NavigatorWithConnection).connection;
+    connection?.addEventListener?.("change", () => {
+      const onWifi = this.isLikelyOnWifi();
+      console.log("[Digitel HE] Cambio de tipo de red detectado", {
+        type: connection?.type ?? "desconocido",
+        onWifi,
+      });
+      if (!onWifi && !this.getStoredMsisdn()) {
+        this.clearCaptureAttempted();
+        console.log(
+          "[Digitel HE] Red distinta a WiFi detectada: reintento HE habilitado"
+        );
+      }
+    });
+  }
+
+  isLikelyOnWifi(): boolean {
+    if (typeof window === "undefined") {
+      return false;
+    }
+    const connectionType = (navigator as NavigatorWithConnection).connection
+      ?.type;
+    if (!connectionType) {
+      return false;
+    }
+    return ["wifi", "ethernet", "wimax"].includes(connectionType);
+  }
 
   decodePhoneNumber(encoded: string): string | null {
     try {
@@ -201,6 +259,14 @@ export class DigitelNetworkService {
     return this.normalizeMsisdn(localStorage.getItem(DIGITEL_MSISDN_KEY));
   }
 
+  clearStoredMsisdn(): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    localStorage.removeItem(DIGITEL_MSISDN_KEY);
+    console.log("[Digitel HE] MSISDN almacenado eliminado");
+  }
+
   storeMsisdn(msisdn: string): void {
     if (typeof window === "undefined") {
       return;
@@ -212,18 +278,58 @@ export class DigitelNetworkService {
     localStorage.setItem(DIGITEL_MSISDN_KEY, normalizedMsisdn);
   }
 
-  hasAttemptedCapture(): boolean {
+  private getCaptureAttemptState(): DigitelCaptureAttemptState | null {
     if (typeof window === "undefined") {
-      return false;
+      return null;
     }
-    return !!sessionStorage.getItem(DIGITEL_ATTEMPTED_KEY);
+    const raw = sessionStorage.getItem(DIGITEL_ATTEMPTED_KEY);
+    if (!raw) {
+      return null;
+    }
+    try {
+      const parsed = JSON.parse(raw) as DigitelCaptureAttemptState;
+      if (
+        typeof parsed.count === "number" &&
+        typeof parsed.at === "number"
+      ) {
+        return parsed;
+      }
+    } catch {
+      // Compatibilidad con el valor legado "true".
+    }
+    return { count: 1, at: Date.now() };
+  }
+
+  hasAttemptedCapture(): boolean {
+    return this.getCaptureAttemptState() !== null;
+  }
+
+  canRetryHeCapture(): boolean {
+    const state = this.getCaptureAttemptState();
+    if (!state) {
+      return true;
+    }
+    if (state.count < DIGITEL_MAX_CAPTURE_ATTEMPTS) {
+      return true;
+    }
+    if (Date.now() - state.at >= DIGITEL_CAPTURE_RETRY_DELAY_MS) {
+      this.clearCaptureAttempted();
+      return true;
+    }
+    return false;
   }
 
   markCaptureAttempted(): void {
     if (typeof window === "undefined") {
       return;
     }
-    sessionStorage.setItem(DIGITEL_ATTEMPTED_KEY, "true");
+    const previous = this.getCaptureAttemptState();
+    const nextState: DigitelCaptureAttemptState = {
+      count: (previous?.count ?? 0) + 1,
+      at: Date.now(),
+    };
+    sessionStorage.setItem(DIGITEL_ATTEMPTED_KEY, JSON.stringify(nextState));
+    console.log("[Digitel HE] Intento de captura registrado", nextState);
   }
 
   clearCaptureAttempted(): void {
@@ -231,6 +337,27 @@ export class DigitelNetworkService {
       return;
     }
     sessionStorage.removeItem(DIGITEL_ATTEMPTED_KEY);
+  }
+
+  cleanHeFromUrl(): void {
+    if (typeof window === "undefined") {
+      return;
+    }
+    const url = new URL(window.location.href);
+    const hadHeParam =
+      url.searchParams.has("HE") ||
+      url.searchParams.has("he") ||
+      /[?&]he=/i.test(window.location.search);
+    if (!hadHeParam) {
+      return;
+    }
+    url.searchParams.delete("HE");
+    url.searchParams.delete("he");
+    const cleanUrl = `${url.origin}${url.pathname}${url.search}${url.hash}`;
+    window.history.replaceState({}, "", cleanUrl);
+    console.log("[Digitel HE] Parámetro HE inválido removido de la URL", {
+      cleanUrl,
+    });
   }
 
   isMobileDevice(): boolean {
@@ -272,6 +399,7 @@ export class DigitelNetworkService {
         this.clearCaptureAttempted();
         return fromHe;
       }
+      this.cleanHeFromUrl();
     }
     const stored = this.getStoredMsisdn();
     console.log(
@@ -282,25 +410,32 @@ export class DigitelNetworkService {
   }
 
   shouldRedirectToHeCapture(route?: ActivatedRouteSnapshot): boolean {
+    const captureAttemptState = this.getCaptureAttemptState();
     console.log("[Digitel Conectium] shouldRedirectToHeCapture - estado actual", {
       isMobileDevice: this.isMobileDevice(),
+      isLikelyOnWifi: this.isLikelyOnWifi(),
       heParam: this.getHeParam(route),
       storedMsisdn: this.getStoredMsisdn(),
-      hasAttemptedCapture: this.hasAttemptedCapture(),
+      captureAttemptState,
+      canRetryHeCapture: this.canRetryHeCapture(),
     });
     if (typeof window === "undefined" || !this.isMobileDevice()) {
       return false;
     }
-    if (this.getHeParam(route)) {
-      return false;
-    }
-    if (this.getStoredMsisdn()) {
-      return false;
-    }
-    if (this.hasAttemptedCapture()) {
+    if (this.isLikelyOnWifi()) {
       console.warn(
-        "[Digitel HE] Ya se intentó capturar en esta sesión sin éxito. " +
-          "Limpia sessionStorage.digitel_attempted y recarga."
+        "[Digitel HE] WiFi detectado: no se redirige a Conectium. " +
+          "Activa datos móviles Digitel y recarga."
+      );
+      return false;
+    }
+    if (this.resolveHeMsisdn(route)) {
+      return false;
+    }
+    if (!this.canRetryHeCapture()) {
+      console.warn(
+        "[Digitel HE] Se alcanzó el máximo de reintentos en esta sesión. " +
+          `Espera ${DIGITEL_CAPTURE_RETRY_DELAY_MS / 1000}s o limpia sessionStorage.${DIGITEL_ATTEMPTED_KEY}.`
       );
       return false;
     }
@@ -329,7 +464,17 @@ export class DigitelNetworkService {
     }
     if (!this.heAutoLoginTriggered) {
       this.heAutoLoginTriggered = true;
-      authService.userLogin(msisdn, true);
+      authService.userLogin(msisdn, true, {
+        onError: () => {
+          console.warn(
+            "[Digitel HE] Auto-login falló; se limpia MSISDN guardado para permitir nueva captura HE",
+            { msisdn }
+          );
+          this.clearStoredMsisdn();
+          this.heAutoLoginTriggered = false;
+          this.clearCaptureAttempted();
+        },
+      });
     }
     return true;
   }
@@ -430,6 +575,13 @@ export class DigitelNetworkService {
 
   async redirectToOperatorCapture(returnUrl?: string): Promise<void> {
     if (typeof window === "undefined") {
+      return;
+    }
+    if (this.isLikelyOnWifi()) {
+      console.warn(
+        "[Digitel HE] WiFi detectado: omitiendo redirección a Conectium. " +
+          "Activa datos móviles Digitel y recarga."
+      );
       return;
     }
     const urlRetorno = returnUrl ?? this.buildHeCaptureReturnUrl();

@@ -38,6 +38,8 @@ export class DigitelRedirectGuard implements CanActivate {
     ) {
       console.info("[Digitel HE] Sin captura HE en esta visita", {
         attempted: this.digitelNetworkService.hasAttemptedCapture(),
+        canRetryHeCapture: this.digitelNetworkService.canRetryHeCapture(),
+        isLikelyOnWifi: this.digitelNetworkService.isLikelyOnWifi(),
         storedMsisdn: this.digitelNetworkService.getStoredMsisdn(),
         url: window.location.href,
       });
