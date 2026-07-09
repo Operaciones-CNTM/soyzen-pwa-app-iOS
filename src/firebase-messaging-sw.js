@@ -1,3 +1,8 @@
+// SW version: 2026-07-09-fix-generic-fallback
+// Bump this line when you change SW behavior — forces reinstall in browsers
+// that already cached the previous version.
+const SW_VERSION = "2026-07-09-2";
+
 importScripts(
   "https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js",
 );
@@ -14,6 +19,16 @@ firebase.initializeApp({
   appId: "1:730963416229:web:6b11104df4d3962766a94c",
 });
 
+// Force new SW to activate immediately instead of waiting for all tabs to
+// close. Without this, QA users would keep running old cached SW that lacks
+// the fix below and Chrome shows the generic "site updated in background".
+self.addEventListener("install", (event) => {
+  event.waitUntil(self.skipWaiting());
+});
+self.addEventListener("activate", (event) => {
+  event.waitUntil(self.clients.claim());
+});
+
 const messaging = firebase.messaging();
 
 messaging.onBackgroundMessage((payload) => {
@@ -24,11 +39,17 @@ messaging.onBackgroundMessage((payload) => {
   const title = data.title ?? payload.notification?.title ?? "Soyzen";
   const body = data.body ?? payload.notification?.body ?? "";
 
-  self.registration.showNotification(title, {
+  // MUST return the promise. Firebase's onBackgroundMessage handler wraps
+  // this callback with event.waitUntil(). If we don't return a promise, the
+  // push event ends before showNotification resolves and Chrome shows a
+  // generic "This site was updated in the background" notification as a
+  // policy fallback (browsers require a visible notification per push).
+  return self.registration.showNotification(title, {
     body,
     icon: "/assets/icons/icon-192x192.png",
     badge: "/assets/icons/icon-72x72.png",
     data,
+    tag: data.tag ?? undefined,
   });
 });
 
