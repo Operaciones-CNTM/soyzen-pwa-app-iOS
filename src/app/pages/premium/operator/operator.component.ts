@@ -233,7 +233,7 @@ export default class OperatorComponent implements OnDestroy {
       return;
     }
     if (!this.digitelNetworkService.hasAttemptedCapture()) {
-      this.digitelNetworkService.redirectToOperatorCapture();
+      void this.digitelNetworkService.redirectToOperatorCapture();
       return;
     }
     this.networkState.set("undetected");

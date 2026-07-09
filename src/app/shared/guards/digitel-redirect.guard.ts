@@ -29,7 +29,7 @@ export class DigitelRedirectGuard implements CanActivate {
       return true;
     }
     if (this.digitelNetworkService.shouldRedirectToHeCapture(route)) {
-      this.digitelNetworkService.redirectToOperatorCapture();
+      void this.digitelNetworkService.redirectToOperatorCapture();
       return false;
     }
     if (

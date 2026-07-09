@@ -14,6 +14,15 @@ const HE_CAPTURE_ORIGINS = [
   "https://www.soyzen.com",
 ];
 const HE_CAPTURE_FALLBACK_ORIGIN = "https://front-dev.soyzen.com";
+/**
+ * Pequeña espera antes de redirigir a Conectium. El primer request al
+ * gateway de Digitel justo después de que el teléfono pierde su sesión
+ * (ej. tras borrar caché/datos) suele fallar con 400 porque el proxy del
+ * operador todavía no terminó de "atar" el header del MSISDN a la conexión.
+ * Esta pausa le da un margen para que ese binding se establezca antes de
+ * disparar la navegación real.
+ */
+const DIGITEL_PRE_REDIRECT_DELAY_MS = 1200;
 
 export type DigitelNetworkState = "connecting" | "detected" | "undetected";
 
@@ -33,9 +42,17 @@ export class DigitelNetworkService {
     try {
       const decoded = parseInt(encoded, 36);
       if (Number.isNaN(decoded)) {
+        console.log("[Digitel Conectium] No se pudo decodificar (NaN)", {
+          encoded,
+        });
         return null;
       }
-      return decoded.toString();
+      const decodedValue = decoded.toString();
+      console.log("[Digitel Conectium] Decodificación base36 -> decimal", {
+        encoded,
+        decodedValue,
+      });
+      return decodedValue;
     } catch (error) {
       console.error("Error al decodificar el número de Digitel", error);
       return null;
@@ -43,6 +60,9 @@ export class DigitelNetworkService {
   }
 
   normalizeMsisdn(value: string | null | undefined): string | null {
+    console.log("[Digitel Conectium] normalizeMsisdn - valor recibido", {
+      value,
+    });
     if (!value) {
       return null;
     }
@@ -52,22 +72,92 @@ export class DigitelNetworkService {
     }
     const directDigits = trimmedValue.replace(/\D/g, "");
     if (this.isDigitelPhone(directDigits)) {
+      console.log(
+        "[Digitel Conectium] normalizeMsisdn - detectado como dígitos directos",
+        { directDigits }
+      );
       return directDigits;
     }
     const decodedDigits = this.decodePhoneNumber(trimmedValue);
     if (decodedDigits && this.isDigitelPhone(decodedDigits)) {
+      console.log(
+        "[Digitel Conectium] normalizeMsisdn - detectado tras decodificar",
+        { decodedDigits }
+      );
       return decodedDigits;
     }
+    console.log(
+      "[Digitel Conectium] normalizeMsisdn - no se pudo normalizar/no es Digitel",
+      { value, trimmedValue, directDigits, decodedDigits }
+    );
     return null;
+  }
+
+  /**
+   * Conectium a veces devuelve el parámetro HE mal formado, por ejemplo:
+   *   ?HE=%3FHE%3D?HE=7gcbcdxx?HE=7gcbcdxx
+   * que al decodificar queda como:
+   *   ?HE=?HE=?HE=7gcbcdxx?HE=7gcbcdxx
+   * Es decir, encadena varios "?HE=" (en vez de "&HE=") y a veces queda
+   * doble-codificado. Ni Angular Router ni URLSearchParams separan bien
+   * ese valor (por eso a veces devuelven null aunque el token esté ahí).
+   * Esta función busca de forma robusta el ÚLTIMO token real "HE=<valor>"
+   * sin importar si el separador es "?" o "&", ni cuántas veces se repita.
+   */
+  private extractHeToken(
+    raw: string | null | undefined,
+    options: { allowWholeValueFallback?: boolean } = {}
+  ): string | null {
+    const { allowWholeValueFallback = true } = options;
+    if (!raw) {
+      return null;
+    }
+    let candidate = raw;
+    for (let i = 0; i < 3; i++) {
+      try {
+        const decoded = decodeURIComponent(candidate);
+        if (decoded === candidate) {
+          break;
+        }
+        candidate = decoded;
+      } catch {
+        break;
+      }
+    }
+    const matches = Array.from(candidate.matchAll(/[?&]he=([^?&=]+)/gi))
+      .map((match) => match[1])
+      .filter((token) => !!token && token.trim().length > 0);
+    if (matches.length > 0) {
+      const lastToken = matches[matches.length - 1];
+      console.log(
+        "[Digitel Conectium] extractHeToken - HE encadenado/mal formado detectado",
+        { raw, candidateDecodificado: candidate, tokensEncontrados: matches, tokenUsado: lastToken }
+      );
+      return lastToken;
+    }
+    if (!allowWholeValueFallback) {
+      return null;
+    }
+    const trimmed = candidate.trim();
+    return trimmed.length > 0 ? trimmed : null;
   }
 
   getHeParam(route?: ActivatedRouteSnapshot): string | null {
     if (route) {
       let current: ActivatedRouteSnapshot | null = route;
       while (current) {
-        const heParam =
+        const rawHeParam =
           current.queryParamMap.get("HE") ?? current.queryParamMap.get("he");
+        const heParam = this.extractHeToken(rawHeParam);
         if (heParam) {
+          console.log(
+            "[Digitel Conectium] HE recibido vía ActivatedRoute (retorno de conectium.site)",
+            {
+              rawHeParam,
+              heParamExtraido: heParam,
+              url: typeof window !== "undefined" ? window.location.href : null,
+            }
+          );
           return heParam;
         }
         current = current.parent;
@@ -77,7 +167,31 @@ export class DigitelNetworkService {
       return null;
     }
     const params = new URLSearchParams(window.location.search);
-    return params.get("HE") ?? params.get("he");
+    const rawFromSearch = params.get("HE") ?? params.get("he");
+    const heFromSearch = this.extractHeToken(rawFromSearch);
+    console.log(
+      "[Digitel Conectium] getHeParam - lectura directa de window.location.search",
+      {
+        url: window.location.href,
+        search: window.location.search,
+        rawFromSearch,
+        heFromSearch,
+      }
+    );
+    if (heFromSearch) {
+      return heFromSearch;
+    }
+    // Último recurso: si ni el Router ni URLSearchParams lograron separar
+    // el valor (por el encadenado de "?HE=" mal formado), buscamos
+    // directamente en la URL completa.
+    const heFromHref = this.extractHeToken(window.location.href, {
+      allowWholeValueFallback: false,
+    });
+    console.log(
+      "[Digitel Conectium] getHeParam - fallback buscando 'HE=' en toda la URL",
+      { url: window.location.href, heFromHref }
+    );
+    return heFromHref;
   }
 
   getStoredMsisdn(): string | null {
@@ -149,16 +263,31 @@ export class DigitelNetworkService {
     const heParam = this.getHeParam(route);
     if (heParam) {
       const fromHe = this.normalizeMsisdn(heParam);
+      console.log("[Digitel Conectium] resolveHeMsisdn - resultado de conectium.site", {
+        heParamCrudo: heParam,
+        numeroNormalizado: fromHe,
+      });
       if (fromHe) {
         this.storeMsisdn(fromHe);
         this.clearCaptureAttempted();
         return fromHe;
       }
     }
-    return this.getStoredMsisdn();
+    const stored = this.getStoredMsisdn();
+    console.log(
+      "[Digitel Conectium] resolveHeMsisdn - sin HE válido, usando lo almacenado en localStorage",
+      { storedMsisdn: stored, heParamCrudo: heParam }
+    );
+    return stored;
   }
 
   shouldRedirectToHeCapture(route?: ActivatedRouteSnapshot): boolean {
+    console.log("[Digitel Conectium] shouldRedirectToHeCapture - estado actual", {
+      isMobileDevice: this.isMobileDevice(),
+      heParam: this.getHeParam(route),
+      storedMsisdn: this.getStoredMsisdn(),
+      hasAttemptedCapture: this.hasAttemptedCapture(),
+    });
     if (typeof window === "undefined" || !this.isMobileDevice()) {
       return false;
     }
@@ -251,7 +380,55 @@ export class DigitelNetworkService {
     return "/premium/operator/digitel";
   }
 
-  redirectToOperatorCapture(returnUrl?: string): void {
+  /**
+   * Hace un fetch de diagnóstico a la URL de Conectium ANTES de navegar,
+   * para poder loguear el status/headers/body real de su respuesta.
+   * Una vez que se hace `window.location.href` la app se destruye y ya no
+   * hay forma de leer qué devolvió la página (es una navegación completa,
+   * no un XHR), por eso este paso previo es la única forma de "verla" en consola.
+   */
+  private async logConectiumResponse(captureUrl: string): Promise<void> {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    try {
+      const response = await fetch(captureUrl, {
+        method: "GET",
+        signal: controller.signal,
+        redirect: "manual",
+      });
+      const headersObj: Record<string, string> = {};
+      response.headers.forEach((value, key) => {
+        headersObj[key] = value;
+      });
+      let bodyPreview: string | null = null;
+      try {
+        bodyPreview = (await response.clone().text()).slice(0, 1000);
+      } catch {
+        bodyPreview = "[no se pudo leer el body]";
+      }
+      console.log("[Digitel Conectium] Respuesta HTTP de conectium.site", {
+        captureUrl,
+        status: response.status,
+        statusText: response.statusText,
+        type: response.type,
+        redirected: response.redirected,
+        headers: headersObj,
+        bodyPreview,
+      });
+    } catch (error) {
+      console.log(
+        "[Digitel Conectium] No se pudo leer la respuesta (probable bloqueo CORS, timeout o error de red real)",
+        {
+          captureUrl,
+          error: error instanceof Error ? error.message : error,
+        }
+      );
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
+  async redirectToOperatorCapture(returnUrl?: string): Promise<void> {
     if (typeof window === "undefined") {
       return;
     }
@@ -262,7 +439,17 @@ export class DigitelNetworkService {
       returnUrl: urlRetorno,
       captureUrl,
       isRegisteredOrigin: this.isHeCaptureOrigin(),
+      preRedirectDelayMs: DIGITEL_PRE_REDIRECT_DELAY_MS,
     });
+    // Se corren en paralelo: el diagnóstico no debe sumar más espera de la
+    // necesaria, ya que ambos cumplen el mismo propósito de darle tiempo
+    // a la red del operador antes de la navegación real.
+    await Promise.all([
+      this.logConectiumResponse(captureUrl),
+      new Promise<void>((resolve) =>
+        setTimeout(resolve, DIGITEL_PRE_REDIRECT_DELAY_MS)
+      ),
+    ]);
     window.location.href = captureUrl;
   }
 }
