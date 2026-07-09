@@ -184,7 +184,11 @@ export class AuthService {
    * Calls login but only persists session when tier is subscribe.
    * When silent is true, failures are ignored so the user stays on screen.
    */
-  userLogin(phoneNumber: string, silent = false): void {
+  userLogin(
+    phoneNumber: string,
+    silent = false,
+    callbacks?: { onError?: () => void }
+  ): void {
     if (this.isAuthenticated() && this.isSubscribed()) {
       return;
     }
@@ -207,6 +211,7 @@ export class AuthService {
           }
         },
         error: (err) => {
+          callbacks?.onError?.();
           if (!silent) {
             console.error("[AuthService] userLogin failed:", err);
           }

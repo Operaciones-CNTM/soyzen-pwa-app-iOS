@@ -232,7 +232,12 @@ export default class OperatorComponent implements OnDestroy {
       this.applyDetectedLine(msisdn);
       return;
     }
-    if (!this.digitelNetworkService.hasAttemptedCapture()) {
+    if (this.digitelNetworkService.canRetryHeCapture()) {
+      if (this.digitelNetworkService.isLikelyOnWifi()) {
+        this.networkState.set("undetected");
+        this.cdr.markForCheck();
+        return;
+      }
       void this.digitelNetworkService.redirectToOperatorCapture();
       return;
     }
