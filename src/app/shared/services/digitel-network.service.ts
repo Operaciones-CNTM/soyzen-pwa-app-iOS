@@ -33,9 +33,17 @@ export class DigitelNetworkService {
     try {
       const decoded = parseInt(encoded, 36);
       if (Number.isNaN(decoded)) {
+        console.log("[Digitel Conectium] No se pudo decodificar (NaN)", {
+          encoded,
+        });
         return null;
       }
-      return decoded.toString();
+      const decodedValue = decoded.toString();
+      console.log("[Digitel Conectium] Decodificación base36 -> decimal", {
+        encoded,
+        decodedValue,
+      });
+      return decodedValue;
     } catch (error) {
       console.error("Error al decodificar el número de Digitel", error);
       return null;
@@ -43,6 +51,9 @@ export class DigitelNetworkService {
   }
 
   normalizeMsisdn(value: string | null | undefined): string | null {
+    console.log("[Digitel Conectium] normalizeMsisdn - valor recibido", {
+      value,
+    });
     if (!value) {
       return null;
     }
@@ -52,12 +63,24 @@ export class DigitelNetworkService {
     }
     const directDigits = trimmedValue.replace(/\D/g, "");
     if (this.isDigitelPhone(directDigits)) {
+      console.log(
+        "[Digitel Conectium] normalizeMsisdn - detectado como dígitos directos",
+        { directDigits }
+      );
       return directDigits;
     }
     const decodedDigits = this.decodePhoneNumber(trimmedValue);
     if (decodedDigits && this.isDigitelPhone(decodedDigits)) {
+      console.log(
+        "[Digitel Conectium] normalizeMsisdn - detectado tras decodificar",
+        { decodedDigits }
+      );
       return decodedDigits;
     }
+    console.log(
+      "[Digitel Conectium] normalizeMsisdn - no se pudo normalizar/no es Digitel",
+      { value, trimmedValue, directDigits, decodedDigits }
+    );
     return null;
   }
 
@@ -68,6 +91,13 @@ export class DigitelNetworkService {
         const heParam =
           current.queryParamMap.get("HE") ?? current.queryParamMap.get("he");
         if (heParam) {
+          console.log(
+            "[Digitel Conectium] HE recibido vía ActivatedRoute (retorno de conectium.site)",
+            {
+              heParam,
+              url: typeof window !== "undefined" ? window.location.href : null,
+            }
+          );
           return heParam;
         }
         current = current.parent;
@@ -77,7 +107,16 @@ export class DigitelNetworkService {
       return null;
     }
     const params = new URLSearchParams(window.location.search);
-    return params.get("HE") ?? params.get("he");
+    const heFromUrl = params.get("HE") ?? params.get("he");
+    console.log(
+      "[Digitel Conectium] getHeParam - lectura directa de window.location.search",
+      {
+        url: window.location.href,
+        search: window.location.search,
+        heFromUrl,
+      }
+    );
+    return heFromUrl;
   }
 
   getStoredMsisdn(): string | null {
@@ -149,16 +188,31 @@ export class DigitelNetworkService {
     const heParam = this.getHeParam(route);
     if (heParam) {
       const fromHe = this.normalizeMsisdn(heParam);
+      console.log("[Digitel Conectium] resolveHeMsisdn - resultado de conectium.site", {
+        heParamCrudo: heParam,
+        numeroNormalizado: fromHe,
+      });
       if (fromHe) {
         this.storeMsisdn(fromHe);
         this.clearCaptureAttempted();
         return fromHe;
       }
     }
-    return this.getStoredMsisdn();
+    const stored = this.getStoredMsisdn();
+    console.log(
+      "[Digitel Conectium] resolveHeMsisdn - sin HE válido, usando lo almacenado en localStorage",
+      { storedMsisdn: stored, heParamCrudo: heParam }
+    );
+    return stored;
   }
 
   shouldRedirectToHeCapture(route?: ActivatedRouteSnapshot): boolean {
+    console.log("[Digitel Conectium] shouldRedirectToHeCapture - estado actual", {
+      isMobileDevice: this.isMobileDevice(),
+      heParam: this.getHeParam(route),
+      storedMsisdn: this.getStoredMsisdn(),
+      hasAttemptedCapture: this.hasAttemptedCapture(),
+    });
     if (typeof window === "undefined" || !this.isMobileDevice()) {
       return false;
     }
