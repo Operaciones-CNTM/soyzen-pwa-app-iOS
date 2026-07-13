@@ -11,3 +11,5 @@ dist
 documents/
 .codegraph/
 *google-services.json
+*.jks
+soyzen_key_password.txt

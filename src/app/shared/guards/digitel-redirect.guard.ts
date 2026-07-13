@@ -6,6 +6,7 @@ import {
   MaybeAsync,
   RouterStateSnapshot,
 } from "@angular/router";
+import { Capacitor } from "@capacitor/core";
 import { AuthService } from "@services/auth.service";
 import {
   DigitelNetworkService,
@@ -25,6 +26,15 @@ export class DigitelRedirectGuard implements CanActivate {
     if (typeof window === "undefined") {
       return true;
     }
+    // El flujo HE de Digitel solo aplica al navegador web.
+    // En Capacitor (android/ios) evita redirecciones raras al abrir la app.
+    if (Capacitor.getPlatform() !== "web") {
+      return true;
+    }
+    // Fuera de móvil no tiene sentido intentar captura HE.
+    if (!this.isMobile()) {
+      return true;
+    }
     if (this.digitelNetworkService.attemptHeAutoLogin(this.authService, route)) {
       return true;
     }
@@ -32,10 +42,7 @@ export class DigitelRedirectGuard implements CanActivate {
       void this.digitelNetworkService.redirectToOperatorCapture();
       return false;
     }
-    if (
-      this.digitelNetworkService.isMobileDevice() &&
-      !this.digitelNetworkService.getHeParam(route)
-    ) {
+    if (!this.digitelNetworkService.getHeParam(route)) {
       console.info("[Digitel HE] Sin captura HE en esta visita", {
         attempted: this.digitelNetworkService.hasAttemptedCapture(),
         canRetryHeCapture: this.digitelNetworkService.canRetryHeCapture(),
@@ -45,5 +52,9 @@ export class DigitelRedirectGuard implements CanActivate {
       });
     }
     return true;
+  }
+
+  private isMobile(): boolean {
+    return this.digitelNetworkService.isMobileDevice();
   }
 }
