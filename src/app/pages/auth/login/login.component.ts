@@ -464,12 +464,6 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
           }
           // Configurar validaciones según el país detectado
           this.updateFormValidations();
-          console.log(
-            "País detectado:",
-            locationData.countryName,
-            "Código:",
-            locationData.countryCode
-          );
         },
         error: (error) => {
           console.error("Error detectando país:", error);

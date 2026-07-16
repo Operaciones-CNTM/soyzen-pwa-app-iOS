@@ -73,7 +73,6 @@ export class GamificationService {
               streak: newStreak,
             } as GamificationState;
           });
-          console.log(this._gamificationState());
         },
         error: () => {
           if (!this._gamificationState()) {
@@ -116,7 +115,6 @@ export class GamificationService {
               streak: newStreak,
             } as GamificationState;
           });
-          console.log(this._gamificationState());
         },
         error: () => {
           if (!this._gamificationState()) {

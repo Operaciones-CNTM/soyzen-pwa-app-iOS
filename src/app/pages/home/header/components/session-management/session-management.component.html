@@ -66,7 +66,7 @@
 
 <ng-template #subscriptionButton >
   <mat-divider class="mat-divider" />
-    <button class="btn-green movile" data-wg-notranslate="true" [routerLink]="['/paywall']">
+    <button class="btn-green movile" data-wg-notranslate="true" (click)="navigateToSubscription()">
         @if(isTryAndBuyActive) {
             {{ trialDaysLabel }}
         } @else {

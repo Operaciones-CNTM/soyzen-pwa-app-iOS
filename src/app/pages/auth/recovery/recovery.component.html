@@ -2,7 +2,7 @@
 
     <header class="header">
         <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logozen.svg" alt="Logo soyzen">
-        <button title="Cerrar" type="button" class="btn close" routerLink="/" >
+        <button aria-label="Cerrar" type="button" class="btn close" routerLink="/" >
             <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
           </button>
     </header>
@@ -18,8 +18,8 @@
         <form class="form" [formGroup]="form">
 
             <div class="form-group input-icon-right mb-[16px] md:mb-[24px]">
-                <input type="text" class="input" [class.input-error]="getInputError('email')" formControlName="email"
-                    placeholder="Email">
+                <input type="email" class="input" [class.input-error]="getInputError('email')" formControlName="email"
+                    placeholder="Email" autocomplete="email">
                 <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email')"
                     svgIcon="my-email"></mat-icon>
 

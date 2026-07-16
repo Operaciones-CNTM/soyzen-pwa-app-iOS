@@ -670,3 +670,192 @@ line-height: normal;
   margin-top: 16px;
   width: 100%;
 }
+
+.digitel-mobile-flow {
+  &.temp-create-account-success {
+    min-height: 100dvh;
+    background: #fff;
+    align-items: stretch;
+
+    .header {
+      height: 72px;
+      padding: 16px;
+      box-sizing: border-box;
+      border-bottom: 1px solid #e0e2e7;
+
+      img {
+        width: 133px;
+        height: 44px;
+        object-fit: contain;
+      }
+
+      .close--digitel-mobile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        padding: 4px;
+        border: 0;
+        border-radius: 44px;
+        background: transparent;
+        box-sizing: border-box;
+
+        .close__icon {
+          width: 32px;
+          height: 32px;
+        }
+      }
+    }
+  }
+
+  .boxHe-digitel-mobile {
+    text-align: left;
+  }
+
+  .boxHe-tryandbuy {
+    .titles.tryandbuy {
+      font-size: 22px;
+      line-height: 22px;
+      font-weight: 700;
+      color: #1a191f;
+    }
+
+    .content.mb-tryandbuy {
+      color: #1a191f;
+      font-weight: 400;
+    }
+  }
+
+  .boxHe {
+    text-align: left;
+  }
+
+  .marcaje,
+  .titles,
+  .content {
+    text-align: left;
+  }
+
+  .cancela-container--digitel-mobile {
+    flex: 1;
+    margin-top: 0;
+    padding: 21px 16px 64px;
+    box-sizing: border-box;
+    text-align: left;
+  }
+
+  .cancela-container__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .cancela-container__title {
+    margin: 0;
+    width: 100%;
+    color: #1a191f;
+    font-family: "Fira Sans", sans-serif;
+    font-size: 18px;
+    font-weight: 500;
+    line-height: 22px;
+  }
+
+  .cancela-container__description {
+    margin: 0;
+    width: 100%;
+    color: #1a191f;
+    font-family: "Fira Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 22px;
+  }
+
+  .digitel-subscribe-footer {
+    position: static;
+    margin-top: auto;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 24px 16px;
+    background: #fff;
+    box-shadow: none;
+    border: 0;
+    box-sizing: border-box;
+  }
+
+  .digitel-subscribe-footer__content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    max-width: 361px;
+  }
+
+  .digitel-subscribe-footer__terms {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    text-align: center;
+  }
+
+  .digitel-subscribe-footer__terms-intro {
+    margin: 0;
+    color: #201f28;
+    font-family: "Fira Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    text-align: center;
+  }
+
+  .digitel-subscribe-footer__terms-link {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #5192e9;
+    font-family: "Fira Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+    text-align: center;
+    text-decoration: underline;
+    text-underline-position: from-font;
+    cursor: pointer;
+  }
+
+  .digitel-subscribe-footer__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    padding: 15px 16px;
+    border: 0;
+    border-radius: 12px;
+    background: #004f49;
+    color: #fff;
+    font-family: "Fira Sans", sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 19.6px;
+    letter-spacing: 0.32px;
+    cursor: pointer;
+    box-sizing: border-box;
+
+    &:disabled,
+    &--disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+}

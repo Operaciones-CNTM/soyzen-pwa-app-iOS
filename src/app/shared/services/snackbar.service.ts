@@ -88,7 +88,6 @@ export class SnackbarService {
   }
 
   showAccountDeleted(config?: MatSnackBarConfig) {
-    console.log(`${LOG_PREFIX} showAccountDeleted() llamado`);
     this.clearAccountDeletedHandlers();
 
     const snackBarRef = this.snackBar.openFromComponent(
@@ -113,13 +112,11 @@ export class SnackbarService {
     snackBarRef: MatSnackBarRef<AccountDeletedSnackbarComponent>,
   ): void {
     snackBarRef.afterOpened().subscribe(() => {
-      console.log(`${LOG_PREFIX} afterOpened — snackbar visible`);
       this.createAccountDeletedBackdrop(() => this.dismissAccountDeleted("backdrop-click"));
       this.scheduleAccountDeletedAutoClose("afterOpened");
     });
 
     snackBarRef.afterDismissed().subscribe(() => {
-      console.log(`${LOG_PREFIX} afterDismissed — snackbar cerrado`);
       this.accountDeletedSnackBarRef = null;
       this.clearAccountDeletedHandlers();
     });
@@ -135,23 +132,16 @@ export class SnackbarService {
     this.accountDeletedBackdrop.setAttribute("aria-hidden", "true");
     this.accountDeletedBackdrop.addEventListener("click", onClick);
     document.body.appendChild(this.accountDeletedBackdrop);
-    console.log(`${LOG_PREFIX} backdrop creado (clic fuera cierra)`);
   }
 
   private scheduleAccountDeletedAutoClose(source: string): void {
     if (this.accountDeletedAutoCloseTimer !== null) {
-      console.log(`${LOG_PREFIX} timer ya activo, skip (${source})`);
       return;
     }
-
-    console.log(
-      `${LOG_PREFIX} timer iniciado (${source}) — cierre en ${ACCOUNT_DELETED_SNACKBAR_DURATION_MS / 1000}s`,
-    );
 
     this.startAccountDeletedCountdownLog();
 
     this.accountDeletedAutoCloseTimer = window.setTimeout(() => {
-      console.log(`${LOG_PREFIX} timer completado — ejecutando auto-close`);
       this.dismissAccountDeleted("auto-close-20s");
     }, ACCOUNT_DELETED_SNACKBAR_DURATION_MS);
   }
@@ -164,13 +154,10 @@ export class SnackbarService {
     let elapsedSeconds = 0;
     this.accountDeletedCountdownInterval = window.setInterval(() => {
       elapsedSeconds += 5;
-      console.log(`${LOG_PREFIX} ${elapsedSeconds}s transcurridos`);
     }, 5000);
   }
 
   private dismissAccountDeleted(reason: string): void {
-    console.log(`${LOG_PREFIX} dismiss solicitado — motivo: ${reason}`);
-
     this.ngZone.run(() => {
       this.accountDeletedSnackBarRef?.dismiss();
       this.snackBar.dismiss();
@@ -181,13 +168,11 @@ export class SnackbarService {
     if (this.accountDeletedAutoCloseTimer !== null) {
       window.clearTimeout(this.accountDeletedAutoCloseTimer);
       this.accountDeletedAutoCloseTimer = null;
-      console.log(`${LOG_PREFIX} timer limpiado`);
     }
 
     if (this.accountDeletedCountdownInterval !== null) {
       window.clearInterval(this.accountDeletedCountdownInterval);
       this.accountDeletedCountdownInterval = null;
-      console.log(`${LOG_PREFIX} countdown limpiado`);
     }
 
     this.accountDeletedBackdrop?.remove();

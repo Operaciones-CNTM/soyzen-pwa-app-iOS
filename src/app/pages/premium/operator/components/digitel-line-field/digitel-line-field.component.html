@@ -1,0 +1,48 @@
+<div class="linea-digitel">
+  <div
+    class="linea-digitel__status"
+    [class.linea-digitel__status--detected]="isDetected"
+    [class.linea-digitel__status--connecting]="isConnecting"
+  >
+    @if (showLoadingIcon) {
+      <div class="linea-digitel__loading" aria-hidden="true">
+        <mat-icon
+          class="linea-digitel__loading-icon"
+          svgIcon="digitel-refresh"
+        ></mat-icon>
+      </div>
+    }
+    <p class="linea-digitel__status-text">{{ statusLabel }}</p>
+  </div>
+
+  <div
+    class="linea-digitel__form-carrier"
+    [class.linea-digitel__form-carrier--pending]="isPending"
+    [class.linea-digitel__form-carrier--detected]="isDetected"
+  >
+    <div class="linea-digitel__phone-row">
+      <div class="linea-digitel__prefix">
+        <span
+          class="linea-digitel__value"
+          [class.linea-digitel__value--placeholder]="isPending"
+          >{{ phoneCodeDisplay() }}</span
+        >
+        <mat-icon
+          class="linea-digitel__chevron"
+          svgIcon="digitel-nav-arrow-down"
+        ></mat-icon>
+      </div>
+      <div class="linea-digitel__number">
+        <span
+          class="linea-digitel__value"
+          [class.linea-digitel__value--placeholder]="isPending"
+          >{{ phoneNumberDisplay() }}</span
+        >
+        <mat-icon
+          class="linea-digitel__phone-icon"
+          svgIcon="digitel-smartphone-device"
+        ></mat-icon>
+      </div>
+    </div>
+  </div>
+</div>

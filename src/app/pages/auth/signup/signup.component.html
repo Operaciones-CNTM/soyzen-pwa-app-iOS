@@ -3,7 +3,7 @@
   <header class="header">
     <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn" routerLink="/">
+    <button class="btn" routerLink="/" aria-label="Cerrar">
       <mat-icon class="icon-close" svgIcon="my-cancelOriginal"></mat-icon>
     </button>
   </header>
@@ -18,7 +18,7 @@
 
       <div class="form-group input-icon-right">
         <input type="text" class="input" [class.input-error]="getInputError('firstname') " formControlName="firstname"
-          (keypress)="allowOnlyLetters($event)" (input)="limitInputLength($event)" placeholder="Nombre">
+          (keypress)="allowOnlyLetters($event)" (input)="limitInputLength($event)" placeholder="Nombre" autocomplete="given-name">
         <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('firstname') "
           svgIcon="my-user"></mat-icon>
         <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
@@ -27,15 +27,15 @@
       <div class="form-group input-icon-right">
         <input type="text" class="input" [class.input-error]="getInputError('lastname') "
           (keypress)="allowOnlyLetters($event)" (input)="limitInputLength($event)" formControlName="lastname"
-          placeholder="Apellido">
+          placeholder="Apellido" autocomplete="family-name">
         <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('lastname') "
           svgIcon="my-user"></mat-icon>
         <!-- <span *ngIf="errorEmail" class="text-error"><mat-icon class="icon">error_outline</mat-icon><span class="ft-text">  {{errorEmail}} </span> </span> -->
       </div>
 
       <div class="form-group input-icon-right">
-        <input type="text" class="input" [class.input-error]="getInputError('email') || errorEmail"
-          formControlName="email" placeholder="Email">
+        <input type="email" class="input" [class.input-error]="getInputError('email') || errorEmail"
+          formControlName="email" placeholder="Email" autocomplete="email">
         <mat-icon class="input-icon material-symbols-rounded" [class.colorIcon]="getInputError('email') || errorEmail"
           svgIcon="my-email"></mat-icon>
         @if (errorEmail) {
@@ -48,10 +48,13 @@
 
       <div class="form-group input-icon-right">
         <input type="{{ passwordVisible ? 'text' : 'password' }}" [class.input-error]="getInputError('password')"
-          class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña">
-        <mat-icon (click)="togglePasswordVisibility()" [class.colorIcon]="getInputError('password')"
-          class="input-icon material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]"
-          [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
+          class="input" formControlName="password" (input)="limitPasswordInput($event)" placeholder="Contraseña" autocomplete="new-password">
+        <button type="button" (click)="togglePasswordVisibility()" [attr.aria-label]="passwordVisible ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          class="input-icon absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center">
+          <mat-icon [class.colorIcon]="getInputError('password')"
+            class="material-symbols-rounded ftIcon !w-[20px] !h-[20px] !text-[20px]"
+            [svgIcon]="passwordVisible ? 'my-eyeoff' : 'my-eye'"></mat-icon>
+        </button>
         <div>
 
           @if(getTypeError('email', 'required') || getTypeError('password', 'required') || getTypeError('firstname',
@@ -90,7 +93,7 @@
         </div>
       </div>
 
-      <button class="btn-green {{formHasError ? 'mt-[55px]' : 'mt-[25px]'}}" id="btn-signup" (click)="signup()">
+      <button class="btn-green {{formHasError ? 'mt-[55px]' : 'mt-[25px]'}}" id="btn-signup" [disabled]="authData().loading" (click)="signup()">
         Crear cuenta
         @if (authData().loading) {
         <mat-icon class="material-symbols-rounded animate-spin">progress_activity</mat-icon>

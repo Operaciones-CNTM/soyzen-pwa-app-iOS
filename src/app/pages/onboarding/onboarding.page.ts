@@ -19,6 +19,7 @@ import { InputEmailStepComponent } from "./components/input-email-step/input-ema
 import { InfoInputEmailStepComponent } from "./components/info-input-email-step/info-input-email-step.component";
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
 import { AuthService } from "@shared/services/auth.service";
+import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
@@ -68,7 +69,8 @@ export class OnboardingPageComponent implements OnInit {
   constructor(
     readonly onboardingState: OnboardingStateService,
     private readonly onboardingApi: OnboardingApiService,
-    private readonly router: Router
+    private readonly router: Router,
+    private readonly subscriptionNavigationService: SubscriptionNavigationService
   ) {}
 
   ngOnInit(): void {
@@ -195,7 +197,7 @@ export class OnboardingPageComponent implements OnInit {
   }
 
   private goToTryAndBuyOrPaywall(): void {
-    this.router.navigate(["/paywall"]);
+    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   private loadPreviousStep(): void {

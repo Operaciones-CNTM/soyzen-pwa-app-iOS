@@ -74,14 +74,11 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     // Capturar click_id de los query parameters si existe
-    console.log('💳 PaywallPayStripeComponent: Iniciando...');
     this.activatedRoute.queryParams.subscribe(params => {
-      console.log('💳 PaywallPayStripeComponent: Query params recibidos:', params);
       this.clickTrackingService.captureClickIdFromUrl(params);
     });
-    
+
     // CONFIRMAR click_id para pago con Stripe - Este es el momento donde el usuario se compromete a pagar
-    console.log('💳 PaywallPayStripeComponent: Confirmando click_id...');
     this.clickTrackingService.confirmStripePayment();
     
     this.updateDeviceInfo();
@@ -336,7 +333,6 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
     if (confirmCancel) {
       // Limpiar click_id cuando se cancela el pago
       this.clickTrackingService.clearClickId();
-      console.log('🛡️ Click ID limpiado al cancelar el pago');
       this.router.navigate(['/paywall']);
     }
   }
@@ -348,7 +344,6 @@ export class PaywallPayStripeComponent implements OnInit, OnDestroy {
       localStorage.removeItem('stripeCheckoutData');
       // Limpiar click_id cuando se abandona completamente el flujo
       this.clickTrackingService.clearClickId();
-      console.log('🛡️ Click ID limpiado al abandonar el flujo');
       this.router.navigate(['/home']);
     }
   }

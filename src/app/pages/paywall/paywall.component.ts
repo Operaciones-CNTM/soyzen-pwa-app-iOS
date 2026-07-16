@@ -76,12 +76,9 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     const resolverData: PaywallResolverData =
       this.activatedRoute.snapshot.data["data"];
-    console.log("resolverData", resolverData);
-    
+
     // Capturar click_id de los query parameters al inicializar SOLO si existe
-    console.log('🏠 PaywallComponent: Iniciando captura de click_id...');
     this.activatedRoute.queryParams.subscribe(params => {
-      console.log('🏠 PaywallComponent: Query params recibidos:', params);
       this.clickTrackingService.captureClickIdFromUrl(params);
     });
     
