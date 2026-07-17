@@ -37,6 +37,35 @@ $soyZen-theme: mat.define-light-theme((
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+// Safe areas para Capacitor edge-to-edge (APK/iOS).
+// Cap 8 inyecta --safe-area-inset-*; env() cubre iOS / WebView modernos.
+:root {
+  --app-safe-area-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --app-safe-area-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  --app-safe-area-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --app-safe-area-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+}
+
+// En Android nativo, si el WebView reporta 0px pero dibuja bajo las barras, usa mínimo razonable.
+body.capacitor-android {
+  --app-safe-area-top: max(
+    28px,
+    var(--safe-area-inset-top, env(safe-area-inset-top, 0px))
+  );
+  // ~48px cubre nav de 3 botones cuando env() reporta 0 en WebView
+  --app-safe-area-bottom: max(
+    48px,
+    var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))
+  );
+  // Evita flash blanco detrás de la status bar al cargar
+  background-color: #335f54;
+}
+
+body.capacitor-android app-root {
+  background-color: #fff;
+  min-height: 100%;
+}
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

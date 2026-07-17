@@ -1,15 +1,15 @@
 .headband-header {
   background: var(--green-gradient);
+  // El safe-area-top lo aplica el header / overlay del menú (evita doble padding)
   padding: 1rem;
-  padding-top: max(1rem, env(safe-area-inset-top));
-  width: 375px;
-  height: 30px;
+  width: 100%;
+  min-height: 30px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: center;
   gap: 8px;
-  width: 100%;
+  box-sizing: border-box;
 
   p {
     color: var(--white);
