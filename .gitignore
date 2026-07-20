@@ -1,15 +1,79 @@
-node_modules
+# .gitignore — soyzen-frontend (Angular + Capacitor/Android + PWA)
+# Version: 1.0.0  |  Date: 2026-07-20
+
+# ── Dependencies ──────────────────────────────
 /node_modules
-build
-/build
+npm-debug.log
+yarn-error.log
+
+# ── Compiled output ───────────────────────────
 /dist
-dist
-.angular
+/build
+/tmp
+/out-tsc
+
+# ── Angular / build caches ────────────────────
+/.angular
+/.angular/cache
+/.sass-cache
+/typings
+
+# ── Tests / coverage ──────────────────────────
+/coverage
+testem.log
+
+# ── Environment / secrets ─────────────────────
 /src/environments/*.ts
-.DS_Store
-.claude/settings.local.json
-documents/
-.codegraph/
-*google-services.json
+.env
+.env.local
+
+# ── PWA generated ─────────────────────────────
+# VAPID keys must never be committed
+vapid-keys.json
+*vapid*.json
+
+# ── Capacitor / Android ───────────────────────
+/android/app/build/
+/android/build/
+/android/.gradle/
+/android/captures/
+/android/local.properties
+/android/.idea/
+/android/app/src/main/assets/public/
+/android/app/src/main/assets/capacitor.config.json
+/android/app/src/main/assets/capacitor.plugins.json
+.gradle/
+*.apk
+*.aab
+
+# ── Android signing (CRITICAL — never commit) ─
 *.jks
+*.keystore
+*google-services.json
 soyzen_key_password.txt
+keystore.properties
+
+# ── Logs ──────────────────────────────────────
+*.log
+
+# ── OS ────────────────────────────────────────
+.DS_Store
+Thumbs.db
+
+# ── IDEs / editors ────────────────────────────
+/.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.cursor/
+
+# ── Tooling caches ────────────────────────────
+.codegraph/
+.Jules/
+.claude/settings.local.json
+.eslintcache
+
+# ── Local docs ────────────────────────────────
+documents/

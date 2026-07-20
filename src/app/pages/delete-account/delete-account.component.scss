@@ -126,10 +126,24 @@
     cursor: pointer;
     box-sizing: border-box;
     outline: none;
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
 
-    &:focus,
+    &:hover {
+      background: #dadfda;
+    }
+
     &:focus-within {
       outline: none;
+      box-shadow: 0 0 0 3px rgba(42, 84, 73, 0.4);
+    }
+
+    &--selected {
+      background: #dadfda;
+      box-shadow: inset 0 0 0 1.5px var(--BrunswickGreen-SZ, #2a5449);
+
+      &:focus-within {
+        box-shadow: inset 0 0 0 1.5px var(--BrunswickGreen-SZ, #2a5449), 0 0 0 3px rgba(42, 84, 73, 0.4);
+      }
     }
   }
 
