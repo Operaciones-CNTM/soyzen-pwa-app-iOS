@@ -41,7 +41,6 @@ export class DeleteAccountComponent implements OnInit {
 
   onReasonChange(reasonId: number): void {
     this.selectedReasonId.set(reasonId);
-    (document.activeElement as HTMLElement | null)?.blur();
   }
 
   onDeleteAccount(): void {
