@@ -80,7 +80,7 @@ export class AuthService {
     !this.#authData().role &&
       this.#authData.update((value) => ({
         ...value,
-        role: localStorage.getItem("role"),
+        role: localStorage.getItem("role") ?? "guest",
       }));
   }
 
