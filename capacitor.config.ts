@@ -15,6 +15,10 @@ const config: CapacitorConfig = {
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
+    // Iconos claros sobre status bar verde de marca
+    SystemBars: {
+      style: "DARK",
+    },
   },
 };
 

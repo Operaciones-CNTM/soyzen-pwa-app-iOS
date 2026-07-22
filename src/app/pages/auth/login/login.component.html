@@ -25,7 +25,7 @@
       <div class="country-dropdown ml-auto">
         <div class="country-select-wrapper">
           <mat-form-field class="country-select-field">
-            <mat-select [(value)]="selectedCountry" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel">
+            <mat-select [(value)]="selectedCountry" (selectionChange)="onCountryChange($event.value)" panelClass="custom-country-panel" aria-label="Seleccionar país">
               <mat-select-trigger>
                 <div class="country-option">
                   <img [src]="getSelectedCountryFlag()" [alt]="getSelectedCountryName()" class="flag-icon">
@@ -106,11 +106,11 @@
         }
 
         <div class="label-input w-full">
-          <label>Número de teléfono</label>
+          <label for="phone">Número de teléfono</label>
           <div class="form-group input-icon-right w-full">
-            <input type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()" 
+            <input id="phone" type="text" class="input !w-full" [class.input-error]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()"
               [maxlength]="selectedCountry() === countries.venezuela ? 7 : 9"
-              formControlName="phone" onlyNumber 
+              formControlName="phone" onlyNumber autocomplete="tel"
               [placeholder]="selectedCountry() === countries.venezuela ? 'Ej: 1234567' : 'Ej. 1234567890'">
             <mat-icon class="input-icon material-symbols-rounded"
               [class.colorIcon]="getInputNumberError('phone') || phoneNotRegisteredError() || phoneInvalidError()">phone_iphone</mat-icon>
@@ -171,18 +171,18 @@
       <div class="operators flex gap-3 justify-center">
         @if (selectedCountry() === countries.venezuela) {
           <!-- Venezuela: Movistar y Digitel -->
-          <button [class]="['btn', colorMovistarBtn]"
+          <button [class]="['btn', colorMovistarBtn]" aria-label="Iniciar sesión con Movistar"
             [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
             <mat-icon class="movistar" [svgIcon]="iconMovistar"></mat-icon>
           </button>
 
-          <button [class]="['btn', colorDigitelBtn]"
+          <button [class]="['btn', colorDigitelBtn]" aria-label="Iniciar sesión con Digitel"
             [class.typeNumberSelect]="typeLogin() === typesLogin.digitel" (click)="setTypeLogin(typesLogin.digitel)">
             <mat-icon class="digitel" [svgIcon]="iconDigitel"></mat-icon>
           </button>
         } @else {
           <!-- Perú: Solo Bitel que ocupa los 2 espacios -->
-          <button [class]="['btn', 'btn-bitel', colorBitelBtn]"
+          <button [class]="['btn', 'btn-bitel', colorBitelBtn]" aria-label="Iniciar sesión con Bitel"
             [class.typeNumberSelect]="typeLogin() === typesLogin.movistar" (click)="setTypeLogin(typesLogin.movistar)">
             <mat-icon class="bitel" [svgIcon]="iconBitel"></mat-icon>
           </button>

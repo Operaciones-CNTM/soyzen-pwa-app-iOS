@@ -45,11 +45,11 @@
   --onboarding-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
   --onboarding-shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.10), 0 4px 6px -4px rgba(0, 0, 0, 0.10);
 
-  // Layout heights
-  --all-header-height: 112px;
-  --all-header-height-subscriber: 80px;
-  --all-header-height-mobile: 97px;
-  --all-header-height-subscriber-mobile: 65px;
+  // Layout heights (incluyen safe-area-top para edge-to-edge en APK)
+  --all-header-height: calc(112px + var(--app-safe-area-top, 0px));
+  --all-header-height-subscriber: calc(80px + var(--app-safe-area-top, 0px));
+  --all-header-height-mobile: calc(97px + var(--app-safe-area-top, 0px));
+  --all-header-height-subscriber-mobile: calc(65px + var(--app-safe-area-top, 0px));
 
   --mdc-circular-progress-active-indicator-color: var(--green);
 }

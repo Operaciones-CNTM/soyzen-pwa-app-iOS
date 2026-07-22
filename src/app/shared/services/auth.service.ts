@@ -80,7 +80,7 @@ export class AuthService {
     !this.#authData().role &&
       this.#authData.update((value) => ({
         ...value,
-        role: localStorage.getItem("role"),
+        role: localStorage.getItem("role") ?? "guest",
       }));
   }
 
@@ -384,8 +384,6 @@ export class AuthService {
   }
 
   isUnLock(item: Post | PostSummary) {
-    // EMERGENCY-TERREMOTO-24JUN2026: contenido liberado temporalmente. Revertir borrando esta línea.
-    return true;
     const rol = localStorage.getItem("role");
     const tier = item.tier?.name ?? item.tier;
     return (
