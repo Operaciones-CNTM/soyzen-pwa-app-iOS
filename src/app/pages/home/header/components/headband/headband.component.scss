@@ -1,9 +1,11 @@
 .headband-header {
   background: var(--green-gradient);
-  // El safe-area-top lo aplica el header / overlay del menú (evita doble padding)
-  padding: 1rem;
+  // El safe-area-top lo aplica el header / overlay del menú (evita doble padding).
+  // height fijo 30px + padding horizontal: igual que producción en desktop.
+  // (padding vertical 1rem + min-height reventaba el cintillo a ~50px)
+  padding: 0 1rem;
   width: 100%;
-  min-height: 30px;
+  height: 30px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
