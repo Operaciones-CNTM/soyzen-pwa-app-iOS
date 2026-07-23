@@ -33,9 +33,13 @@
         (change)="onReasonChange($event.value)"
       >
         @for (reason of reasons(); track reason.id) {
-          <label class="delete-account-page__reason">
+          <label
+            class="delete-account-page__reason"
+            [class.delete-account-page__reason--selected]="selectedReasonId() === reason.id"
+          >
             <mat-radio-button
               [value]="reason.id"
+              [aria-label]="reason.label"
               class="delete-account-page__radio"
               disableRipple
             />
