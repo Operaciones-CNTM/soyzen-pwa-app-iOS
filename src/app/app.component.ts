@@ -23,6 +23,7 @@ import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { PushNotificationService } from "./services/push-notification.service";
+import { Capacitor } from "@capacitor/core";
 import packageJson from "../../package.json";
 
 @Component({
@@ -62,6 +63,7 @@ export class AppComponent implements OnInit {
   }
 
   async ngOnInit() {
+    this.applyCapacitorPlatformClasses();
     this.weglotLanguageService.init();
     await this.pushService.initialize();
     const role = localStorage.getItem("role");
@@ -81,6 +83,17 @@ export class AppComponent implements OnInit {
       });
 
     this.parameterBP();
+  }
+
+  /**
+   * Marca el body para CSS de safe-area en APK/iOS (edge-to-edge).
+   */
+  private applyCapacitorPlatformClasses(): void {
+    if (typeof document === "undefined" || !Capacitor.isNativePlatform()) {
+      return;
+    }
+    document.body.classList.add("capacitor-native");
+    document.body.classList.add(`capacitor-${Capacitor.getPlatform()}`);
   }
 
   requestNotificationPermission() {

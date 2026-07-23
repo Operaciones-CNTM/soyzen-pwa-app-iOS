@@ -21,3 +21,7 @@
 ## 2025-05-16 — Solución a error de compilación TS4111 en Headers
 **Aprendizaje:** En servicios que definen cabeceras como `Record<string, string>`, TypeScript (bajo configuraciones estrictas) lanza el error `TS4111` si se intenta acceder a propiedades con notación de punto (e.g., `headers.Authorization`).
 **Acción:** Usar siempre notación de corchetes para cabeceras dinámicas (e.g., `headers["Authorization"] = ...`) para asegurar la compatibilidad con el compilador de Angular y evitar bloqueos en el build de producción.
+
+## 2026-07-20 — Navegación y Foco Accesible en Listas de Selección de Cuenta
+**Aprendizaje:** Programar un `.blur()` en el evento de cambio (`change`) de controles de tipo lista o radio-button interrumpe la navegación nativa por teclado y lectores de pantalla al desenfocar el elemento activo de manera abrupta. Además, desactivar los indicadores de foco predeterminados sin proveer una alternativa visible imposibilita el uso del teclado.
+**Acción:** Evitar llamados manuales a `blur()` al seleccionar opciones en grupos interactivos. En su lugar, combinar `:focus-within` en envoltorios personalizados junto con bordes de selección mediante `box-shadow: inset` para proveer un feedback visual sobresaliente y sin desplazamiento de maquetación (layout shift).
