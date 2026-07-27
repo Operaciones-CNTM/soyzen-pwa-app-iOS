@@ -1,8 +1,24 @@
 <header class="paywall-bp-header">
-  <a class="paywall-bp-header__logo" routerLink="/home">
-    <img src="/assets/images/logo.webp" alt="Soy Zen" />
+  <a class="paywall-bp-header__logo" routerLink="/home" aria-label="Soy Zen">
+    <img
+      class="paywall-bp-header__logo-img paywall-bp-header__logo-img--desktop"
+      src="/assets/images/paywall-bp/logo-soyzen-header.svg"
+      alt="Soy Zen"
+    />
+    <img
+      class="paywall-bp-header__logo-img paywall-bp-header__logo-img--mobile"
+      src="/assets/images/paywall-bp/logo-soyzen-header-mobile.svg"
+      alt="Soy Zen"
+    />
   </a>
+
   <div class="paywall-bp-header__actions">
-    <a class="paywall-bp-header__cta" routerLink="/paywall">Prueba gratis</a>
+    <button type="button" class="paywall-bp-header__cta" (click)="onCtaClick()">
+      {{ ctaLabel() }}
+    </button>
+    <app-session-management
+      class="paywall-bp-header__session"
+      (userLogout)="onLogout()"
+    />
   </div>
 </header>

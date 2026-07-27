@@ -1,5 +1,5 @@
 <div class="paywall-bp">
-  <app-paywall-header-bp></app-paywall-header-bp>
+  <app-paywall-header-bp (ctaClick)="goToStandardPaywall.emit()"></app-paywall-header-bp>
 
   <div class="paywall-bp__container">
     <section class="paywall-bp__visual">
@@ -9,25 +9,26 @@
           class="paywall-bp__cover"
           [src]="coverMobileUrl()"
           [alt]="textoPrincipal()"
+          loading="eager"
         />
       </picture>
     </section>
 
     <section class="paywall-bp__main">
       <header class="paywall-bp__heading">
-        <h1 class="paywall-bp__title">{{ textoPrincipal() }}</h1>
+        <h1 class="paywall-bp__title wrap-everything">{{ textoPrincipal() }}</h1>
         @if (textoSecundario1()) {
-          <p class="paywall-bp__subtitle">{{ textoSecundario1() }}</p>
+          <p class="paywall-bp__subtitle wrap-everything">{{ textoSecundario1() }}</p>
         }
       </header>
 
       <div class="paywall-bp__select">
         <app-paywall-operator-select
           [selected]="selectedOperator()"
-          (changed)="onOperatorNavigate($event)"
+          (changed)="onOperatorSelect($event)"
         />
         @if (textoSecundario2()) {
-          <p class="paywall-bp__legal">{{ textoSecundario2() }}</p>
+          <p class="paywall-bp__legal wrap-everything">{{ textoSecundario2() }}</p>
         }
       </div>
 
@@ -39,7 +40,7 @@
           [disabled]="!canContinue()"
           (click)="continue()"
         >
-          Continuar
+          CONTINUAR
         </button>
         <button type="button" class="paywall-bp__terms" (click)="termsClick.emit()">
           Términos y Condiciones

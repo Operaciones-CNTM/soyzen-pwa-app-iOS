@@ -31,6 +31,7 @@ export class PaywallBpLandingComponent {
   readonly bpData = input.required<BpResolveResponse>();
   readonly continueClick = output<BpOperatorId>();
   readonly termsClick = output<void>();
+  readonly goToStandardPaywall = output<void>();
 
   readonly selectedOperator = signal<BpOperatorId | null>('movistar');
 
@@ -56,9 +57,8 @@ export class PaywallBpLandingComponent {
 
   readonly canContinue = computed(() => !!this.selectedOperator());
 
-  public onOperatorNavigate(operator: BpOperatorId): void {
+  public onOperatorSelect(operator: BpOperatorId): void {
     this.selectedOperator.set(operator);
-    this.continueClick.emit(operator);
   }
 
   public continue(): void {

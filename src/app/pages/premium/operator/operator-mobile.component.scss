@@ -259,6 +259,11 @@ line-height: normal;
 
 .wdthdesktop2{
   width: 360px;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+  box-sizing: border-box;
 }
 
 .px-6{
@@ -267,6 +272,16 @@ line-height: normal;
 }
 
 .wdthdesktop{
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.cancela-container {
+  box-sizing: border-box;
+  padding: 16px;
   width: 100%;
 }
   

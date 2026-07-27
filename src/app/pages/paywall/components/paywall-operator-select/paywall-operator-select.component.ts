@@ -1,16 +1,11 @@
 import { Component, input, output } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { MatIconModule } from '@angular/material/icon';
-import {
-  PAYMENT_DIGITEL,
-  PAYMENT_MOVISTAR,
-} from '@shared/constants/paywall.const';
 import { BpOperatorId } from '../paywall-bp-landing/paywall-bp-landing.component';
 
 @Component({
   selector: 'app-paywall-operator-select',
   standalone: true,
-  imports: [CommonModule, MatIconModule],
+  imports: [CommonModule],
   templateUrl: './paywall-operator-select.component.html',
   styleUrl: './paywall-operator-select.component.scss',
 })
@@ -22,12 +17,12 @@ export class PaywallOperatorSelectComponent {
     {
       id: 'movistar' as const,
       label: 'Suscribirse con Movistar',
-      logo: PAYMENT_MOVISTAR.logoOperator,
+      logo: '/assets/images/paywall-bp/logo-movistar.png',
     },
     {
       id: 'digitel' as const,
       label: 'Suscribirse con Digitel',
-      logo: PAYMENT_DIGITEL.logoOperator,
+      logo: '/assets/images/paywall-bp/logo-digitel.png',
     },
   ];
 

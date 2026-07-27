@@ -4,6 +4,7 @@
     mobile: isMobile(),
     'international-mobile':
       isMobile() && !countriesPaymentsNational.includes(countryCode()),
+    'bp-landing': showBpLanding(),
   }"
 >
   @if (showBpLanding() && bpLandingData(); as bpData) {
@@ -11,6 +12,7 @@
       [bpData]="bpData"
       (continueClick)="onBpContinue($event)"
       (termsClick)="onTermsClick()"
+      (goToStandardPaywall)="onBpGoToStandardPaywall()"
     ></app-paywall-bp-landing>
   } @else {
   @if (!(isMobile() && !countriesPaymentsNational.includes(countryCode()))) {

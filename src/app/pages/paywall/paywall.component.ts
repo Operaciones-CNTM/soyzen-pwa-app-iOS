@@ -91,7 +91,11 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
     const bpData: BpResolveResponse | null =
       this.activatedRoute.snapshot.data["bp"] ?? null;
 
-    if (bpData && this.bpService.isEligible(bpData)) {
+    if (
+      bpData &&
+      this.bpService.isEligible(bpData) &&
+      !this.urlParamManager.skipBpLanding
+    ) {
       this.bpLandingData.set(bpData);
       this.showBpLanding.set(true);
       this.urlParamManager.markPaywallShown();
@@ -136,7 +140,16 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
     const [isMobile] = this.utilsService.detectDevice();
     this.isMobile.set(isMobile);
 
-    if (isMobile && this.tryAndBuy()?.active && this.countriesPaymentsNational.includes(this.countryCode())) {
+    // Con landing BP activo no redirigir: en móvil también debe verse el paywall BP.
+    if (this.showBpLanding()) {
+      return;
+    }
+
+    if (
+      isMobile &&
+      this.tryAndBuy()?.active &&
+      this.countriesPaymentsNational.includes(this.countryCode())
+    ) {
       this.router.navigate(["/paywall-payment-mobile"]);
     }
   }
@@ -310,6 +323,12 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
     this.router.navigate(["/premium/operator", operator], {
       queryParams: code ? { bp: code } : undefined,
     });
+  }
+
+  onBpGoToStandardPaywall(): void {
+    this.urlParamManager.skipBpLanding = true;
+    this.showBpLanding.set(false);
+    this.onResize();
   }
 
   openHowItWorksModal() {
