@@ -1,0 +1,50 @@
+<div class="paywall-bp">
+  <app-paywall-header-bp></app-paywall-header-bp>
+
+  <div class="paywall-bp__container">
+    <section class="paywall-bp__visual">
+      <picture>
+        <source media="(min-width: 961px)" [attr.srcset]="coverDesktopUrl()" />
+        <img
+          class="paywall-bp__cover"
+          [src]="coverMobileUrl()"
+          [alt]="textoPrincipal()"
+        />
+      </picture>
+    </section>
+
+    <section class="paywall-bp__main">
+      <header class="paywall-bp__heading">
+        <h1 class="paywall-bp__title">{{ textoPrincipal() }}</h1>
+        @if (textoSecundario1()) {
+          <p class="paywall-bp__subtitle">{{ textoSecundario1() }}</p>
+        }
+      </header>
+
+      <div class="paywall-bp__select">
+        <app-paywall-operator-select
+          [selected]="selectedOperator()"
+          (changed)="onOperatorNavigate($event)"
+        />
+        @if (textoSecundario2()) {
+          <p class="paywall-bp__legal">{{ textoSecundario2() }}</p>
+        }
+      </div>
+
+      <footer class="paywall-bp__bottom">
+        <button
+          type="button"
+          class="paywall-bp__cta"
+          [class.paywall-bp__cta--disabled]="!canContinue()"
+          [disabled]="!canContinue()"
+          (click)="continue()"
+        >
+          Continuar
+        </button>
+        <button type="button" class="paywall-bp__terms" (click)="termsClick.emit()">
+          Términos y Condiciones
+        </button>
+      </footer>
+    </section>
+  </div>
+</div>

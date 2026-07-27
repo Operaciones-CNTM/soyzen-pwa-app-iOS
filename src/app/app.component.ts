@@ -21,6 +21,7 @@ import { PushPermissionPromptComponent } from "@shared/components/push-permissio
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
 import { UrlParamManagerService } from "./services/url-param-manager.service";
+import { BpService } from "@shared/services/bp.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { PushNotificationService } from "./services/push-notification.service";
 import { Capacitor } from "@capacitor/core";
@@ -47,6 +48,7 @@ export class AppComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
+  private readonly bpService = inject(BpService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly pushService = inject(PushNotificationService);
 
@@ -120,6 +122,7 @@ export class AppComponent implements OnInit {
       const bpFromUrl = params["bp"];
       if (bpFromUrl) {
         this.urlParamManagerService.bp = bpFromUrl;
+        this.tryRedirectToBpPaywall(bpFromUrl);
       }
     });
 
@@ -142,5 +145,28 @@ export class AppComponent implements OnInit {
           }
         }
       });
+  }
+
+  private tryRedirectToBpPaywall(code: string): void {
+    if (this.urlParamManagerService.wasPaywallShown()) {
+      return;
+    }
+    const currentUrl = this.router.url;
+    if (currentUrl.includes('/paywall')) {
+      return;
+    }
+    this.bpService.resolve(code).subscribe((res) => {
+      const normalized = code.trim().toUpperCase();
+      if (this.bpService.isEligible(res)) {
+        this.urlParamManagerService.markPaywallShown();
+        this.router.navigate(['/paywall'], {
+          queryParams: { bp: normalized },
+        });
+        return;
+      }
+      this.router.navigate(['/paywall'], {
+        queryParams: { bp: normalized },
+      });
+    });
   }
 }

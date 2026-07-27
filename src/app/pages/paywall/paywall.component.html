@@ -6,6 +6,13 @@
       isMobile() && !countriesPaymentsNational.includes(countryCode()),
   }"
 >
+  @if (showBpLanding() && bpLandingData(); as bpData) {
+    <app-paywall-bp-landing
+      [bpData]="bpData"
+      (continueClick)="onBpContinue($event)"
+      (termsClick)="onTermsClick()"
+    ></app-paywall-bp-landing>
+  } @else {
   @if (!(isMobile() && !countriesPaymentsNational.includes(countryCode()))) {
     <app-paywall-header></app-paywall-header>
   }
@@ -183,5 +190,6 @@
         ></app-paywall-footer>
       </div>
     </div>
+  }
   }
 </div>

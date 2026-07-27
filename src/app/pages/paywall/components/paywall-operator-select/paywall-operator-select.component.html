@@ -1,0 +1,18 @@
+@for (operator of operators; track operator.id) {
+  <button
+    type="button"
+    class="operator-card"
+    [class.operator-card--selected]="selected() === operator.id"
+    (click)="selectOperator(operator.id)"
+  >
+    <span class="operator-card__check" aria-hidden="true">
+      @if (selected() === operator.id) {
+        <mat-icon svgIcon="my-checknew"></mat-icon>
+      } @else {
+        <span class="operator-card__circle"></span>
+      }
+    </span>
+    <span class="operator-card__label">{{ operator.label }}</span>
+    <img class="operator-card__logo" [src]="operator.logo" [alt]="operator.label" />
+  </button>
+}

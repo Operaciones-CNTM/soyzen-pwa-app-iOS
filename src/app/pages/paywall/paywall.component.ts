@@ -28,6 +28,13 @@ import { COUNTRIES_PAYMENTS_NATIONAL, PAYMENT_CARD, PAYMENT_METHODS, PAYMENT_MET
 import { ClickTrackingService } from "@shared/services/click-tracking.service";
 import { MatIconModule } from "@angular/material/icon";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { BpResolveResponse } from "@shared/interfaces/bp.interface";
+import { BpService } from "@shared/services/bp.service";
+import { UrlParamManagerService } from "../../services/url-param-manager.service";
+import {
+  PaywallBpLandingComponent,
+  BpOperatorId,
+} from "./components/paywall-bp-landing/paywall-bp-landing.component";
 
 @Component({
   selector: "app-paywall",
@@ -42,6 +49,7 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
     PaywallPlansModalComponent,
     PaywallPlansInternationalComponent,
     PaywallPlansSheetComponent,
+    PaywallBpLandingComponent,
   ],
   templateUrl: "./paywall.component.html",
   styleUrls: ["./paywall.component.scss"],
@@ -67,6 +75,10 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   private utilsService = inject(UtilsService);
   private clickTrackingService = inject(ClickTrackingService);
   private weglotLanguageService = inject(WeglotLanguageService);
+  private bpService = inject(BpService);
+  private urlParamManager = inject(UrlParamManagerService);
+  bpLandingData = signal<BpResolveResponse | null>(null);
+  showBpLanding = signal(false);
   private mutationObserver: MutationObserver | null = null;
   private mutationDebounceId: number | null = null;
   private observerStopId: number | null = null;
@@ -76,6 +88,17 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   ngOnInit() {
     const resolverData: PaywallResolverData =
       this.activatedRoute.snapshot.data["data"];
+    const bpData: BpResolveResponse | null =
+      this.activatedRoute.snapshot.data["bp"] ?? null;
+
+    if (bpData && this.bpService.isEligible(bpData)) {
+      this.bpLandingData.set(bpData);
+      this.showBpLanding.set(true);
+      this.urlParamManager.markPaywallShown();
+      if (bpData.code) {
+        this.urlParamManager.bp = bpData.code;
+      }
+    }
 
     // Capturar click_id de los query parameters al inicializar SOLO si existe
     this.activatedRoute.queryParams.subscribe(params => {
@@ -276,6 +299,16 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   onTermsClick() {
     this.modalService.openTermsAndConditions({
       panelClass: "custom-bottom-sheet",
+    });
+  }
+
+  onBpContinue(operator: BpOperatorId): void {
+    const code = this.urlParamManager.bp;
+    if (code) {
+      this.urlParamManager.bp = code;
+    }
+    this.router.navigate(["/premium/operator", operator], {
+      queryParams: code ? { bp: code } : undefined,
     });
   }
 
