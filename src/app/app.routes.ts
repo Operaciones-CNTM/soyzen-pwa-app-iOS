@@ -8,6 +8,7 @@ import { SocialRedirectGuard } from "./shared/guards/social-redirect.guard";
 import { errorRoutes } from "./pages/error/error.routes";
 import { onboardingRoutes } from "./pages/onboarding/onboarding.routes";
 import { paywallResolver } from "./pages/paywall/resolvers/paywall.resolver";
+import { bpLandingResolver } from "./shared/resolvers/bp-landing.resolver";
 import { userDataGuard } from "@shared/guards/user-data.guard";
 import { selectedPlanGuard } from "./pages/paywall/guards/selected-plan.guard";
 import { validateTokenGuard } from "./pages/auth/reset/guards/validate-token.guard";
@@ -54,7 +55,9 @@ export const routes: Routes = [
       ),
     resolve: {
       data: paywallResolver,
+      bp: bpLandingResolver,
     },
+    runGuardsAndResolvers: "paramsOrQueryParamsChange",
     data: {
       refreshStripeProducts: true,
     },
