@@ -89,23 +89,23 @@
     </div>
     
     <div class="terms-row main-terms-row">
-      <button class="conditions hover-effect" (click)="openTermsAndConditions()">
+      <a routerLink="/terminos-y-condiciones" class="conditions hover-effect">
         {{ termsAndConditionsTitle }}
-      </button>
-      <button class="conditions hover-effect" (click)="openCookiePolicy()">
+      </a>
+      <a routerLink="/politicas-cookies" class="conditions hover-effect">
         {{ cookiePolicyTitle }}
-      </button>
+      </a>
     </div>
 
     <div class="terms-row secondary-terms-row">
       @if (isActiveTryAndBuy()) {
-        <button class="conditions hover-effect" (click)="openTermsAndConditionsTryAndBuy()">
+        <a routerLink="/terminos-y-condiciones-try-and-buy" class="conditions hover-effect">
           {{ termsAndConditionsTryAndBuyTitle }}
-        </button>
+        </a>
       }
-      <button class="conditions hover-effect" (click)="openPrivacyPolicy()">
+      <a routerLink="/politicas-privacidad" class="conditions hover-effect">
         {{ privacyPolicyTitle }}
-      </button>
+      </a>
       <!-- Weglot: selector de idioma temporalmente oculto
       <div class="footer-language-switcher-wrapper footer-language-switcher-desktop">
         <button
