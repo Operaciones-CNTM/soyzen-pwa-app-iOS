@@ -10,7 +10,7 @@ import {
   signal
 } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
-import { ModalService } from '../../../services/modal.service';
+import { RouterLink } from '@angular/router';
 import { ExternalLinks } from '../../../enums/external-links.enum';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
@@ -24,14 +24,14 @@ import { WeglotLanguageService } from '../../../services/weglot-language.service
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule
+    MatIconModule,
+    RouterLink,
   ],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss', 'footer-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent implements OnDestroy, AfterViewInit {
-  private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
@@ -74,30 +74,6 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
 
   get termsAndConditionsTryAndBuyTitle(): string {
     return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy);
-  }
-
-  openTermsAndConditions() {
-    this.modalService.openTermsAndConditions({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openTermsAndConditionsTryAndBuy() {
-    this.modalService.openTermsAndConditionsTryAndBuy({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openCookiePolicy() {
-    this.modalService.openCookiePolicy({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openPrivacyPolicy() {
-    this.modalService.openPrivacyPolicy({
-      panelClass: 'custom-bottom-sheet'
-    });
   }
 
   private urls = {
