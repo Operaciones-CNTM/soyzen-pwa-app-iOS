@@ -11,6 +11,7 @@ import { paywallResolver } from "./pages/paywall/resolvers/paywall.resolver";
 import { userDataGuard } from "@shared/guards/user-data.guard";
 import { selectedPlanGuard } from "./pages/paywall/guards/selected-plan.guard";
 import { validateTokenGuard } from "./pages/auth/reset/guards/validate-token.guard";
+import { TypeConfigGlobal } from "@shared/interfaces/config-global.interface";
 
 export const routes: Routes = [
   {
@@ -278,6 +279,43 @@ export const routes: Routes = [
           import("./shared/components/term-conditions/term-conditions.component").then(
             (m) => m.TermConditionsComponent,
           ),
+        data: {
+          type: TypeConfigGlobal.TermsAndConditions,
+          title: "Términos y Condiciones",
+        },
+      },
+      {
+        path: "politicas-cookies",
+        loadComponent: () =>
+          import("./shared/components/term-conditions/term-conditions.component").then(
+            (m) => m.TermConditionsComponent,
+          ),
+        data: {
+          type: TypeConfigGlobal.CookiePolicy,
+          title: "Políticas de Cookies",
+        },
+      },
+      {
+        path: "terminos-y-condiciones-try-and-buy",
+        loadComponent: () =>
+          import("./shared/components/term-conditions/term-conditions.component").then(
+            (m) => m.TermConditionsComponent,
+          ),
+        data: {
+          type: TypeConfigGlobal.TermsAndConditionsTryAndBuy,
+          title: "T&C período de prueba gratuito",
+        },
+      },
+      {
+        path: "politicas-privacidad",
+        loadComponent: () =>
+          import("./shared/components/term-conditions/term-conditions.component").then(
+            (m) => m.TermConditionsComponent,
+          ),
+        data: {
+          type: TypeConfigGlobal.PrivacyPolicy,
+          title: "Políticas de Privacidad",
+        },
       },
       ...errorRoutes,
     ],

@@ -1,7 +1,7 @@
 .temp-layout{
   display: grid;
-  height: 100%;
-  grid-template-rows: max-content max-content auto max-content;
+  min-height: 100dvh;
+  grid-template-rows: max-content 1fr max-content max-content;
 }
 
 .main {
