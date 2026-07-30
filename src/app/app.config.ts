@@ -1,5 +1,5 @@
 import { APP_INITIALIZER, ApplicationConfig, importProvidersFrom, isDevMode } from '@angular/core';
-import { InMemoryScrollingFeature, InMemoryScrollingOptions, provideRouter, withInMemoryScrolling, withViewTransitions, withRouterConfig } from '@angular/router';
+import { InMemoryScrollingFeature, InMemoryScrollingOptions, provideRouter, withInMemoryScrolling, withViewTransitions, withRouterConfig, UrlSerializer } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
@@ -14,6 +14,7 @@ import { provideAuth, getAuth } from '@angular/fire/auth';
 import { environment } from '../environments/environment';
 import { AppConfigService } from './services/app-config.service';
 import { initializeAppFactory } from '../main';
+import { TrailingSlashUrlSerializer } from './shared/utils/trailing-slash-url.serializer';
 
 registerLocaleData(localeEs);
 
@@ -25,6 +26,7 @@ const inMemoryScrollingFeature: InMemoryScrollingFeature =
   withInMemoryScrolling(scrollConfig);
 export const appConfig: ApplicationConfig = {
   providers: [
+    { provide: UrlSerializer, useClass: TrailingSlashUrlSerializer },
     provideRouter(routes,
       withViewTransitions(),
       withRouterConfig({

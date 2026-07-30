@@ -91,38 +91,46 @@ export class PlayerComponent implements OnInit {
   dataInitial() {
     this.sectionService
       .getPost2(this.slugcomplete)
-      .subscribe((response: Post) => {
-        this.type = response.postType.name;
+      .subscribe({
+        next: (response: Post) => {
+          this.type = response.postType.name;
 
-        this.urlImg = this.isMobile
-          ? response.postDetail.coverMobile
-          : response.postDetail.coverWeb;
-        this.category = response.category.name;
+          this.urlImg = this.isMobile
+            ? response.postDetail.coverMobile
+            : response.postDetail.coverWeb;
+          this.category = response.category.name;
 
-        // Asegurar que se actualice la URL del player
-        const newUrlPlayer = response.postDetail.videoUrl
-          ? response.postDetail.videoUrl
-          : response.postDetail.audioUrl;
+          // Asegurar que se actualice la URL del player
+          const newUrlPlayer = response.postDetail.videoUrl
+            ? response.postDetail.videoUrl
+            : response.postDetail.audioUrl;
 
-        // Solo actualizar si la URL cambió
-        if (this.urlPlayer !== newUrlPlayer) {
-          this.urlPlayer = newUrlPlayer;
-        }
+          // Solo actualizar si la URL cambió
+          if (this.urlPlayer !== newUrlPlayer) {
+            this.urlPlayer = newUrlPlayer;
+          }
 
-        this.setItem = response;
-        this.next = response.nextSlug;
-        this.prev = response.prevSlug;
+          this.setItem = response;
+          this.next = response.nextSlug;
+          this.prev = response.prevSlug;
 
-        this.eventCatcherService.trackContentView({
-          content_id: response.id?.toString() ?? "",
-          content_type: response.postType?.name ?? "",
-          content_category: response.category?.name ?? "",
-          content_subcategory: response.subcategory?.name ?? "",
-          content_title: response.title ?? "",
-        });
+          this.eventCatcherService.trackContentView({
+            content_id: response.id?.toString() ?? "",
+            content_type: response.postType?.name ?? "",
+            content_category: response.category?.name ?? "",
+            content_subcategory: response.subcategory?.name ?? "",
+            content_title: response.title ?? "",
+          });
 
-        // Forzar detección de cambios
-        this.cdr.detectChanges();
+          // Forzar detección de cambios
+          this.cdr.detectChanges();
+        },
+        error: (err) => {
+          console.error("Error al cargar post por slug:", this.slugcomplete, err);
+          if (err?.status === 404) {
+            this.router.navigate(["/404"]);
+          }
+        },
       });
   }
 
