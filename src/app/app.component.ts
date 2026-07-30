@@ -20,7 +20,7 @@ import { PwaNotificationComponent } from "@shared/components/pwa-notification/pw
 import { PushPermissionPromptComponent } from "@shared/components/push-permission-prompt/push-permission-prompt.component";
 import { IconService } from "./services/icon.service";
 import { filter } from "rxjs/operators";
-import { UrlParamManagerService } from "./services/url-param-manager.service";
+import { UrlParamManagerService, normalizeBpCode } from "./services/url-param-manager.service";
 import { BpService } from "@shared/services/bp.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { PushNotificationService } from "./services/push-notification.service";
@@ -156,7 +156,10 @@ export class AppComponent implements OnInit {
       return;
     }
     this.bpService.resolve(code).subscribe((res) => {
-      const normalized = code.trim().toUpperCase();
+      const normalized = normalizeBpCode(code);
+      if (!normalized) {
+        return;
+      }
       if (this.bpService.isEligible(res)) {
         this.urlParamManagerService.markPaywallShown();
         this.router.navigate(['/paywall'], {
