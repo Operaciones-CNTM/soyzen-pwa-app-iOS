@@ -98,6 +98,7 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
     ) {
       this.bpLandingData.set(bpData);
       this.showBpLanding.set(true);
+      this.lockBpBodyScroll(true);
       this.urlParamManager.markPaywallShown();
       if (bpData.code) {
         this.urlParamManager.bp = bpData.code;
@@ -128,6 +129,7 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.lockBpBodyScroll(false);
     this.stopTranslationObserver();
     if (this.translationFallbackTimerId) {
       window.clearTimeout(this.translationFallbackTimerId);
@@ -142,6 +144,8 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // Con landing BP activo no redirigir: en móvil también debe verse el paywall BP.
     if (this.showBpLanding()) {
+      // En desktop bloqueamos scroll del document; en móvil el layout scrollea normal.
+      this.lockBpBodyScroll(!isMobile);
       return;
     }
 
@@ -328,7 +332,19 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
   onBpGoToStandardPaywall(): void {
     this.urlParamManager.skipBpLanding = true;
     this.showBpLanding.set(false);
+    this.lockBpBodyScroll(false);
     this.onResize();
+  }
+
+  /**
+   * En desktop BP el layout es fixed al viewport; sin esto el document
+   * también scrollea y aparece el doble scrollbar.
+   */
+  private lockBpBodyScroll(lock: boolean): void {
+    if (typeof document === "undefined") {
+      return;
+    }
+    document.body.classList.toggle("no-scroll", lock);
   }
 
   openHowItWorksModal() {

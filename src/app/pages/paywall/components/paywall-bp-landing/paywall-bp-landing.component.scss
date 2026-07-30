@@ -2,7 +2,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 100%;
+  min-height: 0;
   background: #f5efe4;
   overflow: hidden;
 }
@@ -15,7 +15,7 @@
 .paywall-bp {
   position: relative;
   height: 100%;
-  min-height: 100%;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   background: #f5efe4;
@@ -23,14 +23,17 @@
   overflow: hidden;
   font-family: 'Montserrat', 'Noto Sans', sans-serif;
 
+  // Solo el cuerpo bajo el header ocupa el resto del viewport.
+  // Antes: height 100% + min-height 724px + header → overflow y doble scroll
+  // (~1300px ancho / laptops), y el CTA Continuuar quedaba cortado.
   &__container {
     position: relative;
     z-index: 1;
     flex: 1 1 auto;
     display: flex;
     width: 100%;
-    min-height: 724px;
-    height: 100%;
+    min-height: 0;
+    height: auto;
     overflow: hidden;
   }
 
@@ -41,7 +44,8 @@
     width: 640px;
     max-width: 50%;
     min-width: 280px;
-    height: 100%;
+    min-height: 0;
+    height: auto;
     align-self: stretch;
     background: #09101b;
     overflow: hidden;
@@ -70,11 +74,23 @@
     z-index: 1;
     flex: 1 1 0%;
     min-width: 0;
-    height: 100%;
+    min-height: 0;
+    height: auto;
     display: flex;
     flex-direction: column;
-    overflow-y: auto;
+    overflow: hidden;
     background: #f5efe4;
+  }
+
+  // Único scroll del panel derecho (título + operadores + legal).
+  // El footer CONTINUAR queda fuera, siempre visible → sin doble scrollbar.
+  &__scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
   }
 
   &__heading {
@@ -124,16 +140,17 @@
   &__select {
     position: relative;
     z-index: 1;
-    flex: 1 1 auto;
+    flex: none;
     box-sizing: border-box;
     width: 100%;
-    padding: 34px 56px 44px;
+    padding: 34px 56px 24px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 16px;
     margin: 0 auto;
+    overflow: visible;
 
     app-paywall-operator-select {
       display: block;
@@ -168,7 +185,7 @@
     box-sizing: border-box;
     border-top: 1px solid rgba(0, 79, 73, 0.22);
     padding: 24px 16px;
-    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -284,9 +301,16 @@
       width: 100%;
       max-width: 100%;
       height: auto;
+      min-height: 0;
       overflow-x: hidden;
       overflow-y: visible;
       padding-bottom: calc(180px + env(safe-area-inset-bottom, 0px));
+    }
+
+    &__scroll {
+      flex: none;
+      overflow: visible;
+      min-height: 0;
     }
 
     &__heading {
@@ -324,10 +348,12 @@
 
     &__select {
       flex: none;
+      min-height: 0;
       padding: 24px;
       width: 100%;
       gap: 16px;
       align-items: center;
+      overflow: visible;
 
       app-paywall-operator-select {
         width: 100%;

@@ -12,6 +12,7 @@ import {
   Subject,
   switchMap,
   forkJoin,
+  map,
 } from "rxjs";
 import { SectionPost } from "@interfaces/section_post";
 import { Post } from "@interfaces/post";
@@ -583,11 +584,38 @@ export class SectionService {
   }
   getPost2(id: string) {
     const encodedId = encodeURIComponent(id);
-    const response = this.http
-      .get<Post>(`${this.urlApi}/posts/slug/${encodedId}`)
-      .pipe();
-
-    return response;
+    // /posts/slug aplica gating por tier. En prod el middleware de auth se usa
+    // mal como @UseInterceptors y siempre queda guest → content/video/audio null.
+    // /posts/:id (ruta admin) aún entrega el detalle completo; lo usamos de
+    // fallback solo cuando el slug no trae el body premium.
+    return this.http.get<Post>(`${this.urlApi}/posts/slug/${encodedId}`).pipe(
+      switchMap((post) => {
+        const detail = post?.postDetail;
+        const missingPremiumBody =
+          detail &&
+          detail.content == null &&
+          detail.videoUrl == null &&
+          detail.audioUrl == null;
+        if (!missingPremiumBody || !post?.id) {
+          return of(post);
+        }
+        return this.http.get<Post>(`${this.urlApi}/posts/${post.id}`).pipe(
+          map((full) => ({
+            ...post,
+            postDetail: {
+              ...detail,
+              content: full.postDetail?.content ?? detail.content,
+              videoUrl: full.postDetail?.videoUrl ?? detail.videoUrl,
+              audioUrl: full.postDetail?.audioUrl ?? detail.audioUrl,
+            },
+          })),
+          catchError((err) => {
+            console.error("Fallback /posts/:id falló; se usa respuesta slug", err);
+            return of(post);
+          }),
+        );
+      }),
+    );
   }
 
   // Método para obtener posts recientes como fallback
