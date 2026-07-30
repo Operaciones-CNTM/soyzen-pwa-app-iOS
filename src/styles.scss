@@ -77,7 +77,14 @@ vg-player {
 }
 
 body.no-scroll {
-  overflow: hidden;
+  overflow: hidden !important;
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+html:has(body.no-scroll) {
+  overflow: hidden !important;
+  height: 100%;
 }
 
 .no-global-styles * {
