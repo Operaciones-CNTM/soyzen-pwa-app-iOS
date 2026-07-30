@@ -244,8 +244,8 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
   }
-  sanitizeContent(content: string) {
-    return this.sanitizer.bypassSecurityTrustHtml(content);
+  sanitizeContent(content: string | null | undefined) {
+    return this.sanitizer.bypassSecurityTrustHtml(content ?? "");
   }
   // Método para verificar si el usuario tiene permiso para ver el post
   checkIfUserHasAccess(data: any): boolean {
