@@ -15,21 +15,23 @@
     </section>
 
     <section class="paywall-bp__main">
-      <header class="paywall-bp__heading">
-        <h1 class="paywall-bp__title wrap-everything">{{ textoPrincipal() }}</h1>
-        @if (textoSecundario1()) {
-          <p class="paywall-bp__subtitle wrap-everything">{{ textoSecundario1() }}</p>
-        }
-      </header>
+      <div class="paywall-bp__scroll">
+        <header class="paywall-bp__heading">
+          <h1 class="paywall-bp__title wrap-everything">{{ textoPrincipal() }}</h1>
+          @if (textoSecundario1()) {
+            <p class="paywall-bp__subtitle wrap-everything">{{ textoSecundario1() }}</p>
+          }
+        </header>
 
-      <div class="paywall-bp__select">
-        <app-paywall-operator-select
-          [selected]="selectedOperator()"
-          (changed)="onOperatorSelect($event)"
-        />
-        @if (textoSecundario2()) {
-          <p class="paywall-bp__legal wrap-everything">{{ textoSecundario2() }}</p>
-        }
+        <div class="paywall-bp__select">
+          <app-paywall-operator-select
+            [selected]="selectedOperator()"
+            (changed)="onOperatorSelect($event)"
+          />
+          @if (textoSecundario2()) {
+            <p class="paywall-bp__legal wrap-everything">{{ textoSecundario2() }}</p>
+          }
+        </div>
       </div>
 
       <footer class="paywall-bp__bottom">
