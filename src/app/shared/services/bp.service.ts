@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, catchError, of, shareReplay, tap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { BpResolveResponse } from '../interfaces/bp.interface';
+import { normalizeBpCode } from '../../services/url-param-manager.service';
 
 @Injectable({ providedIn: 'root' })
 export class BpService {
@@ -13,7 +14,10 @@ export class BpService {
   readonly resolved = signal<BpResolveResponse | null>(null);
 
   resolve(code: string): Observable<BpResolveResponse> {
-    const normalized = code.trim().toUpperCase();
+    const normalized = normalizeBpCode(code);
+    if (!normalized) {
+      return of({ exists: false });
+    }
     return this.http
       .get<BpResolveResponse>(`${this.apiUrl}/bps/${normalized}`)
       .pipe(
