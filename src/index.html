@@ -70,6 +70,19 @@
   <!-- Stripe.js -->
   <script src="https://js.stripe.com/v3/"></script>
   <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
+  <!--
+    S3 agrega trailing slash a deep links (301). Sin esto, Angular no matchea
+    /home/:category/:subCategory/:slug y redirige a /404.
+  -->
+  <script>
+    (function () {
+      var path = location.pathname;
+      if (path.length > 1 && /\/+$/.test(path)) {
+        var clean = path.replace(/\/+$/, '') + location.search + location.hash;
+        history.replaceState(null, '', clean);
+      }
+    })();
+  </script>
 </head>
 <body class="mat-typography">
   <!--Esto comentado para qa solamente-->
