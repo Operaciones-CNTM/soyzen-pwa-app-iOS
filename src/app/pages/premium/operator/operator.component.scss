@@ -442,15 +442,10 @@ line-height: normal;
 }
 .wdthdesktop2{
   width: 500px;
-  margin-left: inherit;
-  margin-right: inherit;
-  text-align: left; /* Por defecto alineado a la izquierda en móvil */
-  
-  @media (min-width: 768px) {
-    text-align: center; /* Centrado en desktop */
-    margin-left: auto;
-    margin-right: auto;
-  }
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
 }
 
 .form-group {
@@ -669,6 +664,14 @@ line-height: normal;
 .cancela-container {
   margin-top: 16px;
   width: 100%;
+  box-sizing: border-box;
+  padding: 16px;
+  text-align: center;
+
+  .titles,
+  .content {
+    text-align: center;
+  }
 }
 
 .digitel-mobile-flow {
@@ -742,13 +745,13 @@ line-height: normal;
     margin-top: 0;
     padding: 21px 16px 64px;
     box-sizing: border-box;
-    text-align: left;
+    text-align: center;
   }
 
   .cancela-container__copy {
     display: flex;
     flex-direction: column;
-    align-items: flex-start;
+    align-items: center;
     gap: 4px;
     width: 100%;
   }
@@ -761,6 +764,7 @@ line-height: normal;
     font-size: 18px;
     font-weight: 500;
     line-height: 22px;
+    text-align: center;
   }
 
   .cancela-container__description {
@@ -771,6 +775,7 @@ line-height: normal;
     font-size: 14px;
     font-weight: 400;
     line-height: 22px;
+    text-align: center;
   }
 
   .digitel-subscribe-footer {
