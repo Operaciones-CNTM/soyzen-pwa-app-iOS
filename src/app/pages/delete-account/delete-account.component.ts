@@ -39,6 +39,13 @@ export class DeleteAccountComponent implements OnInit {
     this.loadReasons();
   }
 
+  onLogoClick(event?: Event): void {
+    if (event) {
+      event.preventDefault();
+    }
+    this.router.navigate(["/home"]);
+  }
+
   onReasonChange(reasonId: number): void {
     this.selectedReasonId.set(reasonId);
   }
