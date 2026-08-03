@@ -134,15 +134,15 @@
 
     &:focus-within {
       outline: none;
-      box-shadow: 0 0 0 3px rgba(42, 84, 73, 0.4);
+      box-shadow: inset 0 0 0 3px var(--BrunswickGreen-SZ, #2a5449);
     }
 
     &--selected {
       background: #dadfda;
-      box-shadow: inset 0 0 0 1.5px var(--BrunswickGreen-SZ, #2a5449);
+      box-shadow: inset 0 0 0 2px var(--BrunswickGreen-SZ, #2a5449);
 
       &:focus-within {
-        box-shadow: inset 0 0 0 1.5px var(--BrunswickGreen-SZ, #2a5449), 0 0 0 3px rgba(42, 84, 73, 0.4);
+        box-shadow: inset 0 0 0 3px var(--BrunswickGreen-SZ, #2a5449);
       }
     }
   }
