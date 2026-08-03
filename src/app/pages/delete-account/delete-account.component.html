@@ -5,6 +5,10 @@
       routerLink="/home"
       srcset="/assets/images/logozen.svg"
       alt="Logo soyzen"
+      tabindex="0"
+      role="link"
+      (keydown.enter)="onLogoClick()"
+      (keydown.space)="onLogoClick($event)"
     />
     <button
       type="button"
