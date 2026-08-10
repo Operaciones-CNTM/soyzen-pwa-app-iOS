@@ -9,8 +9,7 @@ import {
   OnDestroy,
   signal
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { ModalService } from '../../../services/modal.service';
+import { RouterLink } from '@angular/router';
 import { ExternalLinks } from '../../../enums/external-links.enum';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
@@ -24,19 +23,18 @@ import { WeglotLanguageService } from '../../../services/weglot-language.service
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule
+    RouterLink,
   ],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss', 'footer-mobile.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent implements OnDestroy, AfterViewInit {
-  private readonly modalService = inject(ModalService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly destroy$ = new Subject<void>();
-  
+
   readonly ExternalLinks = ExternalLinks;
   isActiveTryAndBuy = signal<boolean>(false);
   readonly languageMenuOpen = signal<boolean>(false);
@@ -76,48 +74,32 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy);
   }
 
-  openTermsAndConditions() {
-    this.modalService.openTermsAndConditions({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openTermsAndConditionsTryAndBuy() {
-    this.modalService.openTermsAndConditionsTryAndBuy({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openCookiePolicy() {
-    this.modalService.openCookiePolicy({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
-
-  openPrivacyPolicy() {
-    this.modalService.openPrivacyPolicy({
-      panelClass: 'custom-bottom-sheet'
-    });
-  }
+  private static readonly DEFAULT_GOOGLE_PLAY_URL =
+    'https://play.google.com/store/apps/details?id=com.soyzen.myapp';
 
   private urls = {
     [ExternalLinks.FACEBOOK]: environment.externalLinks.facebook,
     [ExternalLinks.INSTAGRAM]: environment.externalLinks.instagram,
     [ExternalLinks.TIKTOK]: environment.externalLinks.tiktok,
-    [ExternalLinks.CONECTIUM]: environment.externalLinks.conectium
+    [ExternalLinks.CONECTIUM]: environment.externalLinks.conectium,
+    [ExternalLinks.APP_STORE]: environment.externalLinks.appStore,
+    [ExternalLinks.GOOGLE_PLAY]:
+      environment.externalLinks.googlePlay ||
+      FooterComponent.DEFAULT_GOOGLE_PLAY_URL,
   };
+
   goToExternalLink(link: ExternalLinks) {
-    const url = this.urls[link];
+    const url = this.urls[link] || this.getFallbackUrl(link);
     if (url) {
       window.open(url, '_blank');
     }
   }
 
-  scrollToTop() {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
+  private getFallbackUrl(link: ExternalLinks): string {
+    if (link === ExternalLinks.GOOGLE_PLAY) {
+      return FooterComponent.DEFAULT_GOOGLE_PLAY_URL;
+    }
+    return '';
   }
 
   toggleLanguageMenu(event: MouseEvent): void {
@@ -144,6 +126,4 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   onDocumentClick(): void {
     this.languageMenuOpen.set(false);
   }
-
 }
-

@@ -1,5 +1,14 @@
 import { APP_INITIALIZER, ApplicationConfig, importProvidersFrom, isDevMode } from '@angular/core';
-import { InMemoryScrollingFeature, InMemoryScrollingOptions, provideRouter, withInMemoryScrolling, withViewTransitions, withRouterConfig, UrlSerializer } from '@angular/router';
+import {
+  InMemoryScrollingFeature,
+  InMemoryScrollingOptions,
+  provideRouter,
+  withComponentInputBinding,
+  withInMemoryScrolling,
+  withViewTransitions,
+  withRouterConfig,
+  UrlSerializer,
+} from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
@@ -28,6 +37,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     { provide: UrlSerializer, useClass: TrailingSlashUrlSerializer },
     provideRouter(routes,
+      withComponentInputBinding(),
       withViewTransitions(),
       withRouterConfig({
         paramsInheritanceStrategy: 'always',

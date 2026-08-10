@@ -1,149 +1,118 @@
-<div class="temp-footer">
-  <div class="logo-soyzen">
-    <button
-      (click)="scrollToTop()"
-      aria-label="Ir al inicio"
-      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
-    >
-      <img srcset="/assets/images/logo.webp" width="180" alt="SoyZen">
-    </button>
-  </div>
-
-  <div class="social-networks">
-    <button
-      (click)="goToExternalLink(ExternalLinks.FACEBOOK)"
-      aria-label="Facebook"
-      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
-    >
-      <mat-icon svgIcon="my-facebook-white"></mat-icon>
-    </button>
-    <button
-      (click)="goToExternalLink(ExternalLinks.INSTAGRAM)"
-      aria-label="Instagram"
-      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
-    >
-      <mat-icon svgIcon="my-instagram-white"></mat-icon>
-    </button>
-    <button
-      (click)="goToExternalLink(ExternalLinks.TIKTOK)"
-      aria-label="TikTok"
-      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
-    >
-      <mat-icon svgIcon="my-tiktok-white"></mat-icon>
-    </button>
-  </div>
-
-  <!-- Weglot: selector de idioma temporalmente oculto
-  <div class="footer-language-switcher-wrapper footer-language-switcher-mobile">
-    <button
-      type="button"
-      class="footer-language-switcher"
-      aria-label="Cambiar idioma"
-      title="Cambiar idioma"
-      (click)="toggleLanguageMenu($event)"
-    >
-      <span
-        class="material-symbols-rounded notranslate"
-        translate="no"
-        data-wg-notranslate
-        aria-hidden="true"
-      >
-        language
-      </span>
-      <span class="footer-language-current notranslate" translate="no" data-wg-notranslate>
-        {{ getLanguagePrefix(currentLanguage()) }}
-      </span>
-    </button>
-
-    @if (languageMenuOpen()) {
-      <div class="footer-language-dropdown">
-        @for (language of availableLanguages(); track language) {
+<footer class="temp-footer-shell">
+  <div class="temp-footer">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-powered">
+          <p>Powered by</p>
           <button
             type="button"
-            class="footer-language-option"
-            [class.active]="language === currentLanguage()"
-            (click)="selectLanguage(language, $event)"
+            (click)="goToExternalLink(ExternalLinks.CONECTIUM)"
+            aria-label="Ir a Conectium"
+            class="footer-conectium-btn focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none"
           >
-            {{ getLanguagePrefix(language) }}
+            <span class="footer-conectium-logo">
+              <img
+                src="/assets/images/icons/conectium.svg"
+                width="119"
+                height="30"
+                alt="Conectium"
+              >
+            </span>
           </button>
-        }
+        </div>
+        <p class="footer-copyright">©SoyZen 2026</p>
       </div>
-    }
-  </div>
-  -->
 
-  <div class="logo-conectium">
-    <p>Powered by</p>
-    <button
-      (click)="goToExternalLink(ExternalLinks.CONECTIUM)"
-      aria-label="Ir a Conectium"
-      class="focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none rounded-md"
-    >
-      <mat-icon svgIcon="conectium"></mat-icon>
-    </button>
-  </div>
-
-  <div class="terms">
-    <div class="terms-row copyright-row">
-      <span class="conditions text-center">©SoyZen 2024</span>
-    </div>
-    
-    <div class="terms-row main-terms-row">
-      <button class="conditions hover-effect" (click)="openTermsAndConditions()">
-        {{ termsAndConditionsTitle }}
-      </button>
-      <button class="conditions hover-effect" (click)="openCookiePolicy()">
-        {{ cookiePolicyTitle }}
-      </button>
-    </div>
-
-    <div class="terms-row secondary-terms-row">
-      @if (isActiveTryAndBuy()) {
-        <button class="conditions hover-effect" (click)="openTermsAndConditionsTryAndBuy()">
-          {{ termsAndConditionsTryAndBuyTitle }}
-        </button>
-      }
-      <button class="conditions hover-effect" (click)="openPrivacyPolicy()">
-        {{ privacyPolicyTitle }}
-      </button>
-      <!-- Weglot: selector de idioma temporalmente oculto
-      <div class="footer-language-switcher-wrapper footer-language-switcher-desktop">
+      <div class="footer-stores">
         <button
           type="button"
-          class="footer-language-switcher"
-          aria-label="Cambiar idioma"
-          title="Cambiar idioma"
-          (click)="toggleLanguageMenu($event)"
+          class="footer-store-btn"
+          aria-label="Disponible en Google Play"
+          (click)="goToExternalLink(ExternalLinks.GOOGLE_PLAY)"
         >
-          <span
-            class="material-symbols-rounded notranslate"
-            translate="no"
-            data-wg-notranslate
-            aria-hidden="true"
-          >
-            language
+          <span class="footer-store-icon">
+            <img
+              src="/assets/images/footer/google-play.svg"
+              width="18"
+              height="22"
+              alt=""
+            >
           </span>
-          <span class="footer-language-current notranslate" translate="no" data-wg-notranslate>
-            {{ getLanguageLabel(currentLanguage()) }}
+          <span class="footer-store-copy">
+            <span class="footer-store-label footer-store-label--uppercase">Disponible en</span>
+            <span class="footer-store-name">Google Play</span>
           </span>
         </button>
+      </div>
 
-        @if (languageMenuOpen()) {
-          <div class="footer-language-dropdown">
-            @for (language of availableLanguages(); track language) {
-              <button
-                type="button"
-                class="footer-language-option"
-                [class.active]="language === currentLanguage()"
-                (click)="selectLanguage(language, $event)"
-              >
-                {{ getLanguageLabel(language) }}
-              </button>
-            }
-          </div>
+      <div class="footer-social">
+        <button
+          type="button"
+          class="footer-social-btn focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none"
+          (click)="goToExternalLink(ExternalLinks.FACEBOOK)"
+          aria-label="Facebook"
+        >
+          <span class="footer-social-icon">
+            <img
+              src="/assets/images/footer/facebook.svg"
+              width="14"
+              height="14"
+              alt=""
+            >
+          </span>
+        </button>
+        <button
+          type="button"
+          class="footer-social-btn focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none"
+          (click)="goToExternalLink(ExternalLinks.INSTAGRAM)"
+          aria-label="Instagram"
+        >
+          <span class="footer-social-icon">
+            <img
+              src="/assets/images/footer/instagram.svg"
+              width="14"
+              height="14"
+              alt=""
+            >
+          </span>
+        </button>
+        <button
+          type="button"
+          class="footer-social-btn focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 outline-none"
+          (click)="goToExternalLink(ExternalLinks.TIKTOK)"
+          aria-label="TikTok"
+        >
+          <span class="footer-social-icon">
+            <img
+              src="/assets/images/footer/tiktok.svg"
+              width="14"
+              height="14"
+              alt=""
+            >
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <div class="footer-legal-row">
+        <a routerLink="/terminos-y-condiciones" class="footer-legal-link">
+          {{ termsAndConditionsTitle }}
+        </a>
+        @if (isActiveTryAndBuy()) {
+          <a routerLink="/terminos-y-condiciones-try-and-buy" class="footer-legal-link">
+            {{ termsAndConditionsTryAndBuyTitle }}
+          </a>
         }
       </div>
-      -->
+      <div class="footer-legal-row">
+        <a routerLink="/politicas-cookies" class="footer-legal-link">
+          {{ cookiePolicyTitle }}
+        </a>
+        <a routerLink="/politicas-privacidad" class="footer-legal-link">
+          {{ privacyPolicyTitle }}
+        </a>
+      </div>
     </div>
   </div>
-</div>
+</footer>
