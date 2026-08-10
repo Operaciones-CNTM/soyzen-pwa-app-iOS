@@ -74,32 +74,20 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     return this.utilsService.getDefaultTermsTitle(TypeConfigGlobal.TermsAndConditionsTryAndBuy);
   }
 
-  private static readonly DEFAULT_GOOGLE_PLAY_URL =
-    'https://play.google.com/store/apps/details?id=com.soyzen.myapp';
-
   private urls = {
     [ExternalLinks.FACEBOOK]: environment.externalLinks.facebook,
     [ExternalLinks.INSTAGRAM]: environment.externalLinks.instagram,
     [ExternalLinks.TIKTOK]: environment.externalLinks.tiktok,
     [ExternalLinks.CONECTIUM]: environment.externalLinks.conectium,
-    [ExternalLinks.APP_STORE]: environment.externalLinks.appStore,
     [ExternalLinks.GOOGLE_PLAY]:
-      environment.externalLinks.googlePlay ||
-      FooterComponent.DEFAULT_GOOGLE_PLAY_URL,
+      'https://play.google.com/store/apps/details?id=com.soyzen.myapp',
   };
 
   goToExternalLink(link: ExternalLinks) {
-    const url = this.urls[link] || this.getFallbackUrl(link);
+    const url = this.urls[link];
     if (url) {
       window.open(url, '_blank');
     }
-  }
-
-  private getFallbackUrl(link: ExternalLinks): string {
-    if (link === ExternalLinks.GOOGLE_PLAY) {
-      return FooterComponent.DEFAULT_GOOGLE_PLAY_URL;
-    }
-    return '';
   }
 
   toggleLanguageMenu(event: MouseEvent): void {
