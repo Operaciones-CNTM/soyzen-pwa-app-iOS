@@ -43,8 +43,8 @@ import {
   DigitelNetworkState,
 } from "@shared/services/digitel-network.service";
 import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
+import { Capacitor } from "@capacitor/core";
 
-const DIGITEL_DETECTION_DELAY_MS = 2500;
 @Component({
   selector: "app-operator",
   standalone: true,
@@ -88,6 +88,8 @@ export default class OperatorComponent implements OnDestroy {
   isLoading = signal<boolean>(false);
   isMobile = signal<boolean>(false);
   networkState = signal<DigitelNetworkState>("connecting");
+  /** One-click Digitel activo solo cuando hay MSISDN detectado por HE. */
+  private readonly useDigitelOneClick = signal(false);
   responseTry: any;
   tryandbuy: boolean = false;
   fechaMarcaje = new Date();
@@ -121,10 +123,9 @@ export default class OperatorComponent implements OnDestroy {
         this.emailForm
           .get("phoneCode")
           ?.setValue(this.operador == "digitel" ? "412" : "414");
+        this.tryInitDigitelMobileFlow();
         if (!this.isDigitelMobileFlow()) {
           this.prefillPhoneFromUserData(this.userData?.phone || this.phone());
-        } else {
-          this.tryInitDigitelMobileFlow();
         }
       }
     });
@@ -162,15 +163,87 @@ export default class OperatorComponent implements OnDestroy {
   }
 
   private tryInitDigitelMobileFlow(): void {
-    if (!this.isDigitelMobileFlow() || this.digitelFlowInitialized) {
+    if (this.operador !== OperatorEnum.DIGITEL) {
+      return;
+    }
+    if (this.digitelFlowInitialized) {
+      return;
+    }
+    // Esperar a que onResize marque isMobile antes de decidir el flujo.
+    if (!this.isMobile()) {
       return;
     }
     this.digitelFlowInitialized = true;
-    this.initDigitelOneClickFlow();
+
+    if (!this.canUseDigitelOneClickEnvironment()) {
+      this.enableNormalDigitelForm();
+      return;
+    }
+
+    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
+      this.route.snapshot
+    );
+    if (msisdn) {
+      this.activateDigitelOneClick(msisdn);
+      return;
+    }
+
+    // Sin HE / captura fallida → formulario normal (no “1 clic” bloqueado)
+    this.enableNormalDigitelForm();
   }
 
+  /**
+   * One-click Digitel: móvil + Digitel + navegador web + datos Digitel (no WiFi)
+   * y con línea ya detectada por HE.
+   */
   isDigitelMobileFlow(): boolean {
-    return this.isMobile() && this.operador === OperatorEnum.DIGITEL;
+    return this.useDigitelOneClick();
+  }
+
+  private canUseDigitelOneClickEnvironment(): boolean {
+    if (!this.isMobile() || this.operador !== OperatorEnum.DIGITEL) {
+      return false;
+    }
+    if (typeof window === "undefined") {
+      return false;
+    }
+    if (Capacitor.getPlatform() !== "web") {
+      return false;
+    }
+    if (this.digitelNetworkService.isLikelyOnWifi()) {
+      return false;
+    }
+    return true;
+  }
+
+  private activateDigitelOneClick(msisdn: string): void {
+    this.useDigitelOneClick.set(true);
+    this.emailForm.get("firstname")?.clearValidators();
+    this.emailForm.get("lastname")?.clearValidators();
+    this.emailForm.get("firstname")?.updateValueAndValidity();
+    this.emailForm.get("lastname")?.updateValueAndValidity();
+    this.applyDetectedLine(msisdn);
+  }
+
+  private enableNormalDigitelForm(): void {
+    this.useDigitelOneClick.set(false);
+    this.networkState.set("undetected");
+    if (this.detectionTimeoutId) {
+      clearTimeout(this.detectionTimeoutId);
+      this.detectionTimeoutId = null;
+    }
+    this.emailForm
+      .get("firstname")
+      ?.setValidators([Validators.required, Validators.maxLength(40)]);
+    this.emailForm
+      .get("lastname")
+      ?.setValidators([Validators.required, Validators.maxLength(40)]);
+    this.emailForm.get("firstname")?.updateValueAndValidity();
+    this.emailForm.get("lastname")?.updateValueAndValidity();
+    if (!this.emailForm.get("phoneCode")?.value) {
+      this.emailForm.patchValue({ phoneCode: "412" });
+    }
+    this.cdr.markForCheck();
   }
 
   get isSubscribeDisabled(): boolean {
@@ -203,51 +276,10 @@ export default class OperatorComponent implements OnDestroy {
     return phone || "--";
   }
 
-  private initDigitelOneClickFlow(): void {
-    this.emailForm.get("firstname")?.clearValidators();
-    this.emailForm.get("lastname")?.clearValidators();
-    this.emailForm.get("firstname")?.updateValueAndValidity();
-    this.emailForm.get("lastname")?.updateValueAndValidity();
-
-    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
-      this.route.snapshot
-    );
-    if (msisdn) {
-      this.applyDetectedLine(msisdn);
-      return;
-    }
-
-    this.networkState.set("connecting");
-    this.emailForm.patchValue({ phoneCode: "", phone: "" });
-    this.detectionTimeoutId = setTimeout(() => {
-      this.completeDigitelDetection();
-    }, DIGITEL_DETECTION_DELAY_MS);
-  }
-
-  private completeDigitelDetection(): void {
-    const msisdn = this.digitelNetworkService.resolveHeMsisdn(
-      this.route.snapshot
-    );
-    if (msisdn) {
-      this.applyDetectedLine(msisdn);
-      return;
-    }
-    if (this.digitelNetworkService.canRetryHeCapture()) {
-      if (this.digitelNetworkService.isLikelyOnWifi()) {
-        this.networkState.set("undetected");
-        this.cdr.markForCheck();
-        return;
-      }
-      void this.digitelNetworkService.redirectToOperatorCapture();
-      return;
-    }
-    this.networkState.set("undetected");
-    this.cdr.markForCheck();
-  }
-
   private applyDetectedLine(msisdn: string): void {
     const parsed = this.digitelNetworkService.parseVenezuelaPhone(msisdn);
     if (!parsed) {
+      this.enableNormalDigitelForm();
       return;
     }
     if (this.detectionTimeoutId) {
