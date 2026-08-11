@@ -1,10 +1,18 @@
 import { RoleService } from './../../../../services/role.service';
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  OnInit,
+} from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import HeaderComponent from '../../../../pages/home/header/header.component';
 import { FooterComponent } from '../footer/footer.component';
 import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
+import { filter, map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-base-layout',
@@ -14,33 +22,43 @@ import { ActivatedRoute, RouterModule } from '@angular/router';
     HeaderComponent,
     FooterComponent,
     MobileNavComponent,
-    RouterModule
+    RouterModule,
   ],
   templateUrl: './base_layout.component.html',
   styleUrl: './base_layout.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class BaseLayoutComponent implements OnInit { 
-
-  currentComponentName: string | null = null; // Almacenar el nombre del componente actual
+export default class BaseLayoutComponent implements OnInit {
+  currentComponentName: string | null = null;
 
   readonly roleService = inject(RoleService);
+  private readonly router = inject(Router);
+  private readonly activatedRoute = inject(ActivatedRoute);
 
-  constructor(private activatedRoute: ActivatedRoute) {}
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
 
-  ngOnInit(){
+  /** Clase en el layout para CSS global (scroll Explorar). */
+  readonly isExplorarPage = computed(() =>
+    (this.currentUrl() ?? '').includes('/explorar'),
+  );
+
+  ngOnInit() {
     this.activatedRoute.params.subscribe(() => {
-      this.getComponentName()
-    })
+      this.getComponentName();
+    });
   }
 
   getComponentName() {
-    // Recorremos las rutas secundarias para encontrar el nombre del componente
     let route = this.activatedRoute.firstChild;
 
     while (route) {
       if (route.snapshot && route.snapshot.component) {
-        // Obtenemos el nombre del componente
         this.currentComponentName = (route.snapshot.component as any).name;
         break;
       }

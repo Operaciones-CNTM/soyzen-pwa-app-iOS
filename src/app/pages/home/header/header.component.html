@@ -1,25 +1,46 @@
-<header [class.scrolled]="headerScrolled()">
-  @if (isGuestOrRegistered) {
-    <app-headband/>
+<header
+  [class.scrolled]="headerScrolled()"
+  [class.header--explorar]="isExplorarPage()"
+  [class.header--explorar-with-headband]="isExplorarPage() && showHeadband()"
+  [class.header--explorar-subscriber]="isExplorarPage() && !showHeadband()"
+  [style.position]="isExplorarPage() ? 'relative' : null"
+>
+  @if (showHeadband()) {
+    <!-- Explorar: nada sticky — cintillo scrollea con título/buscador/categorías -->
+    <app-headband [sticky]="false"/>
   }
 
-  <div class="temp-header" [class.mobile]="isMobile()">
+  <div
+    class="temp-header"
+    [class.mobile]="isMobile()"
+    [class.temp-header--explorar]="isExplorarPage()"
+  >
     <img
       class="logo"
       [class.mobile]="isMobile()"
       id="logo"
-      srcset="/assets/images/logozen.svg"
+      [src]="
+        isExplorarPage()
+          ? '/assets/images/explorar/logo-soyzen-explorar.png'
+          : '/assets/images/logozen.svg'
+      "
       alt="Logo soyzen"
       routerLink="/home"
     />
 
-    <div class="menu" [class.mobile]="isMobile()">
-      @if (isMobile()) {
+    @if (isExplorarPage()) {
+      <h1 class="header-explorar-title" [class.mobile]="isMobile()">Explorar</h1>
+    }
+
+    @if (isMobile() && !isExplorarPage()) {
+      <div class="menu" [class.mobile]="isMobile()">
         <app-menu-mobile/>
-      } @else {
+      </div>
+    } @else if (!isMobile() && !isExplorarPage()) {
+      <div class="menu">
         <app-menu/>
-      }
-    </div>
+      </div>
+    }
 
     <app-search
       class="search"
@@ -64,10 +85,12 @@
     </div>
     -->
 
-    <app-session-management
-      class="session-management"
-      [class.mobile]="isMobile()"
-      (userLogout)="logout()"
-    />
+    @if (!isExplorarPage()) {
+      <app-session-management
+        class="session-management"
+        [class.mobile]="isMobile()"
+        (userLogout)="logout()"
+      />
+    }
   </div>
 </header>

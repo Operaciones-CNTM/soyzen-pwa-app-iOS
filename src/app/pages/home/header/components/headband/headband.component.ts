@@ -1,7 +1,7 @@
 import { Router } from '@angular/router';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { UtilsService } from './../../../../../shared/utils/utils.service';
-import { Component, HostListener, inject, OnInit, signal } from '@angular/core';
+import { Component, HostListener, inject, input, OnInit, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 
@@ -11,12 +11,18 @@ import { SubscriptionNavigationService } from '@shared/services/subscription-nav
   imports: [],
   templateUrl: './headband.component.html',
   styleUrls: ['./headband.component.scss', './headband-mobile.component.scss'],
+  host: {
+    '[class.headband--sticky]': 'sticky()',
+  },
 })
 export class HeadbandComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly utilsService = inject(UtilsService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
+
+  /** En Explorar el cintillo queda fijo arriba; el resto del header scrollea. */
+  readonly sticky = input(false);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
@@ -27,8 +33,8 @@ export class HeadbandComponent implements OnInit {
 
   @HostListener("window:resize", ["$event"])
   onResize() {
-    const [isMobile] = this.utilsService.detectDevice();
-    this.isMobile.set(isMobile);
+    const [isMobile, isTablet] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile || isTablet || window.innerWidth <= 768);
   }
 
   get isTryAndBuyActive(): boolean {

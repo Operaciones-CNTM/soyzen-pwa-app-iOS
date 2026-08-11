@@ -1,0 +1,90 @@
+<button
+  type="button"
+  class="explorar-card"
+  [class.explorar-card--list]="layout() === 'list'"
+  (click)="onOpen()"
+  [attr.aria-label]="'Abrir contenido: ' + displayTitle()"
+>
+  <div class="explorar-card__media">
+    <img
+      class="explorar-card__image"
+      [src]="imageUrl()"
+      [alt]="displayTitle()"
+      loading="lazy"
+    />
+    <span class="explorar-card__arrow explorar-card__arrow--overlay" aria-hidden="true">
+      <img
+        src="/assets/images/explorar/arrow-ne.svg"
+        width="14"
+        height="14"
+        alt=""
+      />
+    </span>
+  </div>
+
+  <div class="explorar-card__body">
+    <div class="explorar-card__title-row">
+      @if (isLocked()) {
+        <img
+          class="explorar-card__lock"
+          src="/assets/images/explorar/lock.svg"
+          width="18"
+          height="18"
+          alt=""
+          aria-hidden="true"
+        />
+      }
+      <h3 class="explorar-card__title">{{ displayTitle() }}</h3>
+    </div>
+
+    <div class="explorar-card__meta">
+      <div class="explorar-card__meta-left">
+        @if (isPlayable()) {
+          <img
+            class="explorar-card__play"
+            src="/assets/images/explorar/play.svg"
+            width="30"
+            height="30"
+            alt=""
+            aria-hidden="true"
+          />
+        }
+
+        @if (hasDuration()) {
+          <span class="explorar-card__chip explorar-card__chip--duration">
+            <img
+              src="/assets/images/explorar/clock.svg"
+              width="12"
+              height="12"
+              alt=""
+              aria-hidden="true"
+            />
+            {{ durationLabel() }}
+          </span>
+        }
+
+        <span class="explorar-card__chip explorar-card__chip--type">
+          {{ typeLabel() }}
+        </span>
+      </div>
+
+      <span class="explorar-card__arrow explorar-card__arrow--footer" aria-hidden="true">
+        <img
+          src="/assets/images/explorar/arrow.svg"
+          width="14"
+          height="14"
+          alt=""
+        />
+      </span>
+    </div>
+  </div>
+
+  <span class="explorar-card__chevron" aria-hidden="true">
+    <img
+      src="/assets/images/explorar/chevron-right.svg"
+      width="8"
+      height="14"
+      alt=""
+    />
+  </span>
+</button>
