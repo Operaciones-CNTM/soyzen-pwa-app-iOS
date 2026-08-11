@@ -114,7 +114,12 @@ export class ExplorarService {
   }
 
   getRecentPosts(perPage: number): Observable<ExplorarPostItem[]> {
-    const fetchSize = Math.max(perPage * 4, 36);
+    /**
+     * Empty state (criterio): 8 móvil / 9 web.
+     * Pedimos un poco de más por el filtro de tipos (video/audio/blog),
+     * pero no 36: en QA el listado rompe a partir del ~19º post.
+     */
+    const fetchSize = Math.min(Math.max(perPage * 2, 12), 18);
     return this.http
       .get<PostsPageResponse>(
         `${this.apiUrl}/posts?page=1&perPage=${fetchSize}&order=created_at&postStatus=Published`,
