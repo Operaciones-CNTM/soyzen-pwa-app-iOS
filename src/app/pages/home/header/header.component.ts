@@ -23,6 +23,7 @@ import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { filter, map } from "rxjs/operators";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import { RoleService } from "../../../services/role.service";
+import { ExplorarService } from "../../explorar/services/explorar.service";
 
 @Component({
   selector: "app-header",
@@ -48,8 +49,11 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly router = inject(Router);
   private readonly roleService = inject(RoleService);
+  private readonly explorarService = inject(ExplorarService);
 
   readonly role = signal<string | null>(localStorage.getItem("role"));
+  /** Título centrado en Explorar: categoría activa o "Explorar". */
+  readonly explorarPageTitle = this.explorarService.pageTitle;
   readonly isMobile = signal<boolean>(false);
   readonly headerScrolled = signal<boolean>(false);
   readonly languageMenuOpen = signal<boolean>(false);

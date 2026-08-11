@@ -484,6 +484,8 @@ app-header.app-header--explorar {
   display: block;
   position: static !important;
   width: 100%;
+  background-color: #fbf9f4 !important;
+  box-shadow: none !important;
 }
 
 .temp-layout.temp-layout--explorar > app-header header,
@@ -492,6 +494,10 @@ app-header.app-header--explorar header {
   top: auto !important;
   left: auto !important;
   width: 100% !important;
+  background-color: #fbf9f4 !important;
+  background-image: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
 }
 
 /*

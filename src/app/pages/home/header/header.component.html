@@ -29,7 +29,13 @@
     />
 
     @if (isExplorarPage()) {
-      <h1 class="header-explorar-title" [class.mobile]="isMobile()">Explorar</h1>
+      <h1
+        class="header-explorar-title"
+        [class.mobile]="isMobile()"
+        data-wg-notranslate
+      >
+        {{ explorarPageTitle() }}
+      </h1>
     }
 
     @if (isMobile() && !isExplorarPage()) {

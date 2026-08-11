@@ -34,7 +34,8 @@ header {
     top: auto;
     left: auto;
     z-index: 1;
-    background-color: #FBF9F4;
+    /* Mismo crema que la página Explorar (Figma 758:7629) — sin seam de color */
+    background-color: #fbf9f4;
     background-image: none;
     border-bottom: none;
     box-shadow: none;
@@ -45,9 +46,12 @@ header {
       padding-top: var(--app-safe-area-top, 0px);
     }
 
+    /* Suscrito: mismo fondo que la página; sin relieve/sombra */
     &.header--explorar-subscriber {
       padding-top: var(--app-safe-area-top, 0px);
-      background-color: #f9f5ef;
+      background-color: #fbf9f4;
+      border-bottom: none;
+      box-shadow: none;
     }
 
     .temp-header--explorar.mobile {

@@ -1,7 +1,9 @@
 import { CommonModule } from '@angular/common';
 import {
   AfterViewInit,
+  afterNextRender,
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
@@ -9,6 +11,7 @@ import {
   ElementRef,
   HostListener,
   inject,
+  Injector,
   OnInit,
   signal,
   viewChild,
@@ -79,7 +82,9 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private readonly authService = inject(AuthService);
   private readonly utilsService = inject(UtilsService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
+  private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly categoriesSwiper = viewChild<ElementRef<HTMLElement>>(
     'categoriesSwiper',
   );
@@ -140,6 +145,12 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     () => !this.hasActiveSearch() && this.selectedCategoryId() === null,
   );
   /**
+   * Título del chrome: categoría seleccionada o "Explorar".
+   * Fuente única en ExplorarService (móvil + header desktop).
+   */
+  readonly pageTitle = this.explorarService.pageTitle;
+
+  /**
    * Sin resultados de búsqueda/categoría/filtros.
    * Mensaje Figma + sugerencias (móvil 999:1281 / desktop 999:1280).
    */
@@ -185,6 +196,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   });
 
   ngOnInit(): void {
+    this.destroyRef.onDestroy(() => this.explorarService.resetPageTitle());
     this.detectDevice();
     this.loadCategories();
     this.loadEmptyStatePosts();
@@ -193,7 +205,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.initCategoriesSwiper();
+    this.scheduleCategoriesSwiperInit();
     this.observeTopZoneHeight();
   }
 
@@ -226,8 +238,11 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       if (this.isEmptyState()) {
         this.loadEmptyStatePosts();
       }
-      // El swiper solo existe en móvil: re-inicializar al cruzar breakpoint
-      queueMicrotask(() => this.initCategoriesSwiper());
+      // Forzar el @if (isMobile) a pintar el swiper-container ya,
+      // si no el viewChild sigue vacío hasta un reload.
+      this.changeDetectorRef.detectChanges();
+      this.initCategoriesSwiper();
+      this.scheduleCategoriesSwiperInit();
     }
   }
 
@@ -300,8 +315,11 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.clearPanelFilters();
       this.subcategories.set([]);
       this.filtersOpen.set(false);
+      this.explorarService.resetPageTitle();
     } else {
       this.selectedCategoryId.set(categoryId);
+      const category = this.categories().find((item) => item.id === categoryId);
+      this.explorarService.setPageTitle(category?.name);
       this.clearPanelFilters();
       this.loadSubcategories(categoryId);
       this.filtersOpen.set(false);
@@ -418,8 +436,25 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((categories) => {
         this.categories.set(categories);
-        queueMicrotask(() => this.initCategoriesSwiper());
+        this.scheduleCategoriesSwiperInit();
       });
+  }
+
+  /**
+   * Espera a que Angular pinte `@if (isMobile())` + los slides del `@for`
+   * antes de llamar a `initialize()` / `update()` del web component.
+   * Sin esto, al pasar a móvil en DevTools (o al cargar categorías) el
+   * viewChild aún no existe y el carrusel no aparece hasta recargar.
+   */
+  private scheduleCategoriesSwiperInit(): void {
+    afterNextRender(
+      () => {
+        this.initCategoriesSwiper();
+      },
+      { injector: this.injector },
+    );
+    // Fallback: en DevTools responsive el timing del CD a veces se atrasa.
+    setTimeout(() => this.initCategoriesSwiper(), 0);
   }
 
   /**
@@ -427,13 +462,18 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
    * slides-per-view=auto + freeMode = slide horizontal sin romper el layout.
    */
   private initCategoriesSwiper(): void {
-    if (!this.isMobile()) {
+    if (!this.isMobile() || this.categories().length === 0) {
       return;
     }
-    const swiperEl = this.categoriesSwiper()?.nativeElement as
-      | (HTMLElement & { initialize?: () => void; swiper?: { update: () => void } })
-      | undefined;
-    if (!swiperEl) {
+    const swiperRef = this.categoriesSwiper();
+    const swiperEl = (swiperRef?.nativeElement ?? swiperRef) as
+      | (HTMLElement & {
+          initialize?: () => void;
+          swiper?: { update: () => void };
+        })
+      | undefined
+      | null;
+    if (!swiperEl || typeof (swiperEl as HTMLElement).tagName !== 'string') {
       return;
     }
     if (swiperEl.swiper) {

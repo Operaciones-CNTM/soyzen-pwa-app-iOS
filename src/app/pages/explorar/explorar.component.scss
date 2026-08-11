@@ -99,6 +99,17 @@
     letter-spacing: -1px;
   }
 
+  /* Suscrito móvil — Figma 758:4190 (zona fija 264px, sin cintillo). */
+  .explorar:not(.explorar--with-headband) {
+    .explorar__mobile-chrome {
+      padding-top: max(60px, calc(var(--app-safe-area-top, 0px) + 7px));
+    }
+
+    .explorar__mobile-title {
+      padding-top: 0;
+    }
+  }
+
   /* Banner suscripción — Figma 870:405 */
   .explorar__banner {
     width: 100%;

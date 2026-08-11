@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import { map, Observable, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -35,6 +35,8 @@ export interface ExplorarPostItem {
 export type ExplorarDurationFilter = '3-5' | '5-8' | '10-15' | '15+';
 export type ExplorarContentTypeFilter = 'video' | 'audio' | 'blog';
 
+const DEFAULT_PAGE_TITLE = 'Explorar';
+
 interface PostsPageResponse {
   content: Post[];
   total: number;
@@ -60,6 +62,22 @@ export class ExplorarService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
   readonly urlMedia = environment.urlMedia;
+
+  /**
+   * Título del chrome Explorar (header desktop + título móvil).
+   * Categoría seleccionada → su nombre; sin filtro → "Explorar".
+   */
+  private readonly _pageTitle = signal(DEFAULT_PAGE_TITLE);
+  readonly pageTitle = this._pageTitle.asReadonly();
+
+  setPageTitle(title: string | null | undefined): void {
+    const normalized = title?.trim();
+    this._pageTitle.set(normalized || DEFAULT_PAGE_TITLE);
+  }
+
+  resetPageTitle(): void {
+    this._pageTitle.set(DEFAULT_PAGE_TITLE);
+  }
 
   getCategories(): Observable<ExplorarCategory[]> {
     return this.http.get<ExplorarCategory[]>(`${this.apiUrl}/page-category`).pipe(

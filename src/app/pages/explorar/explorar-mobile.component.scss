@@ -62,6 +62,21 @@
     letter-spacing: -1px;
   }
 
+  /*
+   * Suscrito — Figma 758:4190 "no scrolll" (440×264, sin cintillo).
+   * Con cintillo el título va 7px debajo; sin él el bloque crema llega
+   * a 264px y el título arranca ~60px desde el top del viewport.
+   */
+  &:not(.explorar--with-headband) {
+    .explorar__mobile-chrome {
+      padding-top: max(60px, calc(var(--app-safe-area-top, 0px) + 7px));
+    }
+
+    .explorar__mobile-title {
+      padding-top: 0;
+    }
+  }
+
   /* Buscador — 361×50, centrado con gutter 16 */
   .explorar__search {
     width: calc(100% - var(--explorar-mobile-gutter) * 2);
