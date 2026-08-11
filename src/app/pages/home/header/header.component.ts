@@ -3,11 +3,13 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
   HostListener,
   inject,
   OnInit,
   signal,
 } from "@angular/core";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { Roles } from "@services/auth.service";
 import {
   SearchComponent,
@@ -17,8 +19,11 @@ import { HeadbandComponent } from "./components/headband/headband.component";
 import { MenuComponent } from "./components/menu/menu.component";
 import { SessionManagementComponent } from "./components/session-management/session-management.component";
 import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.component";
-import { RouterLink } from "@angular/router";
+import { NavigationEnd, Router, RouterLink } from "@angular/router";
+import { filter, map } from "rxjs/operators";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { RoleService } from "../../../services/role.service";
+import { ExplorarService } from "../../explorar/services/explorar.service";
 
 @Component({
   selector: "app-header",
@@ -34,26 +39,54 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: {
+    "[class.app-header--explorar]": "isExplorarPage()",
+    "[class.app-header--explorar-mobile]": "isExplorarPage() && isMobile()",
+  },
 })
 export default class HeaderComponent implements OnInit, AfterViewInit {
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly router = inject(Router);
+  private readonly roleService = inject(RoleService);
+  private readonly explorarService = inject(ExplorarService);
 
   readonly role = signal<string | null>(localStorage.getItem("role"));
+  /** Título centrado en Explorar: categoría activa o "Explorar". */
+  readonly explorarPageTitle = this.explorarService.pageTitle;
   readonly isMobile = signal<boolean>(false);
   readonly headerScrolled = signal<boolean>(false);
   readonly languageMenuOpen = signal<boolean>(false);
   readonly currentLanguage = this.weglotLanguageService.currentLanguage;
   readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
-  // Configuración del nuevo componente de búsqueda
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly isExplorarPage = computed(() =>
+    (this.currentUrl() ?? "").includes("/explorar"),
+  );
+
+  /**
+   * Cintillo solo para invitados/registrados.
+   * Suscriptor (Figma 758:4190): sin cintillo, header crema + título Explorar.
+   */
+  readonly showHeadband = computed(
+    () => this.roleService.roleSignal() !== Roles.SUBSCRIBE,
+  );
+
   searchConfig: SearchConfig = {
     placeholder: "¿En qué te enfocarás hoy?",
     debounceTime: 500,
     minCharacters: 1,
-    // hideOnRoutes: ["section", "programa", "profile"],
+    hideOnRoutes: ["explorar"],
     maxWidth: "350px",
-    showOnMobile: false, // Mantener comportamiento actual del header
+    showOnMobile: false,
   };
 
   ngOnInit() {
@@ -87,7 +120,7 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   @HostListener("window:resize")
   onResize() {
     const [isMobile, isTablet] = this.utilsService.detectDevice();
-    this.isMobile.set(isMobile || isTablet);
+    this.isMobile.set(isMobile || isTablet || window.innerWidth <= 768);
   }
 
   @HostListener('window:scroll')
@@ -96,10 +129,10 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   }
 
   get isGuestOrRegistered(): boolean {
-    return this.role() !== Roles.SUBSCRIBE;
+    return this.showHeadband();
   }
 
   logout(): void {
-    this.role.set(localStorage.getItem("role"));
+    this.role.set(this.roleService.role);
   }
 }

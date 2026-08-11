@@ -4,16 +4,19 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
+  HostBinding,
   HostListener,
   inject,
   OnDestroy,
   signal
 } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { ExternalLinks } from '../../../enums/external-links.enum';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { UtilsService } from '../../../utils/utils.service';
 import { TypeConfigGlobal } from '../../../interfaces/config-global.interface';
 import { WeglotLanguageService } from '../../../services/weglot-language.service';
@@ -33,6 +36,7 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
 
   readonly ExternalLinks = ExternalLinks;
@@ -40,6 +44,23 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   readonly languageMenuOpen = signal<boolean>(false);
   readonly currentLanguage = this.weglotLanguageService.currentLanguage;
   readonly availableLanguages = this.weglotLanguageService.availableLanguages;
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly isExplorarPage = computed(() =>
+    this.currentUrl().startsWith('/explorar'),
+  );
+
+  @HostBinding('class.footer-host--explorar')
+  get hostExplorarClass(): boolean {
+    return this.isExplorarPage();
+  }
 
   constructor() {
     this.tryAndBuyService.tryAndBuy$

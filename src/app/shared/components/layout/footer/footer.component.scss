@@ -1,6 +1,16 @@
 :host {
   display: block;
   width: 100%;
+
+  /*
+   * El fondo va únicamente acá (no también en .temp-footer-shell--explorar)
+   * a propósito: ambos elementos ocupan exactamente el mismo rectángulo.
+   * Usamos el equivalente opaco de #F5EFE466 sobre blanco (#FBF9F4) para
+   * que coincida con header y página sin apilar transparencias.
+   */
+  &.footer-host--explorar {
+    background: #FBF9F4;
+  }
 }
 
 .temp-footer-shell {
@@ -9,6 +19,38 @@
   width: 100%;
   box-sizing: border-box;
   padding: 24px 275px 32px;
+}
+
+/*
+ * Selector compuesto (dos clases) a propósito: sube la especificidad por
+ * encima de los media queries de footer-mobile.component.scss que apuntan
+ * a ".temp-footer-shell" a secas, así este padding/ancho gana siempre sin
+ * importar el orden de los archivos.
+ *
+ * El contenido de Figma mide 960px fijo (el gutter de 275px del frame es
+ * solo la consecuencia de centrar 960px en 1510px). Usamos max-width en
+ * .temp-footer para que quede siempre alineado con .explorar__inner
+ * (misma regla), sin importar qué tan grande sea la pantalla.
+ */
+.temp-footer-shell.temp-footer-shell--explorar {
+  padding: 24px 24px 32px;
+
+  .temp-footer {
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 768px) {
+  /*
+   * Explorar móvil (Figma 758:1888): el footer va justo debajo del banner
+   * con poco aire; el padding inferior deja hueco para el nav flotante.
+   * La especificidad (dos clases) gana al footer-mobile genérico.
+   */
+  .temp-footer-shell.temp-footer-shell--explorar {
+    padding: 8px 16px calc(119px + var(--app-safe-area-bottom, 0px));
+  }
 }
 
 .temp-footer {
