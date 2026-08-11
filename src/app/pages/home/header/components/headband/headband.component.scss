@@ -1,32 +1,64 @@
+:host {
+  display: block;
+}
+
+/*
+ * En Explorar solo el cintillo permanece arriba al hacer scroll
+ * (el logo y el resto del header van con la página).
+ */
+:host.headband--sticky {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1100;
+  padding-top: var(--app-safe-area-top, 0px);
+  box-sizing: border-box;
+  /* Mismo degradado Figma 995:796 */
+  background: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
+  isolation: isolate;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+/*
+ * Cintillo desktop — Figma 995:796 / 995:791 (1511×49).
+ * Degradado verde→lila, Noto Sans Regular 18, texto centrado, sin ícono.
+ */
 .headband-header {
-  background: var(--green-gradient);
-  // El safe-area-top lo aplica el header / overlay del menú (evita doble padding).
-  // height fijo 30px + padding horizontal: igual que producción en desktop.
-  // (padding vertical 1rem + min-height reventaba el cintillo a ~50px)
+  --headband-desktop-gradient: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
+
+  appearance: none;
+  -webkit-appearance: none;
+  border: none;
+  cursor: pointer;
+  background: var(--headband-desktop-gradient);
   padding: 0 1rem;
   width: 100%;
-  height: 30px;
+  height: 49px;
+  min-height: 49px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 0;
   box-sizing: border-box;
 
   p {
-    color: var(--white);
+    margin: 0;
+    color: #fff;
     text-align: center;
-    font-family: "Noto Sans";
-    font-size: 14px;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 18px;
     font-style: normal;
     font-weight: 400;
     line-height: normal;
+    letter-spacing: 0;
+    white-space: nowrap;
   }
 
+  /* Figma 995:791: solo texto, sin flecha circular */
   svg {
-    width: 18px;
-    height: 18px;
-    flex-shrink: 0;
-    aspect-ratio: 1/1;
+    display: none;
   }
 }

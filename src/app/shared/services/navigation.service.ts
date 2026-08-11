@@ -21,6 +21,10 @@ export class NavigationService {
     if (currentUrl === '/home' || currentUrl === '/home/') {
       goBackLocation = '/home';
     }
+    // Si estamos en explorar, regresar a explorar
+    else if (currentUrl.includes('/explorar')) {
+      goBackLocation = '/explorar';
+    }
     // Si estamos en una sección específica, regresar a esa sección
     else if (currentUrl.includes('/home/section/')) {
       goBackLocation = currentUrl;

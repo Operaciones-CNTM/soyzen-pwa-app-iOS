@@ -66,10 +66,22 @@ export class UtilsService {
     );
     const isTabletAgent = /iPad|Tablet|PlayBook|Silk/i.test(userAgent);
 
+    // Las laptops/monitores de escritorio con escalado de SO (p. ej. Windows
+    // al 125%/150% en una pantalla de ~1440px) pueden achicar el viewport
+    // CSS efectivo por debajo de 1280px sin ser un tablet real: siguen
+    // usando mouse/trackpad (pointer: fine). Los tablets y teléfonos reales
+    // (y el emulador de dispositivo de las DevTools) reportan el puntero
+    // principal como "coarse". Usamos esta señal para no clasificar como
+    // "tablet" a una laptop de escritorio solo por el ancho de su viewport.
+    const hasCoarsePointer =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(pointer: coarse)").matches;
+
     // Detección por ancho de pantalla (breakpoints comunes)
     const isMobileScreen = screenWidth < 768;
-    const isTabletScreen = screenWidth >= 768 && screenWidth < 1280;
-    const isDesktopScreen = screenWidth >= 1280;
+    const isTabletScreen =
+      screenWidth >= 768 && screenWidth < 1280 && hasCoarsePointer;
+    const isDesktopScreen = !isMobileScreen && !isTabletScreen;
 
     // Lógica combinada
     const isMobile = isMobileAgent || (isMobileScreen && !isTabletAgent);

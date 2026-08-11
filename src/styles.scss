@@ -450,3 +450,186 @@ body.bottom-sheet-open {
     all: revert-layer !important;
   }
 }
+
+/*
+ * Explorar — scroll del chrome (cintillo + título + buscador + categorías).
+ * CSS global sin encapsulation.
+ */
+body:has(.temp-layout--explorar) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+}
+
+html:has(.temp-layout--explorar) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-y: auto !important;
+}
+
+.temp-layout.temp-layout--explorar,
+.temp-layout:has(> app-header.app-header--explorar) {
+  height: auto !important;
+  min-height: 100% !important;
+  grid-template-rows: max-content max-content max-content max-content !important;
+}
+
+.temp-layout.temp-layout--explorar > .main,
+.temp-layout:has(> app-header.app-header--explorar) > .main {
+  margin-top: 0 !important;
+}
+
+.temp-layout.temp-layout--explorar > app-header,
+app-header.app-header--explorar {
+  display: block;
+  position: static !important;
+  width: 100%;
+  background-color: #fbf9f4 !important;
+  box-shadow: none !important;
+}
+
+.temp-layout.temp-layout--explorar > app-header header,
+app-header.app-header--explorar header {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  width: 100% !important;
+  background-color: #fbf9f4 !important;
+  background-image: none !important;
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+
+/*
+ * Móvil/tablet Explorar: la zona superior (cintillo + título + buscador +
+ * categorías) vive dentro de la página y es sticky. Se oculta app-header
+ * para no duplicar cintillo/título. La clase la marca isMobile(), así que
+ * cubre tablets con ancho > 768px.
+ */
+app-header.app-header--explorar-mobile {
+  display: none !important;
+  height: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+@media (max-width: 768px) {
+  .temp-layout.temp-layout--explorar > app-header,
+  app-header.app-header--explorar {
+    display: none !important;
+    height: 0 !important;
+    overflow: hidden !important;
+    pointer-events: none !important;
+  }
+}
+
+/*
+ * Modal “Hazte Premium” / suscripción — mismo border-radius que Home (20px).
+ * Home lo aplica vía card ::ng-deep; Explorar abre con panelClass
+ * `panel-suscription`, donde el reset global dejaba radius 0.
+ */
+.panel-suscription .mat-mdc-dialog-container .mdc-dialog__surface,
+.panel-suscription .mat-mdc-dialog-surface,
+.mat-mdc-dialog-container .mdc-dialog__surface:has(.modal-register) {
+  padding: 0 !important;
+  border-radius: 20px !important;
+  -webkit-border-radius: 20px !important;
+  -moz-border-radius: 20px !important;
+  -ms-border-radius: 20px !important;
+  -o-border-radius: 20px !important;
+  overflow: hidden !important;
+}
+
+.panel-suscription .mat-mdc-dialog-container {
+  --mdc-dialog-container-shape: 20px !important;
+}
+
+/*
+ * Empty Explorar — tipografía Figma 999:878 (desktop) / 999:1692 (móvil).
+ * Desktop: exactamente 2 líneas (nowrap), con gap entre ellas — no 3 por wrap.
+ * !important para ganar al reset `*` / `p` de custom.scss.
+ */
+.explorar__empty.explorar__empty--no-results {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  /* Espacio del \n\n de Figma entre las 2 líneas de contenido */
+  gap: 26px !important;
+  width: 100% !important;
+  min-height: 130px !important;
+  margin: 0 !important;
+  padding: 20px 24px !important;
+  border-radius: 24px !important;
+  background: rgba(222, 195, 175, 0.28) !important;
+  box-sizing: border-box !important;
+  text-align: center !important;
+}
+
+.explorar__empty.explorar__empty--no-results .explorar__empty-line {
+  margin: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  text-align: center !important;
+  color: rgba(47, 38, 32, 0.8) !important;
+  font-family: Inter, "Noto Sans", sans-serif !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  line-height: normal !important;
+}
+
+.explorar__empty.explorar__empty--no-results .explorar__empty-line--title {
+  font-size: 26px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+.explorar__empty.explorar__empty--no-results .explorar__empty-line--subtitle {
+  font-size: 22px !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  white-space: nowrap !important;
+}
+
+.explorar__empty.explorar__empty--no-results .explorar__empty-em {
+  font-family: Inter, "Noto Sans", sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 700 !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+  line-height: normal !important;
+  color: rgba(47, 38, 32, 0.8) !important;
+  white-space: nowrap !important;
+}
+
+/* Móvil — Figma 999:1692: Inter 15 / lh 20; puede partir en más de 2 líneas */
+.explorar--mobile .explorar__empty.explorar__empty--no-results {
+  min-height: 101px !important;
+  padding: 20px 21px !important;
+  gap: 20px !important;
+}
+
+.explorar--mobile .explorar__empty.explorar__empty--no-results .explorar__empty-line {
+  max-width: 368px !important;
+  width: 100% !important;
+  font-size: 15px !important;
+  line-height: 20px !important;
+  white-space: normal !important;
+}
+
+.explorar--mobile .explorar__empty.explorar__empty--no-results .explorar__empty-line--title,
+.explorar--mobile .explorar__empty.explorar__empty--no-results .explorar__empty-line--subtitle {
+  font-size: 15px !important;
+  line-height: 20px !important;
+  white-space: normal !important;
+}
+
+.explorar--mobile .explorar__empty.explorar__empty--no-results .explorar__empty-em {
+  font-size: 15px !important;
+  line-height: 20px !important;
+  font-weight: 700 !important;
+  white-space: normal !important;
+}
+

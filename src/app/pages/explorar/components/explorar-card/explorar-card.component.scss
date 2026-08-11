@@ -1,0 +1,507 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+/*
+ * Salvavidas: en el fallback de columnas fluidas (viewport angosto en
+ * desktop, antes de pasar al layout mobile) la card nunca debe superar
+ * el tamaño de Figma (300px), aunque su columna del grid sea más ancha.
+ */
+:host:has(.explorar-card:not(.explorar-card--list)) {
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+.explorar-card {
+  --card-bg: #e8dfd0;
+  --chip-lila: #e4cfe0;
+  --chip-verde: #d6dec8;
+  --text: #2f2620;
+
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  background: var(--card-bg);
+  box-shadow: 0 8px 12px rgba(47, 38, 32, 0.06);
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(47, 38, 32, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 2px;
+  }
+
+  &--list {
+    /* Figma 758:5081 — fila: gap 14, pt 10, pb 10.5, pr 10; laterales del contenedor = 16px */
+    aspect-ratio: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 10px 10.524px 0;
+    box-sizing: border-box;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    border-bottom: 0.524px solid rgba(47, 38, 32, 0.07);
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .explorar-card__media {
+      position: relative;
+      width: 72px;
+      min-width: 72px;
+      height: 72px;
+      flex: 0 0 72px;
+      aspect-ratio: 1;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #e8dfd0;
+    }
+
+    .explorar-card__image {
+      border-radius: 14px;
+    }
+
+    .explorar-card__arrow--overlay {
+      display: none;
+    }
+
+    .explorar-card__body {
+      flex: 1;
+      height: auto;
+      min-width: 0;
+      padding: 0;
+      justify-content: flex-start;
+      gap: 0;
+    }
+
+    .explorar-card__title-row {
+      padding-left: 0;
+      padding-right: 0;
+      gap: 4px;
+      min-height: 0;
+    }
+
+    .explorar-card__title {
+      width: auto;
+      max-width: 100%;
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 18.2px;
+      white-space: nowrap;
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      -webkit-line-clamp: unset;
+    }
+
+    .explorar-card__lock {
+      width: 16px;
+      height: 16px;
+      margin-top: 1px;
+    }
+
+    .explorar-card__meta {
+      margin-top: 0;
+      padding-top: 6px;
+      min-height: 0;
+      justify-content: flex-start;
+    }
+
+    .explorar-card__meta-left {
+      gap: 6px;
+      padding-right: 0;
+      flex-wrap: nowrap;
+    }
+
+    .explorar-card__play {
+      display: none;
+    }
+
+    .explorar-card__arrow--footer {
+      display: none;
+    }
+
+    .explorar-card__chevron {
+      display: inline-flex;
+      flex-shrink: 0;
+      width: 8px;
+      height: 14px;
+      align-items: center;
+      justify-content: center;
+
+      img {
+        width: 8px;
+        height: 14px;
+        display: block;
+      }
+    }
+
+    .explorar-card__chip {
+      height: auto;
+      min-height: 0;
+      gap: 4px;
+      padding: 3px 8px;
+      font-size: 11px;
+
+      &--duration {
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16.5px;
+
+        img {
+          width: 12px;
+          height: 12px;
+        }
+      }
+
+      &--type {
+        min-width: 0;
+        padding: 3.5px 9.5px;
+        letter-spacing: 0.5px;
+        line-height: 16.5px;
+      }
+    }
+  }
+}
+
+/*
+ * Media full-bleed: ocupa todo el ancho del card (sin padding lateral).
+ * El overflow:hidden + border-radius del card recorta las esquinas superiores.
+ */
+.explorar-card__media {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 64.333%;
+  align-self: stretch;
+  overflow: hidden;
+  border-radius: 0;
+  background: #d9d0c0;
+}
+
+.explorar-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border: none;
+  border-radius: 0;
+}
+
+/* Overlay solo móvil grid (Figma 758:3927); en desktop se usa la flecha del footer */
+.explorar-card__arrow--overlay {
+  display: none;
+}
+
+/* Chevron de resultados de búsqueda (lista); solo visible en --list */
+.explorar-card__chevron {
+  display: none;
+}
+
+.explorar-card__body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-height: 0;
+  /*
+   * Figma card 300px: chips left 21px, flecha visual ~28px del borde derecho,
+   * título left 37px.
+   */
+  padding: 16px 28px 9px 21px;
+  box-sizing: border-box;
+}
+
+.explorar-card__title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 0;
+  /* Título Figma left 37px → 16px extra respecto al padding 21px */
+  padding-left: 16px;
+  padding-right: 0;
+}
+
+.explorar-card__lock {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+.explorar-card__title {
+  margin: 0;
+  width: auto;
+  max-width: 100%;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var(--text);
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.explorar-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 31px;
+}
+
+.explorar-card__meta-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+  padding-right: 8px;
+}
+
+.explorar-card__play {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.explorar-card__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 100px;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 11px;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--text);
+  box-sizing: border-box;
+
+  &--duration {
+    min-width: 78px;
+    background: var(--chip-lila);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+
+    img {
+      width: 12px;
+      height: 12px;
+      flex-shrink: 0;
+    }
+  }
+
+  &--type {
+    min-width: 65px;
+    background: var(--chip-verde);
+    border: 0.5px solid rgba(162, 185, 155, 0.31);
+    text-transform: capitalize;
+    letter-spacing: 1px;
+    font-weight: 400;
+    line-height: 16.5px;
+  }
+}
+
+/*
+ * Figma 758:3207 —
+ * wrapper 43.37px (rotate-45); círculo visual size 30.669px;
+ * padding 9px; ícono 14px.
+ */
+.explorar-card__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30.67px;
+  height: 30.67px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: var(--chip-lila);
+  flex-shrink: 0;
+
+  img {
+    width: 14px;
+    height: 14px;
+    display: block;
+  }
+}
+
+/*
+ * Figma 758:2078 / 758:3927 — ContentCard móvil.
+ * Frame 174.55×224.75 (aspect fijo) para que todas midan igual,
+ * aunque el título sea de 1 línea o falte el chip de duración.
+ * Imagen 118.7px; flecha NE overlay; chips compactos; sin play.
+ */
+:host-context(.explorar--mobile) {
+  &:has(.explorar-card:not(.explorar-card--list)) {
+    max-width: none;
+    margin: 0;
+    width: 100%;
+    height: auto;
+    align-self: stretch;
+  }
+
+  .explorar-card:not(.explorar-card--list) {
+    width: 100%;
+    /* Mismo ancho y largo en todas las cards del grid */
+    aspect-ratio: 174.55 / 224.75;
+    height: auto;
+    min-height: 0;
+    border-radius: 18px;
+    box-shadow: 0 6px 12px rgba(47, 38, 32, 0.06);
+
+    .explorar-card__media {
+      flex: 0 0 auto;
+      width: 100%;
+      /* Figma 758:2079 — imagen 118.697 / 224.75 ≈ 52.8% del alto */
+      height: 52.8%;
+      min-height: 0;
+      aspect-ratio: auto;
+    }
+
+    .explorar-card__arrow--overlay {
+      display: inline-flex;
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      width: 28px;
+      height: 28px;
+      z-index: 2;
+
+      img {
+        width: 14px;
+        height: 14px;
+      }
+    }
+
+    .explorar-card__arrow--footer {
+      display: none;
+    }
+
+    .explorar-card__body {
+      flex: 1 1 auto;
+      min-height: 0;
+      /* Figma 758:3996 — pt 10 / px 12 / pb 12 */
+      padding: 10px 12px 12px;
+      gap: 0;
+      justify-content: flex-start;
+    }
+
+    .explorar-card__title-row {
+      padding-left: 0;
+      /* Reserva siempre 2 líneas (Figma leading 17.55) */
+      min-height: calc(17.55px * 2);
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+
+    .explorar-card__title {
+      font-size: 13px;
+      line-height: 17.55px;
+      min-height: calc(17.55px * 2);
+      -webkit-line-clamp: 2;
+    }
+
+    .explorar-card__lock {
+      width: 16px;
+      height: 16px;
+    }
+
+    /*
+     * Chips anclados al fondo del body: margin-top auto + pb 12 del body
+     * = misma separación al bottom que Figma 758:3996.
+     * padding-top 8px = gap título → chips del diseño.
+     */
+    .explorar-card__meta {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 8px;
+      min-height: 26px;
+      flex-shrink: 0;
+    }
+
+    .explorar-card__meta-left {
+      gap: 6px;
+      padding-right: 0;
+      flex-wrap: nowrap;
+    }
+
+    .explorar-card__play {
+      display: none;
+    }
+
+    .explorar-card__chip {
+      height: auto;
+      min-height: 26px;
+      gap: 4px;
+      padding: 4px 8px;
+      font-size: 11px;
+
+      &--duration {
+        min-width: 0;
+        font-size: 11px;
+        font-weight: 500;
+        line-height: 16.5px;
+
+        img {
+          width: 12px;
+          height: 12px;
+        }
+      }
+
+      &--type {
+        min-width: 0;
+        padding: 4.5px 9.5px;
+        letter-spacing: 0.5px;
+        line-height: 16.5px;
+      }
+    }
+  }
+
+  .explorar-card--list {
+    .explorar-card__arrow--overlay {
+      display: none;
+    }
+
+    /* En lista no aplica el aspect-ratio fijo del grid */
+    aspect-ratio: auto;
+    height: auto;
+  }
+}

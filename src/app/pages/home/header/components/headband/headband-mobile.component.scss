@@ -1,3 +1,59 @@
+/*
+ * Cintillo móvil — Figma 885:1611 (frame 440×95).
+ * Height exacto 95px según diseño.
+ */
 .headband-header-mobile {
-  background: #335F54;
+  --headband-mobile-height: 95px;
+  --headband-mobile-gradient: linear-gradient(
+    90deg,
+    #004f49 0%,
+    #2a5449 28%,
+    #7a8a8a 62%,
+    #c9b8c6 82%,
+    #e4cfe0 100%
+  );
+
+  height: var(--headband-mobile-height);
+  min-height: var(--headband-mobile-height);
+  padding: 5px 16px;
+  gap: 0;
+  /* Figma: texto en top 59px dentro del frame de 95px (no centrado) */
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 13px;
+  background: var(--headband-mobile-gradient);
+
+  p {
+    margin: 0;
+    color: #fff;
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22.5px;
+    letter-spacing: 0;
+  }
+
+  /* Figma 885:1611: solo el texto, sin flecha circular */
+  svg {
+    display: none;
+  }
+}
+
+:host.headband--sticky {
+  background: linear-gradient(
+    90deg,
+    #004f49 0%,
+    #2a5449 28%,
+    #7a8a8a 62%,
+    #c9b8c6 82%,
+    #e4cfe0 100%
+  );
+}
+
+/* Sticky en desktop: degradado de 2 stops (Figma 995:796) */
+@media (min-width: 769px) {
+  :host.headband--sticky {
+    background: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
+  }
 }
