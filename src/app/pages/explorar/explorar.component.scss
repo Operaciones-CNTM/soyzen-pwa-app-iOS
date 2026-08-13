@@ -72,7 +72,8 @@
     right: 0;
     /* Sobre las cards (su flecha usa z-index 2) */
     z-index: 500;
-    padding-bottom: 12px;
+    /* Separación categorías → contenido (móvil) */
+    padding-bottom: 40px;
     /* Fondo opaco: sin esto las cards se transparentan al pasar por detrás */
     background-color: var(--explorar-bg, #fbf9f4);
   }

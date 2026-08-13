@@ -1,9 +1,9 @@
 /*
- * Cintillo móvil — Figma 885:1611 (frame 440×95).
- * Height exacto 95px según diseño.
+ * Cintillo móvil — layout como producción (barra ~30px, texto + ícono centrados)
+ * con el degradado actual (Figma / redesign).
  */
 .headband-header-mobile {
-  --headband-mobile-height: 95px;
+  --headband-mobile-height: 30px;
   --headband-mobile-gradient: linear-gradient(
     90deg,
     #004f49 0%,
@@ -15,28 +15,31 @@
 
   height: var(--headband-mobile-height);
   min-height: var(--headband-mobile-height);
-  padding: 5px 16px;
-  gap: 0;
-  /* Figma: texto en top 59px dentro del frame de 95px (no centrado) */
-  align-items: flex-end;
+  padding: 0 1rem;
+  gap: 8px;
+  align-items: center;
   justify-content: center;
-  padding-bottom: 13px;
   background: var(--headband-mobile-gradient);
 
   p {
     margin: 0;
     color: #fff;
     text-align: center;
-    font-family: Inter, "Noto Sans", sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 22.5px;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: normal;
     letter-spacing: 0;
+    white-space: nowrap;
   }
 
-  /* Figma 885:1611: solo el texto, sin flecha circular */
+  /* Producción: flecha circular visible junto al texto */
   svg {
-    display: none;
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
   }
 }
 
