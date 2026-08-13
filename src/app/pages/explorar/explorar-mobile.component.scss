@@ -36,7 +36,8 @@
     left: 0;
     right: 0;
     z-index: 500;
-    padding-bottom: 12px;
+    /* Separación categorías → contenido (móvil) */
+    padding-bottom: 40px;
     background-color: var(--explorar-bg, #fbf9f4);
   }
 
