@@ -135,17 +135,16 @@
   }
 
   /*
-   * Swiper categorías — mismo ancho/márgenes que el buscador
-   * (gutter 16px, max 361px), no full-bleed.
+   * Swiper categorías — full-bleed; el inset izq/der (alineado al buscador)
+   * lo aplica Swiper vía slidesOffsetBefore/After (inicio y final simétricos).
    */
   .explorar__categories-swiper {
     display: block;
-    width: calc(100% - var(--explorar-mobile-gutter) * 2);
-    max-width: var(--explorar-mobile-content);
+    width: 100%;
+    max-width: 100%;
     min-width: 0;
     height: 57px;
-    margin-left: auto;
-    margin-right: auto;
+    margin: 0;
     padding: 0;
     box-sizing: border-box;
     overflow: hidden;
