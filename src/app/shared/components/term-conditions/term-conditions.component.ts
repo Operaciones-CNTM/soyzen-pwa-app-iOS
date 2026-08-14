@@ -1,4 +1,4 @@
-import { Component, effect, inject, input, signal } from "@angular/core";
+import { Component, effect, inject, input, signal, untracked } from "@angular/core";
 import { TypeConfigGlobal } from "@shared/interfaces/config-global.interface";
 import { TermConditionsService } from "@shared/services/terms-conditions.service";
 
@@ -20,10 +20,20 @@ export class TermConditionsComponent {
   error = signal<boolean>(false);
 
   constructor() {
-    effect(() => {
-      const type = this.type();
-      void this.loadContent(type);
-    });
+    /*
+     * Sin untracked + allowSignalWrites, loadContent() escribe loading/error
+     * dentro del effect → NG0600 y el spinner se queda en "Cargando…" para siempre
+     * (Términos, Cookies, Privacidad, Try&Buy del footer).
+     */
+    effect(
+      () => {
+        const type = this.type();
+        untracked(() => {
+          void this.loadContent(type);
+        });
+      },
+      { allowSignalWrites: true },
+    );
   }
 
   private async loadContent(type: TypeConfigGlobal): Promise<void> {
