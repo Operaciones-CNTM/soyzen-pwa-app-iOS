@@ -243,6 +243,10 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.changeDetectorRef.detectChanges();
       this.initCategoriesSwiper();
       this.scheduleCategoriesSwiperInit();
+      return;
+    }
+    if (this.isMobile()) {
+      this.initCategoriesSwiper();
     }
   }
 
@@ -460,6 +464,8 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   /**
    * Swiper de categorías (mismo patrón que home móvil / chip-slider).
    * slides-per-view=auto + freeMode = slide horizontal sin romper el layout.
+   * Offsets = inset del buscador: al inicio alinea el 1.er chip; al final
+   * (scroll al otro lado) alinea el último; peek en el borde opuesto.
    */
   private initCategoriesSwiper(): void {
     if (!this.isMobile() || this.categories().length === 0) {
@@ -469,14 +475,23 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     const swiperEl = (swiperRef?.nativeElement ?? swiperRef) as
       | (HTMLElement & {
           initialize?: () => void;
-          swiper?: { update: () => void };
+          swiper?: {
+            update: () => void;
+            params: {
+              slidesOffsetBefore?: number;
+              slidesOffsetAfter?: number;
+            };
+          };
         })
       | undefined
       | null;
     if (!swiperEl || typeof (swiperEl as HTMLElement).tagName !== 'string') {
       return;
     }
+    const inset = this.getCategoriesSearchInset();
     if (swiperEl.swiper) {
+      swiperEl.swiper.params.slidesOffsetBefore = inset;
+      swiperEl.swiper.params.slidesOffsetAfter = inset;
       swiperEl.swiper.update();
       return;
     }
@@ -485,12 +500,21 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       spaceBetween: 15,
       freeMode: true,
       resistanceRatio: 0.65,
+      slidesOffsetBefore: inset,
+      slidesOffsetAfter: inset,
       injectStyles: [
         `.swiper-wrapper { display: flex; align-items: stretch; }`,
         `.swiper-slide { width: auto; height: auto; }`,
       ],
     });
     swiperEl.initialize?.();
+  }
+
+  /** Mismo inset horizontal que el buscador móvil (gutter 16 / max 361). */
+  private getCategoriesSearchInset(): number {
+    const gutter = 16;
+    const contentMax = 361;
+    return Math.max(gutter, (window.innerWidth - contentMax) / 2);
   }
 
   private loadSubcategories(categoryId: number): void {

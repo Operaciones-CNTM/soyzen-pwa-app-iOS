@@ -135,9 +135,8 @@
   }
 
   /*
-   * Swiper categorías — Figma 853:521 / vista 758:1888.
-   * Sin padding lateral: el carrusel va de borde a borde (solo
-   * el contenido/search usan el gutter de 16px).
+   * Swiper categorías — full-bleed; el inset izq/der (alineado al buscador)
+   * lo aplica Swiper vía slidesOffsetBefore/After (inicio y final simétricos).
    */
   .explorar__categories-swiper {
     display: block;
@@ -145,6 +144,7 @@
     max-width: 100%;
     min-width: 0;
     height: 57px;
+    margin: 0;
     padding: 0;
     box-sizing: border-box;
     overflow: hidden;
