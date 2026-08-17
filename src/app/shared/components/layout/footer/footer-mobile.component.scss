@@ -60,14 +60,20 @@
     border-width: 1.048px;
   }
 
+  /*
+   * Los links van todos en un mismo flujo (las filas del template son
+   * `display: contents`) para que el wrap dependa del ancho disponible y no
+   * del agrupamiento del HTML. Así el orden y la alineación se mantienen
+   * correctos tanto con try & buy activo (4 links) como inactivo (3).
+   */
   .footer-legal {
     grid-area: legal;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: flex-start;
     justify-content: flex-start;
-    flex-wrap: nowrap;
-    gap: 4px;
+    flex-wrap: wrap;
+    gap: 4px 16px;
     width: 100%;
     margin-top: 16px;
     padding-top: 16px;
@@ -75,15 +81,7 @@
   }
 
   .footer-legal-row {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    gap: 10px;
-
-    &:last-child {
-      gap: 16px;
-    }
+    display: contents;
   }
 
   .footer-legal-link {
