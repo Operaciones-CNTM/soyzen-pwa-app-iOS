@@ -25,3 +25,7 @@
 ## 2026-07-20 — Navegación y Foco Accesible en Listas de Selección de Cuenta
 **Aprendizaje:** Programar un `.blur()` en el evento de cambio (`change`) de controles de tipo lista o radio-button interrumpe la navegación nativa por teclado y lectores de pantalla al desenfocar el elemento activo de manera abrupta. Además, desactivar los indicadores de foco predeterminados sin proveer una alternativa visible imposibilita el uso del teclado.
 **Acción:** Evitar llamados manuales a `blur()` al seleccionar opciones en grupos interactivos. En su lugar, combinar `:focus-within` en envoltorios personalizados junto con bordes de selección mediante `box-shadow: inset` para proveer un feedback visual sobresaliente y sin desplazamiento de maquetación (layout shift).
+
+## 2026-08-03 — Validación de botones de formulario en carga inicial
+**Aprendizaje:** Utilizar comprobaciones condicionales complejas (como comprobar si el campo tiene errores de tipo específicos solo cuando ha sido tocado) para deshabilitar botones de envío permite que el botón se muestre habilitado al cargarse la página por primera vez con campos vacíos. Al interactuar con él, esto genera un cambio brusco y confuso de estado. Es fundamental deshabilitar el botón de forma coherente siempre que el formulario sea inválido en general, independientemente de si los campos han sido tocados.
+**Acción:** Enlazar siempre la directiva `[disabled]` y clases de deshabilitado como `[class.btn-disabled]` directamente al estado de validez global del formulario (`form.invalid || loading`).

@@ -30,7 +30,7 @@ export class MobileNavComponent {
   );
 
   readonly isExplorarActive = computed(() =>
-    this.currentUrl().startsWith('/recursos'),
+    this.currentUrl().startsWith('/explorar'),
   );
 
   readonly isPerfilActive = computed(() =>
@@ -42,7 +42,7 @@ export class MobileNavComponent {
   }
 
   navigateToExplorar(): void {
-    this.router.navigate(['/recursos']);
+    this.router.navigate(['/explorar']);
   }
 
   navigateToPerfil(): void {

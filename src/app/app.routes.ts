@@ -266,6 +266,10 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/typeform/typeform.component"),
       },
       {
+        path: "explorar",
+        loadComponent: () => import("./pages/explorar/explorar.component"),
+      },
+      {
         path: "recursos",
         loadComponent: () =>
           import("./pages/bibliotecas/biblioteca/biblioteca.component"),

@@ -1,0 +1,727 @@
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Desktop: top-zone no altera el flex del padre */
+.explorar__top-zone {
+  display: contents;
+}
+
+/* Desktop: chrome móvil oculto (en desktop usa app-header) */
+.explorar__mobile-chrome {
+  display: none;
+}
+
+.explorar {
+  /* Equivalente opaco de #F5EFE466 sobre blanco — evita la línea blanca en el seam con el header */
+  --explorar-bg: #FBF9F4;
+  --explorar-text: #2f2620;
+  --explorar-lila: #e4cfe0;
+  --explorar-green: #004f49;
+  --explorar-green-soft: #5a8676;
+  --explorar-category: #2a5449;
+  --explorar-stack-gap: 28px;
+  --explorar-toolbar-min-height: 77px;
+  --explorar-filtros-btn-height: 43px;
+  --explorar-filter-btn-gap: 14px;
+  --explorar-filter-posts-gap: 20px;
+
+  width: 100%;
+  min-height: 60vh;
+  background: var(--explorar-bg);
+  padding: 28px 0 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--explorar-stack-gap);
+}
+
+/*
+ * ≤768px — Figma 758:4190 ("no scrolll"): cintillo + título + buscador +
+ * categorías quedan fijos arriba y las cards pasan por debajo.
+ */
+@media (max-width: 768px) {
+  .explorar {
+    /*
+     * La zona superior es `fixed`: reservamos su alto real (lo mide un
+     * ResizeObserver en el componente) para que las cards no queden debajo.
+     */
+    padding: var(--explorar-top-zone-height, 300px) 0 24px;
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  /*
+   * `fixed` y no `sticky`: el shell (grid con height:100%, body scrollable
+   * y varios overflow en la cadena de ancestros) rompe el sticky. `fixed`
+   * se resuelve contra el viewport y no depende de esa cadena.
+   */
+  .explorar__top-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    /* Sobre las cards (su flecha usa z-index 2) */
+    z-index: 500;
+    /* Separación categorías → contenido (móvil) */
+    padding-bottom: 40px;
+    /* Fondo opaco: sin esto las cards se transparentan al pasar por detrás */
+    background-color: var(--explorar-bg, #fbf9f4);
+  }
+
+  .explorar__mobile-chrome {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-top: var(--app-safe-area-top, 0px);
+    box-sizing: border-box;
+    background-color: #fbf9f4;
+  }
+
+  .explorar__mobile-title {
+    margin: 0;
+    padding: 7px 16px 0;
+    color: #2f2620;
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 41.8px;
+    letter-spacing: -1px;
+  }
+
+  /* Suscrito móvil — Figma 758:4190 (zona fija 264px, sin cintillo). */
+  .explorar:not(.explorar--with-headband) {
+    .explorar__mobile-chrome {
+      padding-top: max(60px, calc(var(--app-safe-area-top, 0px) + 7px));
+    }
+
+    .explorar__mobile-title {
+      padding-top: 0;
+    }
+  }
+
+  /* Banner suscripción — Figma 870:405 */
+  .explorar__banner {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin-top: 0;
+    padding: 32px 24px;
+    border-radius: 20px;
+    background: #e4cfe0;
+    gap: 0;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .explorar__banner-text {
+    width: 100%;
+    max-width: 314px;
+    margin: 0 0 20px;
+    color: #2f2620;
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28.6px;
+    letter-spacing: -0.44px;
+  }
+
+  .explorar__banner-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 152px;
+    min-width: 152px;
+    height: 41px;
+    padding: 0 24px;
+    border-radius: 24px;
+    background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 21px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+}
+
+/*
+ * El contenido de Figma mide 960px de ancho fijo (el gutter de 275px en el
+ * frame de 1510px es solo el resultado de centrar esos 960px, no un padding
+ * fijo). Usamos max-width en vez de padding lateral grande para que el
+ * contenido, el banner y el footer nunca crezcan más allá del diseño sin
+ * importar qué tan grande sea la pantalla, y se achiquen de forma fluida
+ * en pantallas angostas.
+ */
+/* .explorar__inner vive en .explorar__workspace (grid col 2) */
+
+/*
+ * Buscador Figma 758:3027 — 1061×60, fondo blanco 70%, borde blanco 80%,
+ * radio 24px, sombra suave; placeholder centrado con ícono a su izquierda.
+ */
+.explorar__search {
+  position: relative;
+  width: min(1061px, calc(100% - 48px));
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+  border: 0.524px solid rgba(255, 255, 255, 0.8);
+  border-radius: 24px;
+  box-shadow: 0 4px 20px rgba(47, 38, 32, 0.06);
+  padding: 18px 24px;
+  box-sizing: border-box;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.explorar__search-content {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: calc(100% - 48px);
+  min-width: 0;
+}
+
+.explorar__search-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  opacity: 0.5;
+}
+
+.explorar__search-input {
+  width: 310px;
+  max-width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: normal;
+  color: var(--explorar-text);
+  text-align: left;
+
+  &::placeholder {
+    color: rgba(47, 38, 32, 0.5);
+  }
+
+  /* Oculta la “X” nativa de type=search en WebKit */
+  &::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}
+
+.explorar__search-clear {
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  border: none;
+  background: transparent;
+  color: rgba(47, 38, 32, 0.55);
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+/*
+ * Toolbar: botón Filtros a la izquierda (Figma x≈58) y categorías centradas
+ * en la misma línea (Figma 758:7036).
+ */
+.explorar__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 1410px;
+  min-height: var(--explorar-toolbar-min-height);
+  margin: 0 auto;
+  padding: 0 50px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.explorar__workspace {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  max-width: 1410px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.explorar__inner {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 28px;
+  overflow: visible;
+}
+
+.explorar__categories {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 24px;
+}
+
+/*
+ * Filtros (Figma 758:7402 + 758:7414):
+ * - Botón alineado a la izquierda de la columna del panel (205px), con 7px al borde.
+ * - Panel a la izquierda de los posts (margin-right: 20px).
+ * - top negativo = 14px debajo del botón.
+ */
+.explorar__filters {
+  position: absolute;
+  /* Misma columna de 205px que el panel (izq. de posts centrados 960px + gap 20px) */
+  left: calc(50% - 480px - var(--explorar-filter-posts-gap) - 205px);
+  top: 50%;
+  transform: translateY(-50%);
+  width: 205px;
+  display: flex;
+  justify-content: flex-start;
+  box-sizing: border-box;
+  z-index: 20;
+  overflow: visible;
+}
+
+.explorar__filtros-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 118px;
+  height: var(--explorar-filtros-btn-height);
+  margin-left: 7px;
+  margin-right: 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  /* inset shadow evita el halo blanco / doble borde del border+radius */
+  border: none;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px var(--explorar-green);
+  color: var(--explorar-green);
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  cursor: pointer;
+  outline: none;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover,
+  &--active {
+    background: #fff;
+    box-shadow:
+      inset 0 0 0 1px var(--explorar-green),
+      0 4px 12px rgba(0, 79, 73, 0.12);
+  }
+
+  &:focus-visible {
+    box-shadow:
+      inset 0 0 0 1px var(--explorar-green),
+      0 0 0 2px rgba(0, 79, 73, 0.25);
+  }
+}
+
+.explorar__filtros-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.explorar__filter-panel {
+  position: absolute;
+  /*
+   * 14px bajo el botón:
+   * espacio bajo el botón en toolbar = (77 - 43) / 2 = 17px
+   * + gap stack 28px hasta .explorar__inner
+   * → top = 14 - 17 - 28 = -31px
+   */
+  top: calc(
+    var(--explorar-filter-btn-gap) -
+      (var(--explorar-toolbar-min-height) - var(--explorar-filtros-btn-height)) / 2 -
+      var(--explorar-stack-gap)
+  );
+  /* Borde derecho del panel = borde izquierdo de los posts */
+  right: 100%;
+  /* Separación de 20px entre el panel y los posts */
+  margin-right: var(--explorar-filter-posts-gap);
+  width: 205px;
+  max-height: min(556px, 70vh);
+  overflow-x: hidden;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  /* Figma 758:7414: spacer top 21px + padding horizontal 20px */
+  padding: 21px 20px 20px;
+  box-sizing: border-box;
+  border: 1px solid rgba(44, 36, 22, 0.1);
+  border-radius: 20px;
+  background: rgba(250, 247, 242, 0.97);
+  box-shadow:
+    0 16px 48px rgba(44, 36, 22, 0.14),
+    0 2px 8px rgba(44, 36, 22, 0.08);
+  z-index: 30;
+}
+
+.explorar__filter-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.explorar__filter-heading {
+  margin: 0;
+  color: #8a7d6b;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  line-height: 15px;
+  text-transform: uppercase;
+}
+
+.explorar__filter-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.explorar__filter-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 2px 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+
+.explorar__filter-check {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  border: 1.5px solid rgba(44, 36, 22, 0.2);
+  border-radius: 8px;
+  background: transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.explorar__filter-option--checked .explorar__filter-check {
+  border-color: var(--explorar-green);
+  background: var(--explorar-green);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2L4.8 8.5L9.5 3.5' fill='none' stroke='%23f9f5ee' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 12px 12px;
+}
+
+.explorar__filter-label {
+  color: #8a7d6b;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.explorar__filter-option--checked .explorar__filter-label {
+  color: var(--explorar-text);
+}
+
+.explorar__filter-empty {
+  margin: 0;
+  color: #8a7d6b;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+/*
+ * Estilo de "bicho" de categoría según Figma (node-id=758-5651): tarjeta
+ * 113x77 con esquinas de 20px y degradado diagonal verde, ícono arriba y
+ * nombre abajo en crema. min-width/min-height (no width/height fijos) para
+ * que categorías con nombres más largos no corten el texto.
+ */
+.explorar__category {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 113px;
+  min-height: 77px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background: linear-gradient(90deg, var(--explorar-green) 0%, var(--explorar-green-soft) 100%);
+  color: #f9f5ee;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 16px rgba(0, 79, 73, 0.28);
+  }
+
+  /*
+   * Seleccionada (Figma 758:7594 / Variant3): sin degradado, borde 1px
+   * #004f49, texto e ícono en verde principal.
+   */
+  &--selected {
+    background: transparent;
+    border-color: var(--explorar-green);
+    color: var(--explorar-green);
+    box-shadow: none;
+    transform: none;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+
+    .explorar__category-name {
+      color: var(--explorar-green);
+    }
+
+    .explorar__category-icon {
+      /* Cualquier color de ícono → verde #004f49 en estado seleccionado */
+      filter: brightness(0) saturate(100%) invert(18%) sepia(42%) saturate(1400%) hue-rotate(142deg) brightness(0.95);
+    }
+  }
+}
+
+.explorar__category-icon {
+  max-width: 45px;
+  max-height: 36px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  /*
+   * Los íconos subidos desde admin suelen venir oscuros/verdes (p. ej.
+   * Astrología). Sobre el degradado verde quedan invisibles. Forzamos
+   * crema/blanco en el estado default, igual que Figma.
+   */
+  filter: brightness(0) invert(1);
+}
+
+.explorar__category-name {
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
+  color: #f9f5ee;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.explorar__loading,
+.explorar__empty {
+  width: 100%;
+  padding: 48px 16px;
+  text-align: center;
+  color: rgba(47, 38, 32, 0.7);
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 16px;
+}
+
+.explorar__loading-more {
+  width: 100%;
+  padding: 16px;
+  text-align: center;
+  color: rgba(47, 38, 32, 0.55);
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+}
+
+/*
+ * Empty sin resultados desktop — texto Figma 999:878.
+ * 2 líneas (nowrap): título 26 + subtítulo 22 Bold en “te puede interesar”.
+ * Tipografía forzada también en styles.scss (gana al reset global).
+ */
+.explorar__empty.explorar__empty--no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 26px;
+  width: 100%;
+  min-height: 130px;
+  margin: 0;
+  padding: 20px 24px;
+  border-radius: 24px;
+  background: rgba(222, 195, 175, 0.28);
+  box-sizing: border-box;
+  text-align: center;
+
+  .explorar__empty-line {
+    margin: 0;
+    width: auto;
+    max-width: none;
+    color: rgba(47, 38, 32, 0.8);
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-weight: 400;
+    font-style: normal;
+    letter-spacing: 0;
+    line-height: normal;
+  }
+
+  .explorar__empty-line--title {
+    font-size: 26px;
+    white-space: nowrap;
+  }
+
+  .explorar__empty-line--subtitle {
+    font-size: 22px;
+    white-space: nowrap;
+  }
+
+  .explorar__empty-em {
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    font-style: normal;
+    letter-spacing: 0;
+    line-height: normal;
+  }
+}
+
+.explorar__results {
+  width: 100%;
+
+  /*
+   * 3 columnas de 300px + 2 gaps de 30px = 960px: llena exactamente el
+   * contenedor (.explorar__inner, max-width 960px) sin dejar espacio
+   * sobrante, igual que en Figma, pase lo que pase con el ancho de pantalla.
+   */
+  &--grid {
+    display: grid;
+    grid-template-columns: repeat(3, 300px);
+    justify-content: space-between;
+    align-items: start;
+    column-gap: 30px;
+    row-gap: 45px;
+    width: 100%;
+  }
+
+  &--list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+  }
+}
+
+.explorar__banner {
+  width: 100%;
+  margin-top: 12px;
+  padding: 35px 40px 40px;
+  border-radius: 24px;
+  background: var(--explorar-lila);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  box-sizing: border-box;
+  min-height: 261px;
+  justify-content: center;
+}
+
+.explorar__banner-text {
+  margin: 0;
+  max-width: 517px;
+  color: var(--explorar-text);
+  text-align: center;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 35px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.explorar__banner-cta {
+  min-width: 152px;
+  height: 41px;
+  padding: 0 24px;
+  border: none;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+  color: #fff;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.92;
+  }
+}
+
+/*
+ * Por debajo de ~1008px (960px de contenido + 24px de padding a cada lado)
+ * .explorar__inner ya no alcanza los 960px fijos, así que las columnas de
+ * 300px fijos desbordarían el contenedor. Pasamos a columnas fluidas para
+ * que nunca haya overflow ni scroll horizontal.
+ */
+@media (max-width: 1024px) {
+  .explorar__results--grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    justify-content: stretch;
+    column-gap: 20px;
+    row-gap: 20px;
+  }
+
+  .explorar__banner {
+    min-height: auto;
+    padding: 32px 28px;
+  }
+
+  .explorar__banner-text {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 720px) {
+  .explorar__results--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 12px;
+    row-gap: 12px;
+  }
+}
