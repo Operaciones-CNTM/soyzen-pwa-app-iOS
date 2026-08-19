@@ -44,6 +44,11 @@
 
 }
 
+/* En APK Android edge-to-edge, deja margen por encima de la barra del sistema. */
+:host-context(body.capacitor-android) ::ng-deep vg-controls {
+  padding-bottom: calc(5px + var(--app-safe-area-bottom, 0px)) !important;
+}
+
 
 #play{
   mat-icon{
