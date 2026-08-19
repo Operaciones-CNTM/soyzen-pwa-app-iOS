@@ -4,17 +4,19 @@ import {
   AfterViewInit,
   ChangeDetectionStrategy,
   Component,
+  computed,
+  HostBinding,
   HostListener,
   inject,
   OnDestroy,
   signal
 } from '@angular/core';
-import { MatIconModule } from '@angular/material/icon';
-import { RouterLink } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { ExternalLinks } from '../../../enums/external-links.enum';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { filter, map, takeUntil } from 'rxjs/operators';
 import { UtilsService } from '../../../utils/utils.service';
 import { TypeConfigGlobal } from '../../../interfaces/config-global.interface';
 import { WeglotLanguageService } from '../../../services/weglot-language.service';
@@ -24,7 +26,6 @@ import { WeglotLanguageService } from '../../../services/weglot-language.service
   standalone: true,
   imports: [
     CommonModule,
-    MatIconModule,
     RouterLink,
   ],
   templateUrl: './footer.component.html',
@@ -35,13 +36,31 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly router = inject(Router);
   private readonly destroy$ = new Subject<void>();
-  
+
   readonly ExternalLinks = ExternalLinks;
   isActiveTryAndBuy = signal<boolean>(false);
   readonly languageMenuOpen = signal<boolean>(false);
   readonly currentLanguage = this.weglotLanguageService.currentLanguage;
   readonly availableLanguages = this.weglotLanguageService.availableLanguages;
+
+  private readonly currentUrl = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly isExplorarPage = computed(() =>
+    this.currentUrl().startsWith('/explorar'),
+  );
+
+  @HostBinding('class.footer-host--explorar')
+  get hostExplorarClass(): boolean {
+    return this.isExplorarPage();
+  }
 
   constructor() {
     this.tryAndBuyService.tryAndBuy$
@@ -80,20 +99,16 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     [ExternalLinks.FACEBOOK]: environment.externalLinks.facebook,
     [ExternalLinks.INSTAGRAM]: environment.externalLinks.instagram,
     [ExternalLinks.TIKTOK]: environment.externalLinks.tiktok,
-    [ExternalLinks.CONECTIUM]: environment.externalLinks.conectium
+    [ExternalLinks.CONECTIUM]: environment.externalLinks.conectium,
+    [ExternalLinks.GOOGLE_PLAY]:
+      'https://play.google.com/store/apps/details?id=com.soyzen.myapp',
   };
+
   goToExternalLink(link: ExternalLinks) {
     const url = this.urls[link];
     if (url) {
       window.open(url, '_blank');
     }
-  }
-
-  scrollToTop() {
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth'
-    });
   }
 
   toggleLanguageMenu(event: MouseEvent): void {
@@ -120,6 +135,4 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   onDocumentClick(): void {
     this.languageMenuOpen.set(false);
   }
-
 }
-

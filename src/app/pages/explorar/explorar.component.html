@@ -1,0 +1,268 @@
+<section
+  class="explorar"
+  [class.explorar--mobile]="isMobile()"
+  [class.explorar--with-filters]="showFiltersUi()"
+  [class.explorar--with-headband]="showHeadband()"
+>
+  <!--
+    Zona superior (Figma 758:4190 "no scrolll"): en móvil queda fija arriba
+    y las cards pasan por debajo. En desktop es `display: contents`.
+  -->
+  <div class="explorar__top-zone" #topZone>
+    <div class="explorar__mobile-chrome">
+      @if (showHeadband()) {
+        <app-headband [sticky]="false" />
+      }
+      <h1 class="explorar__mobile-title" data-wg-notranslate>{{ pageTitle() }}</h1>
+    </div>
+
+    <div class="explorar__search">
+      <div class="explorar__search-content">
+        <img
+          class="explorar__search-icon"
+          src="/assets/images/explorar/search.svg"
+          width="20"
+          height="20"
+          alt=""
+          aria-hidden="true"
+        />
+        <input
+          class="explorar__search-input"
+          type="search"
+          [ngModel]="searchText()"
+          (ngModelChange)="onSearchInput($event)"
+          placeholder="Buscar meditaciones, yoga, instructores..."
+          aria-label="Buscar contenido"
+        />
+      </div>
+      @if (searchText()) {
+        <button
+          type="button"
+          class="explorar__search-clear"
+          (click)="clearSearch()"
+          aria-label="Limpiar búsqueda"
+        >
+          ×
+        </button>
+      }
+    </div>
+
+    <div class="explorar__toolbar">
+      @if (showFiltersUi()) {
+        <div class="explorar__filters">
+          <button
+            type="button"
+            class="explorar__filtros-btn"
+            [class.explorar__filtros-btn--active]="filtersOpen() || hasActiveFilters()"
+            [attr.aria-expanded]="filtersOpen()"
+            aria-controls="explorar-filter-panel"
+            (click)="toggleFiltersPanel(); $event.stopPropagation()"
+          >
+            <img
+              class="explorar__filtros-icon"
+              src="/assets/images/explorar/filtros.svg"
+              width="15"
+              height="15"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Filtros</span>
+          </button>
+        </div>
+      }
+
+      @if (isMobile()) {
+        <swiper-container
+          #categoriesSwiper
+          class="explorar__categories-swiper"
+          init="false"
+          slides-per-view="auto"
+          space-between="15"
+          free-mode="true"
+          role="listbox"
+          aria-label="Categorías"
+        >
+          @for (category of categories(); track trackByCategoryId($index, category)) {
+            <swiper-slide class="explorar__category-slide">
+              <button
+                type="button"
+                class="explorar__category"
+                role="option"
+                [class.explorar__category--selected]="selectedCategoryId() === category.id"
+                [attr.aria-selected]="selectedCategoryId() === category.id"
+                (click)="toggleCategory(category.id)"
+              >
+                @if (category.icon) {
+                  <img
+                    class="explorar__category-icon"
+                    [src]="getCategoryIconUrl(category.icon)"
+                    [alt]="''"
+                    aria-hidden="true"
+                  />
+                }
+                <span class="explorar__category-name">{{ category.name }}</span>
+              </button>
+            </swiper-slide>
+          }
+        </swiper-container>
+      } @else {
+        <div class="explorar__categories" role="listbox" aria-label="Categorías">
+          @for (category of categories(); track trackByCategoryId($index, category)) {
+            <button
+              type="button"
+              class="explorar__category"
+              role="option"
+              [class.explorar__category--selected]="selectedCategoryId() === category.id"
+              [attr.aria-selected]="selectedCategoryId() === category.id"
+              (click)="toggleCategory(category.id)"
+            >
+              @if (category.icon) {
+                <img
+                  class="explorar__category-icon"
+                  [src]="getCategoryIconUrl(category.icon)"
+                  [alt]="''"
+                  aria-hidden="true"
+                />
+              }
+              <span class="explorar__category-name">{{ category.name }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="explorar__workspace">
+    <div class="explorar__inner">
+      @if (showFiltersUi() && filtersOpen()) {
+        <aside
+          id="explorar-filter-panel"
+          class="explorar__filter-panel"
+          role="dialog"
+          aria-label="Filtros de contenido"
+          (click)="$event.stopPropagation()"
+        >
+          <section class="explorar__filter-section">
+            <h2 class="explorar__filter-heading">Duración</h2>
+            <div class="explorar__filter-options">
+              @for (option of durationOptions; track option.id) {
+                <button
+                  type="button"
+                  class="explorar__filter-option"
+                  [class.explorar__filter-option--checked]="isDurationSelected(option.id)"
+                  (click)="toggleDuration(option.id)"
+                >
+                  <span class="explorar__filter-check" aria-hidden="true"></span>
+                  <span class="explorar__filter-label">{{ option.label }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="explorar__filter-section">
+            <h2 class="explorar__filter-heading">Tipo de contenido</h2>
+            <div class="explorar__filter-options">
+              @for (option of contentTypeOptions; track option.id) {
+                <button
+                  type="button"
+                  class="explorar__filter-option"
+                  [class.explorar__filter-option--checked]="isContentTypeSelected(option.id)"
+                  (click)="toggleContentType(option.id)"
+                >
+                  <span class="explorar__filter-check" aria-hidden="true"></span>
+                  <span class="explorar__filter-label">{{ option.label }}</span>
+                </button>
+              }
+            </div>
+          </section>
+
+          <section class="explorar__filter-section">
+            <h2 class="explorar__filter-heading">Subcategoría</h2>
+            <div class="explorar__filter-options">
+              @if (subcategories().length === 0) {
+                <p class="explorar__filter-empty">No hay subcategorías</p>
+              } @else {
+                @for (sub of subcategories(); track trackBySubcategoryId($index, sub)) {
+                  <button
+                    type="button"
+                    class="explorar__filter-option"
+                    [class.explorar__filter-option--checked]="isSubcategorySelected(sub.id)"
+                    (click)="toggleSubcategory(sub.id)"
+                  >
+                    <span class="explorar__filter-check" aria-hidden="true"></span>
+                    <span class="explorar__filter-label">{{ sub.name }}</span>
+                  </button>
+                }
+              }
+            </div>
+          </section>
+        </aside>
+      }
+
+      @if (loading()) {
+        <div class="explorar__loading" aria-live="polite">Cargando contenido...</div>
+      } @else if (showNoResults()) {
+        <div class="explorar__empty explorar__empty--no-results" aria-live="polite">
+          <div class="explorar__empty-line explorar__empty-line--title">
+            No encontramos resultados para esta búsqueda.
+          </div>
+          <div class="explorar__empty-line explorar__empty-line--subtitle">
+            Pero tenemos contenido que
+            <span class="explorar__empty-em">te puede interesar</span>
+          </div>
+        </div>
+
+        @if (suggestedPosts().length > 0) {
+          <div
+            class="explorar__results"
+            [class.explorar__results--list]="suggestedLayout() === 'list'"
+            [class.explorar__results--grid]="suggestedLayout() === 'grid'"
+          >
+            @for (post of suggestedPosts(); track trackByPostId($index, post)) {
+              <app-explorar-card
+                [post]="post"
+                [layout]="suggestedLayout()"
+                (open)="openPost($event)"
+              />
+            }
+          </div>
+        }
+      } @else {
+        <div
+          class="explorar__results"
+          [class.explorar__results--list]="resultsLayout() === 'list'"
+          [class.explorar__results--grid]="resultsLayout() === 'grid'"
+        >
+          @for (post of posts(); track trackByPostId($index, post)) {
+            <app-explorar-card
+              [post]="post"
+              [layout]="resultsLayout()"
+              (open)="openPost($event)"
+            />
+          }
+        </div>
+
+        @if (loadingMore()) {
+          <div class="explorar__loading-more" aria-live="polite">
+            Cargando más resultados...
+          </div>
+        }
+      }
+
+      @if (showSubscriptionBanner()) {
+        <aside class="explorar__banner">
+          <p class="explorar__banner-text">
+            Únete a la comunidad que usa Soy Zen para calmar su mente y cuerpo cada día.
+          </p>
+          <button
+            type="button"
+            class="explorar__banner-cta"
+            (click)="goToPaywall()"
+          >
+            {{ ctaLabel() }}
+          </button>
+        </aside>
+      }
+    </div>
+  </div>
+</section>

@@ -1,4 +1,7 @@
-<div class="temp-layout">
+<div
+  class="temp-layout"
+  [class.temp-layout--explorar]="isExplorarPage()"
+>
   <app-header></app-header>
 
   <main class="main" [class.subscriber]="roleService.isSubscriber">

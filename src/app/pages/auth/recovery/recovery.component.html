@@ -42,8 +42,8 @@
 
 
             <button type="button" class="btn-green" id="btn-signup"
-                [class]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading? 'btn-disabled': ''"
-                [disabled]="getTypeError('email', 'required') || getTypeError('email', 'email') || authData().loading"
+                [class.btn-disabled]="form.invalid || authData().loading"
+                [disabled]="form.invalid || authData().loading"
                 (click)="signup()">
                 Enviar
                 <mat-icon style=" margin-top: -4px; margin-left: 10px;" *ngIf="authData().loading"

@@ -1,0 +1,358 @@
+/*
+ * Explorar móvil — Figma 758:1888 + categorías 853:521.
+ *
+ * Causa del "todo corrido a la derecha":
+ * los chips en fila (nowrap) expandían el flex padre porque el default
+ * `min-width: auto` no deja encoger por debajo del contenido. Eso agranda
+ * el documento; el buscador/grid (max 361px) se centran en ese ancho mayor
+ * y en el viewport se ven pegados a la derecha. `min-width: 0` + clip lo
+ * corrige. Las categorías van en swiper (igual que home).
+ */
+.explorar--mobile {
+  --explorar-mobile-gutter: 16px;
+  --explorar-mobile-content: 361px;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  /* Cintillo a borde; el resto usa gutter. El padding-top reserva la zona fija. */
+  padding: var(--explorar-top-zone-height, 300px) 0 24px;
+  gap: 20px;
+  overflow-x: clip;
+  align-items: stretch;
+
+  /*
+   * Zona fija (Figma 758:4190 "no scrolll"): cintillo + título + buscador +
+   * categorías. Las cards scrollean por debajo.
+   */
+  .explorar__top-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 500;
+    /* Separación categorías → contenido (móvil) */
+    padding-bottom: 40px;
+    background-color: var(--explorar-bg, #fbf9f4);
+  }
+
+  .explorar__mobile-chrome {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    padding-top: var(--app-safe-area-top, 0px);
+    box-sizing: border-box;
+    background-color: #fbf9f4;
+  }
+
+  .explorar__mobile-title {
+    margin: 0;
+    padding: 7px 16px 0;
+    color: #2f2620;
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 41.8px;
+    letter-spacing: -1px;
+  }
+
+  /*
+   * Suscrito — Figma 758:4190 "no scrolll" (440×264, sin cintillo).
+   * Con cintillo el título va 7px debajo; sin él el bloque crema llega
+   * a 264px y el título arranca ~60px desde el top del viewport.
+   */
+  &:not(.explorar--with-headband) {
+    .explorar__mobile-chrome {
+      padding-top: max(60px, calc(var(--app-safe-area-top, 0px) + 7px));
+    }
+
+    .explorar__mobile-title {
+      padding-top: 0;
+    }
+  }
+
+  /* Buscador — 361×50, centrado con gutter 16 */
+  .explorar__search {
+    width: calc(100% - var(--explorar-mobile-gutter) * 2);
+    max-width: var(--explorar-mobile-content);
+    margin-left: auto;
+    margin-right: auto;
+    height: 50px;
+    padding: 0 18.5px;
+    border-radius: 24px;
+    border: 0.524px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 4px 20px rgba(47, 38, 32, 0.06);
+    justify-content: flex-start;
+    box-sizing: border-box;
+  }
+
+  .explorar__search-content {
+    width: 100%;
+    max-width: none;
+    justify-content: flex-start;
+    gap: 10px;
+  }
+
+  .explorar__search-icon {
+    width: 18px;
+    height: 18px;
+    opacity: 0.55;
+  }
+
+  .explorar__search-input {
+    width: 100%;
+    max-width: none;
+    font-size: 14px;
+    line-height: 21px;
+    text-align: left;
+  }
+
+  .explorar__toolbar {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    box-sizing: border-box;
+  }
+
+  .explorar__filters,
+  .explorar__filter-panel {
+    display: none;
+  }
+
+  /*
+   * Swiper categorías — full-bleed; el inset izq/der (alineado al buscador)
+   * lo aplica Swiper vía slidesOffsetBefore/After (inicio y final simétricos).
+   */
+  .explorar__categories-swiper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 57px;
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .explorar__category-slide {
+    width: auto;
+    height: 57px;
+  }
+
+  /* Chip 853:521 — 83×57, radius 15, gap 15 (space-between del swiper) */
+  .explorar__category {
+    flex: 0 0 auto;
+    width: 83px;
+    min-width: 83px;
+    max-width: 110px;
+    height: 57px;
+    min-height: 57px;
+    gap: 2px;
+    padding: 4px 6px;
+    border-radius: 15px;
+    box-sizing: border-box;
+
+    &:hover {
+      transform: none;
+      box-shadow: none;
+    }
+  }
+
+  .explorar__category-icon {
+    max-width: 36px;
+    max-height: 26px;
+  }
+
+  .explorar__category-name {
+    font-size: 12px;
+    line-height: 1;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /*
+   * overflow-x: clip (no `hidden`): `hidden` convierte estos bloques en
+   * contenedores de scroll y rompe el scroll vertical de la página.
+   */
+  .explorar__workspace {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    /* Figma 758:5081 — padding lateral 16px */
+    padding: 0 var(--explorar-mobile-gutter);
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+
+  .explorar__inner {
+    width: 100%;
+    max-width: var(--explorar-mobile-content);
+    margin: 0 auto;
+    gap: 20px;
+    min-width: 0;
+    overflow-x: clip;
+    box-sizing: border-box;
+  }
+
+  /*
+   * Lista de búsqueda (758:5081): ancho completo del viewport menos
+   * los 16px de cada lado — no el max 361px del grid de cards.
+   */
+  .explorar__inner:has(.explorar__results--list),
+  .explorar__inner:has(.explorar__empty),
+  .explorar__inner:has(.explorar__loading) {
+    max-width: none;
+  }
+
+  .explorar__results {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Figma 758:5081 — gap 5px entre filas; laterales los da el workspace */
+  .explorar__results--list {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+
+    app-explorar-card {
+      display: block;
+      width: 100%;
+      max-width: none;
+      margin: 0;
+    }
+  }
+
+  .explorar__results--grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-content: stretch;
+    column-gap: 12px;
+    row-gap: 12px;
+    width: 100%;
+    min-width: 0;
+
+    app-explorar-card {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      margin: 0;
+    }
+  }
+
+  /*
+   * Banner suscripción — Figma 870:405 (362×211).
+   * Lila #e4cfe0, padding 32×24, radius 20, texto 22/28.6, CTA 152×41.
+   */
+  .explorar__banner {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    margin-top: 0;
+    padding: 32px 24px;
+    border-radius: 20px;
+    background: #e4cfe0;
+    gap: 0;
+    justify-content: flex-start;
+    align-items: center;
+    box-sizing: border-box;
+  }
+
+  .explorar__banner-text {
+    width: 100%;
+    max-width: 314px;
+    margin: 0 0 20px;
+    color: #2f2620;
+    text-align: center;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 28.6px;
+    letter-spacing: -0.44px;
+  }
+
+  .explorar__banner-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 152px;
+    min-width: 152px;
+    height: 41px;
+    padding: 0 24px;
+    border: none;
+    border-radius: 24px;
+    background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+    color: #fff;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 21px;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  .explorar__loading {
+    padding: 32px 16px;
+    font-size: 14px;
+  }
+
+  /*
+   * Empty sin resultados móvil — Figma 999:1691 / 999:1692.
+   * Inter Regular 15 / lh 20; “te puede interesar” Bold.
+   */
+  .explorar__empty.explorar__empty--no-results {
+    min-height: 101px;
+    padding: 20px 21px;
+    font-size: 15px;
+    line-height: 20px;
+    gap: 20px;
+    color: #2f2620;
+
+    .explorar__empty-line {
+      max-width: 368px;
+      width: 100%;
+      font-size: 15px;
+      line-height: 20px;
+      color: rgba(47, 38, 32, 0.8);
+      white-space: normal;
+    }
+
+    .explorar__empty-line--title,
+    .explorar__empty-line--subtitle {
+      font-size: 15px;
+      line-height: 20px;
+      white-space: normal;
+    }
+
+    .explorar__empty-em {
+      font-size: 15px;
+      line-height: 20px;
+      font-weight: 700;
+    }
+  }
+
+  /* Sugerencias bajo el empty: full-bleed como lista de búsqueda */
+  .explorar__inner:has(.explorar__empty--no-results) {
+    max-width: none;
+  }
+}

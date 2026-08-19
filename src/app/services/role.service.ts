@@ -11,6 +11,9 @@ export class RoleService {
     localStorage.getItem(ROLE_KEY)
   );
 
+  /** Signal reactivo del rol (para computed / OnPush). */
+  readonly roleSignal = this._role.asReadonly();
+
   constructor() {
     this.eventListenerStorage();
   }

@@ -1,3 +1,62 @@
+/*
+ * Cintillo móvil — layout como producción (barra ~30px, texto + ícono centrados)
+ * con el degradado actual (Figma / redesign).
+ */
 .headband-header-mobile {
-  background: #335F54;
+  --headband-mobile-height: 30px;
+  --headband-mobile-gradient: linear-gradient(
+    90deg,
+    #004f49 0%,
+    #2a5449 28%,
+    #7a8a8a 62%,
+    #c9b8c6 82%,
+    #e4cfe0 100%
+  );
+
+  height: var(--headband-mobile-height);
+  min-height: var(--headband-mobile-height);
+  padding: 0 1rem;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  background: var(--headband-mobile-gradient);
+
+  p {
+    margin: 0;
+    color: #fff;
+    text-align: center;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: 0;
+    white-space: nowrap;
+  }
+
+  /* Producción: flecha circular visible junto al texto */
+  svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    aspect-ratio: 1 / 1;
+  }
+}
+
+:host.headband--sticky {
+  background: linear-gradient(
+    90deg,
+    #004f49 0%,
+    #2a5449 28%,
+    #7a8a8a 62%,
+    #c9b8c6 82%,
+    #e4cfe0 100%
+  );
+}
+
+/* Sticky en desktop: degradado de 2 stops (Figma 995:796) */
+@media (min-width: 769px) {
+  :host.headband--sticky {
+    background: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
+  }
 }
