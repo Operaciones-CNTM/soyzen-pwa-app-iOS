@@ -5,6 +5,8 @@ import {
   EventEmitter,
   inject,
   Input,
+  OnDestroy,
+  OnInit,
   Output,
   signal,
   OnChanges,
@@ -32,6 +34,8 @@ import { ModalSubscriptionComponent } from "@shared/components/modal-subscriptio
 import { NavigationService } from "@shared/services/navigation.service";
 import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
+import { Capacitor } from "@capacitor/core";
+import { StatusBar } from "@capacitor/status-bar";
 
 @Component({
   selector: "app-videoplayer",
@@ -56,7 +60,9 @@ import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.e
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export default class VideoplayerComponent implements OnChanges {
+export default class VideoplayerComponent
+  implements OnChanges, OnInit, OnDestroy
+{
   private activatedRoute = inject(ActivatedRoute);
   private cdr = inject(ChangeDetectorRef);
 
@@ -110,6 +116,14 @@ export default class VideoplayerComponent implements OnChanges {
   });
 
   private timeOut: any;
+
+  async ngOnInit(): Promise<void> {
+    await this.hideStatusBarOnAndroid();
+  }
+
+  async ngOnDestroy(): Promise<void> {
+    await this.showStatusBarOnAndroid();
+  }
 
   ngOnChanges(changes: SimpleChanges) {
     // Detectar cambios en urlPlayer
@@ -287,5 +301,27 @@ export default class VideoplayerComponent implements OnChanges {
 
   isLock2(item: Post) {
     return !this.authService.isUnLock(item);
+  }
+
+  private async hideStatusBarOnAndroid(): Promise<void> {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
+      return;
+    }
+    try {
+      await StatusBar.hide();
+    } catch (error) {
+      console.warn("No se pudo ocultar StatusBar en video:", error);
+    }
+  }
+
+  private async showStatusBarOnAndroid(): Promise<void> {
+    if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
+      return;
+    }
+    try {
+      await StatusBar.show();
+    } catch (error) {
+      console.warn("No se pudo mostrar StatusBar al salir de video:", error);
+    }
   }
 }
