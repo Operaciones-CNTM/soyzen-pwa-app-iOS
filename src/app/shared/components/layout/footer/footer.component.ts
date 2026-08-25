@@ -53,13 +53,26 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     { initialValue: this.router.url },
   );
 
-  readonly isExplorarPage = computed(() =>
-    this.currentUrl().startsWith('/explorar'),
-  );
+  readonly isCenteredFooterLayout = computed(() => {
+    const url = this.currentUrl();
+    return url.startsWith('/explorar') || url.startsWith('/home');
+  });
+
+  readonly isHomePage = computed(() => this.currentUrl().startsWith('/home'));
+
+  readonly isExplorarPageOnly = computed(() => this.currentUrl().startsWith('/explorar'));
+
+  /** @deprecated alias — usar isCenteredFooterLayout */
+  readonly isExplorarPage = this.isCenteredFooterLayout;
 
   @HostBinding('class.footer-host--explorar')
   get hostExplorarClass(): boolean {
-    return this.isExplorarPage();
+    return this.isExplorarPageOnly();
+  }
+
+  @HostBinding('class.footer-host--home')
+  get hostHomeClass(): boolean {
+    return this.isHomePage();
   }
 
   constructor() {

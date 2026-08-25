@@ -1,6 +1,220 @@
-@media (width < 890px) {
+/*
+ * Móvil: Swiper igual que section_home (speed 500, freemode, slides-per-view auto).
+ * Figma 1426:3463 / 1426:3466 — cards 174.557px, gap 12, py 15.
+ */
+.digital-library__panel {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
 
-  .content-info{
-    grid-auto-flow: row !important;
+.digital-library__panel--mobile {
+  display: none;
+}
+
+.digital-library__panel--desktop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 767px) {
+  .digital-library {
+    overflow-x: clip;
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .digital-library__container {
+    gap: 0;
+    padding: 0;
+    align-items: stretch;
+    overflow-x: clip;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .digital-library__panel--desktop {
+    display: none !important;
+  }
+
+  .digital-library__panel--mobile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    padding: 0 0 20px;
+    overflow-x: clip;
+    max-width: 100%;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .digital-library__mobile-intro {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-self: stretch;
+    width: 100%;
+    min-width: 0;
+    padding: 25px 20px 0;
+    box-sizing: border-box;
+  }
+
+  .digital-library__title {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: normal;
+    letter-spacing: 0;
+    white-space: normal;
+  }
+
+  .digital-library__subtitle {
+    margin-top: 0;
+    padding-left: 0;
+    max-width: none;
+    width: 100%;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: normal;
+  }
+
+  /* Mismo patrón que section_home-mobile */
+  .digital-library__panel--mobile .digital-library__swiper {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 15px 0;
+    box-sizing: border-box;
+  }
+
+  .digital-library__panel--mobile .swiper-wrapper {
+    padding: 0;
+  }
+
+  .digital-library__panel--mobile swiper-slide {
+    position: relative;
+    width: auto !important;
+  }
+
+  .digital-library__slide-card--mobile {
+    width: 174.557px;
+    padding: 0 0 0 16.5px;
+    box-sizing: content-box;
+  }
+
+  .digital-library__panel--mobile .digital-library__skeleton {
+    width: 174.557px;
+    aspect-ratio: 174.55 / 224.75;
+    height: auto;
+    border-radius: 18px;
+  }
+
+  .digital-library__panel--mobile swiper-container swiper-slide:last-child .digital-library__slide-card--mobile {
+    padding: 0 16.5px;
+    margin: 0 16.5px 0 0;
+  }
+
+  .digital-library__cta--mobile {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+    align-self: center;
+    width: 139.991px;
+    min-width: 139.991px;
+    height: 50.483px;
+    min-height: 50.483px;
+    margin: 0;
+    padding: 14px 24px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 9999px;
+    background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+    text-decoration: none;
+    cursor: pointer;
+
+    .digital-library__cta-label {
+      font-family: Inter, "Noto Sans", sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 22.5px;
+      color: #f5efe4;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .digital-library__cta-icon {
+      display: block;
+      width: 13.991px;
+      height: 13.991px;
+      flex-shrink: 0;
+    }
+  }
+}
+
+@media (max-width: 1100px) {
+  .digital-library__panel--desktop .digital-library__header {
+    width: 100%;
+    max-width: 1075px;
+  }
+
+  .digital-library__panel--desktop .digital-library__copy {
+    flex: 1 1 auto;
+    width: auto;
+    max-width: 769px;
+    height: auto;
+    min-height: 100px;
+  }
+
+  .digital-library__panel--desktop .digital-library__subtitle {
+    width: auto;
+    max-width: 565px;
+  }
+}
+
+@media (max-width: 900px) {
+  .digital-library:not(.digital-library--mobile) {
+    padding: 40px 0;
+  }
+
+  .digital-library__panel--desktop {
+    gap: 32px;
+  }
+
+  .digital-library__panel--desktop .digital-library__header {
+    height: auto;
+    min-height: 100px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .digital-library__panel--desktop .digital-library__copy {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+  }
+
+  .digital-library__panel--desktop .digital-library__title {
+    font-size: 36px;
+    letter-spacing: -1.4px;
+    white-space: normal;
+  }
+
+  .digital-library__panel--desktop .digital-library__subtitle {
+    margin-top: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .digital-library__panel--desktop .digital-library__cta {
+    flex: 0 0 auto;
   }
 }

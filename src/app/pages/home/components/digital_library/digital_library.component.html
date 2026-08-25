@@ -1,21 +1,132 @@
-<div class="temp-digital-library animate__animated animate__fadeIn">
-  <div class="grid gap-2">
-    <div class="flex w-full justify-between items-center">
-      <span class="text-[20px] leading-[28px] font-semibold sm:font-xl sm:text-[24px] sm:font-medium">Recursos</span>
+@if (loading() || resources().length > 0) {
+<section
+  class="digital-library animate__animated animate__fadeIn"
+  [class.digital-library--mobile]="isMobileLayout()"
+  aria-labelledby="digital-library-title"
+>
+  <div class="digital-library__container">
+    <div class="digital-library__panel digital-library__panel--mobile">
+      <div class="digital-library__mobile-intro">
+        <h2 id="digital-library-title" class="digital-library__title">
+          Guías y rituales para llevar contigo
+        </h2>
+        <p class="digital-library__subtitle">
+          eBooks y prácticas que te acompañan siempre.
+        </p>
+      </div>
 
-      <button class="btn flex items-center !text-[14px] !leading-[19.07px]  !font-semibold btntxt" routerLink="/recursos">
-        VER TODO
-        <mat-icon class="material-symbols-rounded" >keyboard_arrow_right</mat-icon>
-      </button>
+      <swiper-container
+        #mobileSwiper
+        slides-per-view="auto"
+        speed="500"
+        loop="false"
+        freemode="true"
+        class="digital-library__swiper overflow-auto"
+        [attr.aria-busy]="loading()"
+        aria-label="Recursos recientes"
+      >
+        @if (loading()) {
+          @for (skeleton of [1, 2, 3]; track skeleton) {
+            <swiper-slide>
+              <div class="digital-library__slide-card digital-library__slide-card--mobile">
+                <div class="digital-library__skeleton"></div>
+              </div>
+            </swiper-slide>
+          }
+        } @else {
+          @for (post of resources(); track trackById($index, post)) {
+            <swiper-slide>
+              <div class="digital-library__slide-card digital-library__slide-card--mobile">
+                <app-explorar-card
+                  [post]="post"
+                  layout="grid"
+                  (open)="openResource($event)"
+                />
+              </div>
+            </swiper-slide>
+          }
+        }
+      </swiper-container>
+
+      <a
+        class="digital-library__cta digital-library__cta--mobile"
+        routerLink="/recursos"
+        aria-label="Ver todos los recursos"
+      >
+        <span class="digital-library__cta-label">Ver todos</span>
+        <img
+          class="digital-library__cta-icon"
+          src="/assets/images/home/arrow-ver-todos.svg"
+          width="14"
+          height="14"
+          alt=""
+          aria-hidden="true"
+        />
+      </a>
+    </div>
+
+    <div class="digital-library__panel digital-library__panel--desktop">
+      <header class="digital-library__header">
+        <div class="digital-library__copy">
+          <h2 class="digital-library__title">
+            Guías y rituales para llevar contigo
+          </h2>
+          <p class="digital-library__subtitle">
+            eBooks y prácticas que te acompañan siempre.
+          </p>
+        </div>
+
+        <a
+          class="digital-library__cta"
+          routerLink="/recursos"
+          aria-label="Ver todos los recursos"
+        >
+          <span class="digital-library__cta-inner">
+            <span class="digital-library__cta-label">Ver todos</span>
+            <img
+              class="digital-library__cta-icon"
+              src="/assets/images/home/arrow-ver-todos.svg"
+              width="16"
+              height="16"
+              alt=""
+              aria-hidden="true"
+            />
+          </span>
+        </a>
+      </header>
+
+      <swiper-container
+        #desktopSwiper
+        slides-per-view="auto"
+        speed="500"
+        loop="false"
+        freemode="true"
+        class="digital-library__swiper overflow-auto"
+        [attr.aria-busy]="loading()"
+      >
+        @if (loading()) {
+          @for (skeleton of [1, 2, 3]; track skeleton) {
+            <swiper-slide>
+              <div class="digital-library__slide-card">
+                <div class="digital-library__skeleton"></div>
+              </div>
+            </swiper-slide>
+          }
+        } @else {
+          @for (post of resources(); track trackById($index, post)) {
+            <swiper-slide>
+              <div class="digital-library__slide-card">
+                <app-explorar-card
+                  [post]="post"
+                  layout="grid"
+                  (open)="openResource($event)"
+                />
+              </div>
+            </swiper-slide>
+          }
+        }
+      </swiper-container>
     </div>
   </div>
-
-  <div class="content-info">
-    <button class="card-library audioguide" routerLink="/recursos">
-      <span class="text-[24px] leading-[32.69px] font-semibold text-white">Guías de bienestar</span>
-    </button>
-    <button class="card-library ebook" routerLink="/recursos">
-      <span class="text-[24px] leading-[32.69px] font-semibold text-white">Herramientas de calma</span>
-    </button>
-  </div>
-</div>
+</section>
+}
