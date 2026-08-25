@@ -198,3 +198,23 @@
     gap: 32px 18px;
   }
 }
+
+@media (max-width: 767px) {
+  .temp-home {
+    overflow-x: clip;
+    max-width: 100%;
+  }
+
+  .temp-home .body-home {
+    overflow-x: clip;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .temp-home app-digital-library {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+}

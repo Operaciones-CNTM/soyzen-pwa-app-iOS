@@ -11,6 +11,11 @@
   &.footer-host--explorar {
     background: #FBF9F4;
   }
+
+  /* Mismo crema que la sección biblioteca (Figma 1426:2494) */
+  &.footer-host--home {
+    background: #f5efe4;
+  }
 }
 
 .temp-footer-shell {
@@ -18,7 +23,8 @@
   justify-content: center;
   width: 100%;
   box-sizing: border-box;
-  padding: 24px 275px 32px;
+  /* padding inferior: hueco para el nav flotante (Home / Explorar / Perfil) */
+  padding: 24px 275px calc(119px + var(--app-safe-area-bottom, 0px));
 }
 
 /*
@@ -33,7 +39,7 @@
  * (misma regla), sin importar qué tan grande sea la pantalla.
  */
 .temp-footer-shell.temp-footer-shell--explorar {
-  padding: 24px 24px 32px;
+  padding: 24px 24px calc(119px + var(--app-safe-area-bottom, 0px));
 
   .temp-footer {
     max-width: 960px;
