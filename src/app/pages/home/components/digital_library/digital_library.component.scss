@@ -1,51 +1,201 @@
-.temp-digital-library{
-  display: grid;
-  gap: 20px;
-  padding: 30px;
-  grid-template-rows: max-content auto;
-  margin-top: 20px;
-  margin-bottom: 50px;
+/*
+ * Figma 1426:2494 ServicesBento — bg #f5efe4, py 45px.
+ * Figma 1426:2495 Container — px 48, gap 50, items-center, w-full.
+ * Figma 1426:2496 Header — w 1075 (100% del contenedor), h 100.
+ * Figma 1426:2497 Copy — w 769, h 100.
+ * Figma 1426:2507 Cards — w 960 centrado.
+ */
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
 
-  .card-library{
-    background-repeat: no-repeat;
-    background-position: center center;
-    background-size: cover;
-    height: 290px;
-    overflow: hidden;
-    position: relative;
-    display: grid;
-    align-content: end;
-    padding: 30px;
-    .title{
-      text-align: center;
-      font-size: 32px;
-      color: white;
-      font-weight: 500;
+.digital-library {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 45px 0;
+  box-sizing: border-box;
+  background: #f5efe4;
+  overflow-x: clip;
+  min-width: 0;
+}
+
+.digital-library__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 48px;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.digital-library__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  align-self: center;
+  width: 1075px;
+  max-width: 100%;
+  height: 100px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.digital-library__copy {
+  position: relative;
+  flex: 0 0 769px;
+  width: 769px;
+  max-width: 769px;
+  height: 100px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+/* Figma 1426:2498 — top -0.5px, Inter Medium 48px, tracking -2.1078px */
+.digital-library__title {
+  margin: 0;
+  padding: 0;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 48px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: normal;
+  letter-spacing: -2.1078px;
+  white-space: nowrap;
+}
+
+/*
+ * Figma 1426:2499 — left 4px, top 74.74px, w 565, h 48.
+ * Figma 1426:2500 — Inter Regular 15px / lh 24px.
+ */
+.digital-library__subtitle {
+  margin: 0;
+  margin-top: 16.74px;
+  padding-left: 4px;
+  width: 565px;
+  max-width: 565px;
+  color: #5a4a3e;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 15px;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+/* Figma 1426:2501 — 193×58, y 21 dentro del header de 100px */
+.digital-library__cta {
+  display: inline-flex;
+  flex: 0 0 193px;
+  align-items: center;
+  justify-content: center;
+  width: 193px;
+  height: 58px;
+  padding: 16px 36px;
+  box-sizing: border-box;
+  border: none;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+  color: #f5efe4;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+
+  &:hover {
+    opacity: 0.92;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 3px;
+  }
+}
+
+.digital-library__cta-inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.digital-library__cta-label {
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 21px;
+  color: #f5efe4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.digital-library__cta-icon {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+/* Desktop: swiper centrado en 960px, slides 300px + gap 30 */
+.digital-library__panel--desktop {
+  .digital-library__swiper {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  ::ng-deep {
+    swiper-slide {
+      width: auto !important;
+      margin-right: 30px;
+
+      &:last-child {
+        margin-right: 0;
+      }
     }
-
-    border-radius: 20px;
-    -webkit-border-radius: 20px;
-    -moz-border-radius: 20px;
-    -ms-border-radius: 20px;
-    -o-border-radius: 20px;
   }
 
-  .audioguide{
-    background-image: linear-gradient( 180deg, rgba(0, 0, 0, 0.1) 50%, rgba(34, 34, 34, 0.7) 70%), url('/assets/images/bg_audioguide.webp');
-  }
-  .ebook{
-    background-image: linear-gradient( 180deg, rgba(0, 0, 0, 0.1) 50%, rgba(34, 34, 34, 0.7) 70%), url('/assets/images/bg_ebooks.webp');
+  .digital-library__slide-card {
+    width: 300px;
+    box-sizing: border-box;
   }
 
-  .content-info{
-    display: grid;
-    grid-auto-flow: column;
-    gap: 20px;
+  .digital-library__skeleton {
+    width: 300px;
+    aspect-ratio: 1 / 1;
   }
 }
-.btn-seemore{
-  color:#686D76;
+
+.digital-library__slide-card {
+  box-sizing: border-box;
 }
-.btntxt{
-  color:rgba(104, 109, 118, 1)
+
+.digital-library__skeleton {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #e8dfd0 0%, #f3ebe0 50%, #e8dfd0 100%);
+  background-size: 200% 100%;
+  animation: digital-library-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes digital-library-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+::ng-deep {
+  .digital-library swiper-slide {
+    margin: 0;
+    width: auto !important;
+  }
 }

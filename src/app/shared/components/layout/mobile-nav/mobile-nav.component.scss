@@ -1,15 +1,11 @@
 :host {
-  display: none;
-
-  @media (max-width: 768px) {
-    display: block;
-    position: fixed;
-    // 24px de diseño + safe-area (nav bar / gestos Android)
-    bottom: calc(24px + var(--app-safe-area-bottom, 0px));
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 1000;
-  }
+  display: block;
+  position: fixed;
+  // 24px de diseño + safe-area (nav bar / gestos Android)
+  bottom: calc(24px + var(--app-safe-area-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
 }
 
 .mobile-nav {

@@ -108,6 +108,9 @@ export class ExplorarCardComponent {
     if (normalized === PostMediaType.blog) {
       return 'Blog';
     }
+    if (normalized === 'resource' || normalized === 'guia' || normalized === 'guía') {
+      return 'Guía';
+    }
     return normalized
       ? normalized.charAt(0).toUpperCase() + normalized.slice(1)
       : 'Blog';
