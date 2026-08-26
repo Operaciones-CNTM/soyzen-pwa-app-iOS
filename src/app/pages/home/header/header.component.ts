@@ -69,7 +69,7 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   );
 
   readonly isExplorarPage = computed(() =>
-    (this.currentUrl() ?? "").includes("/explorar"),
+    this.explorarService.isExplorarChromeUrl(this.currentUrl() ?? ""),
   );
 
   /**
@@ -84,7 +84,7 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
     placeholder: "¿En qué te enfocarás hoy?",
     debounceTime: 500,
     minCharacters: 1,
-    hideOnRoutes: ["explorar"],
+    hideOnRoutes: ["explorar", "section"],
     maxWidth: "350px",
     showOnMobile: false,
   };

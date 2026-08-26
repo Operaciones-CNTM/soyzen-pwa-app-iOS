@@ -9,6 +9,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import HeaderComponent from '../../../../pages/home/header/header.component';
+import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
 import { FooterComponent } from '../footer/footer.component';
 import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
@@ -34,6 +35,7 @@ export default class BaseLayoutComponent implements OnInit {
   readonly roleService = inject(RoleService);
   private readonly router = inject(Router);
   private readonly activatedRoute = inject(ActivatedRoute);
+  private readonly explorarService = inject(ExplorarService);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -43,9 +45,9 @@ export default class BaseLayoutComponent implements OnInit {
     { initialValue: this.router.url },
   );
 
-  /** Clase en el layout para CSS global (scroll Explorar). */
+  /** Clase en el layout para CSS global (scroll Explorar + categoría). */
   readonly isExplorarPage = computed(() =>
-    (this.currentUrl() ?? '').includes('/explorar'),
+    this.explorarService.isExplorarChromeUrl(this.currentUrl() ?? ''),
   );
 
   ngOnInit() {
