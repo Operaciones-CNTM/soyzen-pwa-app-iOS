@@ -18,7 +18,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subject, debounceTime, distinctUntilChanged, of, switchMap } from 'rxjs';
+import { Meta, Title } from '@angular/platform-browser';
+import { ActivatedRoute } from '@angular/router';
+import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { RoleService } from '../../services/role.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
@@ -30,7 +32,9 @@ import { PostMediaType } from '@interfaces/post';
 import {
   ExplorarCategory,
   ExplorarContentTypeFilter,
+  ExplorarContentTypeOption,
   ExplorarDurationFilter,
+  ExplorarDurationOption,
   ExplorarPostItem,
   ExplorarService,
   ExplorarSubcategory,
@@ -48,18 +52,29 @@ const SEARCH_LOAD_COOLDOWN_MS = 1500;
 const SEARCH_NEAR_BOTTOM_PX = 320;
 const SEARCH_LEAVE_BOTTOM_PX = 600;
 
-const DURATION_OPTIONS: Array<{ id: ExplorarDurationFilter; label: string }> = [
-  { id: '3-5', label: '3–5 min' },
-  { id: '5-8', label: '5–8 min' },
-  { id: '10-15', label: '10–15 min' },
-  { id: '15+', label: '15+ min' },
-];
-
-const CONTENT_TYPE_OPTIONS: Array<{ id: ExplorarContentTypeFilter; label: string }> = [
-  { id: 'video', label: 'Video' },
-  { id: 'audio', label: 'Audio' },
-  { id: 'blog', label: 'Blog' },
-];
+/** SEO de páginas de categoría (`/home/section/:slug`). */
+const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
+  astrologia: {
+    title: 'Taroscopo semanal | SoyZen',
+    description:
+      'Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.',
+  },
+  yoga: {
+    title: 'Clases de yoga online | SoyZen',
+    description:
+      'Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.',
+  },
+  meditacion: {
+    title: 'Meditación guiada online | SoyZen',
+    description:
+      'Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.',
+  },
+  'paz-mental': {
+    title: 'Ejercicios para la paz mental | SoyZen',
+    description:
+      'Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.',
+  },
+};
 
 @Component({
   selector: 'app-explorar',
@@ -85,11 +100,17 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private readonly injector = inject(Injector);
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly titleService = inject(Title);
+  private readonly metaService = inject(Meta);
   private readonly categoriesSwiper = viewChild<ElementRef<HTMLElement>>(
     'categoriesSwiper',
   );
   private readonly topZone = viewChild<ElementRef<HTMLElement>>('topZone');
   private topZoneObserver?: ResizeObserver;
+  /** Slug de categoría al entrar por `/home/section/:slug` o `?category=`. */
+  private pendingCategorySlug: string | null = null;
+  private categoriesLoaded = false;
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
@@ -113,12 +134,35 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   /** Tras cargar una página, exige alejarse del fondo antes de pedir la siguiente. */
   private searchArmedForNextPage = true;
   readonly filtersOpen = signal<boolean>(false);
+  /** Montaje del sheet (permite animar la salida antes de quitar del DOM). */
+  readonly filtersSheetPresent = signal<boolean>(false);
+  /** Clase CSS de sheet abierto (slide/fade). */
+  readonly filtersSheetOpen = signal<boolean>(false);
   readonly selectedDurations = signal<ExplorarDurationFilter[]>([]);
   readonly selectedContentTypes = signal<ExplorarContentTypeFilter[]>([]);
   readonly selectedSubcategoryIds = signal<number[]>([]);
+  /** Borrador del action sheet móvil (se aplica con Continuar). */
+  readonly draftDurations = signal<ExplorarDurationFilter[]>([]);
+  readonly draftContentTypes = signal<ExplorarContentTypeFilter[]>([]);
+  readonly draftSubcategoryIds = signal<number[]>([]);
+  private sheetCloseTimer: ReturnType<typeof setTimeout> | null = null;
+  private static readonly SHEET_ANIMATION_MS = 420;
 
-  readonly durationOptions = DURATION_OPTIONS;
-  readonly contentTypeOptions = CONTENT_TYPE_OPTIONS;
+  /** Duración: buckets de 5 min solo con contenido (máx. 4, 4ª = N+). */
+  readonly durationOptions = computed(() =>
+    this.explorarService.buildDurationOptions(this.rawPosts()),
+  );
+  /** Tipo: solo video/audio/blog presentes en la categoría. */
+  readonly contentTypeOptions = computed(() =>
+    this.explorarService.buildContentTypeOptions(this.rawPosts()),
+  );
+  /** Subcategorías con al menos un post en la vista actual. */
+  readonly filterSubcategories = computed(() =>
+    this.explorarService.buildSubcategoryOptions(
+      this.rawPosts(),
+      this.subcategories(),
+    ),
+  );
 
   private readonly searchInput$ = new Subject<string>();
 
@@ -127,6 +171,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       subcategoryIds: this.selectedSubcategoryIds(),
       durations: this.selectedDurations(),
       contentTypes: this.selectedContentTypes(),
+      durationOptions: this.durationOptions(),
     }),
   );
 
@@ -171,17 +216,22 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.isMobile() ? 'list' : 'grid',
   );
   readonly showFilters = computed(() => this.selectedCategoryId() !== null);
-  /**
-   * Entregable actual: el botón/panel de filtros no va (ni desktop ni móvil).
-   * Se deja el computed en false para reactivarlo cuando el diseño lo pida.
-   */
-  readonly showFiltersUi = computed(() => false);
+  /** Botón/panel de filtros: solo con categoría activa (páginas de categoría o chip en Explorar). */
+  readonly showFiltersUi = computed(() => this.showFilters());
   readonly hasActiveFilters = computed(
     () =>
       this.selectedDurations().length > 0 ||
       this.selectedContentTypes().length > 0 ||
       this.selectedSubcategoryIds().length > 0,
   );
+  readonly hasActiveDraftFilters = computed(
+    () =>
+      this.draftDurations().length > 0 ||
+      this.draftContentTypes().length > 0 ||
+      this.draftSubcategoryIds().length > 0,
+  );
+  /** Continuar: solo con ≥1 opción marcada en el sheet (nunca por defecto). */
+  readonly canApplyDraftFilters = computed(() => this.hasActiveDraftFilters());
   readonly resultsLayout = computed<'grid' | 'list'>(() => {
     if (this.isMobile() && (this.hasActiveSearch() || this.suggestedPosts().length > 0)) {
       return 'list';
@@ -196,10 +246,19 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   });
 
   ngOnInit(): void {
-    this.destroyRef.onDestroy(() => this.explorarService.resetPageTitle());
+    this.destroyRef.onDestroy(() => {
+      this.explorarService.resetPageTitle();
+      if (this.sheetCloseTimer) {
+        clearTimeout(this.sheetCloseTimer);
+      }
+      this.setBodyScrollLocked(false);
+    });
     this.detectDevice();
+    this.setupCategoryRoute();
     this.loadCategories();
-    this.loadEmptyStatePosts();
+    if (!this.pendingCategorySlug) {
+      this.loadEmptyStatePosts();
+    }
     this.loadSuggestionPool();
     this.setupSearch();
   }
@@ -281,26 +340,6 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.loadMoreSearchResults();
   }
 
-  @HostListener('document:click', ['$event'])
-  onDocumentClick(event: MouseEvent): void {
-    if (!this.filtersOpen()) {
-      return;
-    }
-    const target = event.target as Node | null;
-    if (!target) {
-      return;
-    }
-    const host = this.hostRef.nativeElement;
-    const filtersBtn = host.querySelector('.explorar__filters');
-    const filterPanel = host.querySelector('.explorar__filter-panel');
-    const clickedInside =
-      (filtersBtn && filtersBtn.contains(target)) ||
-      (filterPanel && filterPanel.contains(target));
-    if (!clickedInside) {
-      this.filtersOpen.set(false);
-    }
-  }
-
   onSearchInput(value: string): void {
     this.searchText.set(value);
     this.searchInput$.next(value);
@@ -318,7 +357,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.selectedCategoryId.set(null);
       this.clearPanelFilters();
       this.subcategories.set([]);
-      this.filtersOpen.set(false);
+      this.closeFiltersSheet();
       this.explorarService.resetPageTitle();
     } else {
       this.selectedCategoryId.set(categoryId);
@@ -326,7 +365,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.explorarService.setPageTitle(category?.name);
       this.clearPanelFilters();
       this.loadSubcategories(categoryId);
-      this.filtersOpen.set(false);
+      this.closeFiltersSheet();
     }
 
     if (this.hasActiveSearch() && this.searchText().trim()) {
@@ -344,7 +383,71 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   }
 
   toggleFiltersPanel(): void {
-    this.filtersOpen.update((open) => !open);
+    // Desktop: panel siempre visible; solo móvil abre/cierra el sheet.
+    if (!this.isMobile()) {
+      return;
+    }
+    if (this.filtersOpen() || this.filtersSheetPresent()) {
+      this.closeFiltersSheet();
+    } else {
+      this.openFiltersSheet();
+    }
+  }
+
+  openFiltersSheet(): void {
+    if (this.sheetCloseTimer) {
+      clearTimeout(this.sheetCloseTimer);
+      this.sheetCloseTimer = null;
+    }
+    // Sheet siempre en blanco: nada preseleccionado; Continuar apagado.
+    this.resetDraftFilters();
+    this.filtersOpen.set(true);
+    this.filtersSheetPresent.set(true);
+    this.setBodyScrollLocked(true);
+    // Doble rAF: monta en estado cerrado y luego dispara la transición.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        this.filtersSheetOpen.set(true);
+        this.changeDetectorRef.markForCheck();
+      });
+    });
+  }
+
+  closeFiltersSheet(): void {
+    this.filtersOpen.set(false);
+    this.filtersSheetOpen.set(false);
+    if (!this.isMobile() || !this.filtersSheetPresent()) {
+      this.filtersSheetPresent.set(false);
+      this.setBodyScrollLocked(false);
+      return;
+    }
+    if (this.sheetCloseTimer) {
+      clearTimeout(this.sheetCloseTimer);
+    }
+    this.sheetCloseTimer = setTimeout(() => {
+      this.filtersSheetPresent.set(false);
+      this.setBodyScrollLocked(false);
+      this.sheetCloseTimer = null;
+      this.changeDetectorRef.markForCheck();
+    }, ExplorarComponent.SHEET_ANIMATION_MS);
+  }
+
+  clearDraftFilters(): void {
+    this.resetDraftFilters();
+    // Limpiar también quita filtros ya aplicados (Continuar no aplica “vacío”).
+    this.selectedDurations.set([]);
+    this.selectedContentTypes.set([]);
+    this.selectedSubcategoryIds.set([]);
+  }
+
+  applyDraftFilters(): void {
+    if (!this.canApplyDraftFilters()) {
+      return;
+    }
+    this.selectedDurations.set([...this.draftDurations()]);
+    this.selectedContentTypes.set([...this.draftContentTypes()]);
+    this.selectedSubcategoryIds.set([...this.draftSubcategoryIds()]);
+    this.closeFiltersSheet();
   }
 
   toggleDuration(id: ExplorarDurationFilter): void {
@@ -359,6 +462,18 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.selectedSubcategoryIds.update((current) => this.toggleInList(current, id));
   }
 
+  toggleDraftDuration(id: ExplorarDurationFilter): void {
+    this.draftDurations.update((current) => this.toggleInList(current, id));
+  }
+
+  toggleDraftContentType(id: ExplorarContentTypeFilter): void {
+    this.draftContentTypes.update((current) => this.toggleInList(current, id));
+  }
+
+  toggleDraftSubcategory(id: number): void {
+    this.draftSubcategoryIds.update((current) => this.toggleInList(current, id));
+  }
+
   isDurationSelected(id: ExplorarDurationFilter): boolean {
     return this.selectedDurations().includes(id);
   }
@@ -369,6 +484,18 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
 
   isSubcategorySelected(id: number): boolean {
     return this.selectedSubcategoryIds().includes(id);
+  }
+
+  isDraftDurationSelected(id: ExplorarDurationFilter): boolean {
+    return this.draftDurations().includes(id);
+  }
+
+  isDraftContentTypeSelected(id: ExplorarContentTypeFilter): boolean {
+    return this.draftContentTypes().includes(id);
+  }
+
+  isDraftSubcategorySelected(id: number): boolean {
+    return this.draftSubcategoryIds().includes(id);
   }
 
   openPost(post: ExplorarPostItem): void {
@@ -412,16 +539,71 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     return subcategory.id;
   }
 
+  trackByDurationId(_index: number, option: ExplorarDurationOption): string {
+    return option.id;
+  }
+
+  trackByContentTypeId(_index: number, option: ExplorarContentTypeOption): string {
+    return option.id;
+  }
+
   private toggleInList<T>(list: T[], value: T): T[] {
     return list.includes(value)
       ? list.filter((item) => item !== value)
       : [...list, value];
   }
 
+  private setRawPosts(posts: ExplorarPostItem[]): void {
+    this.rawPosts.set(posts);
+    this.pruneInvalidFilterSelections();
+  }
+
+  /** Quita selecciones que ya no existen en las opciones dinámicas. */
+  private pruneInvalidFilterSelections(): void {
+    const durationIds = new Set(this.durationOptions().map((option) => option.id));
+    const contentTypeIds = new Set(
+      this.contentTypeOptions().map((option) => option.id),
+    );
+    const subcategoryIds = new Set(
+      this.filterSubcategories().map((option) => option.id),
+    );
+    this.selectedDurations.update((current) =>
+      current.filter((id) => durationIds.has(id)),
+    );
+    this.selectedContentTypes.update((current) =>
+      current.filter((id) => contentTypeIds.has(id)),
+    );
+    this.selectedSubcategoryIds.update((current) =>
+      current.filter((id) => subcategoryIds.has(id)),
+    );
+    this.draftDurations.update((current) =>
+      current.filter((id) => durationIds.has(id)),
+    );
+    this.draftContentTypes.update((current) =>
+      current.filter((id) => contentTypeIds.has(id)),
+    );
+    this.draftSubcategoryIds.update((current) =>
+      current.filter((id) => subcategoryIds.has(id)),
+    );
+  }
+
   private clearPanelFilters(): void {
     this.selectedDurations.set([]);
     this.selectedContentTypes.set([]);
     this.selectedSubcategoryIds.set([]);
+    this.draftDurations.set([]);
+    this.draftContentTypes.set([]);
+    this.draftSubcategoryIds.set([]);
+  }
+
+  private resetDraftFilters(): void {
+    this.draftDurations.set([]);
+    this.draftContentTypes.set([]);
+    this.draftSubcategoryIds.set([]);
+  }
+
+  private setBodyScrollLocked(locked: boolean): void {
+    document.body.style.overflow = locked ? 'hidden' : '';
   }
 
   private detectDevice(): void {
@@ -440,8 +622,78 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((categories) => {
         this.categories.set(categories);
+        this.categoriesLoaded = true;
+        this.applyPendingCategory();
         this.scheduleCategoriesSwiperInit();
       });
+  }
+
+  /**
+   * Entrada desde menú/home: `/home/section/yoga` o `/explorar?category=yoga`.
+   * Deja el chip de esa categoría marcado y carga sus posts.
+   */
+  private setupCategoryRoute(): void {
+    combineLatest([this.route.paramMap, this.route.queryParamMap])
+      .pipe(
+        map(([paramMap, queryParamMap]) => {
+          const fromPath = paramMap.get('slug')?.trim().toLowerCase();
+          const fromQuery = queryParamMap.get('category')?.trim().toLowerCase();
+          return fromPath || fromQuery || null;
+        }),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((slug) => {
+        this.pendingCategorySlug = slug;
+        if (slug) {
+          localStorage.setItem('goback', `home/section/${slug}`);
+          this.applyCategorySeo(slug);
+        }
+        this.applyPendingCategory();
+      });
+  }
+
+  private applyPendingCategory(): void {
+    const slug = this.pendingCategorySlug;
+    if (!slug || !this.categoriesLoaded) {
+      return;
+    }
+    const category = this.categories().find(
+      (item) =>
+        item.slug?.toLowerCase() === slug ||
+        item.name?.toLowerCase() === slug,
+    );
+    if (!category) {
+      if (this.selectedCategoryId() === null) {
+        this.loadEmptyStatePosts();
+      }
+      return;
+    }
+    if (this.selectedCategoryId() === category.id) {
+      return;
+    }
+    this.selectedCategoryId.set(category.id);
+    this.explorarService.setPageTitle(category.name);
+    this.clearPanelFilters();
+    this.subcategories.set([]);
+    this.closeFiltersSheet();
+    this.hasActiveSearch.set(false);
+    this.searchText.set('');
+    this.loadSubcategories(category.id);
+    this.loadCategoryPosts(category.id);
+    this.scheduleCategoriesSwiperInit();
+  }
+
+  private applyCategorySeo(slug: string): void {
+    const seo = CATEGORY_SEO[slug];
+    if (!seo) {
+      return;
+    }
+    this.titleService.setTitle(seo.title);
+    this.metaService.updateTag({
+      name: 'description',
+      content: seo.description,
+    });
   }
 
   /**
@@ -530,7 +782,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .getRecentPosts(this.emptyLimit())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((posts) => {
-        this.rawPosts.set(posts);
+        this.setRawPosts(posts);
         if (posts.length > 0 && this.suggestionPool().length === 0) {
           this.suggestionPool.set(posts);
         }
@@ -556,7 +808,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .getPostsByCategory(categoryId, FILTER_RESULTS_LIMIT)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((posts) => {
-        this.rawPosts.set(posts);
+        this.setRawPosts(posts);
         this.loading.set(false);
       });
   }
@@ -593,7 +845,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
         if (posts === null) {
           return;
         }
-        this.rawPosts.set(posts);
+        this.setRawPosts(posts);
         this.searchHasMore.set(posts.length >= SEARCH_PAGE_SIZE);
         this.loading.set(false);
       });
@@ -610,7 +862,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .searchPosts(term, this.selectedCategoryId(), 1, SEARCH_PAGE_SIZE)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((posts) => {
-        this.rawPosts.set(posts);
+        this.setRawPosts(posts);
         this.searchHasMore.set(posts.length >= SEARCH_PAGE_SIZE);
         this.loading.set(false);
       });
@@ -638,7 +890,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
         next: (posts) => {
           const existingIds = new Set(this.rawPosts().map((post) => post.id));
           const appended = posts.filter((post) => !existingIds.has(post.id));
-          this.rawPosts.update((current) => [...current, ...appended]);
+          this.setRawPosts([...this.rawPosts(), ...appended]);
           this.searchPage.set(nextPage);
           // Si el API falló (catch → []) o vino corto, no hay más páginas.
           this.searchHasMore.set(posts.length >= SEARCH_PAGE_SIZE);

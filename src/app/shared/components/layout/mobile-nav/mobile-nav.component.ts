@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs/operators';
 import { AuthService } from '@shared/services/auth.service';
+import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
 
 @Component({
   selector: 'app-mobile-nav',
@@ -16,6 +17,7 @@ import { AuthService } from '@shared/services/auth.service';
 export class MobileNavComponent {
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  private readonly explorarService = inject(ExplorarService);
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -25,12 +27,13 @@ export class MobileNavComponent {
     { initialValue: this.router.url },
   );
 
-  readonly isHomeActive = computed(() =>
-    this.currentUrl().startsWith('/home'),
-  );
+  readonly isHomeActive = computed(() => {
+    const path = this.currentUrl().split('?')[0];
+    return path === '/home' || path === '/home/';
+  });
 
   readonly isExplorarActive = computed(() =>
-    this.currentUrl().startsWith('/explorar'),
+    this.explorarService.isExplorarChromeUrl(this.currentUrl()),
   );
 
   readonly isPerfilActive = computed(() =>
