@@ -191,8 +191,7 @@ export const routes: Routes = [
       },
       {
         path: "section/:slug",
-        loadComponent: () =>
-          import("./pages/section-detail/section-detail.component"),
+        loadComponent: () => import("./pages/explorar/explorar.component"),
       },
       {
         path: "filter-category",

@@ -29,6 +29,8 @@
   --explorar-filtros-btn-height: 43px;
   --explorar-filter-btn-gap: 14px;
   --explorar-filter-posts-gap: 20px;
+  /* Figma 758:8009: padding 20 + fila 198 + padding 20 */
+  --explorar-filter-panel-width: 240px;
 
   width: 100%;
   min-height: 60vh;
@@ -88,26 +90,10 @@
     background-color: #fbf9f4;
   }
 
-  .explorar__mobile-title {
-    margin: 0;
-    padding: 7px 16px 0;
-    color: #2f2620;
-    text-align: center;
-    font-family: Inter, "Noto Sans", sans-serif;
-    font-size: 20px;
-    font-weight: 500;
-    line-height: 41.8px;
-    letter-spacing: -1px;
-  }
-
   /* Suscrito móvil — Figma 758:4190 (zona fija 264px, sin cintillo). */
   .explorar:not(.explorar--with-headband) {
     .explorar__mobile-chrome {
       padding-top: max(60px, calc(var(--app-safe-area-top, 0px) + 7px));
-    }
-
-    .explorar__mobile-title {
-      padding-top: 0;
     }
   }
 
@@ -292,18 +278,16 @@
 }
 
 /*
- * Filtros (Figma 758:7402 + 758:7414):
- * - Botón alineado a la izquierda de la columna del panel (205px), con 7px al borde.
- * - Panel a la izquierda de los posts (margin-right: 20px).
- * - top negativo = 14px debajo del botón.
+ * Filtros desktop — Figma 758:8009
+ * Panel 240px (20+198+20), radius 25px, header Filtros + secciones.
  */
 .explorar__filters {
   position: absolute;
-  /* Misma columna de 205px que el panel (izq. de posts centrados 960px + gap 20px) */
-  left: calc(50% - 480px - var(--explorar-filter-posts-gap) - 205px);
+  /* Misma columna que el panel (izq. de posts centrados 960px + gap 20px) */
+  left: calc(50% - 480px - var(--explorar-filter-posts-gap) - var(--explorar-filter-panel-width));
   top: 50%;
   transform: translateY(-50%);
-  width: 205px;
+  width: var(--explorar-filter-panel-width);
   display: flex;
   justify-content: flex-start;
   box-sizing: border-box;
@@ -376,23 +360,62 @@
   right: 100%;
   /* Separación de 20px entre el panel y los posts */
   margin-right: var(--explorar-filter-posts-gap);
-  width: 205px;
-  max-height: min(556px, 70vh);
+  width: var(--explorar-filter-panel-width);
+  max-height: min(620px, 75vh);
   overflow-x: hidden;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  /* Figma 758:7414: spacer top 21px + padding horizontal 20px */
-  padding: 21px 20px 20px;
+  align-items: stretch;
+  gap: 0;
+  padding: 1px;
   box-sizing: border-box;
   border: 1px solid rgba(44, 36, 22, 0.1);
-  border-radius: 20px;
+  border-radius: 25px;
   background: rgba(250, 247, 242, 0.97);
   box-shadow:
     0 16px 48px rgba(44, 36, 22, 0.14),
     0 2px 8px rgba(44, 36, 22, 0.08);
   z-index: 30;
+
+  /* Fase A: panel siempre visible (sin botón Filtros) */
+  &--persistent {
+    top: 0;
+  }
+}
+
+/* Figma 758:8010 — header "Filtros" */
+.explorar__filter-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 59px;
+  padding: 20px 20px 16px;
+  box-sizing: border-box;
+}
+
+.explorar__filter-panel-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  display: block;
+}
+
+.explorar__filter-panel-title {
+  color: #004f49;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+
+.explorar__filter-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 0 20px 20px;
+  box-sizing: border-box;
 }
 
 .explorar__filter-section {
@@ -423,6 +446,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
+  max-width: 198px;
   padding: 2px 0;
   border: none;
   background: transparent;
@@ -724,4 +748,31 @@
     column-gap: 12px;
     row-gap: 12px;
   }
+}
+
+/* Figma 1217:1946 — título y pills no pegados (sheet móvil) */
+.explorar__sheet-section {
+  display: flex;
+  flex-direction: column;
+  row-gap: 12px;
+}
+
+.explorar__sheet-section + .explorar__sheet-section {
+  margin-top: 24px;
+}
+
+.explorar__sheet-heading {
+  margin: 0;
+  padding: 0;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: #7c7268;
+}
+
+.explorar__sheet-chips {
+  margin: 0;
+  padding: 0;
 }
