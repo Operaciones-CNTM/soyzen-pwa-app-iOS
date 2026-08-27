@@ -1,7 +1,11 @@
 @media (width < 600px) , (max-device-width: 600px) {
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
 
   .btn-modal-feel{
@@ -22,6 +26,24 @@
       padding: 5px !important;
     }
  
+  }
+
+  /* Android immersive: no pisar el inset del notch ni el lift de play/pause */
+  :host-context(body.capacitor-android.audio-immersive-android) .temp-audioplayer {
+    ::ng-deep vg-controls {
+      padding-top: calc(12px + var(--app-safe-area-top, 28px)) !important;
+      padding-left: 20px !important;
+      padding-right: 20px !important;
+      padding-bottom: 28px !important;
+    }
+  }
+
+  @media (orientation: landscape) {
+    :host-context(body.capacitor-android.audio-immersive-android) .temp-audioplayer {
+      ::ng-deep vg-controls {
+        padding-bottom: 12px !important;
+      }
+    }
   }
 
 
@@ -61,14 +83,22 @@ vg-player {
 
 }
 .modalPremiun{
-  translate: calc(-50vw + -44vw)!important; 
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  translate: none !important;
+  transform: translate(-50%, -50%) !important;
 }
 }
 
 @media (orientation: landscape) and (height < 450px) , (max-device-height: 450px){
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
   .info-audio{
     display: flex !important;
@@ -89,3 +119,16 @@ vg-player {
   }
 }
 
+/* Android APK: modal premium centrado */
+:host-context(body.capacitor-android) {
+  .modalPremiun,
+  .bg-message-lock {
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: calc(100vw - 32px);
+  }
+}
