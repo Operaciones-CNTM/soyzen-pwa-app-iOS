@@ -1,7 +1,11 @@
 @media (width < 400px) , (max-device-width: 400px) {
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
 
   .content-control{
@@ -48,11 +52,20 @@
   }
 
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
+  /* Antes: translate -94vw dejaba el modal premium a medio ver en el borde (Android). */
   .modalPremiun{
-    translate: calc(-50vw + -44vw)!important; 
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
   }
   vg-player {
 
@@ -74,16 +87,24 @@
     margin-left: 0 !important;
   }
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
 }
 
 
 @media (orientation: landscape) and (height < 450px) , (max-device-height: 450px) {
   .bg-message-lock{
-    width: 88vw!important;
-    translate: calc(-50vw + -44vw)!important;
+    width: 88vw !important;
+    left: 50% !important;
+    right: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    top: 50% !important;
   }
     .opt-video{
     display: flex !important;
@@ -115,3 +136,21 @@
   }
 }
 
+/* Android APK: centrado estable del modal premium + fondo del video */
+:host-context(body.capacitor-android) {
+  .modalPremiun,
+  .bg-message-lock {
+    left: 50% !important;
+    top: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    translate: none !important;
+    transform: translate(-50%, -50%) !important;
+    max-width: calc(100vw - 32px);
+  }
+
+  video {
+    background-color: #000;
+    object-fit: contain;
+  }
+}

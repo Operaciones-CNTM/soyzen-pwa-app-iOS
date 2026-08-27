@@ -62,6 +62,13 @@ body.capacitor-android {
   background-color: #335f54;
 }
 
+/* Videoplayer immersive: barras del sistema ocultas → sin reserva forzada */
+body.capacitor-android.video-immersive-android {
+  --app-safe-area-top: 0px;
+  --app-safe-area-bottom: 0px;
+  background-color: #000;
+}
+
 body.capacitor-android app-root {
   background-color: #fff;
   min-height: 100%;

@@ -4,8 +4,10 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0 --port 4200",
-    "build": "ng build",
+    "build": "ng build --configuration=production",
+    "build:prod": "ng build --configuration=production",
     "build:qa": "ng build --configuration=qa",
+    "cap:sync:prod": "npm run build:prod && npx cap sync android",
     "cap:sync:qa": "npm run build:qa && npx cap sync android",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",

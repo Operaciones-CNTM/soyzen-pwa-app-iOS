@@ -49,6 +49,15 @@
   padding-bottom: calc(5px + var(--app-safe-area-bottom, 0px)) !important;
 }
 
+/* Pantalla completa en video: sin reserva de status/nav bar */
+:host-context(body.capacitor-android.video-immersive-android) ::ng-deep vg-controls {
+  padding-bottom: 5px !important;
+}
+
+:host-context(body.capacitor-android.video-immersive-android) .controlTop {
+  padding-top: 10px;
+}
+
 
 #play{
   mat-icon{
@@ -184,6 +193,7 @@ app-footer{
     left: 50%;
     top: 50%;
     transform: translate(-50%, -50%);
+    translate: none;
     @media (max-width: 768px) {
       width: 343px;
       height: 251px;
