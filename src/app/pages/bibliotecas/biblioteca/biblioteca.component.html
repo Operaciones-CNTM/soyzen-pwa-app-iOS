@@ -1,4 +1,4 @@
-<section class="bg-[#ffffff] px-4 py-8 sm:px-6 pt-28 sm:pt-[10px]">
+<section class="bg-[#ffffff] px-4 pb-8 pt-4 sm:px-6 sm:pt-[10px]">
   <div *ngIf="!isFilterMobileShow()" class="max-w-[95vw] mx-auto">
     <!-- Header Navigation -->
     <div class="grid p-0 mb-6">
@@ -354,9 +354,10 @@
         </div>
       </div>
 
-      <!-- Botón de Mostrar resultados -->
+      <!-- Botón de Mostrar resultados (estilo sistema: btn-green) -->
       <button
-        class="w-full mt-4 py-2 px-4 bg-[#00201D] text-white text-center font-medium rounded-full transition"
+        type="button"
+        class="btn btn-green !w-full mt-4 !font-bold !py-2.5 !text-[14px] text-center"
         (click)="toggleIsFilterMobileShow()"
       >
         Mostrar resultados

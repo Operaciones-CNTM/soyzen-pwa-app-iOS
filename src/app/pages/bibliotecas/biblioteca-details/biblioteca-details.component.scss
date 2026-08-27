@@ -2,46 +2,116 @@
 :host {
   display: block;
   width: 100%;
+  // En APK Android: evita que el form quede bajo la nav system
+  padding-bottom: var(--app-safe-area-bottom, 0px);
+  box-sizing: border-box;
 }
 
-// Header estilo operator.component
+// Header alineado al estándar de la app (logo ~114px, close ~24–32px + safe-area)
 .header {
   display: flex;
-  height: 80px;
-  padding: 10px 40px 8px 40px;
+  box-sizing: border-box;
+  min-height: 56px;
+  height: auto;
+  padding: 12px 40px 12px 40px;
+  padding-top: calc(12px + var(--app-safe-area-top, 0px));
   justify-content: space-between;
   align-items: center;
   flex-shrink: 0;
   align-self: stretch;
   border-bottom: 1px solid #E0E2E7;
-  
+  // Franja status bar en verde marca (edge-to-edge Android), como app-header
+  background-color: #fff;
+  background-image: linear-gradient(#335f54, #335f54);
+  background-size: 100% var(--app-safe-area-top, 0px);
+  background-repeat: no-repeat;
+  background-position: top;
+
+  img {
+    width: 148px;
+    height: auto;
+    object-fit: contain;
+  }
+
   @media (max-width: 768px) {
-    padding: 10px 40px 8px 40px;
-    height: 80px;
+    padding: 10px 16px 10px 16px;
+    padding-top: calc(10px + var(--app-safe-area-top, 0px));
+    min-height: 48px;
+
+    img {
+      width: 114px;
+      height: 25px;
+    }
   }
 }
 
 .btn-close {
-  width: 48px;
-  height: 48px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   background: transparent;
   border: none;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  
+  flex-shrink: 0;
+
   mat-icon {
-    width: 48px;
-    height: 48px;
-    font-size: 48px;
+    width: 24px;
+    height: 24px;
+    font-size: 24px;
     color: #686D76;
+
+    svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  @media (max-width: 768px) {
+    width: 32px;
+    height: 32px;
+
+    mat-icon {
+      width: 24px;
+      height: 24px;
+      font-size: 24px;
+    }
   }
 }
 
 .custom-shadow-input {
   box-shadow: 0px var(--Depth-050, 2px) var(--Blur-200, 8px) var(--Depth-050, 2px)
     var(--surfaces-surface-tint-5, rgba(0, 106, 98, 0.05));
+}
+
+// Errores: el form hereda text claro del content-resource; forzar contraste
+.form-resource {
+  color: #373A40;
+  height: auto !important;
+  min-height: 219px;
+}
+
+.error-message {
+  margin: 4px 0 0;
+  padding: 0;
+  color: var(--red, #f86060) !important;
+  font-family: 'Noto Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  text-align: left;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.input-error {
+  outline: 1.5px solid var(--red, #f86060) !important;
 }
 
 .btn-recibir-mail {
@@ -78,7 +148,8 @@
   width: 100%;
   
   @media (max-width: 768px) {
-    min-height: calc(100vh - 80px) !important;
+    // Header ya no es 80px fijo; usa min-height fluido
+    min-height: calc(100dvh - 48px - var(--app-safe-area-top, 0px)) !important;
   }
 }
 
@@ -116,7 +187,7 @@
 
 @media (max-width: 768px) {
   .content-resource {
-    padding: 40px 16px 72px 16px !important;
+    padding: 40px 16px calc(24px + var(--app-safe-area-bottom, 0px)) 16px !important;
     flex-direction: column !important;
     justify-content: center !important;
     align-items: flex-start !important;
@@ -128,13 +199,14 @@
   .content-resource .form-resource {
     width: 100% !important;
     margin: 0 !important;
+    margin-bottom: 0 !important;
     padding: 32px 24px !important;
   }
   
   .backdrop-blur-xl {
     -webkit-backdrop-filter: blur(24px);
     backdrop-filter: blur(24px);
-    min-height: calc(100vh - 80px);
+    min-height: calc(100dvh - 48px - var(--app-safe-area-top, 0px));
     display: flex;
     flex-direction: column;
   }
