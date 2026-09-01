@@ -32,6 +32,13 @@ export default class BibliotecaDetailsComponent {
   isTablet: boolean = false;
   isDesktop: boolean = false;
 
+  /** Límites de caracteres del formulario de guía PDF */
+  readonly nameMaxLength = 25;
+  readonly emailMaxLength = 100;
+
+  private readonly lettersOnlyPattern = /^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$/;
+  private readonly lettersOnlyCleanRegex = /[^a-zA-ZñÑáéíóúÁÉÍÓÚ\s]/g;
+
   slug: string = "";
   slugcomplete: string = "";
   public resource = signal<Post | null>(null);
@@ -42,19 +49,26 @@ export default class BibliotecaDetailsComponent {
       "",
       [
         Validators.required,
-        Validators.maxLength(25),
-        Validators.pattern("^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$"),
+        Validators.maxLength(this.nameMaxLength),
+        Validators.pattern(this.lettersOnlyPattern),
       ],
     ],
     lastname: [
       "",
       [
         Validators.required,
-        Validators.maxLength(25),
-        Validators.pattern("^[a-zA-ZñÑáéíóúÁÉÍÓÚ ]*$"),
+        Validators.maxLength(this.nameMaxLength),
+        Validators.pattern(this.lettersOnlyPattern),
       ],
     ],
-    email: ["", [Validators.required, this.strictEmailValidator()]],
+    email: [
+      "",
+      [
+        Validators.required,
+        Validators.maxLength(this.emailMaxLength),
+        this.strictEmailValidator(),
+      ],
+    ],
   });
   public urlMedia = environment.urlMedia;
 
@@ -82,11 +96,21 @@ export default class BibliotecaDetailsComponent {
         if (dataUser?.email && dataUser?.email.includes("@soyzenguest.com")) {
           this.form.get("email")?.setValue("");
         } else {
-          this.form.get("email")?.setValue(dataUser?.email || "");
+          this.form
+            .get("email")
+            ?.setValue(
+              (dataUser?.email || "").slice(0, this.emailMaxLength),
+            );
         }
 
-        this.form.get("firstname")?.setValue(dataUser?.firstname || "");
-        this.form.get("lastname")?.setValue(dataUser?.lastname || "");
+        this.form
+          .get("firstname")
+          ?.setValue(
+            this.sanitizeNameValue(dataUser?.firstname || ""),
+          );
+        this.form
+          .get("lastname")
+          ?.setValue(this.sanitizeNameValue(dataUser?.lastname || ""));
       }
     });
   }
@@ -102,6 +126,60 @@ export default class BibliotecaDetailsComponent {
   detectDevice(): void {
     [this.isMobile, this.isTablet, this.isDesktop] =
       this._utilsService.detectDevice();
+  }
+
+  /**
+   * Bloquea teclas que no sean letras/espacio (Android/desktop).
+   */
+  allowOnlyLetters(event: KeyboardEvent): boolean {
+    if (
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.key === "Backspace" ||
+      event.key === "Delete" ||
+      event.key === "Tab" ||
+      event.key === "ArrowLeft" ||
+      event.key === "ArrowRight" ||
+      event.key === "Home" ||
+      event.key === "End"
+    ) {
+      return true;
+    }
+    if (event.key.length === 1 && !/^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s]$/.test(event.key)) {
+      event.preventDefault();
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Limpia pegado / teclado móvil: solo letras y tope de longitud.
+   */
+  onNameInput(event: Event, controlName: "firstname" | "lastname"): void {
+    const input = event.target as HTMLInputElement;
+    const sanitized = this.sanitizeNameValue(input.value);
+    if (input.value !== sanitized) {
+      input.value = sanitized;
+      this.form.get(controlName)?.setValue(sanitized, { emitEvent: false });
+      this.form.get(controlName)?.updateValueAndValidity();
+    }
+  }
+
+  onEmailInput(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const limited = (input.value || "").slice(0, this.emailMaxLength);
+    if (input.value !== limited) {
+      input.value = limited;
+      this.form.get("email")?.setValue(limited, { emitEvent: false });
+      this.form.get("email")?.updateValueAndValidity();
+    }
+  }
+
+  private sanitizeNameValue(value: string): string {
+    return (value || "")
+      .replace(this.lettersOnlyCleanRegex, "")
+      .slice(0, this.nameMaxLength);
   }
 
   private async loadUserData() {
@@ -206,6 +284,12 @@ export default class BibliotecaDetailsComponent {
     if (control && (control.dirty || control.touched)) {
       if (control.hasError("required")) {
         return "Campo requerido.";
+      }
+      if (control.hasError("maxlength")) {
+        if (controlName === "email") {
+          return `Máximo ${this.emailMaxLength} caracteres.`;
+        }
+        return `Máximo ${this.nameMaxLength} caracteres.`;
       }
       if (control.hasError("pattern") && controlName !== "password") {
         return "Solo se permiten letras y espacios.";

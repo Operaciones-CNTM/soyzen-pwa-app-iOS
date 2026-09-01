@@ -148,7 +148,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private sheetCloseTimer: ReturnType<typeof setTimeout> | null = null;
   private static readonly SHEET_ANIMATION_MS = 420;
 
-  /** Duración: buckets de 5 min solo con contenido (máx. 4, 4ª = N+). */
+  /** Duración: 4 filtros de 5 min (min→min+10) + máximo de videos con +. */
   readonly durationOptions = computed(() =>
     this.explorarService.buildDurationOptions(this.rawPosts()),
   );

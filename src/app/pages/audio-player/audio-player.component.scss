@@ -231,11 +231,43 @@ padding: 5px 88px;
     position: absolute;
     background: white;
     border-radius: 20px;
-    left: 100vw;
-    translate: calc(-50vw + -13vw);
-    top: 35vh;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    translate: none;
     @media (max-width: 768px) {
       width: 343px;
       height: 251px;
     }
+}
+
+/* Android: X/título bajo el notch; controles más arriba en vertical */
+:host-context(body.capacitor-android) .temp-audioplayer {
+  ::ng-deep vg-controls {
+    padding-top: calc(12px + var(--app-safe-area-top, 28px)) !important;
+  }
+
+  .close {
+    margin-top: 0;
+  }
+}
+
+:host-context(body.capacitor-android.audio-immersive-android) .temp-audioplayer {
+  ::ng-deep vg-controls {
+    padding-top: calc(12px + var(--app-safe-area-top, 28px)) !important;
+    padding-bottom: 5px !important;
+  }
+}
+
+@media (orientation: portrait) {
+  :host-context(body.capacitor-android.audio-immersive-android) .temp-audioplayer {
+    ::ng-deep vg-controls {
+      padding-bottom: 28px !important;
+    }
+
+    .content-control,
+    .controls {
+      margin-bottom: 8px;
+    }
+  }
 }
