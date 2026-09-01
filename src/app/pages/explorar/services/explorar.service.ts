@@ -238,8 +238,9 @@ export class ExplorarService {
   }
 
   /**
-   * Duración en intervalos de 5 min, solo buckets con contenido.
-   * Si hay >4: primeras 3 + 4ª como `{min}+`.
+   * Siempre 4 filtros de duración en saltos de 5 min, anclados a los videos:
+   * - 1.ª a 3.ª: desde el bucket mínimo (`min`, `min+5`, `min+10`).
+   * - 4.ª: bucket máximo de los videos con `+` (p. ej. `50+ min`).
    */
   buildDurationOptions(posts: ExplorarPostItem[]): ExplorarDurationOption[] {
     const starts = new Set<number>();
@@ -254,29 +255,18 @@ export class ExplorarService {
     if (sorted.length === 0) {
       return [];
     }
-    if (sorted.length <= MAX_DURATION_OPTIONS) {
-      return sorted.map((start) => ({
-        id: `${start}-${start + DURATION_BUCKET_MINUTES}`,
-        label: `${start}–${start + DURATION_BUCKET_MINUTES} min`,
-        minMinutes: start,
-        maxMinutes: start + DURATION_BUCKET_MINUTES,
-      }));
+    const min = sorted[0];
+    const max = sorted[sorted.length - 1];
+    if (min === max) {
+      return [this.toDurationPlusOption(max)];
     }
-    const head = sorted.slice(0, MAX_DURATION_OPTIONS - 1);
-    const plusFrom = sorted[MAX_DURATION_OPTIONS - 1];
+    const headStarts = Array.from(
+      { length: MAX_DURATION_OPTIONS - 1 },
+      (_, index) => min + index * DURATION_BUCKET_MINUTES,
+    );
     return [
-      ...head.map((start) => ({
-        id: `${start}-${start + DURATION_BUCKET_MINUTES}`,
-        label: `${start}–${start + DURATION_BUCKET_MINUTES} min`,
-        minMinutes: start,
-        maxMinutes: start + DURATION_BUCKET_MINUTES,
-      })),
-      {
-        id: `${plusFrom}+`,
-        label: `${plusFrom}+ min`,
-        minMinutes: plusFrom,
-        maxMinutes: null,
-      },
+      ...headStarts.map((start) => this.toDurationRangeOption(start)),
+      this.toDurationPlusOption(max),
     ];
   }
 
@@ -362,7 +352,11 @@ export class ExplorarService {
       return null;
     }
     const trimmed = duration.trim().toLowerCase();
-    const minMatch = trimmed.match(/^([\d.]+)\s*m/);
+    const secMatch = trimmed.match(/^([\d.]+)\s*s(?:ec)?$/);
+    if (secMatch) {
+      return Number(secMatch[1]) / 60;
+    }
+    const minMatch = trimmed.match(/^([\d.]+)\s*m(?:in)?$/);
     if (minMatch) {
       return Number(minMatch[1]);
     }
@@ -375,6 +369,24 @@ export class ExplorarService {
     }
     const numeric = Number(trimmed);
     return Number.isFinite(numeric) ? numeric : null;
+  }
+
+  private toDurationRangeOption(start: number): ExplorarDurationOption {
+    return {
+      id: `${start}-${start + DURATION_BUCKET_MINUTES}`,
+      label: `${start}-${start + DURATION_BUCKET_MINUTES} min`,
+      minMinutes: start,
+      maxMinutes: start + DURATION_BUCKET_MINUTES,
+    };
+  }
+
+  private toDurationPlusOption(fromMinutes: number): ExplorarDurationOption {
+    return {
+      id: `${fromMinutes}+`,
+      label: `${fromMinutes}+ min`,
+      minMinutes: fromMinutes,
+      maxMinutes: null,
+    };
   }
 
   private matchesDurationOption(
