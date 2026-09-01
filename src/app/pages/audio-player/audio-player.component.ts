@@ -17,8 +17,7 @@ import { ModalSubscriptionComponent } from '@shared/components/modal-subscriptio
 import { NavigationService } from '@shared/services/navigation.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.enum';
-import { Capacitor } from '@capacitor/core';
-import { StatusBar } from '@capacitor/status-bar';
+import { Capacitor, SystemBars } from '@capacitor/core';
 @Component({
   selector: 'app-audio-player',
   standalone: true,
@@ -54,6 +53,9 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
   private router= inject(Router)
   private authService = inject(AuthService);
   private navigationService = inject(NavigationService);
+  private readonly onOrientationChange = () => {
+    void this.hideSystemBarsOnAndroid();
+  };
   @Input() urlPlayer:string = '';
   @Input() url_img:string = '';
   @Input({required: true}) title!:string;
@@ -106,7 +108,12 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
     this.email.set(localStorage.getItem('email'));
     this.role.set( localStorage.getItem('role'));
     this.phone.set(localStorage.getItem('phone'));
-    void this.hideStatusBarOnAndroid();
+    void this.hideSystemBarsOnAndroid();
+    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android') {
+      document.body.classList.add('audio-immersive-android');
+    }
+    window.addEventListener('orientationchange', this.onOrientationChange);
+    screen.orientation?.addEventListener?.('change', this.onOrientationChange);
   }
   onPlayerReady(api: VgApiService) {
     this.vgPlayer = api;
@@ -142,7 +149,13 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy() {
-    void this.showStatusBarOnAndroid();
+    window.removeEventListener('orientationchange', this.onOrientationChange);
+    screen.orientation?.removeEventListener?.(
+      'change',
+      this.onOrientationChange,
+    );
+    document.body.classList.remove('audio-immersive-android');
+    void this.showSystemBarsOnAndroid();
   }
 
   playPause(){
@@ -284,25 +297,25 @@ export default class AudioPlayerComponent implements OnInit, OnDestroy {
     return !this.authService.isUnLock(item);
   }
 
-  private async hideStatusBarOnAndroid(): Promise<void> {
+  private async hideSystemBarsOnAndroid(): Promise<void> {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
       return;
     }
     try {
-      await StatusBar.hide();
+      await SystemBars.hide();
     } catch (error) {
-      console.warn('No se pudo ocultar StatusBar en audio:', error);
+      console.warn('No se pudieron ocultar SystemBars en audio:', error);
     }
   }
 
-  private async showStatusBarOnAndroid(): Promise<void> {
+  private async showSystemBarsOnAndroid(): Promise<void> {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== 'android') {
       return;
     }
     try {
-      await StatusBar.show();
+      await SystemBars.show();
     } catch (error) {
-      console.warn('No se pudo mostrar StatusBar al salir de audio:', error);
+      console.warn('No se pudieron mostrar SystemBars al salir de audio:', error);
     }
   }
  }

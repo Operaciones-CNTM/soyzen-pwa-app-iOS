@@ -106,6 +106,9 @@
       #myMedia
       id="myMedia"
       preload="auto"
+      playsinline
+      webkit-playsinline
+      [attr.poster]="getPoster() || null"
       style="margin: 0 auto"
     >
       <source [src]="getMedia()" type="video/mp4" />
