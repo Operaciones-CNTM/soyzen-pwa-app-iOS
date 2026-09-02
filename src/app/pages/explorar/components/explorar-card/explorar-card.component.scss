@@ -369,7 +369,8 @@
  * aunque el título sea de 1 línea o falte el chip de duración.
  * Imagen 118.7px; flecha NE overlay; chips compactos; sin play.
  */
-:host-context(.explorar--mobile) {
+:host-context(.explorar--mobile),
+:host-context(.digital-library--mobile) {
   &:has(.explorar-card:not(.explorar-card--list)) {
     max-width: none;
     margin: 0;

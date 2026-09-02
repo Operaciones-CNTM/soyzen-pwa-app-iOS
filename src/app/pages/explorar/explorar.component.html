@@ -13,7 +13,29 @@
       @if (showHeadband()) {
         <app-headband [sticky]="false" />
       }
-      <h1 class="explorar__mobile-title" data-wg-notranslate>{{ pageTitle() }}</h1>
+      <div class="explorar__mobile-title-row">
+        <h1 class="explorar__mobile-title" data-wg-notranslate>{{ pageTitle() }}</h1>
+        @if (showFiltersUi()) {
+          <button
+            type="button"
+            class="explorar__filtros-btn explorar__filtros-btn--mobile"
+            [class.explorar__filtros-btn--active]="filtersOpen() || hasActiveFilters()"
+            [attr.aria-expanded]="filtersOpen()"
+            aria-controls="explorar-filter-sheet"
+            (click)="toggleFiltersPanel(); $event.stopPropagation()"
+          >
+            <img
+              class="explorar__filtros-icon"
+              src="/assets/images/explorar/filtros.svg"
+              width="15"
+              height="15"
+              alt=""
+              aria-hidden="true"
+            />
+            <span>Filtros</span>
+          </button>
+        }
+      </div>
     </div>
 
     <div class="explorar__search">
@@ -48,29 +70,6 @@
     </div>
 
     <div class="explorar__toolbar">
-      @if (showFiltersUi()) {
-        <div class="explorar__filters">
-          <button
-            type="button"
-            class="explorar__filtros-btn"
-            [class.explorar__filtros-btn--active]="filtersOpen() || hasActiveFilters()"
-            [attr.aria-expanded]="filtersOpen()"
-            aria-controls="explorar-filter-panel"
-            (click)="toggleFiltersPanel(); $event.stopPropagation()"
-          >
-            <img
-              class="explorar__filtros-icon"
-              src="/assets/images/explorar/filtros.svg"
-              width="15"
-              height="15"
-              alt=""
-              aria-hidden="true"
-            />
-            <span>Filtros</span>
-          </button>
-        </div>
-      }
-
       @if (isMobile()) {
         <swiper-container
           #categoriesSwiper
@@ -134,68 +133,83 @@
 
   <div class="explorar__workspace">
     <div class="explorar__inner">
-      @if (showFiltersUi() && filtersOpen()) {
+      @if (showFiltersUi() && !isMobile()) {
+        <!-- Figma 758:8009 — panel filtros desktop persistente -->
         <aside
           id="explorar-filter-panel"
-          class="explorar__filter-panel"
-          role="dialog"
+          class="explorar__filter-panel explorar__filter-panel--persistent"
           aria-label="Filtros de contenido"
-          (click)="$event.stopPropagation()"
         >
-          <section class="explorar__filter-section">
-            <h2 class="explorar__filter-heading">Duración</h2>
-            <div class="explorar__filter-options">
-              @for (option of durationOptions; track option.id) {
-                <button
-                  type="button"
-                  class="explorar__filter-option"
-                  [class.explorar__filter-option--checked]="isDurationSelected(option.id)"
-                  (click)="toggleDuration(option.id)"
-                >
-                  <span class="explorar__filter-check" aria-hidden="true"></span>
-                  <span class="explorar__filter-label">{{ option.label }}</span>
-                </button>
-              }
-            </div>
-          </section>
+          <header class="explorar__filter-panel-header">
+            <img
+              class="explorar__filter-panel-icon"
+              src="/assets/images/explorar/filtros-panel.svg"
+              width="15"
+              height="15"
+              alt=""
+              aria-hidden="true"
+            />
+            <span class="explorar__filter-panel-title">Filtros</span>
+          </header>
 
-          <section class="explorar__filter-section">
-            <h2 class="explorar__filter-heading">Tipo de contenido</h2>
-            <div class="explorar__filter-options">
-              @for (option of contentTypeOptions; track option.id) {
-                <button
-                  type="button"
-                  class="explorar__filter-option"
-                  [class.explorar__filter-option--checked]="isContentTypeSelected(option.id)"
-                  (click)="toggleContentType(option.id)"
-                >
-                  <span class="explorar__filter-check" aria-hidden="true"></span>
-                  <span class="explorar__filter-label">{{ option.label }}</span>
-                </button>
-              }
-            </div>
-          </section>
+          <div class="explorar__filter-panel-body">
+            @if (durationOptions().length > 0) {
+              <section class="explorar__filter-section">
+                <p class="explorar__filter-heading">Duración</p>
+                <div class="explorar__filter-options">
+                  @for (option of durationOptions(); track trackByDurationId($index, option)) {
+                    <button
+                      type="button"
+                      class="explorar__filter-option"
+                      [class.explorar__filter-option--checked]="isDurationSelected(option.id)"
+                      (click)="toggleDuration(option.id)"
+                    >
+                      <span class="explorar__filter-check" aria-hidden="true"></span>
+                      <span class="explorar__filter-label">{{ option.label }}</span>
+                    </button>
+                  }
+                </div>
+              </section>
+            }
 
-          <section class="explorar__filter-section">
-            <h2 class="explorar__filter-heading">Subcategoría</h2>
-            <div class="explorar__filter-options">
-              @if (subcategories().length === 0) {
-                <p class="explorar__filter-empty">No hay subcategorías</p>
-              } @else {
-                @for (sub of subcategories(); track trackBySubcategoryId($index, sub)) {
-                  <button
-                    type="button"
-                    class="explorar__filter-option"
-                    [class.explorar__filter-option--checked]="isSubcategorySelected(sub.id)"
-                    (click)="toggleSubcategory(sub.id)"
-                  >
-                    <span class="explorar__filter-check" aria-hidden="true"></span>
-                    <span class="explorar__filter-label">{{ sub.name }}</span>
-                  </button>
-                }
-              }
-            </div>
-          </section>
+            @if (contentTypeOptions().length > 0) {
+              <section class="explorar__filter-section">
+                <p class="explorar__filter-heading">Tipo de contenido</p>
+                <div class="explorar__filter-options">
+                  @for (option of contentTypeOptions(); track trackByContentTypeId($index, option)) {
+                    <button
+                      type="button"
+                      class="explorar__filter-option"
+                      [class.explorar__filter-option--checked]="isContentTypeSelected(option.id)"
+                      (click)="toggleContentType(option.id)"
+                    >
+                      <span class="explorar__filter-check" aria-hidden="true"></span>
+                      <span class="explorar__filter-label">{{ option.label }}</span>
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+
+            @if (filterSubcategories().length > 0) {
+              <section class="explorar__filter-section">
+                <p class="explorar__filter-heading">Subcategoría</p>
+                <div class="explorar__filter-options">
+                  @for (sub of filterSubcategories(); track trackBySubcategoryId($index, sub)) {
+                    <button
+                      type="button"
+                      class="explorar__filter-option"
+                      [class.explorar__filter-option--checked]="isSubcategorySelected(sub.id)"
+                      (click)="toggleSubcategory(sub.id)"
+                    >
+                      <span class="explorar__filter-check" aria-hidden="true"></span>
+                      <span class="explorar__filter-label">{{ sub.name }}</span>
+                    </button>
+                  }
+                </div>
+              </section>
+            }
+          </div>
         </aside>
       }
 
@@ -265,4 +279,125 @@
       }
     </div>
   </div>
+
+  @if (isMobile() && showFiltersUi() && filtersSheetPresent()) {
+    <div
+      class="explorar__sheet-backdrop"
+      [class.explorar__sheet-backdrop--open]="filtersSheetOpen()"
+      (click)="closeFiltersSheet()"
+      aria-hidden="true"
+    ></div>
+    <div
+      id="explorar-filter-sheet"
+      class="explorar__sheet"
+      [class.explorar__sheet--open]="filtersSheetOpen()"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Filtros"
+      (click)="$event.stopPropagation()"
+    >
+      <div class="explorar__sheet-handle-wrap">
+        <span class="explorar__sheet-handle" aria-hidden="true"></span>
+      </div>
+
+      <header class="explorar__sheet-header">
+        <div class="explorar__sheet-header-title">
+          <img
+            class="explorar__filtros-icon"
+            src="/assets/images/explorar/filtros.svg"
+            width="15"
+            height="15"
+            alt=""
+            aria-hidden="true"
+          />
+          <span>Filtros</span>
+        </div>
+        <div class="explorar__sheet-header-actions">
+          <button
+            type="button"
+            class="explorar__sheet-clear"
+            [disabled]="!hasActiveDraftFilters()"
+            (click)="clearDraftFilters()"
+          >
+            Limpiar todo
+          </button>
+          <button
+            type="button"
+            class="explorar__sheet-close"
+            (click)="closeFiltersSheet()"
+            aria-label="Cerrar filtros"
+          >
+            ✕
+          </button>
+        </div>
+      </header>
+
+      <div class="explorar__sheet-body">
+        @if (durationOptions().length > 0) {
+          <section class="explorar__sheet-section">
+            <p class="explorar__sheet-heading">Duración</p>
+            <div class="explorar__sheet-chips" role="group" aria-label="Duración">
+              @for (option of durationOptions(); track trackByDurationId($index, option)) {
+                <button
+                  type="button"
+                  class="explorar__sheet-chip"
+                  [class.explorar__sheet-chip--selected]="isDraftDurationSelected(option.id)"
+                  (click)="toggleDraftDuration(option.id)"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        @if (contentTypeOptions().length > 0) {
+          <section class="explorar__sheet-section">
+            <p class="explorar__sheet-heading">Tipo de contenido</p>
+            <div class="explorar__sheet-chips" role="group" aria-label="Tipo de contenido">
+              @for (option of contentTypeOptions(); track trackByContentTypeId($index, option)) {
+                <button
+                  type="button"
+                  class="explorar__sheet-chip"
+                  [class.explorar__sheet-chip--selected]="isDraftContentTypeSelected(option.id)"
+                  (click)="toggleDraftContentType(option.id)"
+                >
+                  {{ option.label }}
+                </button>
+              }
+            </div>
+          </section>
+        }
+
+        @if (filterSubcategories().length > 0) {
+          <section class="explorar__sheet-section">
+            <p class="explorar__sheet-heading">Subcategoría</p>
+            <div class="explorar__sheet-chips" role="group" aria-label="Subcategoría">
+              @for (sub of filterSubcategories(); track trackBySubcategoryId($index, sub)) {
+                <button
+                  type="button"
+                  class="explorar__sheet-chip"
+                  [class.explorar__sheet-chip--selected]="isDraftSubcategorySelected(sub.id)"
+                  (click)="toggleDraftSubcategory(sub.id)"
+                >
+                  {{ sub.name }}
+                </button>
+              }
+            </div>
+          </section>
+        }
+      </div>
+
+      <div class="explorar__sheet-footer">
+        <button
+          type="button"
+          class="explorar__sheet-continue"
+          [disabled]="!canApplyDraftFilters()"
+          (click)="applyDraftFilters()"
+        >
+          Continuar
+        </button>
+      </div>
+    </div>
+  }
 </section>

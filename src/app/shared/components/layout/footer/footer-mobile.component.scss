@@ -1,12 +1,12 @@
 @media (max-width: 1200px) {
   .temp-footer-shell {
-    padding: 24px 40px 32px;
+    padding: 24px 40px calc(119px + var(--app-safe-area-bottom, 0px));
   }
 }
 
 @media (max-width: 992px) {
   .temp-footer-shell {
-    padding: 24px 16px 32px;
+    padding: 24px 16px calc(119px + var(--app-safe-area-bottom, 0px));
   }
 }
 

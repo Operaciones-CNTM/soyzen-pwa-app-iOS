@@ -34,8 +34,7 @@ import { ModalSubscriptionComponent } from "@shared/components/modal-subscriptio
 import { NavigationService } from "@shared/services/navigation.service";
 import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
-import { Capacitor } from "@capacitor/core";
-import { StatusBar } from "@capacitor/status-bar";
+import { Capacitor, SystemBars } from "@capacitor/core";
 
 @Component({
   selector: "app-videoplayer",
@@ -73,6 +72,9 @@ export default class VideoplayerComponent
 
   private engagementSent = false;
   private readonly gamificationService = inject(GamificationService);
+  private readonly onOrientationChange = () => {
+    void this.hideSystemBarsOnAndroid();
+  };
 
   @Input() set pause(pause: boolean) {
     this.feelSelect.set(null);
@@ -118,11 +120,22 @@ export default class VideoplayerComponent
   private timeOut: any;
 
   async ngOnInit(): Promise<void> {
-    await this.hideStatusBarOnAndroid();
+    await this.hideSystemBarsOnAndroid();
+    if (Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android") {
+      document.body.classList.add("video-immersive-android");
+    }
+    window.addEventListener("orientationchange", this.onOrientationChange);
+    screen.orientation?.addEventListener?.("change", this.onOrientationChange);
   }
 
   async ngOnDestroy(): Promise<void> {
-    await this.showStatusBarOnAndroid();
+    window.removeEventListener("orientationchange", this.onOrientationChange);
+    screen.orientation?.removeEventListener?.(
+      "change",
+      this.onOrientationChange,
+    );
+    document.body.classList.remove("video-immersive-android");
+    await this.showSystemBarsOnAndroid();
   }
 
   ngOnChanges(changes: SimpleChanges) {
@@ -144,6 +157,26 @@ export default class VideoplayerComponent
 
   getMedia() {
     return `${this.urlMedia}${this.urlPlayer}`;
+  }
+
+  /**
+   * Poster/thumbnail antes de play.
+   * En Android WebView sin poster el video se ve gris hasta reproducir.
+   */
+  getPoster(): string {
+    const detail = this.post()?.postDetail;
+    if (!detail) {
+      return "";
+    }
+    const path =
+      detail.coverMobile || detail.thumbnail || detail.coverWeb || detail.imageUrl;
+    if (!path) {
+      return "";
+    }
+    if (/^https?:\/\//i.test(path)) {
+      return path;
+    }
+    return `${this.urlMedia}${path}`;
   }
 
   reloadVideo() {
@@ -169,6 +202,13 @@ export default class VideoplayerComponent
             if (sourceElement) {
               const newSrc = this.getMedia();
               sourceElement.src = newSrc;
+            }
+
+            const poster = this.getPoster();
+            if (poster) {
+              videoElement.setAttribute("poster", poster);
+            } else {
+              videoElement.removeAttribute("poster");
             }
 
             // Cargar el nuevo video
@@ -303,25 +343,29 @@ export default class VideoplayerComponent
     return !this.authService.isUnLock(item);
   }
 
-  private async hideStatusBarOnAndroid(): Promise<void> {
+  /**
+   * Oculta status bar + barra de navegación Android (portrait y landscape).
+   * SystemBars.hide() sin `bar` oculta ambas.
+   */
+  private async hideSystemBarsOnAndroid(): Promise<void> {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
       return;
     }
     try {
-      await StatusBar.hide();
+      await SystemBars.hide();
     } catch (error) {
-      console.warn("No se pudo ocultar StatusBar en video:", error);
+      console.warn("No se pudieron ocultar SystemBars en video:", error);
     }
   }
 
-  private async showStatusBarOnAndroid(): Promise<void> {
+  private async showSystemBarsOnAndroid(): Promise<void> {
     if (!Capacitor.isNativePlatform() || Capacitor.getPlatform() !== "android") {
       return;
     }
     try {
-      await StatusBar.show();
+      await SystemBars.show();
     } catch (error) {
-      console.warn("No se pudo mostrar StatusBar al salir de video:", error);
+      console.warn("No se pudieron mostrar SystemBars al salir de video:", error);
     }
   }
 }
