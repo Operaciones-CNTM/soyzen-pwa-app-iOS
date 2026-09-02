@@ -1,7 +1,9 @@
 import { Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
+import { catchError, map } from 'rxjs/operators';
+import { Post } from '@interfaces/post';
 
 @Injectable({
   providedIn: 'root'
@@ -32,6 +34,23 @@ export class PostService {
           if (callback) callback();
         }
       });
+  }
+
+  /**
+   * Últimos recursos (Resource) sin mutar el signal compartido de /recursos.
+   * Default sort API: id DESC → más recientes primero.
+   */
+  getRecentResources(limit: number = 3): Observable<Post[]> {
+    const url =
+      `${this.apiUrl}/posts/resources/all` +
+      `?filter.postType.name=$eq:Resource&limit=${limit}&page=1`;
+    return this.http.get<{ data?: Post[] }>(url).pipe(
+      map((response) => (response?.data ?? []).slice(0, limit)),
+      catchError((error) => {
+        console.error('Error loading recent resources:', error);
+        return of([]);
+      }),
+    );
   }
 
   /**

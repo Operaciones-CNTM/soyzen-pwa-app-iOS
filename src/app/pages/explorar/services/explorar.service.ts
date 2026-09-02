@@ -30,12 +30,37 @@ export interface ExplorarPostItem {
   tier: string;
   categoryName?: string;
   subcategoryId?: number | null;
+  /** Epoch ms para ordenar por más reciente. */
+  createdAtMs?: number | null;
 }
 
-export type ExplorarDurationFilter = '3-5' | '5-8' | '10-15' | '15+';
+/** Id dinámico: "0-5" | "5-10" | "15+" etc. */
+export type ExplorarDurationFilter = string;
 export type ExplorarContentTypeFilter = 'video' | 'audio' | 'blog';
 
+export interface ExplorarDurationOption {
+  id: ExplorarDurationFilter;
+  label: string;
+  /** Inclusivo. */
+  minMinutes: number;
+  /** Exclusivo; null = sin techo (opción N+). */
+  maxMinutes: number | null;
+}
+
+export interface ExplorarContentTypeOption {
+  id: ExplorarContentTypeFilter;
+  label: string;
+}
+
 const DEFAULT_PAGE_TITLE = 'Explorar';
+const DURATION_BUCKET_MINUTES = 5;
+const MAX_DURATION_OPTIONS = 4;
+
+const CONTENT_TYPE_LABELS: Record<ExplorarContentTypeFilter, string> = {
+  video: 'Video',
+  audio: 'Audio',
+  blog: 'Blog',
+};
 
 interface PostsPageResponse {
   content: Post[];
@@ -77,6 +102,19 @@ export class ExplorarService {
 
   resetPageTitle(): void {
     this._pageTitle.set(DEFAULT_PAGE_TITLE);
+  }
+
+  /**
+   * Chrome Explorar (header/layout/footer): `/explorar` y páginas de
+   * categoría (`/home/section/:slug`) comparten la misma UI.
+   */
+  isExplorarChromeUrl(url: string): boolean {
+    const path = (url ?? '').split('?')[0];
+    return (
+      path === '/explorar' ||
+      path.startsWith('/explorar/') ||
+      path.includes('/home/section/')
+    );
   }
 
   getCategories(): Observable<ExplorarCategory[]> {
@@ -126,10 +164,11 @@ export class ExplorarService {
       )
       .pipe(
         map((response) =>
-          (response?.content ?? [])
-            .filter((post) => this.isExplorablePostType(post.postType?.name))
-            .slice(0, perPage)
-            .map((post) => this.mapPost(post)),
+          this.sortByMostRecent(
+            (response?.content ?? [])
+              .filter((post) => this.isExplorablePostType(post.postType?.name))
+              .map((post) => this.mapPost(post)),
+          ).slice(0, perPage),
         ),
         catchError((error) => {
           console.error('Error loading recent posts:', error);
@@ -145,9 +184,11 @@ export class ExplorarService {
       )
       .pipe(
         map((response) =>
-          (response?.content ?? [])
-            .filter((post) => this.isExplorablePostType(post.postType?.name))
-            .map((post) => this.mapPost(post)),
+          this.sortByMostRecent(
+            (response?.content ?? [])
+              .filter((post) => this.isExplorablePostType(post.postType?.name))
+              .map((post) => this.mapPost(post)),
+          ),
         ),
         catchError((error) => {
           console.error('Error loading posts by category:', error);
@@ -196,6 +237,67 @@ export class ExplorarService {
     return `${this.urlMedia}${encoded}`;
   }
 
+  /**
+   * Siempre 4 filtros de duración en saltos de 5 min, anclados a los videos:
+   * - 1.ª a 3.ª: desde el bucket mínimo (`min`, `min+5`, `min+10`).
+   * - 4.ª: bucket máximo de los videos con `+` (p. ej. `50+ min`).
+   */
+  buildDurationOptions(posts: ExplorarPostItem[]): ExplorarDurationOption[] {
+    const starts = new Set<number>();
+    for (const post of posts) {
+      const minutes = this.parseDurationMinutes(post.duration);
+      if (minutes == null || minutes < 0) {
+        continue;
+      }
+      starts.add(Math.floor(minutes / DURATION_BUCKET_MINUTES) * DURATION_BUCKET_MINUTES);
+    }
+    const sorted = Array.from(starts).sort((a, b) => a - b);
+    if (sorted.length === 0) {
+      return [];
+    }
+    const min = sorted[0];
+    const max = sorted[sorted.length - 1];
+    if (min === max) {
+      return [this.toDurationPlusOption(max)];
+    }
+    const headStarts = Array.from(
+      { length: MAX_DURATION_OPTIONS - 1 },
+      (_, index) => min + index * DURATION_BUCKET_MINUTES,
+    );
+    return [
+      ...headStarts.map((start) => this.toDurationRangeOption(start)),
+      this.toDurationPlusOption(max),
+    ];
+  }
+
+  /** Tipos de contenido presentes en los posts (video/audio/blog). */
+  buildContentTypeOptions(posts: ExplorarPostItem[]): ExplorarContentTypeOption[] {
+    const present = new Set<ExplorarContentTypeFilter>();
+    for (const post of posts) {
+      const type = String(post.postType || '').toLowerCase() as ExplorarContentTypeFilter;
+      if (type === 'video' || type === 'audio' || type === 'blog') {
+        present.add(type);
+      }
+    }
+    return (['video', 'audio', 'blog'] as ExplorarContentTypeFilter[])
+      .filter((id) => present.has(id))
+      .map((id) => ({ id, label: CONTENT_TYPE_LABELS[id] }));
+  }
+
+  /** Subcategorías con al menos un post asociado. */
+  buildSubcategoryOptions(
+    posts: ExplorarPostItem[],
+    catalog: ExplorarSubcategory[],
+  ): ExplorarSubcategory[] {
+    const idsWithContent = new Set<number>();
+    for (const post of posts) {
+      if (post.subcategoryId != null) {
+        idsWithContent.add(post.subcategoryId);
+      }
+    }
+    return catalog.filter((item) => idsWithContent.has(item.id));
+  }
+
   /** Filtra posts en cliente según duración / tipo / subcategoría. */
   filterPosts(
     posts: ExplorarPostItem[],
@@ -203,8 +305,12 @@ export class ExplorarService {
       subcategoryIds: number[];
       durations: ExplorarDurationFilter[];
       contentTypes: ExplorarContentTypeFilter[];
+      durationOptions?: ExplorarDurationOption[];
     },
   ): ExplorarPostItem[] {
+    const durationMap = new Map(
+      (options.durationOptions ?? []).map((option) => [option.id, option]),
+    );
     return posts.filter((post) => {
       if (
         options.subcategoryIds.length > 0 &&
@@ -226,9 +332,13 @@ export class ExplorarService {
         if (minutes == null) {
           return false;
         }
-        const matchesDuration = options.durations.some((bucket) =>
-          this.matchesDurationBucket(minutes, bucket),
-        );
+        const matchesDuration = options.durations.some((bucketId) => {
+          const option = durationMap.get(bucketId);
+          if (option) {
+            return this.matchesDurationOption(minutes, option);
+          }
+          return this.matchesDurationBucketId(minutes, bucketId);
+        });
         if (!matchesDuration) {
           return false;
         }
@@ -242,7 +352,11 @@ export class ExplorarService {
       return null;
     }
     const trimmed = duration.trim().toLowerCase();
-    const minMatch = trimmed.match(/^([\d.]+)\s*m/);
+    const secMatch = trimmed.match(/^([\d.]+)\s*s(?:ec)?$/);
+    if (secMatch) {
+      return Number(secMatch[1]) / 60;
+    }
+    const minMatch = trimmed.match(/^([\d.]+)\s*m(?:in)?$/);
     if (minMatch) {
       return Number(minMatch[1]);
     }
@@ -257,22 +371,66 @@ export class ExplorarService {
     return Number.isFinite(numeric) ? numeric : null;
   }
 
-  private matchesDurationBucket(
+  private toDurationRangeOption(start: number): ExplorarDurationOption {
+    return {
+      id: `${start}-${start + DURATION_BUCKET_MINUTES}`,
+      label: `${start}-${start + DURATION_BUCKET_MINUTES} min`,
+      minMinutes: start,
+      maxMinutes: start + DURATION_BUCKET_MINUTES,
+    };
+  }
+
+  private toDurationPlusOption(fromMinutes: number): ExplorarDurationOption {
+    return {
+      id: `${fromMinutes}+`,
+      label: `${fromMinutes}+ min`,
+      minMinutes: fromMinutes,
+      maxMinutes: null,
+    };
+  }
+
+  private matchesDurationOption(
     minutes: number,
-    bucket: ExplorarDurationFilter,
+    option: ExplorarDurationOption,
   ): boolean {
-    switch (bucket) {
-      case '3-5':
-        return minutes >= 3 && minutes < 5;
-      case '5-8':
-        return minutes >= 5 && minutes < 10;
-      case '10-15':
-        return minutes >= 10 && minutes <= 15;
-      case '15+':
-        return minutes > 15;
-      default:
-        return false;
+    if (minutes < option.minMinutes) {
+      return false;
     }
+    if (option.maxMinutes == null) {
+      return true;
+    }
+    return minutes < option.maxMinutes;
+  }
+
+  /** Fallback si el id no está en el mapa de opciones actuales. */
+  private matchesDurationBucketId(minutes: number, bucketId: string): boolean {
+    const plus = bucketId.match(/^(\d+)\+$/);
+    if (plus) {
+      return minutes >= Number(plus[1]);
+    }
+    const range = bucketId.match(/^(\d+)-(\d+)$/);
+    if (range) {
+      const min = Number(range[1]);
+      const max = Number(range[2]);
+      return minutes >= min && minutes < max;
+    }
+    return false;
+  }
+
+  private sortByMostRecent(posts: ExplorarPostItem[]): ExplorarPostItem[] {
+    return [...posts].sort((a, b) => {
+      const aTime = a.createdAtMs ?? a.id;
+      const bTime = b.createdAtMs ?? b.id;
+      return bTime - aTime;
+    });
+  }
+
+  private parseCreatedAtMs(value: unknown): number | null {
+    if (value == null) {
+      return null;
+    }
+    const ms = new Date(value as string | number | Date).getTime();
+    return Number.isFinite(ms) ? ms : null;
   }
 
   private isExplorablePostType(type: string | PostMediaType | undefined | null): boolean {
@@ -295,6 +453,7 @@ export class ExplorarService {
       tier: typeof post.tier === 'string' ? post.tier : (post.tier?.name ?? 'guest'),
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
+      createdAtMs: this.parseCreatedAtMs(post.created_at),
     };
   }
 
@@ -309,6 +468,7 @@ export class ExplorarService {
       tier: item.tier ?? 'guest',
       categoryName: item.category,
       subcategoryId: null,
+      createdAtMs: null,
     };
   }
 }

@@ -6,9 +6,9 @@
   </button>
 </header>
 
-<div class="main-container flex min-h-[calc(100vh-80px)] relative flex-col">
+<div class="main-container flex min-h-[calc(100dvh-56px-var(--app-safe-area-top,0px))] relative flex-col">
 
-  <div *ngIf="isDesktop" class="flex relative w-full z-0 min-h-[calc(100vh-80px)] h-full">
+  <div *ngIf="isDesktop" class="flex relative w-full z-0 min-h-[calc(100dvh-56px-var(--app-safe-area-top,0px))] h-full">
     <div class="block w-1/2" [ngStyle]="getBackgroundStyle(resource()?.postDetail?.coverWeb)">
       <div class=""></div>
     </div>
@@ -38,15 +38,17 @@
         </div>
 
         <!-- Formulario dentro del content-resource-desktop -->
-        <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] h-[219px]">
+        <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] min-h-[219px]">
           <form class="flex flex-col gap-[12px]" [formGroup]="form" autocomplete="off">
             <!-- Fila: Nombre y Apellido -->
             <div class="flex gap-[12px]">
               <div class="w-1/2 form-group">
                 <input
                   type="text"
-                  maxlength="20"
+                  [attr.maxlength]="nameMaxLength"
                   formControlName="firstname"
+                  (keydown)="allowOnlyLetters($event)"
+                  (input)="onNameInput($event, 'firstname')"
                   [class.input-error]="getInputError('firstname')"
                   placeholder="Nombre"
                   class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
@@ -59,8 +61,10 @@
               <div class="w-1/2 form-group">
                 <input
                   type="text"
-                  maxlength="20"
+                  [attr.maxlength]="nameMaxLength"
                   formControlName="lastname"
+                  (keydown)="allowOnlyLetters($event)"
+                  (input)="onNameInput($event, 'lastname')"
                   [class.input-error]="getInputError('lastname')"
                   placeholder="Apellido"
                   class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
@@ -75,7 +79,9 @@
             <div class="form-group">
               <input
                 type="email"
+                [attr.maxlength]="emailMaxLength"
                 formControlName="email"
+                (input)="onEmailInput($event)"
                 [class.input-error]="getInputError('email')"
                 placeholder="Email"
                 class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
@@ -132,15 +138,17 @@
             </div>
 
             <!-- Formulario dentro del content-resource en móvil -->
-            <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] mb-[72px] h-[219px]">
+            <div class="flex flex-col pt-8 px-6 pb-8 gap-[12px] form-resource bg-[#E5E9E8] rounded-[24px] min-h-[219px]">
               <form class="flex flex-col gap-[12px]" [formGroup]="form" autocomplete="off">
                 <!-- Fila: Nombre y Apellido -->
                 <div class="flex gap-[12px]">
                   <div class="w-1/2 form-group">
                     <input
                       type="text"
-                      maxlength="20"
+                      [attr.maxlength]="nameMaxLength"
                       formControlName="firstname"
+                      (keydown)="allowOnlyLetters($event)"
+                      (input)="onNameInput($event, 'firstname')"
                       [class.input-error]="getInputError('firstname')"
                       placeholder="Nombre"
                       class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
@@ -153,8 +161,10 @@
                   <div class="w-1/2 form-group">
                     <input
                       type="text"
-                      maxlength="20"
+                      [attr.maxlength]="nameMaxLength"
                       formControlName="lastname"
+                      (keydown)="allowOnlyLetters($event)"
+                      (input)="onNameInput($event, 'lastname')"
                       [class.input-error]="getInputError('lastname')"
                       placeholder="Apellido"
                       class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"
@@ -169,7 +179,9 @@
                 <div class="form-group">
                   <input
                     type="email"
+                    [attr.maxlength]="emailMaxLength"
                     formControlName="email"
+                    (input)="onEmailInput($event)"
                     [class.input-error]="getInputError('email')"
                     placeholder="Email"
                     class="w-full rounded-lg bg-white !text-[#6F797A] !font-['Noto_Sans'] text-sm font-light custom-shadow-input p-3"

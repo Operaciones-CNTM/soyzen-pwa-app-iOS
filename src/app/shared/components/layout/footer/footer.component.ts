@@ -20,6 +20,7 @@ import { filter, map, takeUntil } from 'rxjs/operators';
 import { UtilsService } from '../../../utils/utils.service';
 import { TypeConfigGlobal } from '../../../interfaces/config-global.interface';
 import { WeglotLanguageService } from '../../../services/weglot-language.service';
+import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
 
 @Component({
   selector: 'app-footer',
@@ -37,6 +38,7 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly router = inject(Router);
+  private readonly explorarService = inject(ExplorarService);
   private readonly destroy$ = new Subject<void>();
 
   readonly ExternalLinks = ExternalLinks;
@@ -53,13 +55,33 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     { initialValue: this.router.url },
   );
 
-  readonly isExplorarPage = computed(() =>
-    this.currentUrl().startsWith('/explorar'),
+  readonly isCenteredFooterLayout = computed(() => {
+    const url = this.currentUrl();
+    return (
+      this.explorarService.isExplorarChromeUrl(url) || url.startsWith('/home')
+    );
+  });
+
+  readonly isHomePage = computed(() => {
+    const path = this.currentUrl().split('?')[0];
+    return path === '/home' || path === '/home/';
+  });
+
+  readonly isExplorarPageOnly = computed(() =>
+    this.explorarService.isExplorarChromeUrl(this.currentUrl()),
   );
+
+  /** @deprecated alias — usar isCenteredFooterLayout */
+  readonly isExplorarPage = this.isCenteredFooterLayout;
 
   @HostBinding('class.footer-host--explorar')
   get hostExplorarClass(): boolean {
-    return this.isExplorarPage();
+    return this.isExplorarPageOnly();
+  }
+
+  @HostBinding('class.footer-host--home')
+  get hostHomeClass(): boolean {
+    return this.isHomePage();
   }
 
   constructor() {
