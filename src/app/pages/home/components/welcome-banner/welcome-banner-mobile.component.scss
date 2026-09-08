@@ -46,26 +46,35 @@
         align-items: center;
         justify-content: space-between;
         z-index: 1090;
-        box-shadow: 0 1px 0 rgba(47, 38, 32, 0.06);
+        box-shadow: none;
 
         .hero-nav__logo {
+          flex-shrink: 0;
+          width: 140px;
           height: 30.58px;
 
           .hero-nav__logo-img--light {
             display: none;
           }
 
+          /* Figma 1557:1637 — 140 × 30.581 */
           .hero-nav__logo-img--dark {
             display: block;
             width: 140px;
             height: 30.58px;
+            max-width: 140px;
+            max-height: 30.58px;
+            object-fit: contain;
+            object-position: left center;
           }
         }
 
         .hero-nav__actions {
+          flex-shrink: 0;
           gap: 12px;
         }
 
+        /* Figma 1555:1632 — Inter Medium 13 / 19.5, #2f2620 */
         .hero-nav__login {
           color: #2f2620;
           font-size: 13px;
@@ -73,9 +82,10 @@
           line-height: 19.5px;
         }
 
-        /* Figma 1555:1633 — 111×34, px 16 py 8, 12 Bold */
+        /* Figma 1555:1633 — 111 × 34, px 16 py 8, Inter Bold 12 */
         .hero-nav__cta {
-          min-width: 0;
+          flex-shrink: 0;
+          min-width: 111px;
           width: auto;
           height: 34px;
           padding: 8px 16px;
@@ -84,6 +94,7 @@
           line-height: 18px;
           background: #e4cfe0;
           color: #004f49;
+          border-radius: 9999px;
         }
       }
 
