@@ -1,33 +1,284 @@
 .welcome-banner {
   &.mobile {
     height: calc(70dvh - var(--all-header-height-mobile));
+    min-height: 420px;
 
     &.subscriber {
       height: calc(70dvh - var(--all-header-height-subscriber-mobile));
     }
-  }
-}
 
-@media (width < 768px),
-(max-device-width: 768px) {
-  .welcome-banner {
-    .bg-welcome-banner {
-      padding: 32px 16px;
+    /*
+     * Guest mobile:
+     * - Nav barra crema Figma 1557:1647 (430×91)
+     * - Hero imagen Figma 1586:2267 (430×663)
+     */
+    &.guest-hero {
+      --guest-headband-height: calc(30px + var(--app-safe-area-top, 0px));
+      --guest-nav-height: 91px;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      max-height: none;
 
-      .text-button-container {
+      /* Spacer del nav fixed (Figma 1557:1647 = 91px) */
+      &::before {
+        content: "";
+        display: block;
+        flex-shrink: 0;
+        height: var(--guest-nav-height);
+      }
 
-        .text-content {
-          max-width: 331px;
+      /* Figma 1557:1647 — barra #f5efe4 fixed bajo cintillo */
+      > .hero-nav {
+        position: fixed;
+        top: var(--guest-headband-height);
+        left: 0;
+        right: 0;
+        box-sizing: border-box;
+        width: 100%;
+        height: var(--guest-nav-height);
+        min-height: var(--guest-nav-height);
+        padding: 0 17px;
+        margin: 0;
+        background: #f5efe4;
+        align-items: center;
+        justify-content: space-between;
+        z-index: 1090;
+        box-shadow: 0 1px 0 rgba(47, 38, 32, 0.06);
+
+        .hero-nav__logo {
+          height: 30.58px;
+
+          .hero-nav__logo-img--light {
+            display: none;
+          }
+
+          .hero-nav__logo-img--dark {
+            display: block;
+            width: 140px;
+            height: 30.58px;
+          }
         }
 
-        .title {
-          font-size: 30px;
+        .hero-nav__actions {
+          gap: 12px;
         }
 
-        .subtitle {
-          font-size: 16px;
+        .hero-nav__login {
+          color: #2f2620;
+          font-size: 13px;
+          font-weight: 500;
+          line-height: 19.5px;
+        }
+
+        /* Figma 1555:1633 — 111×34, px 16 py 8, 12 Bold */
+        .hero-nav__cta {
+          min-width: 0;
+          width: auto;
+          height: 34px;
+          padding: 8px 16px;
+          font-size: 12px;
+          font-weight: 700;
+          line-height: 18px;
+          background: #e4cfe0;
+          color: #004f49;
+        }
+      }
+
+      .bg-welcome-banner {
+        box-sizing: border-box;
+        flex: 0 0 auto;
+        width: 100%;
+        /*
+         * Ratio del artboard Figma (430×663). Con alto fijo 663 el recorte
+         * de `cover` sólo coincide a 430px de ancho; proporcional coincide
+         * en cualquier teléfono.
+         */
+        height: auto;
+        aspect-ratio: 430 / 663;
+        /* Overlay ya va en .hero-media (Figma gradient 20%) */
+        background: transparent;
+        /*
+         * Medido sobre el render de 1586:2267 (430×663): el título arranca
+         * en y=177 y el último botón cierra a 31 del borde. El frame usa
+         * justify-center, así que el pt real no es el 100 del auto-layout.
+         * En % del ancho para que escale con el aspect-ratio.
+         */
+        padding: 41.16% 20px 7.21%;
+        gap: 20px;
+        justify-content: flex-start;
+        align-items: stretch;
+
+        .hero-media {
+          /*
+           * Figma 1586:2267 export:
+           * linear-gradient(0deg, rgba(0,0,0,0.20)) + url(...) lightgray 50% / cover no-repeat
+           */
+          background:
+            linear-gradient(
+              0deg,
+              rgba(0, 0, 0, 0.2) 0%,
+              rgba(0, 0, 0, 0.2) 100%
+            ),
+            url("/assets/images/welcome-banner/bg-hero-mobile-figma.png")
+              lightgray 50% / cover no-repeat;
+        }
+
+        .image-banner {
+          display: none;
+        }
+
+        .text-button-container {
+          flex: 1 1 auto;
+          width: 100%;
+          max-width: 100%;
+          gap: 20px;
+          padding-top: 0;
+          margin: 0;
+          justify-content: flex-start;
+
+          .text-content {
+            width: 100%;
+            max-width: 353px;
+            gap: 20px;
+          }
+
+          .title {
+            /* Figma 1586:2269 — 318×100, Inter Medium, tracking -1.9253 */
+            width: 100%;
+            max-width: 318px;
+            margin: 0;
+            padding: 0;
+            color: #f5efe4;
+            font-family: Inter, "Noto Sans", sans-serif;
+            font-size: 0;
+            font-style: normal;
+            font-weight: 500;
+            line-height: 0;
+            letter-spacing: -1.9253px;
+            white-space: nowrap;
+
+            .title-line {
+              display: block;
+              /* Figma a 430px; se reduce proporcional en pantallas menores */
+              font-size: min(55.01px, 12.79vw);
+              font-weight: 500;
+              font-style: normal;
+              line-height: min(49.509px, 11.51vw);
+              /* max() y no min(): al ser negativo, acerca el tracking a 0 */
+              letter-spacing: max(-1.9253px, -0.448vw);
+              color: #f5efe4;
+              white-space: nowrap;
+            }
+
+            .title-emphasis {
+              font-family: Inter, "Noto Sans", sans-serif;
+              font-size: inherit;
+              font-weight: 400;
+              font-style: italic;
+              line-height: inherit;
+              letter-spacing: -1.9253px;
+              color: #f5efe4;
+              font-synthesis: none;
+              font-variation-settings: "slnt" -10;
+            }
+
+            &--period {
+              font-size: 30px;
+              white-space: normal;
+
+              .title-line {
+                font-size: 30px;
+                line-height: 1.1;
+                white-space: normal;
+              }
+            }
+          }
+
+          .subtitle {
+            /* Figma 1586:2271 — Inter Regular 15 / 24, #f5efe4, 320×72 */
+            box-sizing: border-box;
+            width: 320px;
+            max-width: 100%;
+            min-height: 72px;
+            margin: 0;
+            padding: 0;
+            color: #f5efe4;
+            font-family: Inter, "Noto Sans", sans-serif;
+            font-size: 15px;
+            font-style: normal;
+            font-weight: 400;
+            line-height: 24px;
+            letter-spacing: 0;
+            text-shadow: none;
+          }
+
+          /*
+           * Figma 1586:2272: botones anclados abajo. El hueco resultante
+           * (≈139px a 430) equivale al spacer de 119 + gap 20 del diseño.
+           */
+          .cta-group {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            max-width: 100%;
+            gap: 12px;
+            margin-top: auto;
+            padding-top: 0;
+          }
+
+          .button-start {
+            width: 100%;
+            min-width: 0;
+            height: auto;
+            min-height: 56px;
+            padding: 16px 24px;
+            font-size: 18px;
+            line-height: 24px;
+            gap: 12px;
+          }
+
+          .button-explore {
+            width: 100%;
+            min-width: 0;
+            height: 56px;
+            padding: 0 24px;
+            font-size: 18px;
+            line-height: 21px;
+            background: rgba(255, 255, 255, 0.7);
+            border-width: 0.612px;
+          }
         }
       }
     }
   }
 }
+
+@media (width < 1200px) {
+  .welcome-banner:not(.mobile) {
+    .bg-welcome-banner {
+      .text-button-container {
+        width: min(617px, 100%);
+
+        .title {
+          white-space: normal;
+
+          .title-line {
+            font-size: clamp(48px, 9vw, 105.39px);
+            line-height: 0.92;
+            letter-spacing: -0.035em;
+            white-space: normal;
+          }
+        }
+      }
+    }
+  }
+}
+
+/*
+ * Sin override de alto por viewport corto: cambiar el alto rompe el recorte
+ * `cover` y el fondo deja de coincidir con Figma. Preferimos scroll.
+ */

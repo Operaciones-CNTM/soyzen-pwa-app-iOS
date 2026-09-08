@@ -8,11 +8,13 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
+  ElementRef,
   HostListener,
   inject,
+  OnInit,
   signal,
 } from "@angular/core";
-import { Router, RouterModule } from "@angular/router";
+import { RouterModule } from "@angular/router";
 import { RoleService } from "../../../../services/role.service";
 import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
@@ -49,58 +51,90 @@ const SUBTITLES_MESSAGES: Record<DayPeriod, string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
-export class WelcomeBannerComponent {
-  private readonly router = inject(Router);
+export class WelcomeBannerComponent implements OnInit {
   readonly roleService = inject(RoleService);
   readonly utilsService = inject(UtilsService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly onboardingStateService = inject(OnboardingStateService);
-  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
+  private readonly subscriptionNavigationService = inject(
+    SubscriptionNavigationService,
+  );
+  private readonly hostRef = inject(ElementRef<HTMLElement>);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
+  /**
+   * Desktop: false = overlay Figma 351:536 (logo blanco sobre video);
+   * true = barra crema al scrollear fuera del hero.
+   */
+  readonly isDesktopHeroNavSolid = signal(false);
   readonly hasCompletedOnboarding =
     this.onboardingStateService.hasCompletedOnboardingSignal;
+
+  /** Desktop poster / still (Figma hero video fill). */
+  readonly heroImageSrc = "assets/images/welcome-banner/bg-hero-figma.png";
+
+  /** Desktop media derived from the Figma hero still (video fill hash on 351:531). */
+  readonly heroVideoSrc = "assets/player/welcome-banner/bg-wb-figma.mp4";
 
   readonly isTryAndBuyActive = computed(() => {
     return this.tryAndBuy()?.active ?? false;
   });
+
   readonly unsubscribedButtonText = computed(() => {
-    if (!this.isTryAndBuyActive()) {
-      return "Suscribirme";
-    }
-
-    const daysLeft = this.tryAndBuy()?.days ?? 0;
-    const singularOrPlural = daysLeft === 1 ? "día" : "días";
-    return `Prueba ${daysLeft} ${singularOrPlural} gratis`;
+    return this.isTryAndBuyActive() ? "Prueba gratis" : "Suscribirme";
   });
-  readonly titleMessage = computed(() => {
-    if (!this.hasCompletedOnboarding()) {
-      return "Tu bienestar empieza ahora";
-    }
 
+  /** CTA del nav Figma 351:536 (mismo copy Try and Buy / Suscribirme). */
+  readonly headerCtaText = computed(() => this.unsubscribedButtonText());
+
+  readonly titleMessage = computed(() => {
     const currentTime = this.utilsService.getCurrentTime();
     const dayPeriod = this.utilsService.getDayPeriod(currentTime);
     return TITLES_MESSAGES[dayPeriod];
   });
 
   readonly subtitleMessage = computed(() => {
-    if (!this.hasCompletedOnboarding()) {
-      return "Pequeños hábitos logran grandes cambios";
-    }
-
     const currentTime = this.utilsService.getCurrentTime();
     const dayPeriod = this.utilsService.getDayPeriod(currentTime);
     return SUBTITLES_MESSAGES[dayPeriod];
   });
 
+  ngOnInit(): void {
+    this.updateDeviceFlags();
+    this.updateDesktopHeroNavSolid();
+  }
+
   @HostListener("window:resize")
   onResize(): void {
-    const [isMobile, isTable] = this.utilsService.detectDevice();
-    this.isMobile.set(isMobile || isTable);
+    this.updateDeviceFlags();
+    this.updateDesktopHeroNavSolid();
+  }
+
+  @HostListener("window:scroll")
+  onScroll(): void {
+    this.updateDesktopHeroNavSolid();
   }
 
   goToTryAndBuyOrPaywall(): void {
     this.subscriptionNavigationService.navigateToSubscription();
+  }
+
+  private updateDeviceFlags(): void {
+    const [isMobile, isTablet] = this.utilsService.detectDevice();
+    this.isMobile.set(isMobile || isTablet);
+  }
+
+  private updateDesktopHeroNavSolid(): void {
+    if (this.isMobile() || this.roleService.isSubscriber) {
+      this.isDesktopHeroNavSolid.set(false);
+      return;
+    }
+    const rect = this.hostRef.nativeElement.getBoundingClientRect();
+    const headbandPx = 44;
+    const navSolidHeightPx = 64;
+    /* Solid cuando el fondo del hero ya no cubre el nav fixed */
+    const solid = rect.bottom <= headbandPx + navSolidHeightPx + 8;
+    this.isDesktopHeroNavSolid.set(solid);
   }
 }
