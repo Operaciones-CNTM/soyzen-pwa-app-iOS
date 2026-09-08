@@ -7,10 +7,8 @@
    * En Explorar el layout pinta el mismo crema que header/página.
    * El header ya no es fixed: .main no debe reservar su altura.
    *
-   * Además: la fila `auto` del footer en el grid global engorda el
-   * footer hasta llenar el viewport y deja un bloque vacío (blanco)
-   * entre el banner lila y la tarjeta verde. En Explorar todas las
-   * filas son max-content y el layout crece con el contenido.
+   * Además: la fila `auto` del footer engorda el footer hasta llenar
+   * el viewport. En Explorar todas las filas son max-content.
    */
   &:has(.header--explorar),
   &:has(app-header.app-header--explorar) {
@@ -26,6 +24,20 @@
       overflow-x: clip;
       max-width: 100%;
       min-width: 0;
+
+      &.subscriber {
+        margin-top: 0;
+      }
+    }
+  }
+
+  /* HU-132: home guest/registered — cintillo fijo + hero sin header blanco */
+  &--guest-home {
+    grid-template-rows: max-content auto max-content;
+
+    .main {
+      /* Figma 544:109 = 44px + safe-area del host sticky */
+      margin-top: calc(44px + var(--app-safe-area-top, 0px));
 
       &.subscriber {
         margin-top: 0;
@@ -55,11 +67,20 @@
   .temp-layout:has(app-header.app-header--explorar) .main,
   .temp-layout:has(app-header.app-header--explorar-mobile) .main {
     margin-top: 0;
-    /* El footer ya reserva espacio para el nav flotante (padding-bottom) */
     padding-bottom: 0;
 
     &.subscriber {
       margin-top: 0;
     }
   }
+
+  .temp-layout--guest-home .main {
+    /* Cintillo móvil sticky ~30px */
+    margin-top: calc(30px + var(--app-safe-area-top, 0px));
+
+    &.subscriber {
+      margin-top: 0;
+    }
+  }
 }
+

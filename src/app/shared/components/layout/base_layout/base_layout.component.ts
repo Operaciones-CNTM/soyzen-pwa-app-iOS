@@ -1,4 +1,5 @@
 import { RoleService } from './../../../../services/role.service';
+import { Roles } from '../../../../shared/services/auth.service';
 import { CommonModule } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -9,6 +10,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import HeaderComponent from '../../../../pages/home/header/header.component';
+import { HeadbandComponent } from '../../../../pages/home/header/components/headband/headband.component';
 import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
 import { FooterComponent } from '../footer/footer.component';
 import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
@@ -21,6 +23,7 @@ import { filter, map } from 'rxjs/operators';
   imports: [
     CommonModule,
     HeaderComponent,
+    HeadbandComponent,
     FooterComponent,
     MobileNavComponent,
     RouterModule,
@@ -49,6 +52,16 @@ export default class BaseLayoutComponent implements OnInit {
   readonly isExplorarPage = computed(() =>
     this.explorarService.isExplorarChromeUrl(this.currentUrl() ?? ''),
   );
+
+  /** Home raíz para guest/registered: nav dentro del hero; cintillo Figma 544:109 arriba. */
+  readonly isGuestHomeHero = computed(() => {
+    const path = (this.currentUrl() ?? '').split('?')[0].replace(/\/+$/, '') || '/';
+    const isHomeRoot = path === '/home';
+    const role = this.roleService.roleSignal();
+    return isHomeRoot && role !== Roles.SUBSCRIBE;
+  });
+
+  readonly showAppHeader = computed(() => !this.isGuestHomeHero());
 
   ngOnInit() {
     this.activatedRoute.params.subscribe(() => {
