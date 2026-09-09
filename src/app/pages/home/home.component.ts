@@ -41,6 +41,7 @@ import { WelcomeBannerComponent } from "./components/welcome-banner/welcome-bann
 import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.component";
 import { GamificationService } from "@shared/services/gamification.service";
 import { StreakInvitationModalComponent } from "@shared/components/streak-invitation-modal/streak-invitation-modal.component";
+import { PainPointsComponent } from "./components/pain-points/pain-points.component";
 
 @Component({
   selector: "app-home",
@@ -59,6 +60,7 @@ import { StreakInvitationModalComponent } from "@shared/components/streak-invita
     DigitalLibraryComponent,
     WelcomeBannerComponent,
     ChipSliderComponent,
+    PainPointsComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],

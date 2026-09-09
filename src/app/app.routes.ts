@@ -194,6 +194,10 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/explorar/explorar.component"),
       },
       {
+        path: "pain-point/:painPointSlug",
+        loadComponent: () => import("./pages/explorar/explorar.component"),
+      },
+      {
         path: "filter-category",
         loadComponent: () =>
           import("./pages/filter-category/filter-category.component"),

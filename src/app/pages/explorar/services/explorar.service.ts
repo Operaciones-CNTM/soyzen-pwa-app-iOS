@@ -197,6 +197,33 @@ export class ExplorarService {
       );
   }
 
+  getPostsByPainPointSlug(
+    slug: string,
+    perPage = 1000,
+  ): Observable<{ title: string; posts: ExplorarPostItem[] }> {
+    return this.http
+      .get<{
+        painPoint: { name: string };
+        content: Post[];
+      }>(`${this.apiUrl}/pain-points/slug/${slug}/posts`, {
+        params: { page: '1', perPage: String(perPage) },
+      })
+      .pipe(
+        map((response) => ({
+          title: response?.painPoint?.name ?? 'Punto de dolor',
+          posts: this.sortByMostRecent(
+            (response?.content ?? [])
+              .filter((post) => this.isExplorablePostType(post.postType?.name))
+              .map((post) => this.mapPost(post)),
+          ),
+        })),
+        catchError((error) => {
+          console.error('Error loading pain point posts:', error);
+          return of({ title: 'Punto de dolor', posts: [] });
+        }),
+      );
+  }
+
   searchPosts(
     search: string,
     categoryId: number | null = null,
