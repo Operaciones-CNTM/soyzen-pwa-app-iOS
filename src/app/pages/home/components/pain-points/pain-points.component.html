@@ -1,0 +1,135 @@
+@if (shouldShow()) {
+<section class="pain-points" aria-labelledby="pain-points-title">
+  <div class="pain-points__container">
+    <header class="pain-points__header">
+      <h2 id="pain-points-title" class="pain-points__title">
+        Empieza por lo que<br />sientes hoy
+      </h2>
+      <p class="pain-points__description">
+        Cada día llegas distinto. Elige el camino que resuene contigo — todas
+        llevan al mismo lugar: tu bienestar.
+      </p>
+    </header>
+
+    @if (hasCards()) {
+    <!-- Desktop / tablet: grid Figma 351:579 -->
+    <div
+      class="pain-points__grid"
+      [attr.data-count]="items().length"
+      [attr.aria-hidden]="isMobile() ? 'true' : null"
+    >
+      @for (item of items(); track item.id; let i = $index) {
+      <article
+        class="pain-points__card"
+        [class.pain-points__card--size-1]="i === 0"
+        [class.pain-points__card--size-2]="i === 1"
+        [class.pain-points__card--size-3]="i === 2"
+        [class.pain-points__card--size-4]="i === 3"
+        [class.pain-points__card--dark]="isDarkCard(item.color)"
+        [style.background]="item.color"
+        role="button"
+        tabindex="0"
+        (click)="openPainPoint(item)"
+        (keydown.enter)="openPainPoint(item)"
+        (keydown.space)="$event.preventDefault(); openPainPoint(item)"
+      >
+        <div class="pain-points__card-top">
+          @if (resolveIcon(item.icon); as iconUrl) {
+          <img
+            class="pain-points__icon"
+            [src]="iconUrl"
+            [alt]="item.name"
+            width="67"
+            height="58"
+          />
+          } @else {
+          <span class="pain-points__icon-placeholder" aria-hidden="true"></span>
+          }
+          <span class="pain-points__arrow" aria-hidden="true">
+            <img
+              [src]="
+                isDarkCard(item.color)
+                  ? 'assets/icons/pain-points/arrow-up-right-light.svg'
+                  : 'assets/icons/pain-points/arrow-up-right.svg'
+              "
+              alt=""
+              [attr.width]="isDarkCard(item.color) ? 16 : 35"
+              [attr.height]="isDarkCard(item.color) ? 17 : 35"
+            />
+          </span>
+        </div>
+
+        <div class="pain-points__card-body">
+          <h3 class="pain-points__card-title">{{ item.name }}</h3>
+          <p class="pain-points__card-description">{{ item.description }}</p>
+          <p class="pain-points__card-subtext">{{ item.subtext }}</p>
+        </div>
+      </article>
+      }
+    </div>
+
+    <!-- Móvil: swiper Figma 1586:2280 -->
+    <swiper-container
+      class="pain-points__swiper"
+      slides-per-view="auto"
+      speed="500"
+      loop="false"
+      freemode="true"
+      space-between="10"
+      [attr.aria-hidden]="isMobile() ? null : 'true'"
+      aria-label="Puntos de dolor"
+    >
+      @for (item of items(); track item.id) {
+      <swiper-slide>
+        <article
+          class="pain-points__card pain-points__card--mobile"
+          [class.pain-points__card--dark]="isDarkCard(item.color)"
+          [style.background]="item.color"
+          role="button"
+          tabindex="0"
+          (click)="openPainPoint(item)"
+          (keydown.enter)="openPainPoint(item)"
+          (keydown.space)="$event.preventDefault(); openPainPoint(item)"
+        >
+          <div class="pain-points__card-top pain-points__card-top--mobile">
+            @if (resolveIcon(item.icon); as iconUrl) {
+            <img
+              class="pain-points__icon"
+              [src]="iconUrl"
+              [alt]="item.name"
+              width="67"
+              height="58"
+            />
+            } @else {
+            <span
+              class="pain-points__icon-placeholder"
+              aria-hidden="true"
+            ></span>
+            }
+            <p class="pain-points__card-subtext pain-points__card-subtext--top">
+              {{ item.subtext }}
+            </p>
+          </div>
+
+          <div class="pain-points__card-body pain-points__card-body--mobile">
+            <h3 class="pain-points__card-title">{{ item.name }}</h3>
+            <p class="pain-points__card-description">{{ item.description }}</p>
+            <span class="pain-points__cta" aria-hidden="true">
+              <span class="pain-points__cta-label">Explorar</span>
+              <img
+                class="pain-points__cta-icon"
+                src="assets/icons/pain-points/explorar-arrow.svg"
+                width="12"
+                height="12"
+                alt=""
+              />
+            </span>
+          </div>
+        </article>
+      </swiper-slide>
+      }
+    </swiper-container>
+    }
+  </div>
+</section>
+}

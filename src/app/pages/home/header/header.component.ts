@@ -42,6 +42,7 @@ import { ExplorarService } from "../../explorar/services/explorar.service";
   host: {
     "[class.app-header--explorar]": "isExplorarPage()",
     "[class.app-header--explorar-mobile]": "isExplorarPage() && isMobile()",
+    "[class.app-header--profile-logo-only]": "isProfileLogoOnly()",
   },
 })
 export default class HeaderComponent implements OnInit, AfterViewInit {
@@ -72,12 +73,40 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
     this.explorarService.isExplorarChromeUrl(this.currentUrl() ?? ""),
   );
 
+  /** Perfil (registrado/suscrito): header solo con logo → home. */
+  readonly isProfilePage = computed(() => {
+    const url = (this.currentUrl() ?? "").split("?")[0];
+    return url === "/profile" || url.endsWith("/profile");
+  });
+
+  readonly isProfileLogoOnly = computed(() => {
+    if (!this.isProfilePage()) {
+      return false;
+    }
+    const role = this.roleService.roleSignal();
+    return role === Roles.REGISTER || role === Roles.SUBSCRIBE;
+  });
+
+  /** Logo plano Figma 1739:1913 en perfil móvil; resto conserva assets actuales. */
+  readonly profileHeaderLogoSrc = computed(() => {
+    if (this.isExplorarPage()) {
+      return "/assets/images/explorar/logo-soyzen-explorar.png";
+    }
+    if (this.isProfileLogoOnly() && this.isMobile()) {
+      return "/assets/images/logo-soyzen-profile-mobile.svg";
+    }
+    return "/assets/images/logozen.svg";
+  });
+
   /**
    * Cintillo solo para invitados/registrados.
    * Suscriptor (Figma 758:4190): sin cintillo, header crema + título Explorar.
+   * Perfil logo-only: sin cintillo (Figma 1739:1741 / AC cerrar sesión).
    */
   readonly showHeadband = computed(
-    () => this.roleService.roleSignal() !== Roles.SUBSCRIBE,
+    () =>
+      this.roleService.roleSignal() !== Roles.SUBSCRIBE &&
+      !this.isProfileLogoOnly(),
   );
 
   searchConfig: SearchConfig = {
