@@ -84,7 +84,9 @@ export class PainPointsComponent implements OnInit {
   }
 
   openPainPoint(item: PainPoint): void {
-    void this.router.navigate(['/home/pain-point', item.slug]);
+    void this.router.navigate(['/home/pain-point', item.slug], {
+      state: { painPointName: item.name },
+    });
   }
 
   private updateViewport(): void {

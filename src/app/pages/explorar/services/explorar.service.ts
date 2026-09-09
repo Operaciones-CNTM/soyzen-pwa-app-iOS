@@ -105,15 +105,16 @@ export class ExplorarService {
   }
 
   /**
-   * Chrome Explorar (header/layout/footer): `/explorar` y páginas de
-   * categoría (`/home/section/:slug`) comparten la misma UI.
+   * Chrome Explorar (header/layout/footer): `/explorar`, categorías
+   * (`/home/section/:slug`) y puntos de dolor (`/home/pain-point/:slug`).
    */
   isExplorarChromeUrl(url: string): boolean {
-    const path = (url ?? '').split('?')[0];
+    const path = (url ?? "").split("?")[0];
     return (
-      path === '/explorar' ||
-      path.startsWith('/explorar/') ||
-      path.includes('/home/section/')
+      path === "/explorar" ||
+      path.startsWith("/explorar/") ||
+      path.includes("/home/section/") ||
+      path.includes("/home/pain-point/")
     );
   }
 
