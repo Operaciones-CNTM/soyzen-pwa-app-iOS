@@ -3,6 +3,7 @@
   [class.header--explorar]="isExplorarPage()"
   [class.header--explorar-with-headband]="isExplorarPage() && showHeadband()"
   [class.header--explorar-subscriber]="isExplorarPage() && !showHeadband()"
+  [class.header--profile-logo-only]="isProfileLogoOnly()"
   [style.position]="isExplorarPage() ? 'relative' : null"
 >
   @if (showHeadband()) {
@@ -14,16 +15,13 @@
     class="temp-header"
     [class.mobile]="isMobile()"
     [class.temp-header--explorar]="isExplorarPage()"
+    [class.temp-header--profile-logo-only]="isProfileLogoOnly()"
   >
     <img
       class="logo"
       [class.mobile]="isMobile()"
       id="logo"
-      [src]="
-        isExplorarPage()
-          ? '/assets/images/explorar/logo-soyzen-explorar.png'
-          : '/assets/images/logozen.svg'
-      "
+      [src]="profileHeaderLogoSrc()"
       alt="Logo soyzen"
       routerLink="/home"
     />
@@ -38,65 +36,67 @@
       </h1>
     }
 
-    @if (isMobile() && !isExplorarPage()) {
-      <div class="menu" [class.mobile]="isMobile()">
-        <app-menu-mobile/>
-      </div>
-    } @else if (!isMobile() && !isExplorarPage()) {
-      <div class="menu">
-        <app-menu/>
-      </div>
-    }
-
-    <app-search
-      class="search"
-      [class.mobile]="isMobile()"
-      [config]="searchConfig"
-    />
-
-    <!-- Weglot: selector de idioma temporalmente oculto
-    <div class="language-switcher-wrapper" [class.mobile]="isMobile()">
-      <button
-        type="button"
-        class="language-switcher"
-        [class.mobile]="isMobile()"
-        aria-label="Cambiar idioma"
-        title="Cambiar idioma"
-        (click)="toggleLanguageMenu($event)"
-      >
-        <span
-          class="material-symbols-rounded notranslate"
-          translate="no"
-          data-wg-notranslate
-          aria-hidden="true"
-        >
-          language
-        </span>
-      </button>
-
-      @if (languageMenuOpen()) {
-        <div class="language-dropdown">
-          @for (language of availableLanguages(); track language) {
-            <button
-              type="button"
-              class="language-option"
-              [class.active]="language === currentLanguage()"
-              (click)="selectLanguage(language, $event)"
-            >
-              {{ getLanguageLabel(language) }}
-            </button>
-          }
+    @if (!isProfileLogoOnly()) {
+      @if (isMobile() && !isExplorarPage()) {
+        <div class="menu" [class.mobile]="isMobile()">
+          <app-menu-mobile/>
+        </div>
+      } @else if (!isMobile() && !isExplorarPage()) {
+        <div class="menu">
+          <app-menu/>
         </div>
       }
-    </div>
-    -->
 
-    @if (!isExplorarPage()) {
-      <app-session-management
-        class="session-management"
+      <app-search
+        class="search"
         [class.mobile]="isMobile()"
-        (userLogout)="logout()"
+        [config]="searchConfig"
       />
+
+      <!-- Weglot: selector de idioma temporalmente oculto
+      <div class="language-switcher-wrapper" [class.mobile]="isMobile()">
+        <button
+          type="button"
+          class="language-switcher"
+          [class.mobile]="isMobile()"
+          aria-label="Cambiar idioma"
+          title="Cambiar idioma"
+          (click)="toggleLanguageMenu($event)"
+        >
+          <span
+            class="material-symbols-rounded notranslate"
+            translate="no"
+            data-wg-notranslate
+            aria-hidden="true"
+          >
+            language
+          </span>
+        </button>
+
+        @if (languageMenuOpen()) {
+          <div class="language-dropdown">
+            @for (language of availableLanguages(); track language) {
+              <button
+                type="button"
+                class="language-option"
+                [class.active]="language === currentLanguage()"
+                (click)="selectLanguage(language, $event)"
+              >
+                {{ getLanguageLabel(language) }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      -->
+
+      @if (!isExplorarPage()) {
+        <app-session-management
+          class="session-management"
+          [class.mobile]="isMobile()"
+          (userLogout)="logout()"
+        />
+      }
     }
   </div>
 </header>
