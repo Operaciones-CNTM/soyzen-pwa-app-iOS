@@ -237,6 +237,10 @@ export class ProfileFormComponent implements OnInit {
     }
   }
 
+  onLogout(): void {
+    this.authService.logout();
+  }
+
   allowOnlyLetters(event: KeyboardEvent, maxLength = 40) {
     const input = event.target as HTMLInputElement;
     const pattern = /[a-zA-Z\s]/;

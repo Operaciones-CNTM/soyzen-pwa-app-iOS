@@ -1,0 +1,507 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.pain-points {
+  width: 100%;
+  background: #f5efe4;
+  padding: 51px 0 64px;
+  box-sizing: border-box;
+}
+
+/*
+ * Misma lógica que digital-library:
+ * - container: px 48, hijos centrados
+ * - título: banda 1075px (como .digital-library__header)
+ * - cards: 960px centrado (como footer / swiper biblioteca)
+ */
+.pain-points__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 48px;
+  box-sizing: border-box;
+}
+
+.pain-points__header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  align-self: center;
+  width: 1075px;
+  max-width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* Figma 351:585 — Inter Medium 70.26 / lh 66.747 / tracking -2.1078 / w 645 */
+.pain-points__title {
+  margin: 0;
+  padding: 0;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 70.26px;
+  line-height: 66.747px;
+  letter-spacing: -2.1078px;
+  width: 645px;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Figma 351:587 — Inter Regular 15 / lh 24 / w 601; mtop 34.38 vs título */
+.pain-points__description {
+  margin: 34.38px 0 0;
+  padding: 0;
+  max-width: 601px;
+  width: 601px;
+  color: #5a4a3e;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 24px;
+  box-sizing: border-box;
+}
+
+.pain-points__grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
+  gap: 20px;
+  width: 960px;
+  max-width: 100%;
+  margin: 48px auto 0;
+  box-sizing: border-box;
+}
+
+.pain-points__card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: stretch;
+  padding: 40px;
+  border-radius: 32px;
+  box-sizing: border-box;
+  cursor: pointer;
+  color: #2f2620;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  flex: 1 1 280px;
+  min-height: 280px;
+  text-align: left;
+}
+
+.pain-points__card:hover,
+.pain-points__card:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(47, 38, 32, 0.12);
+  outline: none;
+}
+
+.pain-points__card--dark {
+  color: #f5efe4;
+  background: #2f2620 !important;
+
+  .pain-points__card-top {
+    height: 56px;
+  }
+
+  .pain-points__icon {
+    width: 67px;
+    height: 46px;
+    object-position: left top;
+  }
+
+  .pain-points__arrow {
+    width: 16px;
+    height: 17px;
+    margin-top: 9px;
+  }
+
+  .pain-points__arrow img {
+    width: 16px;
+    height: 17px;
+  }
+
+  .pain-points__card-body {
+    min-height: 118px;
+  }
+
+  .pain-points__card-title {
+    color: #f5efe4;
+  }
+
+  .pain-points__card-description {
+    color: #f5efe4;
+    opacity: 0.75;
+    max-width: 351px;
+  }
+
+  .pain-points__card-subtext {
+    color: #f5efe4;
+    opacity: 0.65;
+  }
+}
+
+/* Figma: fila superior icon + flecha, misma izquierda que el texto */
+.pain-points__card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  height: 58px;
+  flex-shrink: 0;
+}
+
+.pain-points__icon {
+  width: 67px;
+  height: 58px;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+  flex-shrink: 0;
+}
+
+.pain-points__icon-placeholder {
+  width: 57px;
+  height: 58px;
+  display: block;
+  flex-shrink: 0;
+}
+
+.pain-points__arrow {
+  width: 35px;
+  height: 35px;
+  display: block;
+  flex-shrink: 0;
+  margin-top: 0;
+}
+
+.pain-points__arrow img {
+  width: 35px;
+  height: 35px;
+  display: block;
+}
+
+/*
+ * Figma body: columna gap 14px, anclada abajo (padding bottom 40).
+ * Título / descripción / subtexto comparten el mismo eje izquierdo.
+ */
+.pain-points__card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 14px;
+  width: 100%;
+  margin-top: auto;
+  min-height: 105px;
+}
+
+.pain-points__card-title {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 40px;
+  letter-spacing: -1.4638px;
+  text-align: left;
+  color: inherit;
+}
+
+.pain-points__card-description {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  opacity: 0.75;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: 24px;
+  text-align: left;
+  color: inherit;
+}
+
+.pain-points__card-subtext {
+  margin: 0;
+  padding: 0;
+  opacity: 0.65;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16.5px;
+  letter-spacing: 2.2px;
+  text-transform: uppercase;
+  text-align: left;
+  white-space: nowrap;
+  color: inherit;
+}
+
+/* Desktop: tamaños Figma dentro de la banda 960 (como footer) */
+@media (min-width: 1024px) {
+  .pain-points__grid {
+    width: 960px;
+    max-width: 960px;
+    /* 960 - 956 = 4px; repartimos para centrar el bloque de cards en el footer */
+    padding-left: 2px;
+    gap: 20px;
+  }
+
+  .pain-points__card {
+    flex: 0 0 auto;
+    min-height: 300px;
+    height: 300px;
+    padding: 40px;
+    border-radius: 32px;
+  }
+
+  .pain-points__card--size-1 {
+    width: 436px;
+  }
+
+  .pain-points__card--size-2 {
+    width: 500px;
+  }
+
+  .pain-points__card--size-3 {
+    width: 500px;
+  }
+
+  .pain-points__card--size-4 {
+    width: 436px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .pain-points__header {
+    width: 100%;
+    max-width: 1075px;
+  }
+}
+
+/* Swiper móvil oculto en desktop */
+.pain-points__swiper {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .pain-points {
+    /* Figma 1586:2280 — pt 75 */
+    padding: 75px 0 48px;
+    overflow-x: clip;
+  }
+
+  .pain-points__container {
+    padding: 0;
+    align-items: stretch;
+    gap: 0;
+    overflow-x: clip;
+  }
+
+  .pain-points__header {
+    width: 100%;
+    max-width: none;
+    /* Figma px 19 */
+    padding: 0 19px;
+    margin: 0;
+    gap: 15px;
+  }
+
+  /* Figma 1586:2291 — Inter Medium 30 / lh 33 / tracking -0.9 */
+  .pain-points__title {
+    font-size: 30px;
+    line-height: 33px;
+    letter-spacing: -0.9px;
+    width: auto;
+    max-width: none;
+  }
+
+  /* Figma 1586:2292 — 14px / w 348 */
+  .pain-points__description {
+    width: 100%;
+    max-width: 348px;
+    margin-top: 0;
+    font-size: 14px;
+    line-height: normal;
+  }
+
+  /* Grid desktop oculto en móvil */
+  .pain-points__grid {
+    display: none !important;
+  }
+
+  /* Figma 1586:2293 — gap 10, peek del siguiente slide */
+  .pain-points__swiper {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin: 25px 0 0;
+    box-sizing: border-box;
+  }
+
+  .pain-points__swiper .swiper-wrapper {
+    padding: 0;
+  }
+
+  .pain-points__swiper swiper-slide {
+    position: relative;
+    width: auto !important;
+    height: auto;
+  }
+
+  .pain-points__swiper swiper-slide:first-child {
+    padding-left: 19px;
+  }
+
+  .pain-points__swiper swiper-slide:last-child {
+    padding-right: 19px;
+  }
+
+  /* Figma card: 320 × 340, p 28, radius 28 */
+  .pain-points__card--mobile {
+    flex: none;
+    width: min(320px, calc(100vw - 58px));
+    height: 340px;
+    min-height: 340px;
+    padding: 28px;
+    border-radius: 28px;
+    box-sizing: border-box;
+  }
+
+  .pain-points__card--mobile:hover,
+  .pain-points__card--mobile:focus-visible {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .pain-points__card-top--mobile {
+    height: auto;
+    align-items: flex-start;
+  }
+
+  .pain-points__card-subtext--top {
+    margin: 0;
+    opacity: 0.65;
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  .pain-points__card-body--mobile {
+    gap: 0;
+    min-height: 0;
+    justify-content: flex-end;
+  }
+
+  /* Figma 1586:2306 — 26 / lh 31.2 / tracking -0.78 */
+  .pain-points__card--mobile .pain-points__card-title {
+    font-size: 26px;
+    line-height: 31.2px;
+    letter-spacing: -0.78px;
+  }
+
+  .pain-points__card--mobile .pain-points__card-description {
+    margin-top: 10px;
+    opacity: 0.72;
+    max-width: 265px;
+  }
+
+  /* Figma 1586:2311 — pill Explorar */
+  .pain-points__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+    padding: 10.612px 16.612px;
+    height: 39.209px;
+    box-sizing: border-box;
+    border-radius: 9999px;
+    border: 0.612px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.5);
+  }
+
+  .pain-points__cta-label {
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-style: normal;
+    font-weight: 500;
+    font-size: 12px;
+    line-height: 18px;
+    letter-spacing: 0.6px;
+    color: #2f2620;
+    white-space: nowrap;
+  }
+
+  .pain-points__cta-icon {
+    width: 12px;
+    height: 12px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  .pain-points__card--dark.pain-points__card--mobile {
+    .pain-points__card-top {
+      height: auto;
+    }
+
+    .pain-points__card-body {
+      min-height: 0;
+    }
+
+    .pain-points__card-description {
+      max-width: 265px;
+      opacity: 0.72;
+    }
+
+    .pain-points__cta-label {
+      color: #2f2620;
+    }
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pain-points__container {
+    padding: 0 32px;
+  }
+
+  .pain-points__header {
+    width: 100%;
+  }
+
+  .pain-points__title {
+    font-size: 48px;
+    line-height: 52px;
+    letter-spacing: -1.6px;
+    width: auto;
+    max-width: 100%;
+  }
+
+  .pain-points__grid {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .pain-points__card,
+  .pain-points__card--size-1,
+  .pain-points__card--size-2,
+  .pain-points__card--size-3,
+  .pain-points__card--size-4 {
+    flex: 1 1 calc(50% - 10px);
+    width: auto;
+    height: auto;
+    min-height: 280px;
+    padding: 32px;
+  }
+}

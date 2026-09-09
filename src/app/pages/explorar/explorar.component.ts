@@ -19,7 +19,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { RoleService } from '../../services/role.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
@@ -101,6 +101,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private readonly hostRef = inject(ElementRef<HTMLElement>);
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly titleService = inject(Title);
   private readonly metaService = inject(Meta);
   private readonly categoriesSwiper = viewChild<ElementRef<HTMLElement>>(
@@ -110,7 +111,10 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private topZoneObserver?: ResizeObserver;
   /** Slug de categoría al entrar por `/home/section/:slug` o `?category=`. */
   private pendingCategorySlug: string | null = null;
+  /** Slug de punto de dolor al entrar por `/home/pain-point/:slug`. */
+  private pendingPainPointSlug: string | null = null;
   private categoriesLoaded = false;
+  readonly isPainPointMode = signal(false);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
@@ -187,7 +191,10 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     () => this.roleService.roleSignal() !== Roles.SUBSCRIBE,
   );
   readonly isEmptyState = computed(
-    () => !this.hasActiveSearch() && this.selectedCategoryId() === null,
+    () =>
+      !this.hasActiveSearch() &&
+      this.selectedCategoryId() === null &&
+      !this.isPainPointMode(),
   );
   /**
    * Título del chrome: categoría seleccionada o "Explorar".
@@ -215,7 +222,9 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   readonly suggestedLayout = computed<'grid' | 'list'>(() =>
     this.isMobile() ? 'list' : 'grid',
   );
-  readonly showFilters = computed(() => this.selectedCategoryId() !== null);
+  readonly showFilters = computed(
+    () => this.selectedCategoryId() !== null || this.isPainPointMode(),
+  );
   /** Botón/panel de filtros: solo con categoría activa (páginas de categoría o chip en Explorar). */
   readonly showFiltersUi = computed(() => this.showFilters());
   readonly hasActiveFilters = computed(
@@ -255,8 +264,9 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     });
     this.detectDevice();
     this.setupCategoryRoute();
+    this.setupPainPointRoute();
     this.loadCategories();
-    if (!this.pendingCategorySlug) {
+    if (!this.pendingCategorySlug && !this.pendingPainPointSlug) {
       this.loadEmptyStatePosts();
     }
     this.loadSuggestionPool();
@@ -629,6 +639,63 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   }
 
   /**
+   * Entrada desde home: `/home/pain-point/:slug`.
+   * Misma UI de categoría, filtrando posts por tags del punto de dolor.
+   * El título arriba (header + móvil) usa el nombre del punto de dolor.
+   */
+  private setupPainPointRoute(): void {
+    this.route.paramMap
+      .pipe(
+        map((paramMap) => paramMap.get('painPointSlug')?.trim().toLowerCase() || null),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((slug) => {
+        this.pendingPainPointSlug = slug;
+        this.isPainPointMode.set(!!slug);
+        if (!slug) {
+          return;
+        }
+        const nameFromNav = this.readPainPointNameFromNavigation();
+        if (nameFromNav) {
+          this.explorarService.setPageTitle(nameFromNav);
+          this.titleService.setTitle(`${nameFromNav} | SoyZen`);
+        }
+        localStorage.setItem('goback', `home/pain-point/${slug}`);
+        this.loadPainPointPosts(slug);
+      });
+  }
+
+  /** Nombre pasado desde home al hacer click en la card (evita flash "Explorar"). */
+  private readPainPointNameFromNavigation(): string | null {
+    const navState = this.router.getCurrentNavigation()?.extras?.state as
+      | { painPointName?: string }
+      | undefined;
+    const historyState =
+      typeof history !== 'undefined'
+        ? (history.state as { painPointName?: string } | null)
+        : null;
+    const name = navState?.painPointName ?? historyState?.painPointName;
+    const normalized = name?.trim();
+    return normalized || null;
+  }
+
+  private loadPainPointPosts(slug: string): void {
+    this.loading.set(true);
+    this.selectedCategoryId.set(null);
+    this.explorarService
+      .getPostsByPainPointSlug(slug, FILTER_RESULTS_LIMIT)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(({ title, posts }) => {
+        this.explorarService.setPageTitle(title);
+        this.titleService.setTitle(`${title} | SoyZen`);
+        this.setRawPosts(posts);
+        this.loading.set(false);
+        this.changeDetectorRef.markForCheck();
+      });
+  }
+
+  /**
    * Entrada desde menú/home: `/home/section/yoga` o `/explorar?category=yoga`.
    * Deja el chip de esa categoría marcado y carga sus posts.
    */
@@ -923,6 +990,10 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
 
   private reloadCurrentView(): void {
     this.resetSearchPagination();
+    if (this.isPainPointMode() && this.pendingPainPointSlug) {
+      this.loadPainPointPosts(this.pendingPainPointSlug);
+      return;
+    }
     if (this.selectedCategoryId() !== null) {
       this.loadCategoryPosts(this.selectedCategoryId()!);
       return;

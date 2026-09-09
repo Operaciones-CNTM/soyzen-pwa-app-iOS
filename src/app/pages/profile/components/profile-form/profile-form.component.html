@@ -132,6 +132,23 @@
     }
   </button>
 
+  <button
+    type="button"
+    class="logout-button"
+    data-wg-notranslate="true"
+    (click)="onLogout()"
+  >
+    <img
+      class="logout-button__icon"
+      src="/assets/icons/profile/log-out.svg"
+      alt=""
+      width="20"
+      height="20"
+      aria-hidden="true"
+    />
+    <span class="logout-button__label">Cerrar sesión</span>
+  </button>
+
   <div class="delete-account-section">
     <app-delete-account-card />
   </div>
