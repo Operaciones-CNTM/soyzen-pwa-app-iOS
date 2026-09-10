@@ -50,7 +50,9 @@
     <div class="benefits-card">
       <h1>
         Estás en el lugar correcto para empezar a sentirte mejor,
-        <span>disfruta {{ trialDaysText }} días gratis</span>
+        @if (isTryAndBuyActive) {
+          <span>disfruta {{ trialDaysText }} días gratis</span>
+        }
       </h1>
 
       <div class="benefit-item">
