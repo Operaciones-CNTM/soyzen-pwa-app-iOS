@@ -21,22 +21,7 @@
 
   @if (isMobile()) {
     @if (countriesPaymentsNational.includes(countryCode())) {
-      <!-- Versión Móvil nacional -->
-      <div class="paywall-mobile">
-        <div class="mobile-step">
-          <app-paywall-description
-            [tryAndBuy]="tryAndBuy()"
-            (howItWorksClick)="openHowItWorksModal()"
-          ></app-paywall-description>
-        </div>
-
-        <app-paywall-footer
-          [isDisabled]="false"
-          (continue)="onContinue()"
-          (termsClick)="onTermsClick()"
-        >
-        </app-paywall-footer>
-      </div>
+      <!-- Nacional móvil: el guard redirige a paywall-payment-mobile; no pintar vista verde. -->
     } @else {
       <!-- Móvil internacional (misma estructura que Figma 22184:18045) -->
       <div class="paywall-international-mobile">
