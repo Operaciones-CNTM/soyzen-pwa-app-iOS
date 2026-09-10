@@ -11,6 +11,7 @@ import { paywallResolver } from "./pages/paywall/resolvers/paywall.resolver";
 import { bpLandingResolver } from "./shared/resolvers/bp-landing.resolver";
 import { userDataGuard } from "@shared/guards/user-data.guard";
 import { selectedPlanGuard } from "./pages/paywall/guards/selected-plan.guard";
+import { paywallMobileNationalRedirectGuard } from "./pages/paywall/guards/paywall-mobile-national-redirect.guard";
 import { validateTokenGuard } from "./pages/auth/reset/guards/validate-token.guard";
 import { TypeConfigGlobal } from "@shared/interfaces/config-global.interface";
 
@@ -49,7 +50,7 @@ export const routes: Routes = [
   },
   {
     path: "paywall",
-    canActivate: [DigitelRedirectGuard],
+    canActivate: [DigitelRedirectGuard, paywallMobileNationalRedirectGuard],
     loadComponent: () =>
       import("./pages/paywall/paywall.component").then(
         (m) => m.PaywallComponent,
