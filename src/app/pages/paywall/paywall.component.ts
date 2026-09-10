@@ -149,9 +149,12 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    // Móvil nacional: siempre la vista de pago rediseñada (no la intermedia "Accede a todo…").
+    // Fallback por resize (p. ej. desktop → móvil): el guard cubre la entrada inicial.
     if (isMobile && this.countriesPaymentsNational.includes(this.countryCode())) {
-      this.router.navigate(["/paywall-payment-mobile"], { replaceUrl: true });
+      this.router.navigate(["/paywall-payment-mobile"], {
+        replaceUrl: true,
+        queryParams: this.activatedRoute.snapshot.queryParams,
+      });
     }
   }
 
