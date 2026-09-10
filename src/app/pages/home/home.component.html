@@ -1,20 +1,14 @@
 <div class="temp-home animate__animated animate__fadeIn">
   <app-welcome-banner />
   <app-pain-points />
+  <app-learn-and-connect />
   <div class="body-home">
 
-    <app-search [config]="searchConfig" />
+    @if (!isMobile()) {
+      <app-search [config]="searchConfig" />
+    }
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
-
-    <section class="filter-option">
-      <app-chip-slider [items]="sectionData().categorias" [selectedId]="sectionData().idCategoryHomeFilter"
-        idPrefix="chip-category" [hideUnselected]="true" (select)="selectSection($event)" (remove)="removeFilter()" />
-
-      <app-chip-slider [items]="sectionData().subcategories" [selectedId]="sectionData().idSubCategoryHomeFilter"
-        idPrefix="chip-subcategory" (select)="selectSubCategory($event)"
-        (remove)="removeSubCategory()" />
-    </section>
 
     @for (item of sectionData().sections; track $index) {
     @if(item?.type === 1){
