@@ -1,0 +1,32 @@
+@if (shouldShow()) {
+<section class="learn-connect" aria-labelledby="learn-connect-title">
+  <div class="learn-connect__container">
+    <header class="learn-connect__header">
+      <h2 id="learn-connect-title" class="learn-connect__title">
+        Aprende y conecta
+      </h2>
+    </header>
+
+    <div class="learn-connect__row" role="list">
+      @for (item of items(); track item.id) {
+      <button
+        type="button"
+        class="learn-connect__chip"
+        role="listitem"
+        (click)="openCategory(item)"
+      >
+        <span class="learn-connect__chip-name">{{ item.name }}</span>
+        <span class="learn-connect__chip-arrow" aria-hidden="true">
+          <img
+            src="assets/icons/learn-connect-arrow.svg"
+            alt=""
+            width="14"
+            height="14"
+          />
+        </span>
+      </button>
+      }
+    </div>
+  </div>
+</section>
+}

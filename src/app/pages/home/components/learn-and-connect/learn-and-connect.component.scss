@@ -1,0 +1,205 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+/* Figma 351:716 — CreatorsRow / Aprende y conecta */
+.learn-connect {
+  width: 100%;
+  background: #f5efe4;
+  padding: 40px 0 48px;
+  box-sizing: border-box;
+}
+
+.learn-connect__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 30px;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 48px;
+  box-sizing: border-box;
+}
+
+/* Misma banda de título que pain-points (1075px, sin padding extra) */
+.learn-connect__header {
+  display: flex;
+  align-items: flex-start;
+  align-self: center;
+  width: 1075px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.learn-connect__title {
+  margin: 0;
+  padding: 0;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 50px;
+  line-height: 66.747px;
+  letter-spacing: -2.1078px;
+  white-space: nowrap;
+}
+
+.learn-connect__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.learn-connect__chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 187px;
+  max-width: 100%;
+  padding: 10px 16px;
+  border: 1px solid #2f2620;
+  border-radius: 20px;
+  background: #fff5e9;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.learn-connect__chip:hover,
+.learn-connect__chip:focus-visible {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 10px rgba(0, 0, 0, 0.22);
+  outline: none;
+}
+
+.learn-connect__chip-name {
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 42px;
+  letter-spacing: -0.84px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 120px;
+}
+
+.learn-connect__chip-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #004f49;
+}
+
+.learn-connect__chip-arrow img {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+@media (max-width: 1100px) {
+  .learn-connect__header {
+    width: 100%;
+    max-width: 1075px;
+  }
+
+  .learn-connect__title {
+    white-space: normal;
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -1.6px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .learn-connect__container {
+    padding: 0 32px;
+  }
+
+  .learn-connect__header {
+    width: 100%;
+  }
+
+  .learn-connect__title {
+    font-size: 40px;
+    line-height: 48px;
+    letter-spacing: -1.6px;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 767px) {
+  /* Figma 1586:2555 — título alineado con pain-points (px 19) + grilla 2 col */
+  .learn-connect {
+    padding: 32px 0 40px;
+  }
+
+  .learn-connect__container {
+    align-items: stretch;
+    gap: 15px;
+    padding: 0;
+  }
+
+  .learn-connect__header {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 19px;
+  }
+
+  .learn-connect__title {
+    font-size: 22px;
+    line-height: 48px;
+    letter-spacing: -0.96px;
+    white-space: nowrap;
+  }
+
+  .learn-connect__row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    column-gap: 8px;
+    row-gap: 10px;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    flex-wrap: unset;
+    justify-content: unset;
+    overflow: visible;
+    padding: 0 19px;
+    box-sizing: border-box;
+  }
+
+  .learn-connect__chip {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex: unset;
+    padding: 10px 12px;
+    justify-content: center;
+  }
+
+  .learn-connect__chip-name {
+    font-size: 22px;
+    line-height: 42px;
+    letter-spacing: -0.84px;
+    max-width: calc(100% - 38px);
+  }
+}
