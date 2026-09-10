@@ -107,8 +107,8 @@
 }
 
 .pain-points__card--dark {
+  /* Solo contraste de texto/iconos; el fondo es item.color (inline style). */
   color: #f5efe4;
-  background: #2f2620 !important;
 
   .pain-points__card-top {
     height: 56px;
