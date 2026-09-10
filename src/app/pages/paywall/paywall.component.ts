@@ -149,12 +149,9 @@ export class PaywallComponent implements OnInit, AfterViewInit, OnDestroy {
       return;
     }
 
-    if (
-      isMobile &&
-      this.tryAndBuy()?.active &&
-      this.countriesPaymentsNational.includes(this.countryCode())
-    ) {
-      this.router.navigate(["/paywall-payment-mobile"]);
+    // Móvil nacional: siempre la vista de pago rediseñada (no la intermedia "Accede a todo…").
+    if (isMobile && this.countriesPaymentsNational.includes(this.countryCode())) {
+      this.router.navigate(["/paywall-payment-mobile"], { replaceUrl: true });
     }
   }
 
