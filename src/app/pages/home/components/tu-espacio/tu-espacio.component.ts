@@ -156,6 +156,8 @@ export class TuEspacioComponent implements OnInit {
       width: '100%',
       panelClass: 'fullscreen-dialog-container',
       backdropClass: 'fullscreen-dialog-backdrop',
+      disableClose: true,
+      autoFocus: false,
       data: {
         quote: this.quote(),
         background: TU_ESPACIO_QUOTE_GRADIENT,
