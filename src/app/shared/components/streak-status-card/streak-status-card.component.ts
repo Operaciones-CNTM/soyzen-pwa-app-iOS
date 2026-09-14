@@ -6,6 +6,8 @@ import { GamificationCardState } from "@shared/enums/gamification.enum";
 import { GAMIFICATION_HOME_STATE } from "@shared/constants/gamification.const";
 import { AuthService } from "@shared/services/auth.service";
 
+export type StreakStatusCardVariant = "default" | "tu-espacio";
+
 @Component({
   selector: "app-streak-status-card",
   standalone: true,
@@ -19,6 +21,10 @@ export class StreakStatusCardComponent {
 
   streakCount = input.required<number>();
   state = input.required<GamificationCardState>();
+  /** `tu-espacio`: layout Figma 1453:1567 / 1453:1568 (sin saludo interno). */
+  variant = input<StreakStatusCardVariant>("default");
+
+  readonly isTuEspacio = computed(() => this.variant() === "tu-espacio");
 
   userName = computed(() => {
     const authData = this.authService.authData();
@@ -27,7 +33,23 @@ export class StreakStatusCardComponent {
 
   stateData = computed(() => {
     const currentState = this.state()?.toLowerCase() as GamificationCardState;
-    return GAMIFICATION_HOME_STATE[currentState] || GAMIFICATION_HOME_STATE[GamificationCardState.NEW];
+    return (
+      GAMIFICATION_HOME_STATE[currentState] ||
+      GAMIFICATION_HOME_STATE[GamificationCardState.NEW]
+    );
+  });
+
+  /** Figma 1453:1572 — mensaje en 2 líneas (frase + continuación). */
+  readonly tuEspacioMessage = computed(() => {
+    const text = (this.stateData().message || "").trim();
+    if (!text) {
+      return "";
+    }
+    const match = text.match(/^(.+?[.!?])\s+(.+)$/);
+    if (match) {
+      return `${match[1]}\n${match[2]}`;
+    }
+    return text;
   });
 
   get greeting(): string {
@@ -35,7 +57,9 @@ export class StreakStatusCardComponent {
     return name ? `Hola, ${name}` : "Hola";
   }
 
-  goToProfile() {
-    this.router.navigate(["/profile"], { queryParams: { tab: "progreso" } });
+  goToProfile(): void {
+    void this.router.navigate(["/profile"], {
+      queryParams: { tab: "progreso" },
+    });
   }
 }

@@ -153,3 +153,286 @@
     }
   }
 }
+
+/* Figma 1453:1567 / 1453:1568 — tarjeta racha Tu Espacio 345×279 */
+.streak-status-card--tu-espacio {
+  position: relative;
+  display: flex;
+  width: 345px;
+  max-width: 100%;
+  height: 279px;
+  min-height: 279px;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  border-radius: 16px;
+  border: 1px solid #c7a890;
+  background: transparent;
+  font-family: Inter, "Noto Sans", sans-serif;
+  cursor: pointer;
+  box-sizing: border-box;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    background: #fbf2e4;
+    opacity: 0.65;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 2;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 25px 22px 28px;
+    box-sizing: border-box;
+  }
+
+  /* Zona del muñequito: el texto fluye al lado y debajo va largo */
+  .sereno-float-spacer {
+    float: right;
+    width: 148px;
+    height: 118px;
+    margin: -6px -6px 4px 10px;
+    shape-outside: margin-box;
+    pointer-events: none;
+  }
+
+  .streak-info {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: nowrap;
+    gap: 8px;
+    margin-top: 0;
+    margin-right: 0;
+    min-height: 40px;
+    max-width: calc(100% - 158px);
+
+    .count {
+      color: #2f2620;
+      font-family: Inter, "Noto Sans", sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      line-height: 40px;
+      letter-spacing: 0.3691px;
+    }
+
+    .label {
+      color: #2f2620;
+      font-family: Inter, "Noto Sans", sans-serif;
+      font-size: 18px;
+      font-weight: 400;
+      line-height: 24px;
+      white-space: nowrap;
+    }
+  }
+
+  /* Figma 1453:1572 */
+  .description--tu-espacio {
+    display: block;
+    margin-top: 16px;
+    margin-right: 0;
+    margin-bottom: 56px;
+    width: 203px;
+    max-width: 203px;
+    color: #2f2620;
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 20px;
+    font-weight: 400;
+    font-style: normal;
+    line-height: normal;
+    letter-spacing: -0.3125px;
+    white-space: pre-line;
+    word-break: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .card-footer {
+    clear: both;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 10px;
+    padding-top: 0;
+    padding-bottom: 0;
+    position: absolute;
+    left: 22px;
+    right: 22px;
+    bottom: 22px;
+    width: auto;
+
+    /* Figma 1453:1571 */
+    .invitation {
+      margin: 0;
+      width: 215px;
+      max-width: 215px;
+      color: #2f2620;
+      font-family: Inter, "Noto Sans", sans-serif;
+      font-size: 18px;
+      font-style: normal;
+      font-weight: 400;
+      line-height: 20px;
+      letter-spacing: 0;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    .action-btn {
+      width: 45px;
+      height: 45px;
+      flex-shrink: 0;
+      border: 0;
+      border-radius: 50%;
+      background: #2a5449;
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      mat-icon {
+        width: 18px;
+        height: 18px;
+        font-size: 18px;
+      }
+    }
+  }
+
+  /* Figma 1453:1589 — top-right + efecto flote (salta) */
+  .image-container {
+    position: absolute;
+    top: 0;
+    right: 17px;
+    left: auto;
+    width: 167px;
+    height: 165px;
+    margin: 0;
+    transform: none;
+    z-index: 1;
+    pointer-events: none;
+    overflow: visible;
+    animation: sereno-tu-espacio-float 4.5s ease-in-out infinite;
+
+    .sereno-img,
+    .sereno-img--figma {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center top;
+    }
+  }
+}
+
+@keyframes sereno-tu-espacio-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@media (max-width: 767px) {
+  /* Figma 1670:2861 / 1670:2862 — card gamificación móvil */
+  .streak-status-card--tu-espacio {
+    width: 100%;
+    height: 210px;
+    min-height: 210px;
+    border-radius: 20px;
+
+    &::before {
+      border-radius: 20px;
+      background: #fbf2e4;
+      opacity: 0.65;
+    }
+
+    .card-content {
+      padding: 25px 20px 18px;
+    }
+
+    .sereno-float-spacer {
+      width: 48%;
+      max-width: 160px;
+      height: 100px;
+      margin: -8px -4px 0 8px;
+    }
+
+    .streak-info {
+      max-width: calc(100% - 48%);
+      min-height: 40px;
+      gap: 6px;
+
+      .count {
+        font-family: "Fira Sans", Inter, sans-serif;
+        font-size: 36px;
+        font-weight: 700;
+        line-height: 40px;
+        letter-spacing: 0.3691px;
+      }
+
+      .label {
+        font-family: "Fira Sans", Inter, sans-serif;
+        font-size: 16px;
+        font-weight: 400;
+        line-height: 24px;
+      }
+    }
+
+    /* Figma 1670:2866 */
+    .description--tu-espacio {
+      margin-top: 25px;
+      margin-bottom: 48px;
+      width: auto;
+      max-width: 42%;
+      font-size: 12px;
+      font-weight: 400;
+      line-height: normal;
+      letter-spacing: -0.3125px;
+    }
+
+    .card-footer {
+      left: 6.33%;
+      right: 8.67%;
+      bottom: 18px;
+      align-items: center;
+
+      /* Figma 1670:2865 */
+      .invitation {
+        width: auto;
+        max-width: 58%;
+        font-size: 12px;
+        font-weight: 400;
+        line-height: 20px;
+      }
+
+      .action-btn {
+        width: 34px;
+        height: 34px;
+
+        mat-icon {
+          width: 14px;
+          height: 14px;
+          font-size: 14px;
+        }
+      }
+    }
+
+    /* Figma 1670:2883 */
+    .image-container {
+      top: 0;
+      right: 5%;
+      width: 48%;
+      max-width: 165px;
+      height: 165px;
+      border-radius: 20px;
+    }
+  }
+}

@@ -1,15 +1,57 @@
-<div class="fullscreen-dialog" [ngStyle]="backgroundOrBackgroundImage">
-  <button class="btn-translucent btn-close" (click)="closeAndNavigate()">
-    <mat-icon svgIcon="my-cancel"></mat-icon>
-  </button>
-  <div class="dialog-content">
-    <img srcset="/assets/images/logo.webp" alt="SoyZen" class="logo" />
-    <h2 class="motivation-quote">"{{ quote() }}"</h2>
-    <h3 class="slogan">{{ slogan() }}</h3>
+<!-- Figma 1270:4788 desktop / 1446:1516 móvil — Vista Expandida -->
+<div class="fullscreen-dialog" [ngStyle]="panelStyle">
+  <div class="fullscreen-dialog__inner">
+    <header class="fullscreen-dialog__top">
+      <div class="fullscreen-dialog__label">
+        <span class="fullscreen-dialog__quote-icon" aria-hidden="true">
+          <img
+            src="assets/icons/tu-espacio/quote.svg"
+            width="16"
+            height="16"
+            alt=""
+          />
+        </span>
+        <span class="fullscreen-dialog__label-text">Frase del día</span>
+      </div>
 
-    <button id="share" class="btn-translucent" (click)="handleShare()">
-      Compartir
-      <mat-icon svgIcon="my-share-android"></mat-icon>
-    </button>
+      <div class="fullscreen-dialog__actions">
+        <button
+          type="button"
+          class="fullscreen-dialog__share"
+          (click)="handleShare()"
+          aria-label="Compartir frase del día"
+        >
+          <img
+            src="assets/icons/tu-espacio/share.svg"
+            width="14"
+            height="14"
+            alt=""
+          />
+          <span>Compartir</span>
+        </button>
+        <button
+          type="button"
+          class="fullscreen-dialog__close"
+          (click)="closeDialog()"
+          aria-label="Cerrar"
+        >
+          <img
+            src="assets/icons/tu-espacio/close.svg"
+            width="24"
+            height="24"
+            alt=""
+          />
+        </button>
+      </div>
+    </header>
+
+    <div class="fullscreen-dialog__body">
+      <blockquote class="fullscreen-dialog__quote">
+        "{{ quote() }}"
+      </blockquote>
+      <div class="fullscreen-dialog__footer" aria-hidden="true">
+        <span class="fullscreen-dialog__rule"></span>
+      </div>
+    </div>
   </div>
 </div>

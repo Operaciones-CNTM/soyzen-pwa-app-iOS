@@ -1,25 +1,59 @@
+<!-- Figma 1612:1111 — preview imagen para compartir (móvil) -->
 <div class="preview-modal">
   <div class="preview-content">
     <div class="preview-header">
-      <span>Compartir Motivación Diarias</span>
-      <button class="close-preview" (click)="onClose()">
-        <mat-icon svgIcon="my-cancelClosito"></mat-icon>
+      <span>Compartir</span>
+      <button
+        type="button"
+        class="close-preview"
+        (click)="onClose()"
+        aria-label="Cerrar"
+      >
+        <img
+          src="assets/icons/tu-espacio/close.svg"
+          width="24"
+          height="24"
+          alt=""
+        />
       </button>
     </div>
-    <div class="preview-image" [ngStyle]="backgroundOrBackgroundImage">
-      <img srcset="/assets/images/logo.webp" alt="SoyZen" class="logo" />
-      <h2 class="quote">"{{ quote() }}"</h2>
-      <h3 class="slogan">{{ slogan() }}</h3>
+
+    <div class="preview-card" [ngStyle]="cardStyle">
+      <div class="preview-card__inner">
+        <div class="preview-card__label">
+          <span class="preview-card__quote-icon" aria-hidden="true">
+            <img
+              src="assets/icons/tu-espacio/quote.svg"
+              width="16"
+              height="16"
+              alt=""
+            />
+          </span>
+          <span class="preview-card__label-text">Frase del día</span>
+        </div>
+
+        <div class="preview-card__body">
+          <blockquote class="preview-card__quote">"{{ quote() }}"</blockquote>
+          <div class="preview-card__footer" aria-hidden="true">
+            <span class="preview-card__rule"></span>
+          </div>
+        </div>
+      </div>
     </div>
+
     <div class="preview-footer">
       <div class="action-buttons">
-        <button class="btn-translucent" (click)="onCopyLink()">
+        <button type="button" class="btn-copy" (click)="onCopyLink()">
           Copiar enlace
-          <mat-icon svgIcon="my-icoLinkWhite"></mat-icon>
         </button>
-        <button class="btn-white" id="share" (click)="createAndDownload()">
+        <button type="button" class="btn-share" (click)="createAndDownload()">
           Compartir
-          <mat-icon svgIcon="my-share-androidBlack"></mat-icon>
+          <img
+            src="assets/icons/tu-espacio/share.svg"
+            width="14"
+            height="14"
+            alt=""
+          />
         </button>
       </div>
     </div>

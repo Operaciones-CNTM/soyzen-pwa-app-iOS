@@ -1,24 +1,61 @@
-<article class="streak-status-card gamification-animated-border" [ngClass]="state()">
+<article
+  class="streak-status-card"
+  [class.gamification-animated-border]="!isTuEspacio()"
+  [class.streak-status-card--tu-espacio]="isTuEspacio()"
+  [ngClass]="state()"
+  [attr.role]="isTuEspacio() ? 'button' : null"
+  [attr.tabindex]="isTuEspacio() ? 0 : null"
+  (click)="isTuEspacio() && goToProfile()"
+  (keydown.enter)="isTuEspacio() && goToProfile()"
+>
   <div class="card-content">
-    <header class="card-header">
-      <h3 class="greeting">{{ greeting }}</h3>
-      <p class="description">{{ stateData().message }}</p>
-    </header>
+    @if (isTuEspacio()) {
+      <!-- Reserva solo la zona del muñequito; debajo el texto va a lo ancho -->
+      <div class="sereno-float-spacer" aria-hidden="true"></div>
+    }
+
+    @if (!isTuEspacio()) {
+      <header class="card-header">
+        <h3 class="greeting">{{ greeting }}</h3>
+        <p class="description">{{ stateData().message }}</p>
+      </header>
+    }
 
     <div class="streak-info">
       <span class="count">{{ streakCount() }}</span>
       <span class="label">día{{ streakCount() === 1 ? "" : "s" }} de racha</span>
     </div>
 
+    @if (isTuEspacio()) {
+      <p class="description description--tu-espacio">
+        {{ tuEspacioMessage() }}
+      </p>
+    }
+
     <footer class="card-footer">
       <p class="invitation">{{ stateData().invitation_message }}</p>
-      <button type="button" class="action-btn" aria-label="Ver detalles de la racha" (click)="goToProfile()">
+      <button
+        type="button"
+        class="action-btn"
+        aria-label="Ver detalles de la racha"
+        (click)="goToProfile(); $event.stopPropagation()"
+      >
         <mat-icon svgIcon="my-square-arrow-right"></mat-icon>
       </button>
     </footer>
   </div>
 
-  <div class="image-container">
-    <img [src]="stateData().image" alt="Sereno" class="sereno-img" />
+  <div class="image-container" aria-hidden="true">
+    @if (isTuEspacio()) {
+      <img
+        class="sereno-img sereno-img--figma"
+        src="assets/images/tu-espacio/sereno/sereno-tu-espacio.png"
+        width="167"
+        height="165"
+        alt=""
+      />
+    } @else {
+      <img [src]="stateData().image" alt="Sereno" class="sereno-img" />
+    }
   </div>
 </article>

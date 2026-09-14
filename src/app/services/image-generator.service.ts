@@ -1,7 +1,7 @@
 import { Injectable } from "@angular/core";
 import { MatSnackBar } from "@angular/material/snack-bar";
-import { SLOGAN } from "@shared/constants/general.const";
 import { DEFAULT_BACKGROUND } from "../pages/home/banner/banner.component";
+import { TU_ESPACIO_QUOTE_GRADIENT } from "../pages/home/components/tu-espacio/tu-espacio.constants";
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
@@ -358,109 +358,131 @@ export class ImageGeneratorService {
     container.style.width = `${width}px`;
     container.style.height = `${height}px`;
 
-    // Usar el color de fondo proporcionado o uno por defecto
-    const backgroundColor = data.background || DEFAULT_BACKGROUND;
+    // Figma 1612:1111 — frame 430×932 escalado a 1080×1920
+    const backgroundColor =
+      data.background || TU_ESPACIO_QUOTE_GRADIENT || DEFAULT_BACKGROUND;
+    const scale = width / 430;
+    const contentMax = Math.round(378 * scale);
+    const quoteMax = Math.round(372 * scale);
+    const padX = Math.round(26 * scale);
+    const iconSize = Math.round(40 * scale);
+    const iconGlyph = Math.round(16 * scale);
+    const labelSize = Math.round(11 * scale);
+    const quoteSize = Math.round(40 * scale);
+    const gapHeaderBody = Math.round(72 * scale);
+    const gapBodyFooter = Math.round(40 * scale);
+    const ruleWidth = Math.round(48 * scale);
+    const quoteIconDataUri =
+      "data:image/svg+xml," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10.6667 2C10.313 2 9.97391 2.14048 9.72386 2.39052C9.47381 2.64057 9.33333 2.97971 9.33333 3.33333V7.33333C9.33333 7.68696 9.47381 8.02609 9.72386 8.27614C9.97391 8.52619 10.313 8.66667 10.6667 8.66667C10.8435 8.66667 11.013 8.7369 11.1381 8.86193C11.2631 8.98695 11.3333 9.15652 11.3333 9.33333V10C11.3333 10.3536 11.1929 10.6928 10.9428 10.9428C10.6928 11.1929 10.3536 11.3333 10 11.3333C9.82319 11.3333 9.65362 11.4036 9.5286 11.5286C9.40357 11.6536 9.33333 11.8232 9.33333 12V13.3333C9.33333 13.5101 9.40357 13.6797 9.5286 13.8047C9.65362 13.9298 9.82319 14 10 14C11.0609 14 12.0783 13.5786 12.8284 12.8284C13.5786 12.0783 14 11.0609 14 10V3.33333C14 2.97971 13.8595 2.64057 13.6095 2.39052C13.3594 2.14048 13.0203 2 12.6667 2H10.6667Z" stroke="#F5EFE4" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/><path d="M3.33333 2C2.97971 2 2.64057 2.14048 2.39052 2.39052C2.14048 2.64057 2 2.97971 2 3.33333V7.33333C2 7.68696 2.14048 8.02609 2.39052 8.27614C2.64057 8.52619 2.97971 8.66667 3.33333 8.66667C3.51014 8.66667 3.67971 8.7369 3.80474 8.86193C3.92976 8.98695 4 9.15652 4 9.33333V10C4 10.3536 3.85952 10.6928 3.60948 10.9428C3.35943 11.1929 3.02029 11.3333 2.66667 11.3333C2.48986 11.3333 2.32029 11.4036 2.19526 11.5286C2.07024 11.6536 2 11.8232 2 12V13.3333C2 13.5101 2.07024 13.6797 2.19526 13.8047C2.32029 13.9298 2.48986 14 2.66667 14C3.72753 14 4.74495 13.5786 5.49509 12.8284C6.24524 12.0783 6.66667 11.0609 6.66667 10V3.33333C6.66667 2.97971 6.52619 2.64057 6.27614 2.39052C6.02609 2.14048 5.68696 2 5.33333 2H3.33333Z" stroke="#F5EFE4" stroke-width="1.33333" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+      );
 
-    const scale = width / 360;
-    const logoWidth = 146 * scale;
-    const logoHeight = 32 * scale;
-    const quoteFontSize = 30 * scale;
-    const sloganFontSize = 18 * scale;
-    const authorFontSize = Math.round(quoteFontSize * 0.7);
-    const paddingTop = 40 * scale;
-    const paddingRight = 29 * scale;
-    const paddingBottom = 32 * scale;
-    const paddingLeft = 29 * scale;
-    const gap = 48 * scale;
-    const logoPngPath = "assets/images/logoSZ-positivoZeni.png";
+    const safeQuote = (data.quote || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
 
     container.innerHTML = `
       <style>
         ${this.fontStyles}
-        
         .soyzen-image-container {
           width: ${width}px;
           height: ${height}px;
           position: relative;
-          font-family: 'Helvetica Neue', Arial, sans-serif;
+          font-family: Inter, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
           background: ${backgroundColor};
           -webkit-font-smoothing: antialiased;
           -moz-osx-font-smoothing: grayscale;
           text-rendering: optimizeLegibility;
           overflow: hidden;
-        
-          .background-container {
-            width: 100%;
-            height: 100%;
-            position: relative;
-          }
-          .content {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: ${paddingTop}px ${paddingRight}px ${paddingBottom}px ${paddingLeft}px;
-            gap: ${gap}px;
-            box-sizing: border-box;
-            z-index: 2;
-          }
-          .logo-container {
-            width: ${logoWidth}px;
-            height: ${logoHeight}px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-          }
-          .logo-img {
-            width: 100%;
-            height: auto;
-            object-fit: contain;
-            image-rendering: -webkit-optimize-contrast;
-            image-rendering: crisp-edges;
-          }
-          .quote {
-            color: white;
-            font-size: ${quoteFontSize}px;
-            font-style: italic;
-            font-weight: 400;
-            line-height: 1.4;
-            text-align: center;
-            max-width: 90%;
-            letter-spacing: 0.02em;
-          }
-          .slogan {
-            color: white;
-            font-size: ${sloganFontSize}px;
-            font-family: "Noto Sans", sans-serif;
-            font-style: italic;
-            font-weight: 700;
-            text-align: center;
-            max-width: 90%;
-            letter-spacing: 0.02em;
-          }
-          .author {
-            color: white;
-            font-size: ${authorFontSize}px;
-            font-weight: normal;
-            text-align: center;
-            letter-spacing: 0.01em;
-          }
+        }
+        .soyzen-image-container .content {
+          position: absolute;
+          inset: 0;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          gap: ${gapHeaderBody}px;
+          padding: 0 ${padX}px;
+          box-sizing: border-box;
+        }
+        .soyzen-image-container .label-row {
+          display: flex;
+          align-items: center;
+          gap: ${Math.round(12 * scale)}px;
+          width: 100%;
+          max-width: ${contentMax}px;
+        }
+        .soyzen-image-container .quote-icon {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          width: ${iconSize}px;
+          height: ${iconSize}px;
+          border-radius: 999px;
+          background: #2f2620;
+          flex-shrink: 0;
+        }
+        .soyzen-image-container .quote-icon img {
+          width: ${iconGlyph}px;
+          height: ${iconGlyph}px;
+          display: block;
+        }
+        .soyzen-image-container .label-text {
+          color: #2f2620;
+          font-size: ${labelSize}px;
+          font-weight: 400;
+          line-height: ${Math.round(16.5 * scale)}px;
+          letter-spacing: ${2.75 * scale}px;
+          text-transform: uppercase;
+          opacity: 0.7;
+          white-space: nowrap;
+        }
+        .soyzen-image-container .body {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+          gap: ${gapBodyFooter}px;
+          width: 100%;
+          max-width: ${quoteMax}px;
+        }
+        .soyzen-image-container .quote {
+          margin: 0;
+          color: #2f2620;
+          font-size: ${quoteSize}px;
+          font-style: italic;
+          font-weight: 400;
+          line-height: normal;
+          letter-spacing: ${-1.6101 * scale}px;
+          text-align: left;
+        }
+        .soyzen-image-container .footer {
+          display: flex;
+          align-items: center;
+          gap: ${Math.round(16 * scale)}px;
+        }
+        .soyzen-image-container .rule {
+          display: block;
+          width: ${ruleWidth}px;
+          height: ${Math.max(1, Math.round(scale))}px;
+          background: #2f2620;
+          opacity: 0.35;
         }
       </style>
       <div class="soyzen-image-container">
-        <div class="background-container">
-          <div class="content">
-            <div class="logo-container">
-              <img src="${logoPngPath}" alt="Soy Zen" class="logo-img" crossorigin="anonymous">
-            </div>
-            <div class="quote">"${data.quote}"</div>
-            <div class="slogan">${SLOGAN}</div>
-            ${data.author ? `<div class="author">${data.author}</div>` : ""}
+        <div class="content">
+          <div class="label-row">
+            <span class="quote-icon">
+              <img src="${quoteIconDataUri}" alt="" />
+            </span>
+            <span class="label-text">Frase del día</span>
+          </div>
+          <div class="body">
+            <p class="quote">"${safeQuote}"</p>
+            <div class="footer"><span class="rule"></span></div>
           </div>
         </div>
       </div>
