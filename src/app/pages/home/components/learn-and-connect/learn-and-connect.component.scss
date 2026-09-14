@@ -145,9 +145,9 @@
 }
 
 @media (max-width: 767px) {
-  /* Figma 1586:2555 — título alineado con pain-points (px 19) + grilla 2 col */
+  /* Separación con gamificación Tu Espacio = 20px (viene del padding-bottom de tu-espacio) */
   .learn-connect {
-    padding: 32px 0 40px;
+    padding: 0 0 40px;
   }
 
   .learn-connect__container {

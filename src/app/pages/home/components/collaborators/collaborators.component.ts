@@ -11,15 +11,13 @@ import {
 } from "@angular/core";
 import { MatIconModule } from "@angular/material/icon";
 import { RouterModule } from "@angular/router";
-import { SectionPost } from "@interfaces/section_post";
 import { environment } from "../../../../../environments/environment";
-import { BannerComponent } from "../../banner/banner.component";
 import { UtilsService } from "@shared/utils/utils.service";
 
 @Component({
   selector: "app-collaborators",
   standalone: true,
-  imports: [CommonModule, MatIconModule, RouterModule, BannerComponent],
+  imports: [CommonModule, MatIconModule, RouterModule],
   templateUrl: "./collaborators.component.html",
   styleUrls: [
     "./collaborators.component.scss",
