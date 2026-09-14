@@ -93,6 +93,8 @@ export class BannerComponent implements OnInit {
       width: '100%',
       panelClass: 'fullscreen-dialog-container',
       backdropClass: 'fullscreen-dialog-backdrop',
+      disableClose: true,
+      autoFocus: false,
       data: { 
         quote: this.quote(),
         background: this.background()
