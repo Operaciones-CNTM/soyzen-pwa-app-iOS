@@ -72,16 +72,29 @@ export class TuEspacioComponent implements OnInit {
 
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
 
+  readonly userDisplayName = computed(() => {
+    const raw =
+      this.authService.authData()?.userAuth?.firstname ||
+      localStorage.getItem('name') ||
+      '';
+    return this.capitalizeFirstLetter(raw);
+  });
+
   readonly greeting = computed(() => {
     if (this.isGuest()) {
       return 'Bienvenido';
     }
-    const name =
-      this.authService.authData()?.userAuth?.firstname ||
-      localStorage.getItem('name') ||
-      '';
+    const name = this.userDisplayName();
     return name ? `Hola, ${name}` : 'Hola';
   });
+
+  private capitalizeFirstLetter(value: string): string {
+    const trimmed = (value || '').trim();
+    if (!trimmed) {
+      return '';
+    }
+    return trimmed.charAt(0).toLocaleUpperCase('es-ES') + trimmed.slice(1);
+  }
 
   readonly showGuestCta = computed(
     () => this.isGuest() && !this.isMobile(),
