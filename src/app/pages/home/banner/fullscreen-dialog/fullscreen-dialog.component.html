@@ -2,6 +2,7 @@
 <div class="fullscreen-dialog" [ngStyle]="panelStyle">
   <div class="fullscreen-dialog__inner">
     <header class="fullscreen-dialog__top">
+      <!-- Figma 1446:1523 — label Frase del día -->
       <div class="fullscreen-dialog__label">
         <span class="fullscreen-dialog__quote-icon" aria-hidden="true">
           <img
@@ -15,10 +16,11 @@
       </div>
 
       <div class="fullscreen-dialog__actions">
+        <!-- Figma 1446:1529 — botón Compartir -->
         <button
           type="button"
           class="fullscreen-dialog__share"
-          (click)="handleShare()"
+          (click)="handleShare($event)"
           aria-label="Compartir frase del día"
         >
           <img
@@ -55,3 +57,56 @@
     </div>
   </div>
 </div>
+
+<!-- Mismo diseño que ShareDialogComponent; embebido para no pelear con
+     el stacking del MatDialog de la vista ampliada. -->
+@if (showSharePanel()) {
+  <div
+    class="share-panel-overlay"
+    (click)="closeSharePanel($event)"
+    role="presentation"
+  >
+    <div
+      class="share-dialog"
+      (click)="$event.stopPropagation()"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="share-panel-title"
+    >
+      <div class="dialog-header">
+        <h2 id="share-panel-title">Compartir</h2>
+        <button
+          type="button"
+          class="close-button"
+          (click)="closeSharePanel($event)"
+          aria-label="Cerrar compartir"
+        >
+          <mat-icon svgIcon="my-cancelClose"></mat-icon>
+        </button>
+      </div>
+
+      <p class="subtitle">
+        Comparte tu Motivación Diaria y llena de inspiración a tus amigos.
+      </p>
+
+      <div class="link-container">
+        <div class="input-wrapper">
+          <mat-icon svgIcon="my-link"></mat-icon>
+          <input
+            type="text"
+            class="share-link"
+            [value]="shareUrl"
+            readonly
+          />
+        </div>
+        <button type="button" class="copy-btn" (click)="copyLink($event)">
+          {{ copySuccess() ? "Copiado!" : "Copiar Enlace" }}
+        </button>
+      </div>
+
+      <span class="copy-message" [class.show]="copySuccess()">
+        ¡Enlace copiado!
+      </span>
+    </div>
+  </div>
+}
