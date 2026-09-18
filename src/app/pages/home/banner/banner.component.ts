@@ -47,10 +47,8 @@ export class BannerComponent implements OnInit {
 
   ngOnInit() {
     this.onResize();
-    this.loadDailyMotivation();
-    if (this.router.url === '/motivacion-diaria') {
-      this.openFullscreen();
-    }
+    const shouldOpenShareRoute = this.router.url.startsWith('/motivacion-diaria');
+    this.loadDailyMotivation(shouldOpenShareRoute);
   }
 
   @HostListener("window:resize")
@@ -68,19 +66,27 @@ export class BannerComponent implements OnInit {
       return {'background-image': ' url(' + this.backgroundImage() + ')'}
     }*/
 
-    return {'background': DEFAULT_BACKGROUND};
+    return {'background': TU_ESPACIO_QUOTE_GRADIENT};
   }
 
-  loadDailyMotivation() {
+  loadDailyMotivation(openFullscreenWhenReady = false) {
     this.dailyMotivationService.getDailyMotivation().subscribe({
       next: (response) => {
         this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
-        this.background.set(response?.background?.color);
-        // this.backgroundImage.set(response.image.imageUrl);
+        this.background.set(
+          response?.background?.color || TU_ESPACIO_QUOTE_GRADIENT,
+        );
+        if (openFullscreenWhenReady) {
+          this.openFullscreen();
+        }
       },
       error: (error) => {
         console.error('Error loading daily motivation:', error);
         this.quote.set(DEFAULT_QUOTE);
+        this.background.set(TU_ESPACIO_QUOTE_GRADIENT);
+        if (openFullscreenWhenReady) {
+          this.openFullscreen();
+        }
       }
     });
   }
@@ -97,8 +103,7 @@ export class BannerComponent implements OnInit {
       autoFocus: false,
       data: { 
         quote: this.quote(),
-        background: this.background()
-        // backgroundImage: this.backgroundImage()
+        background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
       }
     });
   }
@@ -116,7 +121,7 @@ export class BannerComponent implements OnInit {
         disableClose: false,
         data: {
           quote: this.quote(),
-          background: TU_ESPACIO_QUOTE_GRADIENT,
+          background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
         },
       });
     } else {
@@ -127,7 +132,7 @@ export class BannerComponent implements OnInit {
         backdropClass: 'share-dialog-backdrop',
         autoFocus: false,
         disableClose: false,
-        data: { quote: '"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."' }
+        data: { quote: `"${this.quote()}"` },
       });
     }
   }

@@ -79,7 +79,11 @@ export class FullscreenDialogComponent implements OnInit {
     this.onResize();
     this.quote.set(this.data?.quote || DEFAULT_QUOTE);
     this.background.set(this.data?.background || TU_ESPACIO_QUOTE_GRADIENT);
-    if (!this.data?.quote) {
+    // Si llegamos por /motivacion-diaria sin frase del API (o con el fallback),
+    // recargar para no mostrar una frase distinta a la de la home.
+    const hasApiQuote =
+      !!this.data?.quote && this.data.quote !== DEFAULT_QUOTE;
+    if (!hasApiQuote || this.router.url.startsWith('/motivacion-diaria')) {
       this.loadDailyMotivation();
     }
   }
