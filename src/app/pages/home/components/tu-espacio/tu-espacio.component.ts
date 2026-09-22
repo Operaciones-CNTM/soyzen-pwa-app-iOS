@@ -10,9 +10,10 @@ import {
 } from '@angular/core';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { AuthService } from '@shared/services/auth.service';
+import { AuthService, Roles } from '@shared/services/auth.service';
+import { RoleService } from '../../../../services/role.service';
 import { DailyMotivationService } from '@services/daily-motivation.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
@@ -38,6 +39,7 @@ import { TU_ESPACIO_QUOTE_GRADIENT } from './tu-espacio.constants';
     CommonModule,
     MatDialogModule,
     MatIconModule,
+    RouterLink,
     StreakStatusCardComponent,
   ],
   templateUrl: './tu-espacio.component.html',
@@ -45,7 +47,10 @@ import { TU_ESPACIO_QUOTE_GRADIENT } from './tu-espacio.constants';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TuEspacioComponent implements OnInit {
+  private static readonly MOBILE_NAME_MAX_LENGTH = 10;
+
   private readonly authService = inject(AuthService);
+  private readonly roleService = inject(RoleService);
   private readonly dailyMotivationService = inject(DailyMotivationService);
   private readonly dailyRecommendationService = inject(
     DailyRecommendationService,
@@ -72,12 +77,23 @@ export class TuEspacioComponent implements OnInit {
 
   readonly isAuthenticated = computed(() => this.authService.isAuthenticated());
 
+  readonly isSubscriber = computed(
+    () => this.roleService.roleSignal() === Roles.SUBSCRIBE,
+  );
+
   readonly userDisplayName = computed(() => {
     const raw =
       this.authService.authData()?.userAuth?.firstname ||
       localStorage.getItem('name') ||
       '';
-    return this.capitalizeFirstLetter(raw);
+    const name = this.capitalizeFirstLetter(raw);
+    if (
+      this.isMobile() &&
+      name.length > TuEspacioComponent.MOBILE_NAME_MAX_LENGTH
+    ) {
+      return name.slice(0, TuEspacioComponent.MOBILE_NAME_MAX_LENGTH);
+    }
+    return name;
   });
 
   readonly greeting = computed(() => {
@@ -139,16 +155,7 @@ export class TuEspacioComponent implements OnInit {
     return 'video recomendado del día';
   });
 
-  readonly recommendationCta = computed(() => {
-    const type = this.recommendation()?.postType?.name;
-    if (type === PostMediaType.audio) {
-      return 'Escuchar';
-    }
-    if (type === PostMediaType.blog) {
-      return 'Leer';
-    }
-    return 'Ver video';
-  });
+  readonly recommendationCta = computed(() => 'Ver ahora');
 
   ngOnInit(): void {
     this.updateViewport();

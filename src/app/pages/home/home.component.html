@@ -1,5 +1,7 @@
 <div class="temp-home animate__animated animate__fadeIn">
-  <app-welcome-banner />
+  @if (!isSubscriber()) {
+    <app-welcome-banner />
+  }
   <app-pain-points />
   <app-tu-espacio />
   <app-learn-and-connect />

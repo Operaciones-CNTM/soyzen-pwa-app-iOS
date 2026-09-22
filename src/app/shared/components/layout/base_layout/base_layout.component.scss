@@ -44,6 +44,21 @@
       }
     }
   }
+
+  /* Home suscrito — sin app-header; Tu Espacio monta header fixed Figma 1426:3553 */
+  &--subscriber-home {
+    grid-template-rows: auto max-content;
+
+    .main {
+      margin-top: 0;
+      /* Reserva el header fixed (isotipo + eyebrow + saludo) */
+      padding-top: calc(173px + var(--app-safe-area-top, 0px));
+
+      &.subscriber {
+        margin-top: 0;
+      }
+    }
+  }
 }
 
 .main {
@@ -77,6 +92,16 @@
   .temp-layout--guest-home .main {
     /* Cintillo móvil sticky ~30px */
     margin-top: calc(30px + var(--app-safe-area-top, 0px));
+
+    &.subscriber {
+      margin-top: 0;
+    }
+  }
+
+  .temp-layout--subscriber-home .main {
+    margin-top: 0;
+    /* Figma 1426:3553 — ~160px + safe-area */
+    padding-top: calc(160px + var(--app-safe-area-top, 0px));
 
     &.subscriber {
       margin-top: 0;

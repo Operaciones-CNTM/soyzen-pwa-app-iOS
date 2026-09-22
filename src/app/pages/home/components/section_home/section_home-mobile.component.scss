@@ -5,7 +5,8 @@
 
     .spacing-title-sections{
       margin: 0px;
-      padding: 0px 16.5px;
+      /* Figma 1426:2902 estres / secciones — px 20 */
+      padding: 0px 20px;
       gap: 0.8rem;
     }
 
@@ -15,7 +16,7 @@
 
       .section-ad {
 
-        padding: 0px 15.5px;
+        padding: 0px 20px;
     }
     .imgAds{
         width: 100%;
@@ -43,14 +44,14 @@
       }
 
       swiper-container swiper-slide:last-child .content-card{
-        padding: 0 16.5px;
-        margin: 0 16.5px 0 0;
+        padding: 0 20px;
+        margin: 0 20px 0 0;
         // background: red;
       }
 
       swiper-container swiper-slide:last-child .content-card-article{
-        padding: 0 16.5px;
-        margin: 0 16.5px 0 0;
+        padding: 0 20px;
+        margin: 0 20px 0 0;
         // background: red;
       }
 
