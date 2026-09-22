@@ -61,3 +61,32 @@ export interface IProductSubscriptionIntentPayload {
   target_plan: string;
   page_referrer: string;
 }
+
+export type OnboardingAnswerType =
+  | 'single_select'
+  | 'multi_select'
+  | 'scale'
+  | 'free_text';
+
+export interface IOnboardingAnswer {
+  question_id: string;
+  category: string;
+  subcategory: string | null;
+  question_text: string;
+  answer_type: OnboardingAnswerType;
+  answer_value: string | number | string[];
+}
+
+export interface IOnboardingEventRequest {
+  questionnaire_id: string;
+  duration_seconds: number;
+  answers: IOnboardingAnswer[];
+}
+
+export interface IOnboardingEventPayload {
+  consolidated_user_id: string;
+  user_tier: UserTier;
+  questionnaire_id: string;
+  duration_seconds: number;
+  answers: IOnboardingAnswer[];
+}
