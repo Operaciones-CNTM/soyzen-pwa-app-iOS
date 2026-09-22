@@ -160,7 +160,8 @@
     width: 100%;
     max-width: none;
     margin: 0;
-    padding: 0 19px;
+    /* Figma 1426:2902 LearnSection — px 20 */
+    padding: 0 20px;
   }
 
   .learn-connect__title {
@@ -182,7 +183,8 @@
     flex-wrap: unset;
     justify-content: unset;
     overflow: visible;
-    padding: 0 19px;
+    /* Figma 1426:2902 — mismo gutter 20px que el título */
+    padding: 0 20px;
     box-sizing: border-box;
   }
 

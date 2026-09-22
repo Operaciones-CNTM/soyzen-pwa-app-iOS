@@ -1,13 +1,41 @@
-<section class="tu-espacio" aria-labelledby="tu-espacio-title">
-  <div class="tu-espacio__container">
-    <header class="tu-espacio__header">
-      <p class="tu-espacio__eyebrow">tu espacio</p>
-      <h2 id="tu-espacio-title" class="tu-espacio__title">{{ greeting() }}</h2>
-      <p class="tu-espacio__subtitle">
-        Una frase para pensar, un video para sentir. Todo listo para tu momento
-        del día.
-      </p>
+<section
+  class="tu-espacio"
+  [class.tu-espacio--subscriber]="isSubscriber()"
+  aria-labelledby="tu-espacio-title"
+>
+  @if (isSubscriber()) {
+    <!-- Figma 1426:3553 — header fixed; banda 1075px alineada con Aprende y conecta -->
+    <header class="tu-espacio__fixed-bar">
+      <div class="tu-espacio__fixed-bar-inner">
+        <a
+          routerLink="/home"
+          class="tu-espacio__isotipo"
+          aria-label="Soy Zen home"
+        >
+          <img
+            src="assets/images/tu-espacio/isotipo-soyzen.svg"
+            width="44"
+            height="35"
+            alt="Soy Zen"
+          />
+        </a>
+        <p class="tu-espacio__eyebrow">tu espacio</p>
+        <h2 id="tu-espacio-title" class="tu-espacio__title">{{ greeting() }}</h2>
+      </div>
     </header>
+  }
+
+  <div class="tu-espacio__container">
+    @if (!isSubscriber()) {
+      <header class="tu-espacio__header">
+        <p class="tu-espacio__eyebrow">tu espacio</p>
+        <h2 id="tu-espacio-title" class="tu-espacio__title">{{ greeting() }}</h2>
+        <p class="tu-espacio__subtitle">
+          Una frase para pensar, un video para sentir. Todo listo para tu momento
+          del día.
+        </p>
+      </header>
+    }
 
     <div class="tu-espacio__grid">
       <article
