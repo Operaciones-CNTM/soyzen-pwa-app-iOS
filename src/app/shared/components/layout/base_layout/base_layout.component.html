@@ -2,6 +2,7 @@
   class="temp-layout"
   [class.temp-layout--explorar]="isExplorarPage()"
   [class.temp-layout--guest-home]="isGuestHomeHero()"
+  [class.temp-layout--subscriber-home]="isSubscriberHome()"
 >
   @if (isGuestHomeHero()) {
     <!-- Figma 544:109: cintillo visible para no suscritos; el header blanco queda oculto -->

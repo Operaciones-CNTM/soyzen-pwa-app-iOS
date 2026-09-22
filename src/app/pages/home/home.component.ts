@@ -24,7 +24,8 @@ import { SectionHomeComponent } from "./components/section_home/section_home.com
 import { environment } from "../../../environments/environment";
 import { FormsModule } from "@angular/forms";
 import { notifyItem } from "@interfaces/notify-item";
-import { AuthService } from "@services/auth.service";
+import { AuthService, Roles } from "@services/auth.service";
+import { RoleService } from "../../services/role.service";
 import { ModalService } from "@shared/services/modal.service";
 import { SnackbarService, SHOW_ACCOUNT_DELETED_SNACKBAR_KEY } from "@shared/services/snackbar.service";
 import { UtilsService } from "@shared/utils/utils.service";
@@ -90,7 +91,12 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   private renderer = inject(Renderer2);
   public role = localStorage.getItem("role");
   private authService = inject(AuthService);
+  private readonly roleService = inject(RoleService);
   public authData = computed(() => this.authService.authData());
+
+  readonly isSubscriber = computed(
+    () => this.roleService.roleSignal() === Roles.SUBSCRIBE,
+  );
 
   public notifications = signal<notifyItem[]>([]);
   public sectionData = computed<SectionServiceData>(() =>

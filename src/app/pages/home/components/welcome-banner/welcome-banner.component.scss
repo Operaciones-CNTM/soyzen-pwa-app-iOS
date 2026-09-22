@@ -5,7 +5,8 @@
   position: relative;
 
   &.subscriber {
-    height: calc(80vh - var(--all-header-height-subscriber));
+    /* Home suscrito: chrome = Tu Espacio fixed (padding en main); sin app-header */
+    height: 80vh;
     min-height: 480px;
   }
 

@@ -61,7 +61,16 @@ export default class BaseLayoutComponent implements OnInit {
     return isHomeRoot && role !== Roles.SUBSCRIBE;
   });
 
-  readonly showAppHeader = computed(() => !this.isGuestHomeHero());
+  /** Home suscrito: sin app-header; chrome = header fixed de Tu Espacio (Figma 1426:3553). */
+  readonly isSubscriberHome = computed(() => {
+    const path = (this.currentUrl() ?? '').split('?')[0].replace(/\/+$/, '') || '/';
+    const isHomeRoot = path === '/home';
+    return isHomeRoot && this.roleService.roleSignal() === Roles.SUBSCRIBE;
+  });
+
+  readonly showAppHeader = computed(
+    () => !this.isGuestHomeHero() && !this.isSubscriberHome(),
+  );
 
   ngOnInit() {
     this.activatedRoute.params.subscribe(() => {
