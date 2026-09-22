@@ -7,6 +7,7 @@ import { OnboardingApiService } from "./services/onboarding-api.service";
 import {
   OnboardingStep,
   OnboardingCurrentStepResponse,
+  OnboardingStepResponse,
 } from "./models/onboarding-step.model";
 import { OnboardingStepReference } from "./models/onboarding-step-reference.enum";
 import { WelcomeStepComponent } from "./components/welcome-step/welcome-step.component";
@@ -20,9 +21,18 @@ import { InfoInputEmailStepComponent } from "./components/info-input-email-step/
 import { ConclusionStepComponent } from "./components/conclusion-step/conclusion-step.component";
 import { AuthService } from "@shared/services/auth.service";
 import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
+import { EventCatcherService } from "@shared/services/event-catcher.service";
+import { IOnboardingAnswer } from "@shared/interfaces/event-catcher.interface";
+import {
+  SOYZEN_ONBOARDING_QUESTIONNAIRE_ID,
+  mapStepToOnboardingAnswer,
+} from "./utils/onboarding-event.mapper";
 
 const SESSION_STORAGE_KEY = "soyzen_onboarding_session";
 const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
+const ONBOARDING_STARTED_AT_KEY = "soyzen_onboarding_started_at";
+const ONBOARDING_ANSWERS_KEY = "soyzen_onboarding_answers";
+const ONBOARDING_EVENT_SENT_PREFIX = "soyzen_onboarding_event_sent_";
 
 @Component({
   selector: "app-onboarding-page",
@@ -45,6 +55,7 @@ const ONBOARDING_ID_STORAGE_KEY = "soyzen_onboarding_id";
 })
 export class OnboardingPageComponent implements OnInit {
   private readonly authService = inject(AuthService);
+  private readonly eventCatcherService = inject(EventCatcherService);
 
   // Exponer enum al template
   readonly StepReference = OnboardingStepReference;
@@ -66,6 +77,8 @@ export class OnboardingPageComponent implements OnInit {
 
   readonly isMobile = signal<boolean>(false);
 
+  private readonly collectedAnswers = signal<IOnboardingAnswer[]>([]);
+
   constructor(
     readonly onboardingState: OnboardingStateService,
     private readonly onboardingApi: OnboardingApiService,
@@ -74,6 +87,7 @@ export class OnboardingPageComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.restoreCollectedAnswers();
     this.bootstrapOnboarding();
   }
 
@@ -254,6 +268,7 @@ export class OnboardingPageComponent implements OnInit {
     // Si ya conocemos onboardingId (en memoria o localStorage),
     // podemos ir directo al paso actual sin llamar a /start de nuevo.
     if (onboardingId) {
+      this.ensureStartedAt();
       this.loadCurrentStep(onboardingId, existingSession);
       return;
     }
@@ -270,10 +285,18 @@ export class OnboardingPageComponent implements OnInit {
         this.errorMessage.set(null);
         this.onboardingState.setStartResponse(startResponse);
         localStorage.setItem(SESSION_STORAGE_KEY, startResponse.uuidSession);
-        localStorage.setItem(
-          ONBOARDING_ID_STORAGE_KEY,
-          String(startResponse.onboardingId)
+        const previousOnboardingId = localStorage.getItem(
+          ONBOARDING_ID_STORAGE_KEY
         );
+        const nextOnboardingId = String(startResponse.onboardingId);
+        localStorage.setItem(ONBOARDING_ID_STORAGE_KEY, nextOnboardingId);
+        if (previousOnboardingId !== nextOnboardingId) {
+          this.collectedAnswers.set([]);
+          this.persistCollectedAnswers();
+          this.ensureStartedAt(true);
+        } else {
+          this.ensureStartedAt();
+        }
         this.loadCurrentStep(
           startResponse.onboardingId,
           startResponse.uuidSession
@@ -309,7 +332,10 @@ export class OnboardingPageComponent implements OnInit {
     });
   }
 
-  private submitStep(step: OnboardingStep, payload: unknown): void {
+  private submitStep(
+    step: OnboardingStep,
+    payload: OnboardingStepResponse
+  ): void {
     const onboardingId = this.onboardingState.onboardingId();
     const sessionId = this.onboardingState.uuidSession();
 
@@ -323,10 +349,14 @@ export class OnboardingPageComponent implements OnInit {
           this.isSubmitting.set(false);
           this.errorMessage.set(null);
           this.inputServerError.set(null);
+          this.captureAnswer(step, payload);
           this.onboardingState.setCurrentStepResponse(response);
           this.handleStepNavigation(response);
           if (response.user) {
             this.authService.updateAllAuthData(response.user);
+          }
+          if (step.isFinalQuestion) {
+            this.emitOnboardingEvent(onboardingId);
           }
         },
         error: (error) => {
@@ -344,5 +374,80 @@ export class OnboardingPageComponent implements OnInit {
           }
         },
       });
+  }
+
+  private captureAnswer(
+    step: OnboardingStep,
+    payload: OnboardingStepResponse
+  ): void {
+    const answer = mapStepToOnboardingAnswer(
+      step,
+      payload,
+      this.onboardingState.currentOptions()
+    );
+    if (!answer) return;
+
+    const withoutSameQuestion = this.collectedAnswers().filter(
+      (item) => item.question_id !== answer.question_id
+    );
+    this.collectedAnswers.set([...withoutSameQuestion, answer]);
+    this.persistCollectedAnswers();
+  }
+
+  private emitOnboardingEvent(onboardingId: number): void {
+    const sentKey = `${ONBOARDING_EVENT_SENT_PREFIX}${onboardingId}`;
+    if (sessionStorage.getItem(sentKey) === "1") {
+      return;
+    }
+
+    const answers = this.collectedAnswers();
+    if (!answers.length) {
+      return;
+    }
+
+    this.eventCatcherService.trackOnboarding({
+      questionnaire_id: SOYZEN_ONBOARDING_QUESTIONNAIRE_ID,
+      duration_seconds: this.resolveDurationSeconds(),
+      answers,
+    });
+
+    sessionStorage.setItem(sentKey, "1");
+    localStorage.removeItem(ONBOARDING_ANSWERS_KEY);
+    localStorage.removeItem(ONBOARDING_STARTED_AT_KEY);
+  }
+
+  private ensureStartedAt(forceReset = false): void {
+    if (forceReset || !localStorage.getItem(ONBOARDING_STARTED_AT_KEY)) {
+      localStorage.setItem(ONBOARDING_STARTED_AT_KEY, String(Date.now()));
+    }
+  }
+
+  private resolveDurationSeconds(): number {
+    const startedAtRaw = localStorage.getItem(ONBOARDING_STARTED_AT_KEY);
+    const startedAt = startedAtRaw ? Number(startedAtRaw) : Date.now();
+    if (!Number.isFinite(startedAt) || startedAt <= 0) {
+      return 0;
+    }
+    return Math.max(0, Math.round((Date.now() - startedAt) / 1000));
+  }
+
+  private restoreCollectedAnswers(): void {
+    try {
+      const raw = localStorage.getItem(ONBOARDING_ANSWERS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as IOnboardingAnswer[];
+      if (Array.isArray(parsed)) {
+        this.collectedAnswers.set(parsed);
+      }
+    } catch {
+      this.collectedAnswers.set([]);
+    }
+  }
+
+  private persistCollectedAnswers(): void {
+    localStorage.setItem(
+      ONBOARDING_ANSWERS_KEY,
+      JSON.stringify(this.collectedAnswers())
+    );
   }
 }

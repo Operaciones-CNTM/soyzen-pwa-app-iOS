@@ -11,6 +11,8 @@ import {
   IContentViewRequest,
   IEvent,
   IEventContext,
+  IOnboardingEventPayload,
+  IOnboardingEventRequest,
   IProductSubscriptionIntentPayload,
   IProductSubscriptionIntentRequest,
   PlatformEnum,
@@ -71,6 +73,18 @@ export class EventCatcherService {
       page_referrer: request.page_referrer,
     };
     const event = this.buildBaseEvent('product_subscription_intent', 'Product Subscription Intent', payload);
+    this.emitEvent(event);
+  }
+
+  public trackOnboarding(request: IOnboardingEventRequest): void {
+    const payload: IOnboardingEventPayload = {
+      consolidated_user_id: this.resolveConsolidatedUserId(),
+      user_tier: this.resolveTier(),
+      questionnaire_id: request.questionnaire_id,
+      duration_seconds: request.duration_seconds,
+      answers: request.answers,
+    };
+    const event = this.buildBaseEvent('onboarding', 'Onboarding Event', payload);
     this.emitEvent(event);
   }
 

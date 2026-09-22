@@ -31,6 +31,8 @@ export interface OnboardingStepMetadata {
 export interface OnboardingStep {
   id: number;
   reference: OnboardingStepReference;
+  name?: string | null;
+  order?: number | null;
   isRequired: boolean;
   isFinalQuestion: boolean;
   metadata: OnboardingStepMetadata;
