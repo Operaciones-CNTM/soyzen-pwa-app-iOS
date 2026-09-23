@@ -5,15 +5,18 @@
   <app-pain-points />
   <app-tu-espacio />
   <app-learn-and-connect />
+  <app-seleccion-para-ti />
+  <app-pain-points-subscriber />
   <div class="body-home">
 
-    @if (!isMobile()) {
+    @if (isMobile()) {
       <app-search [config]="searchConfig" />
     }
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
     @for (item of sectionData().sections; track $index) {
+    @if (!isHiddenHomeSection(item)) {
     @if(item?.type === 1){
     @defer(on viewport){
     <app-section-home [section]="item" [epomScriptLoaded]="false" />
@@ -26,6 +29,7 @@
     <app-collaborators [setSection]="item" />
     }@placeholder (minimum 0.5s) {
     <app-skeleton-section class="overflow-hidden" />
+    }
     }
     }
     }

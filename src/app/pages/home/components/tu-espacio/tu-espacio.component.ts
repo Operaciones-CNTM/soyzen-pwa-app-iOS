@@ -116,7 +116,16 @@ export class TuEspacioComponent implements OnInit {
     () => this.isGuest() && !this.isMobile(),
   );
 
-  readonly showGamification = computed(() => this.isAuthenticated());
+  readonly showGamification = computed(() => {
+    if (!this.isAuthenticated()) {
+      return false;
+    }
+    // En móvil suscriptor la card vive en "Selección para ti"
+    if (this.isMobile() && this.isSubscriber()) {
+      return false;
+    }
+    return true;
+  });
 
   readonly guestCtaText = computed(() =>
     this.tryAndBuy()?.active ? 'Prueba gratis' : 'Suscribirme',

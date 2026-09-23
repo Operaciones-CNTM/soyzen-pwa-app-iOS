@@ -1,0 +1,214 @@
+/* Figma 1430:4311 — Puntos de dolor Home (suscriptor) */
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+
+.pp-sub {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  background: #f5efe4;
+  overflow-x: clip;
+  min-width: 0;
+}
+
+.pp-sub__section {
+  width: 100%;
+  padding: 30px 0 40px;
+  box-sizing: border-box;
+}
+
+.pp-sub__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0 48px;
+  box-sizing: border-box;
+}
+
+/* Figma 1436:4400 — banda 1075: título + Ver más */
+.pp-sub__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  align-self: center;
+  width: 1075px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Figma 1430:4315 — Inter Medium 40px */
+.pp-sub__title {
+  margin: 0;
+  padding: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  color: #2f2620;
+  font-family: Inter, 'Noto Sans', sans-serif;
+  font-style: normal;
+  font-weight: 500;
+  font-size: 40px;
+  line-height: 66.747px;
+  letter-spacing: -2.1078px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Figma 1436:4390 — Ver más */
+.pp-sub__more {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #004f49;
+  font-family: Inter, 'Noto Sans', sans-serif;
+  font-style: normal;
+  font-weight: 400;
+  font-size: 25px;
+  line-height: 66.747px;
+  letter-spacing: -2.1078px;
+  text-align: right;
+  text-decoration: underline;
+  text-underline-position: from-font;
+  cursor: pointer;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    opacity: 0.85;
+    outline: none;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 4px;
+  }
+}
+
+.pp-sub__swiper {
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+  align-self: center;
+  min-width: 0;
+}
+
+.pp-sub__slide-card {
+  width: 300px;
+  box-sizing: border-box;
+}
+
+::ng-deep {
+  .pp-sub swiper-slide {
+    width: 300px !important;
+    margin: 0;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 1100px) {
+  .pp-sub__header {
+    width: 100%;
+    max-width: 1075px;
+  }
+
+  .pp-sub__title {
+    font-size: 36px;
+    line-height: 48px;
+    letter-spacing: -1.6px;
+    white-space: normal;
+  }
+
+  .pp-sub__more {
+    font-size: 20px;
+    line-height: 48px;
+    letter-spacing: -1px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pp-sub__container {
+    padding: 0 32px;
+  }
+
+  .pp-sub__header {
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .pp-sub__section {
+    padding: 20px 0 24px;
+  }
+
+  .pp-sub__container {
+    align-items: stretch;
+    gap: 20px;
+    padding: 0;
+  }
+
+  .pp-sub__header {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0 20px;
+    gap: 12px;
+  }
+
+  .pp-sub__title {
+    font-size: 24px;
+    line-height: 48px;
+    letter-spacing: -0.96px;
+    white-space: nowrap;
+  }
+
+  .pp-sub__more {
+    font-size: 16px;
+    line-height: 48px;
+    letter-spacing: -0.5px;
+  }
+
+  .pp-sub__swiper {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+
+  .pp-sub__slide-card {
+    width: 174.55px;
+  }
+
+  ::ng-deep {
+    .pp-sub swiper-slide {
+      width: 174.55px !important;
+      margin: 0;
+
+      &:first-child {
+        margin-left: 20px;
+      }
+
+      &:last-child {
+        margin-right: 20px;
+      }
+    }
+  }
+}
