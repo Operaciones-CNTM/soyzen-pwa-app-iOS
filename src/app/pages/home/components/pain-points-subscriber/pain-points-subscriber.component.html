@@ -1,0 +1,48 @@
+@if (shouldShow()) {
+<section
+  class="pp-sub"
+  [class.pp-sub--mobile]="isMobile()"
+  aria-label="Puntos de dolor"
+>
+  @for (section of displaySections(); track trackBySectionId($index, section)) {
+    <article class="pp-sub__section" [attr.aria-labelledby]="'pp-sub-title-' + section.id">
+      <div class="pp-sub__container">
+        <header class="pp-sub__header">
+          <h2 [id]="'pp-sub-title-' + section.id" class="pp-sub__title">
+            {{ section.name }}
+          </h2>
+          <button
+            type="button"
+            class="pp-sub__more"
+            (click)="openPainPoint(section)"
+          >
+            Ver más
+          </button>
+        </header>
+
+        <swiper-container
+          slides-per-view="auto"
+          [attr.space-between]="isMobile() ? 12 : 30"
+          speed="500"
+          loop="false"
+          freemode="true"
+          class="pp-sub__swiper overflow-auto"
+          [attr.aria-label]="section.name"
+        >
+          @for (post of section.posts; track trackByPostId($index, post)) {
+            <swiper-slide>
+              <div class="pp-sub__slide-card">
+                <app-explorar-card
+                  [post]="post"
+                  layout="grid"
+                  (open)="openPost($event)"
+                />
+              </div>
+            </swiper-slide>
+          }
+        </swiper-container>
+      </div>
+    </article>
+  }
+</section>
+}

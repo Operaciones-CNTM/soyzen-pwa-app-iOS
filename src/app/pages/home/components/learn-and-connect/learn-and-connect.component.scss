@@ -145,9 +145,9 @@
 }
 
 @media (max-width: 767px) {
-  /* Separación con gamificación Tu Espacio = 20px (viene del padding-bottom de tu-espacio) */
+  /* Separación con Selección para ti = 20px (padding-top de esa sección) */
   .learn-connect {
-    padding: 0 0 40px;
+    padding: 0;
   }
 
   .learn-connect__container {

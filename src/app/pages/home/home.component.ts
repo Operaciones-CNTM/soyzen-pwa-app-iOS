@@ -44,6 +44,21 @@ import { StreakInvitationModalComponent } from "@shared/components/streak-invita
 import { PainPointsComponent } from "./components/pain-points/pain-points.component";
 import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-and-connect.component";
 import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
+import { SeleccionParaTiComponent } from "./components/seleccion-para-ti/seleccion-para-ti.component";
+import { MOOD_ZEN_SECTION_NAME } from "./components/seleccion-para-ti/seleccion-para-ti.constants";
+import { PainPointsSubscriberComponent } from "./components/pain-points-subscriber/pain-points-subscriber.component";
+
+/** Secciones legacy ocultas en Home para todos los roles (SoyZen 3.0). */
+const HIDDEN_HOME_SECTIONS = [
+  "mood zen del dia",
+  "ellas son tus guias",
+  "taroscopo",
+  "yoga con alegria",
+  "5 min de paz",
+  "5 minutos de paz",
+  "psiquiatips",
+  "psicquiatips",
+] as const;
 
 @Component({
   selector: "app-home",
@@ -64,6 +79,8 @@ import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component
     PainPointsComponent,
     LearnAndConnectComponent,
     TuEspacioComponent,
+    SeleccionParaTiComponent,
+    PainPointsSubscriberComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],
@@ -349,7 +366,35 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     document.body.appendChild(script);
   }
 
+  /** Mood Zen se muestra en app-seleccion-para-ti para suscriptores. */
+  isMoodZenInSeleccionParaTi(section: { name?: string } | null | undefined): boolean {
+    return this.isSubscriber() && section?.name === MOOD_ZEN_SECTION_NAME;
+  }
+
+  /**
+   * Oculta secciones legacy (+ publicidad) en Home para invitado,
+   * registrado y suscriptor. Mood Zen en suscriptor va a Selección para ti.
+   */
+  isHiddenHomeSection(section: { name?: string } | null | undefined): boolean {
+    const normalized = this.normalizeSectionName(section?.name);
+    if ((HIDDEN_HOME_SECTIONS as readonly string[]).includes(normalized)) {
+      return true;
+    }
+    // Variantes tipo "5 min de paz" / "5 minutos de paz"
+    if (/^5\s*min(utos)?\s+de\s+paz$/.test(normalized)) {
+      return true;
+    }
+    // Por si el nombre exacto de Mood Zen no normaliza igual
+    if (section?.name === MOOD_ZEN_SECTION_NAME) {
+      return true;
+    }
+    return false;
+  }
+
   shouldShowSection(section: any): boolean {
+    if (this.isHiddenHomeSection(section)) {
+      return false;
+    }
     // Verificamos si la sección tiene una categoría con id 8 (Astrología)
     if (
       section?.category?.id === 8 ||
@@ -359,6 +404,15 @@ export default class HomeComponent implements OnInit, AfterViewInit {
       return this.isVenezuela();
     }
     return true;
+  }
+
+  private normalizeSectionName(name: string | null | undefined): string {
+    return (name || "")
+      .toLocaleLowerCase("es-ES")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
   }
 
   private showStreakInvitation(): void {
