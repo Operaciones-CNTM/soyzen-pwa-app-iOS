@@ -46,6 +46,7 @@ import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-a
 import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
 import { SeleccionParaTiComponent } from "./components/seleccion-para-ti/seleccion-para-ti.component";
 import { MOOD_ZEN_SECTION_NAME } from "./components/seleccion-para-ti/seleccion-para-ti.constants";
+import { PainPointsSubscriberComponent } from "./components/pain-points-subscriber/pain-points-subscriber.component";
 
 @Component({
   selector: "app-home",
@@ -67,6 +68,7 @@ import { MOOD_ZEN_SECTION_NAME } from "./components/seleccion-para-ti/seleccion-
     LearnAndConnectComponent,
     TuEspacioComponent,
     SeleccionParaTiComponent,
+    PainPointsSubscriberComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],

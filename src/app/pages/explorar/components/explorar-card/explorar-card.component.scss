@@ -371,7 +371,8 @@
  */
 :host-context(.explorar--mobile),
 :host-context(.digital-library--mobile),
-:host-context(.seleccion-para-ti--mobile) {
+:host-context(.seleccion-para-ti--mobile),
+:host-context(.pp-sub--mobile) {
   &:has(.explorar-card:not(.explorar-card--list)) {
     max-width: none;
     margin: 0;
