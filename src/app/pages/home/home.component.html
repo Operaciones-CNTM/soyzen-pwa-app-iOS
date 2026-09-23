@@ -9,14 +9,14 @@
   <app-pain-points-subscriber />
   <div class="body-home">
 
-    @if (!isMobile()) {
+    @if (isMobile()) {
       <app-search [config]="searchConfig" />
     }
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
     @for (item of sectionData().sections; track $index) {
-    @if (!isMoodZenInSeleccionParaTi(item)) {
+    @if (!isHiddenHomeSection(item)) {
     @if(item?.type === 1){
     @defer(on viewport){
     <app-section-home [section]="item" [epomScriptLoaded]="false" />
