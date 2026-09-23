@@ -44,6 +44,8 @@ import { StreakInvitationModalComponent } from "@shared/components/streak-invita
 import { PainPointsComponent } from "./components/pain-points/pain-points.component";
 import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-and-connect.component";
 import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
+import { SeleccionParaTiComponent } from "./components/seleccion-para-ti/seleccion-para-ti.component";
+import { MOOD_ZEN_SECTION_NAME } from "./components/seleccion-para-ti/seleccion-para-ti.constants";
 
 @Component({
   selector: "app-home",
@@ -64,6 +66,7 @@ import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component
     PainPointsComponent,
     LearnAndConnectComponent,
     TuEspacioComponent,
+    SeleccionParaTiComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],
@@ -349,7 +352,15 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     document.body.appendChild(script);
   }
 
+  /** Mood Zen se muestra en app-seleccion-para-ti para suscriptores. */
+  isMoodZenInSeleccionParaTi(section: { name?: string } | null | undefined): boolean {
+    return this.isSubscriber() && section?.name === MOOD_ZEN_SECTION_NAME;
+  }
+
   shouldShowSection(section: any): boolean {
+    if (this.isMoodZenInSeleccionParaTi(section)) {
+      return false;
+    }
     // Verificamos si la sección tiene una categoría con id 8 (Astrología)
     if (
       section?.category?.id === 8 ||

@@ -370,7 +370,8 @@
  * Imagen 118.7px; flecha NE overlay; chips compactos; sin play.
  */
 :host-context(.explorar--mobile),
-:host-context(.digital-library--mobile) {
+:host-context(.digital-library--mobile),
+:host-context(.seleccion-para-ti--mobile) {
   &:has(.explorar-card:not(.explorar-card--list)) {
     max-width: none;
     margin: 0;

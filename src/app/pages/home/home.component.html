@@ -5,6 +5,7 @@
   <app-pain-points />
   <app-tu-espacio />
   <app-learn-and-connect />
+  <app-seleccion-para-ti />
   <div class="body-home">
 
     @if (!isMobile()) {
@@ -14,6 +15,7 @@
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
     @for (item of sectionData().sections; track $index) {
+    @if (!isMoodZenInSeleccionParaTi(item)) {
     @if(item?.type === 1){
     @defer(on viewport){
     <app-section-home [section]="item" [epomScriptLoaded]="false" />
@@ -26,6 +28,7 @@
     <app-collaborators [setSection]="item" />
     }@placeholder (minimum 0.5s) {
     <app-skeleton-section class="overflow-hidden" />
+    }
     }
     }
     }

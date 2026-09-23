@@ -1,0 +1,51 @@
+@if (shouldShow()) {
+<section
+  class="seleccion-para-ti"
+  [class.seleccion-para-ti--mobile]="isMobile()"
+  aria-labelledby="seleccion-para-ti-title"
+>
+  <div class="seleccion-para-ti__container">
+    <header class="seleccion-para-ti__header">
+      <h2 id="seleccion-para-ti-title" class="seleccion-para-ti__title">
+        <span class="seleccion-para-ti__title-main">Selección</span>
+        <span class="seleccion-para-ti__title-accent"> para ti</span>
+      </h2>
+    </header>
+
+    @if (showMobileGamification()) {
+      <div class="seleccion-para-ti__gamification">
+        <app-streak-status-card
+          variant="tu-espacio"
+          [streakCount]="streakCount()"
+          [state]="gamificationCardState()"
+        />
+      </div>
+    }
+
+    @if (posts().length > 0) {
+      <swiper-container
+        #swiper
+        slides-per-view="auto"
+        [attr.space-between]="isMobile() ? 12 : 30"
+        speed="500"
+        loop="false"
+        freemode="true"
+        class="seleccion-para-ti__swiper overflow-auto"
+        aria-label="Selección para ti"
+      >
+        @for (post of posts(); track trackById($index, post)) {
+          <swiper-slide>
+            <div class="seleccion-para-ti__slide-card">
+              <app-explorar-card
+                [post]="post"
+                layout="grid"
+                (open)="openPost($event)"
+              />
+            </div>
+          </swiper-slide>
+        }
+      </swiper-container>
+    }
+  </div>
+</section>
+}
