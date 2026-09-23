@@ -1,10 +1,8 @@
-<section
-  class="welcome-banner"
-  [class.mobile]="isMobile()"
-  [class.subscriber]="roleService.isSubscriber"
-  [class.guest-hero]="!roleService.isSubscriber"
->
-  @if (!roleService.isSubscriber) {
+@if (!roleService.isSubscriber) {
+  <section
+    class="welcome-banner guest-hero"
+    [class.mobile]="isMobile()"
+  >
     <nav
       class="hero-nav"
       [class.hero-nav--solid]="isDesktopHeroNavSolid()"
@@ -41,41 +39,31 @@
         </button>
       </div>
     </nav>
-  }
 
-  <div
-    class="bg-welcome-banner"
-    [class.complete-onboarding]="hasCompletedOnboarding()"
-  >
-    <div class="hero-media" aria-hidden="true">
-      @if (isMobile()) {
-        @if (roleService.isSubscriber) {
-          <img
-            class="image-banner"
-            [src]="heroImageSrc"
-            alt=""
-          />
+    <div
+      class="bg-welcome-banner"
+      [class.complete-onboarding]="hasCompletedOnboarding()"
+    >
+      <div class="hero-media" aria-hidden="true">
+        @if (!isMobile()) {
+          <video
+            class="video-banner"
+            preload="metadata"
+            [attr.poster]="heroImageSrc"
+            playsinline
+            [autoplay]="true"
+            [muted]="true"
+            [loop]="true"
+          >
+            <source [src]="heroVideoSrc" type="video/mp4" />
+            Tu navegador no soporta la reproducción de videos.
+          </video>
         }
         <!-- Guest móvil: fondo por CSS (Figma 1586:2267 cover 50%) -->
-      } @else {
-        <video
-          class="video-banner"
-          preload="metadata"
-          [attr.poster]="heroImageSrc"
-          playsinline
-          [autoplay]="true"
-          [muted]="true"
-          [loop]="true"
-        >
-          <source [src]="heroVideoSrc" type="video/mp4" />
-          Tu navegador no soporta la reproducción de videos.
-        </video>
-      }
-    </div>
+      </div>
 
-    <div class="text-button-container">
-      <div class="text-content">
-        @if (!roleService.isSubscriber) {
+      <div class="text-button-container">
+        <div class="text-content">
           <h1 class="title">
             <span class="title-line">Un espacio</span>
             <span class="title-line"
@@ -86,17 +74,8 @@
             Meditación, movimiento y sueño guiados por maestros verificados.
             Pequeños rituales que transforman tu día a día.
           </p>
-        } @else {
-          <h2 class="title title--period">
-            {{ titleMessage() }}
-          </h2>
-          <p class="subtitle">
-            {{ subtitleMessage() }}
-          </p>
-        }
-      </div>
+        </div>
 
-      @if (!roleService.isSubscriber) {
         <div class="cta-group">
           @if (!hasCompletedOnboarding()) {
             <button
@@ -137,7 +116,7 @@
             Explorar recursos
           </a>
         </div>
-      }
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+}
