@@ -22,7 +22,7 @@
 }
 
 /*
- * Cintillo desktop — Figma 995:796 / 995:791 (1511×49).
+ * Cintillo desktop — Figma 544:109 (1171×44).
  * Degradado verde→lila, Noto Sans Regular 18, texto centrado, sin ícono.
  */
 .headband-header {
@@ -35,8 +35,8 @@
   background: var(--headband-desktop-gradient);
   padding: 0 1rem;
   width: 100%;
-  height: 49px;
-  min-height: 49px;
+  height: 44px;
+  min-height: 44px;
   flex-shrink: 0;
   display: flex;
   justify-content: center;
@@ -57,7 +57,7 @@
     white-space: nowrap;
   }
 
-  /* Figma 995:791: solo texto, sin flecha circular */
+  /* Figma 544:109 / 544:110: solo texto, sin flecha circular */
   svg {
     display: none;
   }

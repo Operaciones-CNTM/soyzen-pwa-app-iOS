@@ -1,115 +1,513 @@
+/* Figma 1270:4788 — Desktop Vista Expandida */
 .fullscreen-dialog {
-  height: 100vh;
-  width: 100vw;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   position: relative;
-  overflow: hidden;
-  position: fixed;
-  top: 0;
-  left: 0;
-}
-
-.dialog-content {
-  text-align: center;
-  color: var(--white);
-  padding: 0;
+  inset: auto;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  height: 100%;
   width: 100%;
-  gap: 72px;
-  
-  @media (width < 768px) {
-    gap: 75px;
-  }
+  height: 100%;
+  min-height: 100vh;
+  padding: 56px 80px;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.logo {
-  width: 183.111px;
+.fullscreen-dialog__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 72px;
+  width: 100%;
+  max-width: 582px;
+}
+
+.fullscreen-dialog__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
   height: 40px;
   flex-shrink: 0;
-  display: block;
-  margin-left: auto;
-  margin-right: auto;
+  min-width: 0;
 }
 
-.btn-close {
-  position: absolute;
-  padding: 5px;
-  top: 50px;
-  right: 80px;
+.fullscreen-dialog__label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fullscreen-dialog__quote-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 40px;
-
-  mat-icon {
-    width: fit-content;
-    height: fit-content;
-    flex-shrink: 0;
-  }
-
-  @media (width < 768px) {
-    padding: 3px;
-    width: 32px;
-    height: 32px;
-    top: 45px;
-    right: 17px;
-  }
+  height: 40px;
+  border-radius: 999px;
+  background: #2f2620;
+  flex-shrink: 0;
 }
 
-.slogan {
-  color: var(--white);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: "Noto Sans";
-  font-size: 22px;
-  font-style: italic;
-  font-weight: 600;
-  line-height: normal;
-  letter-spacing: 0.22px;
-
-  @media (width < 768px) {
-    margin-bottom: 4.5px;
-  }
+.fullscreen-dialog__quote-icon img {
+  width: 16px;
+  height: 16px;
+  display: block;
 }
 
-.motivation-quote {
-  color: var(--white);
-  text-align: center;
-  font-feature-settings: 'liga' off, 'clig' off;
-  font-family: Helvetica;
-  font-size: 36px;
+.fullscreen-dialog__label-text {
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16.5px;
+  letter-spacing: 2.75px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fullscreen-dialog__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  height: 40px;
+}
+
+.fullscreen-dialog__share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 9px 17px 9px 13px;
+  border: 1px solid rgba(47, 38, 32, 0.08);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.fullscreen-dialog__share img {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
+
+.fullscreen-dialog__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #2f2620;
+  cursor: pointer;
+}
+
+.fullscreen-dialog__close img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+
+.fullscreen-dialog__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 40px;
+  width: 100%;
+}
+
+.fullscreen-dialog__quote {
+  margin: 0;
+  width: 100%;
+  max-width: 582px;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 64.405px;
   font-style: italic;
   font-weight: 400;
-  line-height: 48px;
-  letter-spacing: 1.44px;
-  max-width: 744px;
+  line-height: 65.693px;
+  letter-spacing: -1.6101px;
+  text-align: left;
+}
 
-  @media (width < 768px) {
-    width: 90%;
-    padding: 0 20px;
-    font-size: 30px;
-    line-height: 40px;
+.fullscreen-dialog__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 41px;
+}
+
+.fullscreen-dialog__rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: #2f2620;
+  opacity: 0.35;
+}
+
+@media (max-width: 900px) {
+  .fullscreen-dialog {
+    padding: 40px 24px;
+  }
+
+  .fullscreen-dialog__inner {
+    max-width: 378px;
+  }
+
+  .fullscreen-dialog__quote {
+    max-width: 372px;
+    font-size: 40px;
+    line-height: normal;
+    letter-spacing: -1.6101px;
   }
 }
 
-// Estilos para el diálogo de compartir
-:host ::ng-deep {
-  .share-dialog-container {
-    display: flex;
-    align-items: center;
+/* Figma 1446:1516 — Vista Expandida móvil */
+@media (max-width: 767px) {
+  .fullscreen-dialog {
+    padding: 24px 16px;
     justify-content: center;
-    
-    .mat-mdc-dialog-container {
-      .mdc-dialog__surface {
-        border-radius: 24px !important;
-      }
-    }
   }
-  
-  .share-dialog-backdrop {
-    background: rgba(0, 0, 0, 0.7);
+
+  .fullscreen-dialog__inner {
+    gap: 72px;
+    width: 100%;
+    max-width: 378px;
+    align-items: stretch;
   }
-} 
+
+  .fullscreen-dialog__top {
+    width: 100%;
+    max-width: 378px;
+    height: auto;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .fullscreen-dialog__label {
+    gap: 8px;
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .fullscreen-dialog__quote-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .fullscreen-dialog__quote-icon img {
+    width: 14px;
+    height: 14px;
+  }
+
+  /* Figma 1446:1523 / 1586:2410 */
+  .fullscreen-dialog__label-text {
+    font-size: 10px;
+    line-height: 15px;
+    letter-spacing: 1px;
+  }
+
+  .fullscreen-dialog__actions {
+    gap: 4px;
+    height: auto;
+    flex: 0 0 auto;
+  }
+
+  /* Figma 1446:1529 / 1586:2412 */
+  .fullscreen-dialog__share {
+    gap: 6px;
+    height: auto;
+    padding: 6.612px 12.612px;
+  }
+
+  .fullscreen-dialog__share span {
+    display: inline;
+    font-size: 11px;
+    line-height: 16.5px;
+    letter-spacing: 1.1px;
+  }
+
+  .fullscreen-dialog__share img {
+    width: 11px;
+    height: 11px;
+  }
+
+  .fullscreen-dialog__close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .fullscreen-dialog__close img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fullscreen-dialog__body {
+    gap: 40px;
+    width: 100%;
+  }
+
+  .fullscreen-dialog__quote {
+    max-width: 372px;
+    font-size: 40px;
+    font-style: italic;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: -1.6101px;
+  }
+
+  .fullscreen-dialog__footer {
+    height: 41px;
+    gap: 16px;
+  }
+
+  .fullscreen-dialog__rule {
+    width: 48px;
+  }
+}
+
+/* Pantallas angostas (360px): el header no cabe con los tamaños de Figma,
+   se reduce padding y los botones circulares para evitar el solape. */
+@media (max-width: 400px) {
+  .fullscreen-dialog {
+    padding: 24px 16px;
+  }
+
+  .fullscreen-dialog__label {
+    gap: 8px;
+  }
+
+  .fullscreen-dialog__quote-icon,
+  .fullscreen-dialog__close {
+    width: 32px;
+    height: 32px;
+  }
+
+  .fullscreen-dialog__close img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .fullscreen-dialog__share {
+    padding: 8px 12px;
+    gap: 6px;
+  }
+}
+
+/* Overlay + mismo diseño que ShareDialogComponent */
+.share-panel-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.2);
+  box-sizing: border-box;
+}
+
+.share-dialog {
+  display: flex;
+  width: 600px;
+  max-width: 100%;
+  height: 300px;
+  padding: 50px;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background: var(--white, #fff);
+  border-radius: 24px;
+  overflow: hidden;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  width: 100%;
+
+  h2 {
+    margin: 0;
+    color: var(--dark-gray, #2f2620);
+    text-align: center;
+    font-feature-settings: "liga" off, "clig" off;
+    font-family: "Noto Sans", sans-serif;
+    font-size: 24px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 38px;
+    width: 100%;
+  }
+}
+
+.subtitle {
+  color: var(--gray2, #6b6b6b);
+  text-align: center;
+  font-feature-settings: "liga" off, "clig" off;
+  font-family: "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 500;
+  line-height: 22px;
+  margin: 0 0 32px;
+}
+
+.link-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  width: 100%;
+  justify-content: center;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  mat-icon {
+    position: absolute;
+    right: 12px;
+    width: 20px;
+    height: 20px;
+  }
+
+  .share-link {
+    display: flex;
+    width: 343px;
+    max-width: 100%;
+    align-items: center;
+    padding: 8px 40px 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    color: var(--gray2, #6b6b6b);
+    font-size: 14px;
+    font-style: normal;
+    font-weight: 400;
+    line-height: normal;
+    background: #fff;
+    box-sizing: border-box;
+  }
+}
+
+.copy-btn {
+  display: flex;
+  width: 160px;
+  height: 40px;
+  padding: 10px 0;
+  justify-content: center;
+  align-items: center;
+  background: var(--green, #2a5449);
+  border: none;
+  border-radius: 8px;
+  color: var(--white, #fff);
+  text-align: center;
+  font-size: 14px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 19.6px;
+  letter-spacing: 0.28px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  flex-shrink: 0;
+
+  &:hover {
+    background: color-mix(in srgb, var(--green, #2a5449), black 15%);
+  }
+}
+
+.close-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    color: var(--dark-gray, #2f2620);
+  }
+}
+
+.copy-message {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  color: var(--green, #2a5449);
+  font-size: 14px;
+  font-weight: 500;
+  pointer-events: none;
+
+  &.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .share-dialog {
+    width: 100%;
+    height: auto;
+    min-height: 260px;
+    padding: 40px 20px 28px;
+  }
+
+  .link-container {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .input-wrapper .share-link {
+    width: 100%;
+  }
+
+  .copy-btn {
+    width: 100%;
+  }
+}
+
+:host {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+

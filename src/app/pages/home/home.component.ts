@@ -38,9 +38,11 @@ import {
 } from "@shared/components/search/search.component";
 import { DigitalLibraryComponent } from "./components/digital_library/digital_library.component";
 import { WelcomeBannerComponent } from "./components/welcome-banner/welcome-banner.component";
-import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.component";
 import { GamificationService } from "@shared/services/gamification.service";
 import { StreakInvitationModalComponent } from "@shared/components/streak-invitation-modal/streak-invitation-modal.component";
+import { PainPointsComponent } from "./components/pain-points/pain-points.component";
+import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-and-connect.component";
+import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
 
 @Component({
   selector: "app-home",
@@ -58,7 +60,9 @@ import { StreakInvitationModalComponent } from "@shared/components/streak-invita
     SearchComponent,
     DigitalLibraryComponent,
     WelcomeBannerComponent,
-    ChipSliderComponent,
+    PainPointsComponent,
+    LearnAndConnectComponent,
+    TuEspacioComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],

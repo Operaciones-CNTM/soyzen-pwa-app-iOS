@@ -142,7 +142,9 @@
     background: transparent;
 
     .content-mobile {
-      padding: 0;
+      position: relative;
+      z-index: 1;
+      padding: 0 16px;
 
       .header {
         text-align: left;
@@ -168,6 +170,9 @@
         margin-top: 32px;
 
         .benefit-item {
+          display: flex;
+          align-items: center;
+          gap: 10px;
           margin-bottom: 15px;
 
           .check-icon {

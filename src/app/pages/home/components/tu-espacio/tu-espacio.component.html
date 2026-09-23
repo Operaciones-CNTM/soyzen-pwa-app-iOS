@@ -1,0 +1,135 @@
+<section class="tu-espacio" aria-labelledby="tu-espacio-title">
+  <div class="tu-espacio__container">
+    <header class="tu-espacio__header">
+      <p class="tu-espacio__eyebrow">tu espacio</p>
+      <h2 id="tu-espacio-title" class="tu-espacio__title">{{ greeting() }}</h2>
+      <p class="tu-espacio__subtitle">
+        Una frase para pensar, un video para sentir. Todo listo para tu momento
+        del día.
+      </p>
+    </header>
+
+    <div class="tu-espacio__grid">
+      <article
+        class="tu-espacio__quote"
+        [ngStyle]="quoteCardStyle()"
+        aria-label="Frase del día"
+      >
+        <div class="tu-espacio__quote-top">
+          <div class="tu-espacio__quote-label">
+            <span class="tu-espacio__quote-icon" aria-hidden="true">
+              <img
+                src="assets/icons/tu-espacio/quote.svg"
+                width="16"
+                height="16"
+                alt=""
+              />
+            </span>
+            <span class="tu-espacio__quote-label-text">Frase del día</span>
+          </div>
+
+          <div class="tu-espacio__quote-actions">
+            <button
+              type="button"
+              class="tu-espacio__share-btn"
+              (click)="onShare()"
+              aria-label="Compartir frase del día"
+            >
+              <img
+                [src]="
+                  isMobile()
+                    ? 'assets/icons/tu-espacio/share-mobile.svg'
+                    : 'assets/icons/tu-espacio/share.svg'
+                "
+                [attr.width]="isMobile() ? 11 : 14"
+                [attr.height]="isMobile() ? 11 : 14"
+                alt=""
+              />
+              <span>Compartir</span>
+            </button>
+            <button
+              type="button"
+              class="tu-espacio__expand-btn"
+              (click)="openFullscreen()"
+              aria-label="Ampliar frase del día"
+            >
+              <img
+                [src]="
+                  isMobile()
+                    ? 'assets/icons/tu-espacio/expand-mobile.svg'
+                    : 'assets/icons/tu-espacio/expand.svg'
+                "
+                [attr.width]="isMobile() ? 12 : 16"
+                [attr.height]="isMobile() ? 12 : 16"
+                alt=""
+              />
+            </button>
+          </div>
+        </div>
+
+        <div class="tu-espacio__quote-body">
+          <blockquote class="tu-espacio__quote-text">
+            "{{ quote() }}"
+          </blockquote>
+          <div class="tu-espacio__quote-footer" aria-hidden="true">
+            <span class="tu-espacio__quote-rule"></span>
+          </div>
+        </div>
+      </article>
+
+      <div class="tu-espacio__aside">
+        <!-- Figma 1293:5324 — siempre visible encima del CTA comunidad -->
+        <article
+          class="tu-espacio__reco"
+          role="button"
+          tabindex="0"
+          (click)="openRecommendation()"
+          (keydown.enter)="openRecommendation()"
+          (keydown.space)="$event.preventDefault(); openRecommendation()"
+          [attr.aria-label]="recommendationLabel()"
+        >
+          <img
+            class="tu-espacio__reco-image"
+            [src]="recommendationImage()"
+            [alt]="recommendation()?.title || 'Recomendación del día'"
+          />
+          <div class="tu-espacio__reco-overlay" aria-hidden="true"></div>
+          <span class="tu-espacio__reco-badge">{{ recommendationLabel() }}</span>
+          <button
+            type="button"
+            class="tu-espacio__reco-cta"
+            (click)="$event.stopPropagation(); openRecommendation()"
+          >
+            {{ recommendationCta() }}
+          </button>
+        </article>
+
+        @if (showGamification()) {
+          <div class="tu-espacio__gamification">
+            <app-streak-status-card
+              variant="tu-espacio"
+              [streakCount]="streakCount()"
+              [state]="gamificationCardState()"
+            />
+          </div>
+        } @else if (showGuestCta()) {
+          <article class="tu-espacio__join" aria-label="Únete a Soy Zen">
+            <div class="tu-espacio__join-copy">
+              <p class="tu-espacio__join-text">
+                Únete a la comunidad que usa Soy Zen para calmar su mente y
+                cuerpo cada día.
+              </p>
+            </div>
+            <button
+              type="button"
+              class="tu-espacio__join-cta"
+              (click)="goToSubscription()"
+            >
+              {{ guestCtaText() }}
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+  </div>
+</section>

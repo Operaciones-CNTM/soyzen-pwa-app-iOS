@@ -127,10 +127,78 @@ html:has(body.no-scroll) {
   .mat-mdc-dialog-container {
     --mdc-dialog-container-shape: 24px !important;
   }
+}
 
-  // Quitamos el fondo oscuro del overlay
-  .mdc-dialog__scrim {
-    background-color: rgba(0, 0, 0, 0.32) !important;
+/* Figma 1270:4788 — vista expandida frase del día a pantalla completa.
+ * El cintillo sticky usa z-index 1100; el overlay CDK por defecto es ~1000,
+ * así que hay que subir el contenedor para tapar header/cintillo. */
+.cdk-overlay-container:has(.fullscreen-dialog-container) {
+  z-index: 2000 !important;
+}
+
+.fullscreen-dialog-container {
+  max-width: 100vw !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 2001 !important;
+
+  .mat-mdc-dialog-container,
+  .mdc-dialog__container,
+  .mdc-dialog__surface,
+  .mat-mdc-dialog-surface {
+    max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-height: 100vh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
+  }
+}
+
+.cdk-overlay-backdrop.fullscreen-dialog-backdrop {
+  z-index: 2000 !important;
+  background: transparent !important;
+}
+
+/* `.cdk-global-overlay-wrapper` trae z-index: 1000 de CDK y crea stacking
+   context, así que el 2001 del pane nunca compite contra el backdrop (2000):
+   el backdrop transparente quedaba encima y se comía todos los clics. */
+.cdk-global-overlay-wrapper:has(.fullscreen-dialog-container) {
+  z-index: 2001 !important;
+}
+
+/* Figma 1612:1111 — preview móvil de imagen para compartir (full-bleed). */
+.cdk-overlay-container:has(.preview-mobile-dialog) {
+  z-index: 2000 !important;
+}
+
+.preview-mobile-dialog {
+  max-width: 100vw !important;
+  width: 100vw !important;
+  height: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  z-index: 2001 !important;
+
+  .mat-mdc-dialog-container,
+  .mdc-dialog__container,
+  .mdc-dialog__surface,
+  .mat-mdc-dialog-surface {
+    max-width: 100vw !important;
+    width: 100vw !important;
+    height: 100% !important;
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: hidden !important;
   }
 }
 
@@ -194,9 +262,11 @@ html:has(body.no-scroll) {
   overflow: hidden !important;
 }
 
-// Estilos específicos para el diálogo de compartir en pantalla completa
-.share-dialog-backdrop {
-  background-color: rgba(0, 0, 0, 0.7) !important;
+// Backdrop del modal Compartir (desde la tarjeta de Tu Espacio).
+// Sin z-index elevado: el 10040 dejaba el modal DETRÁS del velo porque el
+// wrapper de CDK crea stacking context a 1000. Opacity suave, no el 0.7.
+.cdk-overlay-backdrop.share-dialog-backdrop {
+  background-color: rgba(0, 0, 0, 0.2) !important;
 }
 
 // Clase para centrar diálogos

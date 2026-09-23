@@ -65,6 +65,22 @@ header {
       border-bottom: none;
     }
   }
+
+  /* Perfil registrado/suscrito: solo logo plano (Figma 1739:1913) — sin relieve */
+  &.header--profile-logo-only {
+    background-color: #fff;
+    background-image: linear-gradient(#335f54, #335f54);
+    background-size: 100% var(--app-safe-area-top);
+    background-repeat: no-repeat;
+    background-position: top;
+    border-bottom: none;
+    box-shadow: none;
+
+    &.scrolled {
+      box-shadow: none;
+      border-bottom: none;
+    }
+  }
 }
 
 :host.app-header--explorar {
@@ -135,6 +151,38 @@ header {
 
   &.mobile {
     padding: 19px 21px 16px 12px;
+  }
+
+  /* Figma 1739:1913 — header perfil solo logo plano, centrado en móvil */
+  &.temp-header--profile-logo-only {
+    justify-content: flex-start;
+    padding: 17px 40px 13px 80px;
+
+    #logo {
+      width: 183.109px;
+      height: 39.997px;
+      margin: 0;
+      filter: none;
+      box-shadow: none;
+    }
+
+    &.mobile {
+      justify-content: center;
+      align-items: center;
+      /* Figma 1739:1913: px 17, logo 140×30.581 centrado */
+      padding: 24px 17px;
+      min-height: 79px;
+      box-sizing: border-box;
+
+      #logo {
+        width: 140px;
+        height: 30.581px;
+        margin: 0;
+        order: 1;
+        filter: none;
+        box-shadow: none;
+      }
+    }
   }
 }
 

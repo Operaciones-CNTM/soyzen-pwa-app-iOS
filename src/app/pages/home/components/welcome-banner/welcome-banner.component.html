@@ -1,72 +1,122 @@
-<section
-  class="welcome-banner"
-  [class.mobile]="isMobile()"
-  [class.subscriber]="roleService.isSubscriber"
->
-  <div
-    class="bg-welcome-banner"
-    [class.complete-onboarding]="hasCompletedOnboarding()"
+@if (!roleService.isSubscriber) {
+  <section
+    class="welcome-banner guest-hero"
+    [class.mobile]="isMobile()"
   >
-    @if (hasCompletedOnboarding()) {
-      <video
-        class="video-banner complete-onboarding"
-        preload="metadata"
-        poster="assets/images/welcome-banner/bg-hero-complete-onboarding.webp"
-        playsinline
-        [autoplay]="true"
-        [muted]="true"
-        [loop]="true"
-      >
-        <source
-          src="assets/player/welcome-banner/bg-wb.webm"
-          type="video/webm"
+    <nav
+      class="hero-nav"
+      [class.hero-nav--solid]="isDesktopHeroNavSolid()"
+      aria-label="Principal"
+    >
+      <a routerLink="/home" class="hero-nav__logo" aria-label="Soy Zen home">
+        <img
+          class="hero-nav__logo-img hero-nav__logo-img--light"
+          src="assets/images/logoSZWhite.svg"
+          width="147"
+          height="32"
+          alt="Soy Zen"
         />
-        Tu navegador no soporta la reproducción de videos.
-      </video>
-    } @else {
-      <video
-        class="video-banner"
-        preload="metadata"
-        poster="assets/images/welcome-banner/bg-hero.webp"
-        playsinline
-        [autoplay]="true"
-        [muted]="true"
-        [loop]="true"
-      >
-        <source
-          src="assets/player/welcome-banner/bg-wb-onboarding.mp4"
-          type="video/mp4"
+        <img
+          class="hero-nav__logo-img hero-nav__logo-img--dark"
+          src="assets/images/welcome-banner/logo-soyzen-mobile-figma.svg"
+          width="140"
+          height="31"
+          alt="Soy Zen"
         />
-        Tu navegador no soporta la reproducción de videos.
-      </video>
-    }
-    <div class="text-button-container">
-      <div class="text-content">
-        <h2 class="title">
-          {{ titleMessage() }}
-        </h2>
-        <h3 class="subtitle">
-          {{ subtitleMessage() }}
-        </h3>
-      </div>
-      @if (!hasCompletedOnboarding()) {
-        <button
-          id="onboarding"
-          type="button"
-          [routerLink]="['/onboarding']"
-          class="button-start"
-        >
-          Comenzar
-        </button>
-      } @else if (!roleService.isSubscriber) {
+      </a>
+
+      <div class="hero-nav__actions">
+        @if (roleService.isGuest) {
+          <a routerLink="/auth/login" class="hero-nav__login">Ingresar</a>
+        }
+
         <button
           type="button"
+          class="hero-nav__cta"
           (click)="goToTryAndBuyOrPaywall()"
-          class="button-start"
         >
-          {{ unsubscribedButtonText() }}
+          {{ headerCtaText() }}
         </button>
-      }
+      </div>
+    </nav>
+
+    <div
+      class="bg-welcome-banner"
+      [class.complete-onboarding]="hasCompletedOnboarding()"
+    >
+      <div class="hero-media" aria-hidden="true">
+        @if (!isMobile()) {
+          <video
+            class="video-banner"
+            preload="metadata"
+            [attr.poster]="heroImageSrc"
+            playsinline
+            [autoplay]="true"
+            [muted]="true"
+            [loop]="true"
+          >
+            <source [src]="heroVideoSrc" type="video/mp4" />
+            Tu navegador no soporta la reproducción de videos.
+          </video>
+        }
+        <!-- Guest móvil: fondo por CSS (Figma 1586:2267 cover 50%) -->
+      </div>
+
+      <div class="text-button-container">
+        <div class="text-content">
+          <h1 class="title">
+            <span class="title-line">Un espacio</span>
+            <span class="title-line"
+              >para <span class="title-emphasis">respirar.</span></span
+            >
+          </h1>
+          <p class="subtitle">
+            Meditación, movimiento y sueño guiados por maestros verificados.
+            Pequeños rituales que transforman tu día a día.
+          </p>
+        </div>
+
+        <div class="cta-group">
+          @if (!hasCompletedOnboarding()) {
+            <button
+              id="onboarding"
+              type="button"
+              [routerLink]="['/onboarding']"
+              class="button-start"
+            >
+              <span>Comenzar</span>
+              <img
+                class="button-start__arrow"
+                src="assets/images/welcome-banner/arrow-right.svg"
+                width="16"
+                height="16"
+                alt=""
+                aria-hidden="true"
+              />
+            </button>
+          } @else {
+            <button
+              type="button"
+              (click)="goToTryAndBuyOrPaywall()"
+              class="button-start"
+            >
+              <span>{{ unsubscribedButtonText() }}</span>
+              <img
+                class="button-start__arrow"
+                src="assets/images/welcome-banner/arrow-right.svg"
+                width="16"
+                height="16"
+                alt=""
+                aria-hidden="true"
+              />
+            </button>
+          }
+
+          <a [routerLink]="['/recursos']" class="button-explore">
+            Explorar recursos
+          </a>
+        </div>
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+}
