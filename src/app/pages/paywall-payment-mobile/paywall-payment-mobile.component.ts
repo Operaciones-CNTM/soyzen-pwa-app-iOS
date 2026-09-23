@@ -157,7 +157,7 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
 
   get shouldShowReadMore(): boolean {
-    return this.isTryAndBuyActive && !this.showAllBenefits();
+    return !this.showAllBenefits();
   }
 
   get shouldShowHowItWorksAfterExpand(): boolean {
@@ -165,11 +165,13 @@ export class PaywallPaymentMobileComponent implements OnInit {
   }
 
   onReadMoreClick(): void {
-    if (this.isTryAndBuyActive && !this.showAllBenefits()) {
+    if (!this.showAllBenefits()) {
       this.showAllBenefits.set(true);
       return;
     }
-
+    if (!this.isTryAndBuyActive) {
+      return;
+    }
     this.modalService.openCustomModal(PaywallHowItWorksModalComponent, {
       width: "343px",
       maxWidth: "95vw",

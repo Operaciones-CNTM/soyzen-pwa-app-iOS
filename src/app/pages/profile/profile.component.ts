@@ -53,9 +53,9 @@ export default class ProfileComponent implements OnInit {
   selectedAvatarFile: File | null = null;
 
   items = [
-    { id: 1, label: "Datos Personales" },
+    { id: 1, label: "Datos personales" },
     { id: 2, label: "Suscripción" },
-    { id: 3, label: "Progreso" },
+    { id: 3, label: "Tu progreso" },
   ];
 
   chipSelected = this.items[0];

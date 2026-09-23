@@ -10,6 +10,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { ShareMobileSheetComponent } from './share-mobile-sheet/share-mobile-sheet.component';
 import { PreviewMobileComponent } from './preview-mobile/preview-mobile.component';
 import { DailyMotivationService } from '@services/daily-motivation.service';
+import { TU_ESPACIO_QUOTE_GRADIENT } from '../components/tu-espacio/tu-espacio.constants';
 
 export const DEFAULT_BACKGROUND = 'linear-gradient(90deg, #103450 0%, #2A5449 100%)';
 export const DEFAULT_QUOTE = 'Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad.';
@@ -46,10 +47,8 @@ export class BannerComponent implements OnInit {
 
   ngOnInit() {
     this.onResize();
-    this.loadDailyMotivation();
-    if (this.router.url === '/motivacion-diaria') {
-      this.openFullscreen();
-    }
+    const shouldOpenShareRoute = this.router.url.startsWith('/motivacion-diaria');
+    this.loadDailyMotivation(shouldOpenShareRoute);
   }
 
   @HostListener("window:resize")
@@ -67,19 +66,27 @@ export class BannerComponent implements OnInit {
       return {'background-image': ' url(' + this.backgroundImage() + ')'}
     }*/
 
-    return {'background': DEFAULT_BACKGROUND};
+    return {'background': TU_ESPACIO_QUOTE_GRADIENT};
   }
 
-  loadDailyMotivation() {
+  loadDailyMotivation(openFullscreenWhenReady = false) {
     this.dailyMotivationService.getDailyMotivation().subscribe({
       next: (response) => {
         this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
-        this.background.set(response?.background?.color);
-        // this.backgroundImage.set(response.image.imageUrl);
+        this.background.set(
+          response?.background?.color || TU_ESPACIO_QUOTE_GRADIENT,
+        );
+        if (openFullscreenWhenReady) {
+          this.openFullscreen();
+        }
       },
       error: (error) => {
         console.error('Error loading daily motivation:', error);
         this.quote.set(DEFAULT_QUOTE);
+        this.background.set(TU_ESPACIO_QUOTE_GRADIENT);
+        if (openFullscreenWhenReady) {
+          this.openFullscreen();
+        }
       }
     });
   }
@@ -91,17 +98,19 @@ export class BannerComponent implements OnInit {
       height: '100%',
       width: '100%',
       panelClass: 'fullscreen-dialog-container',
+      backdropClass: 'fullscreen-dialog-backdrop',
+      disableClose: true,
+      autoFocus: false,
       data: { 
         quote: this.quote(),
-        background: this.background()
-        // backgroundImage: this.backgroundImage()
+        background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
       }
     });
   }
 
   onShare() {
     if (this.isMobile()) {
-      const dialogRef = this.dialog.open(PreviewMobileComponent, {
+      this.dialog.open(PreviewMobileComponent, {
         maxWidth: '100vw',
         maxHeight: '100vh',
         height: '100%',
@@ -112,15 +121,8 @@ export class BannerComponent implements OnInit {
         disableClose: false,
         data: {
           quote: this.quote(),
-          background: this.background()
-          // backgroundImage: this.backgroundImage()
-        }
-      });
-
-      dialogRef.afterClosed().subscribe(result => {
-        if (result?.action === 'share') {
-          this.openShareSheet();
-        }
+          background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
+        },
       });
     } else {
       this.dialog.open(ShareDialogComponent, {
@@ -130,7 +132,7 @@ export class BannerComponent implements OnInit {
         backdropClass: 'share-dialog-backdrop',
         autoFocus: false,
         disableClose: false,
-        data: { quote: '"Tu mente merece la misma atención que tu cuerpo. Nutre tus pensamientos con calma y claridad."' }
+        data: { quote: `"${this.quote()}"` },
       });
     }
   }

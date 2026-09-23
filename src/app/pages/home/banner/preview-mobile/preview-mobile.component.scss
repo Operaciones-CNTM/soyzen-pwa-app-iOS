@@ -1,149 +1,291 @@
+/* Figma 1612:1111 — estilo imagen compartir móvil */
 .preview-modal {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100vh;
-  background: linear-gradient(180deg, #424B49 65%, #121414 100%);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  inset: 0;
+  z-index: 2000;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: #2f2620;
   overflow: hidden;
   overscroll-behavior: contain;
   touch-action: none;
-  z-index: 999;
+  box-sizing: border-box;
 }
 
 .preview-content {
-  width: 100%;
-  height: 100%;
+  position: relative;
   display: flex;
   flex-direction: column;
-  background: transparent;
-  overflow: hidden;
-  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 16px 16px 0;
+  padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
 }
 
 .preview-header {
-  padding: 16px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 20px;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  margin-bottom: 12px;
+  flex-shrink: 0;
 
   span {
-    color: var(--White, #FFF);
-    text-align: center;
+    color: #f5efe4;
+    font-family: Inter, "Noto Sans", sans-serif;
     font-size: 16px;
-    font-style: normal;
-    font-weight: 700;
+    font-weight: 600;
     line-height: 22px;
-  }
-
-  .close-preview {
-    position: absolute;
-    right: 16px;
-    background: transparent;
-    border: none;
-    padding: 8px;
-    color: white;
-    border-radius: 8px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 50px;
-    height: 50px;
-
-    mat-icon {
-      width: 32px;
-      height: 32px;
-    }
   }
 }
 
-.preview-image {
-  display: flex;
-  height: 480px;
-  padding: 40px 29px 32px 29px;
-  flex-direction: column;
-  justify-content: center;
+.close-preview {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
   align-items: center;
-  gap: 48px;
-  border-radius: 12px;
-  border: 1px solid rgba(159, 164, 174, 0.50);
-  background-position: center !important;
-  background-size: cover !important;
-  margin: 16px;
-  position: relative;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #2f2620;
+  box-shadow: inset 0 0 0 1px rgba(245, 239, 228, 0.25);
+  cursor: pointer;
+}
+
+.close-preview img {
+  width: 24px;
+  height: 24px;
+  display: block;
+  filter: none;
+}
+
+.preview-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 28px;
   overflow: hidden;
+  box-sizing: border-box;
+}
 
-  .logo {
-    width: 146.497px;
-    height: 32px;
-    flex-shrink: 0;
-  }
+.preview-card__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 72px;
+  width: 100%;
+  max-width: 378px;
+  max-height: 100%;
+  padding: 40px 26px;
+  box-sizing: border-box;
+  overflow: hidden;
+}
 
-  .quote {
-    color: var(--white);
-    text-align: center;
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: "Helvetica";
-    font-size: 28px;
-    font-style: italic;
-    font-weight: 400;
-    line-height: 36px;
-    letter-spacing: 1.12px;
-    padding: 0 20px;
-  }
+.preview-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
 
-  .slogan {
-    color: var(--white);
-    font-feature-settings: 'liga' off, 'clig' off;
-    font-family: Helvetica;
-    font-size: 18px;
-    font-style: italic;
-    font-weight: 700;
-    line-height: 36px;
-    letter-spacing: 0.72px;
-  }
+.preview-card__quote-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: #2f2620;
+  flex-shrink: 0;
+}
+
+.preview-card__quote-icon img {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+
+.preview-card__label-text {
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 16.5px;
+  letter-spacing: 2.75px;
+  text-transform: uppercase;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.preview-card__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 40px;
+  width: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.preview-card__quote {
+  margin: 0;
+  width: 100%;
+  max-width: 372px;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 40px;
+  font-style: italic;
+  font-weight: 400;
+  line-height: normal;
+  letter-spacing: -1.6101px;
+  text-align: left;
+}
+
+.preview-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 41px;
+  flex-shrink: 0;
+}
+
+.preview-card__rule {
+  display: block;
+  width: 48px;
+  height: 1px;
+  background: #2f2620;
+  opacity: 0.35;
 }
 
 .preview-footer {
-  padding: 16px;
+  flex: 0 0 auto;
+  padding-top: 16px;
+  padding-bottom: 8px;
+}
+
+.action-buttons {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-bottom: 50px;
+  gap: 12px;
+  justify-content: center;
+  width: 100%;
+}
+
+.btn-copy,
+.btn-share {
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  min-height: 48px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  cursor: pointer;
+  box-sizing: border-box;
+}
 
-  .color-palette {
-    display: flex;
-    justify-content: center;
+.btn-copy {
+  border: 1px solid rgba(245, 239, 228, 0.35);
+  background: transparent;
+  color: #f5efe4;
+}
 
-    .color-option {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      border: 2px solid white;
-      overflow: hidden;
-      background-image: var(--preview-bg-image);
-      background-size: cover;
-      background-position: center;
-    }
-  }
+.btn-share {
+  border: 0;
+  background: #f5efe4;
+  color: #2f2620;
+}
 
-  .action-buttons {
-    display: flex;
-    gap: 32px;
-    justify-content: center;
-    width: 100%;
-  }
-} 
+.btn-share img {
+  width: 14px;
+  height: 14px;
+  display: block;
+}
 
 @media (max-width: 380px) {
+  .preview-card__quote {
+    font-size: 32px;
+  }
+
+  .preview-card__inner {
+    gap: 48px;
+    padding: 28px 20px;
+  }
+
   .action-buttons {
-    gap: 16px !important;
+    gap: 8px;
+  }
+}
+
+/* Pantallas bajas (p. ej. 360×740 con barra de Android): la tarjeta
+   cede altura para que Copiar/Compartir no queden bajo el nav del sistema. */
+@media (max-height: 780px) {
+  .preview-content {
+    padding-top: 12px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .preview-header {
+    min-height: 40px;
+    margin-bottom: 8px;
+  }
+
+  .preview-card__inner {
+    gap: 36px;
+    padding: 24px 20px;
+  }
+
+  .preview-card__body {
+    gap: 24px;
+  }
+
+  .preview-card__quote {
+    font-size: 30px;
+  }
+
+  .preview-footer {
+    padding-top: 12px;
+    padding-bottom: 4px;
+  }
+}
+
+@media (max-height: 680px) {
+  .preview-card__inner {
+    gap: 24px;
+    padding: 20px 16px;
+  }
+
+  .preview-card__quote {
+    font-size: 26px;
+  }
+
+  .preview-card__quote-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .btn-copy,
+  .btn-share {
+    min-height: 44px;
+    padding: 10px 14px;
   }
 }

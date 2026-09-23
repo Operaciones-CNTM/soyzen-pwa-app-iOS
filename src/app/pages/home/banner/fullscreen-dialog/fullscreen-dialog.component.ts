@@ -1,43 +1,48 @@
-import { Component, HostListener, inject, Inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  HostListener,
+  inject,
+  Inject,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { MatDialogRef, MAT_DIALOG_DATA } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogRef, MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { DailyMotivationService } from '@services/daily-motivation.service';
-import { ImageGeneratorService, ImageData } from '../../../../services/image-generator.service';
-import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { ShareDialogComponent } from '../share-dialog/share-dialog.component';
+import {
+  ImageGeneratorService,
+  ImageData,
+} from '../../../../services/image-generator.service';
 import { UtilsService } from '@shared/utils/utils.service';
-import { DEFAULT_BACKGROUND, DEFAULT_QUOTE } from '../banner.component';
-import { SLOGAN } from '@shared/constants/general.const';
+import { DEFAULT_QUOTE } from '../banner.component';
+import { TU_ESPACIO_QUOTE_GRADIENT } from '../../components/tu-espacio/tu-espacio.constants';
+
 export interface FullscreenDialogData {
   quote: string;
-  backgroundImage: string;
-  background: string;
+  backgroundImage?: string;
+  background?: string;
 }
 
 @Component({
   selector: 'app-fullscreen-dialog',
   standalone: true,
-  imports: [
-    CommonModule,
-    MatIconModule,
-    MatButtonModule,
-    MatSnackBarModule
-  ],
+  imports: [CommonModule, MatIconModule],
   templateUrl: './fullscreen-dialog.component.html',
-  styleUrls: ['./fullscreen-dialog.component.scss']
+  styleUrls: ['./fullscreen-dialog.component.scss'],
 })
 export class FullscreenDialogComponent implements OnInit {
-
   private readonly utilsService = inject(UtilsService);
 
-  slogan = signal<string>(SLOGAN);
-  quote = signal<string>('');
-  background = signal<string | undefined>('');
-  // backgroundImage = signal<string>('');
-  isMobile = signal<boolean>(false);
+  quote = signal('');
+  background = signal<string | undefined>(undefined);
+  isMobile = signal(false);
+  /** Panel embebido solo en desktop (mismo UI que ShareDialogComponent). */
+  showSharePanel = signal(false);
+  copySuccess = signal(false);
+
+  readonly shareUrl = `${window.location.origin}/motivacion-diaria`;
 
   constructor(
     public dialogRef: MatDialogRef<FullscreenDialogComponent>,
@@ -45,145 +50,113 @@ export class FullscreenDialogComponent implements OnInit {
     private router: Router,
     private dailyMotivationService: DailyMotivationService,
     private imageGenerator: ImageGeneratorService,
-    private snackBar: MatSnackBar,
-    private dialog: MatDialog
   ) {
-    // Prevenir scroll del body
     document.body.style.overflow = 'hidden';
-    
-    // Restaurar scroll cuando se cierre el diálogo
+    this.dialogRef.disableClose = true;
     this.dialogRef.afterClosed().subscribe(() => {
       document.body.style.overflow = 'auto';
     });
   }
 
-  @HostListener("window:resize")
-  onResize() {
+  @HostListener('window:resize')
+  onResize(): void {
     const [isMobile] = this.utilsService.detectDevice();
-    this.isMobile.set(isMobile);
+    this.isMobile.set(isMobile || window.innerWidth < 768);
   }
 
-  ngOnInit() {
+  @HostListener('document:keydown.escape', ['$event'])
+  onEscape(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.showSharePanel()) {
+      this.closeSharePanel();
+      return;
+    }
+    this.closeDialog();
+  }
+
+  ngOnInit(): void {
     this.onResize();
-    this.quote.set(this.data.quote);
-    this.background.set(this.data.background);
-    // this.backgroundImage.set(this.data.backgroundImage);
-    if (!this.data.quote || !this.data.background) {
+    this.quote.set(this.data?.quote || DEFAULT_QUOTE);
+    this.background.set(this.data?.background || TU_ESPACIO_QUOTE_GRADIENT);
+    // Si llegamos por /motivacion-diaria sin frase del API (o con el fallback),
+    // recargar para no mostrar una frase distinta a la de la home.
+    const hasApiQuote =
+      !!this.data?.quote && this.data.quote !== DEFAULT_QUOTE;
+    if (!hasApiQuote || this.router.url.startsWith('/motivacion-diaria')) {
       this.loadDailyMotivation();
     }
   }
 
-  get backgroundOrBackgroundImage() {
-    if (this.background()) {
-      return {'background': this.background()};
-    }
-
-    /*if (this.backgroundImage()) {
-      return {'background-image': ' url(' + this.backgroundImage() + ')'}
-    }*/
-
-    return {'background': DEFAULT_BACKGROUND};
+  get panelStyle(): Record<string, string> {
+    return {
+      background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
+    };
   }
 
-  loadDailyMotivation() {
-    this.dailyMotivationService.getDailyMotivation().subscribe({
-      next: (response) => {
-        this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
-        this.background.set(response?.background?.color);
-        // this.backgroundImage.set(response.image.imageUrl);
-      },
-      error: (error) => {
-        console.error('Error loading daily motivation:', error);
-        this.quote.set(DEFAULT_QUOTE);
-        // this.backgroundImage.set('assets/images/backgrounds/default-bg.jpg');
-      }
-    });
-  }
-
-  closeAndNavigate() {
+  closeDialog(): void {
     this.dialogRef.close();
-    this.router.navigate(['/home']);
+    if (this.router.url.startsWith('/motivacion-diaria')) {
+      void this.router.navigate(['/home']);
+    }
   }
 
   /**
-   * Maneja la acción de compartir según el dispositivo
-   * En móvil: Genera y comparte una imagen usando Web Share API
-   * En desktop: Muestra un diálogo para copiar el enlace
+   * Móvil: genera y comparte la imagen (Web Share / Capacitor).
+   * Desktop: modal con enlace para copiar.
    */
-  handleShare() {
+  handleShare(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
     if (this.isMobile()) {
-      this.createAndShareImage();
+      void this.createAndShareImage();
       return;
     }
-    
-    this.openShareDialog();
+    this.copySuccess.set(false);
+    this.showSharePanel.set(true);
   }
 
-  /**
-   * Crea y comparte una imagen
-   */
-  async createAndShareImage() {
-    const imageData: ImageData = {
-      quote: this.quote() || DEFAULT_QUOTE,
-      background: this.background(),
-      // backgroundImage: this.backgroundImage()
-    };
-
-    await this.imageGenerator.createAndDownload(imageData);
+  openSharePanel(event?: Event): void {
+    this.handleShare(event);
   }
 
-  /**
-   * Abre el diálogo de compartir para desktop
-   */
-  openShareDialog() {
-    // Ya no cerramos el diálogo actual para mantener la vista de pantalla completa
-    
-    try {
-      // Abrir el diálogo de compartir con las mismas dimensiones que en el banner
-      this.dialog.open(ShareDialogComponent, {
-        width: '600px',
-        maxWidth: '90vw',
-        panelClass: ['share-dialog-container', 'centered-dialog'],
-        hasBackdrop: true,
-        backdropClass: 'share-dialog-backdrop',
-        // Evitar que el usuario pueda cerrar el diálogo haciendo clic fuera
-        disableClose: false,
-        autoFocus: false,
-        data: {
-          quote: this.quote(),
-          background: this.background(),
-          // backgroundImage: this.backgroundImage
-        }
-      });
-    } catch (error) {
-      console.error('Error al abrir el diálogo de compartir:', error);
-      // Fallback: copiar directamente al portapapeles
-      this.copyLink();
-    }
+  closeSharePanel(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    this.showSharePanel.set(false);
+    this.copySuccess.set(false);
   }
 
-  /**
-   * Copia el enlace al portapapeles (fallback para cuando no se puede abrir el diálogo)
-   */
-  copyLink() {
-    // Obtener la URL base y construir la URL específica
-    const baseUrl = window.location.origin;
-    const shareUrl = `${baseUrl}/motivacion-diaria`;
-    
-    // Intentar copiar al portapapeles
-    navigator.clipboard.writeText(shareUrl)
+  copyLink(event?: Event): void {
+    event?.preventDefault();
+    event?.stopPropagation();
+    navigator.clipboard
+      .writeText(this.shareUrl)
       .then(() => {
-        // Mostrar mensaje de éxito
-        this.snackBar.open('Enlace copiado', 'OK', {
-          duration: 3000,
-          verticalPosition: 'bottom',
-          horizontalPosition: 'center',
-          panelClass: ['mobile-snackbar', 'bottom-snackbar'],
-          viewContainerRef: undefined // Forzar que se muestre en el contenedor raíz
-        });
+        this.copySuccess.set(true);
+        window.setTimeout(() => this.copySuccess.set(false), 2000);
       })
-      .catch(err => {
+      .catch((err) => {
         console.error('No se pudo copiar el enlace:', err);
       });
   }
-} 
+
+  async createAndShareImage(): Promise<void> {
+    const imageData: ImageData = {
+      quote: this.quote() || DEFAULT_QUOTE,
+      background: this.background() || TU_ESPACIO_QUOTE_GRADIENT,
+    };
+    await this.imageGenerator.createAndDownload(imageData);
+  }
+
+  private loadDailyMotivation(): void {
+    this.dailyMotivationService.getDailyMotivation().subscribe({
+      next: (response) => {
+        this.quote.set(response?.phrase?.content ?? DEFAULT_QUOTE);
+      },
+      error: () => {
+        this.quote.set(DEFAULT_QUOTE);
+      },
+    });
+  }
+}
