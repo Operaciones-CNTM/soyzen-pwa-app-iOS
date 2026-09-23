@@ -52,6 +52,7 @@ import { PainPointsSubscriberComponent } from "./components/pain-points-subscrib
 const HIDDEN_HOME_SECTIONS = [
   "mood zen del dia",
   "ellas son tus guias",
+  "ellos son tus guias",
   "taroscopo",
   "yoga con alegria",
   "5 min de paz",
