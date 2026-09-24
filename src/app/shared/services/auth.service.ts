@@ -324,24 +324,35 @@ export class AuthService {
             localStorage.setItem("role", "guest");
             this.updateInitialAuthState(); // Actualizar el estado de autenticación
           } else {
-            if (data.error === false) {
-              this._snackBar.open(data.message, "", {
-                duration: 6000,
-                horizontalPosition: "left",
-                verticalPosition: "bottom",
-                panelClass: "snack-green",
-              });
+            // Stripe (y otros no-operadora): éxito si error===false o success===true
+            const isCancelSuccess =
+              data?.error === false || data?.success === true;
+            if (isCancelSuccess) {
+              this._snackBar.open(
+                data.message || "Tu suscripción ha sido cancelada",
+                "",
+                {
+                  duration: 6000,
+                  horizontalPosition: "left",
+                  verticalPosition: "bottom",
+                  panelClass: "snack-green",
+                }
+              );
               localStorage.clear();
               this.router.navigate(["/"]);
               localStorage.setItem("role", "guest");
               this.updateInitialAuthState(); // Actualizar el estado de autenticación
             } else {
-              this._snackBar.open(data.message, "", {
-                duration: 6000,
-                horizontalPosition: "left",
-                verticalPosition: "bottom",
-                panelClass: "snack-red",
-              });
+              this._snackBar.open(
+                data.message || "No se pudo cancelar la suscripción",
+                "",
+                {
+                  duration: 6000,
+                  horizontalPosition: "left",
+                  verticalPosition: "bottom",
+                  panelClass: "snack-red",
+                }
+              );
             }
           }
         },
