@@ -109,7 +109,7 @@ export class AuthService {
       ...value,
       userAuth: data,
       loading: false,
-      role: data.tier.name,
+      role: data.tier?.name ?? value.role,
       hasCompletedOnboarding: data.hasCompletedOnboarding,
     }));
   }

@@ -351,12 +351,19 @@ export class OnboardingPageComponent implements OnInit {
           this.inputServerError.set(null);
           this.captureAnswer(step, payload);
           this.onboardingState.setCurrentStepResponse(response);
-          this.handleStepNavigation(response);
-          if (response.user) {
-            this.authService.updateAllAuthData(response.user);
-          }
           if (step.isFinalQuestion) {
             this.emitOnboardingEvent(onboardingId);
+          }
+          this.handleStepNavigation(response);
+          if (response.user) {
+            try {
+              this.authService.updateAllAuthData(response.user);
+            } catch (authError) {
+              console.error(
+                "No se pudo actualizar la sesión tras el onboarding",
+                authError
+              );
+            }
           }
         },
         error: (error) => {
