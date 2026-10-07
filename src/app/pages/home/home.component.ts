@@ -14,15 +14,10 @@ import {
   ElementRef,
   effect,
 } from "@angular/core";
-import { MatChipsModule } from "@angular/material/chips";
 import { Title, Meta } from "@angular/platform-browser";
 import { MatIconModule } from "@angular/material/icon";
-import { SkeletonSectionComponent } from "@shared/components/skeleton_section/skeleton_section.component";
-import { CollaboratorsComponent } from "./components/collaborators/collaborators.component";
 import { SectionService, SectionServiceData } from "@services/section.service";
-import { SectionHomeComponent } from "./components/section_home/section_home.component";
 import { environment } from "../../../environments/environment";
-import { FormsModule } from "@angular/forms";
 import { notifyItem } from "@interfaces/notify-item";
 import { AuthService, Roles } from "@services/auth.service";
 import { RoleService } from "../../services/role.service";
@@ -33,10 +28,6 @@ import { CardComponent } from "@shared/components/card/card.component";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { Swiper } from "swiper";
 import { LocationService } from "../../shared/services/location.service";
-import {
-  SearchComponent,
-  SearchConfig,
-} from "@shared/components/search/search.component";
 import { DigitalLibraryComponent } from "./components/digital_library/digital_library.component";
 import { WelcomeBannerComponent } from "./components/welcome-banner/welcome-banner.component";
 import { GamificationService } from "@shared/services/gamification.service";
@@ -45,36 +36,16 @@ import { PainPointsComponent } from "./components/pain-points/pain-points.compon
 import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-and-connect.component";
 import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
 import { SeleccionParaTiComponent } from "./components/seleccion-para-ti/seleccion-para-ti.component";
-import { MOOD_ZEN_SECTION_NAME } from "./components/seleccion-para-ti/seleccion-para-ti.constants";
 import { PainPointsSubscriberComponent } from "./components/pain-points-subscriber/pain-points-subscriber.component";
-
-/** Secciones legacy ocultas en Home para todos los roles (SoyZen 3.0). */
-const HIDDEN_HOME_SECTIONS = [
-  "mood zen del dia",
-  "ellas son tus guias",
-  "ellos son tus guias",
-  "taroscopo",
-  "yoga con alegria",
-  "5 min de paz",
-  "5 minutos de paz",
-  "psiquiatips",
-  "psicquiatips",
-] as const;
 
 @Component({
   selector: "app-home",
   standalone: true,
   imports: [
     CommonModule,
-    FormsModule,
-    MatChipsModule,
     MatIconModule,
-    SkeletonSectionComponent,
-    CollaboratorsComponent,
-    SectionHomeComponent,
     CardComponent,
     CardArticleComponent,
-    SearchComponent,
     DigitalLibraryComponent,
     WelcomeBannerComponent,
     PainPointsComponent,
@@ -93,9 +64,6 @@ export default class HomeComponent implements OnInit, AfterViewInit {
   isMobile = signal<boolean>(false);
   isTablet = signal<boolean>(false);
   isDesktop = signal<boolean>(false);
-  scriptLoaded = signal<boolean>(false);
-  isVenezuela = signal<boolean>(true);
-  countryName = signal<string>("");
   private lastKnownRole = signal<string | null>(null);
 
   // ViewChild moderno
@@ -121,16 +89,6 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.sectionService.sectionData(),
   );
 
-  // Configuración del nuevo componente de búsqueda
-  public searchConfig: SearchConfig = {
-    placeholder: "¿En qué te enfocarás hoy?",
-    debounceTime: 500,
-    minCharacters: 1,
-    hideOnRoutes: ["section", "programa", "profile"],
-    maxWidth: "361px",
-    showOnMobile: true,
-    showOnDesktop: false, // Solo mostrar en móvil, ya que en desktop aparece en el header
-  };
   private titleService = inject(Title);
   private metaService = inject(Meta);
   private gamificationService = inject(GamificationService);
@@ -142,20 +100,6 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     private readonly modalService: ModalService,
     private readonly utilsService: UtilsService,
   ) {
-    // Usar los valores del servicio centralizado
-    this.isVenezuela.set(this.locationService.isInVenezuela);
-    this.countryName.set(this.locationService.countryName);
-
-    // Suscribirse a cambios en el estado de Venezuela
-    this.locationService.isVenezuela$.subscribe((isVE) => {
-      this.isVenezuela.set(isVE);
-    });
-
-    // Suscribirse a cambios en el nombre del país
-    this.locationService.countryName$.subscribe((name) => {
-      this.countryName.set(name);
-    });
-
     // Effect para detectar cambios en authData y recargar secciones cuando sea necesario
     effect(
       () => {
@@ -365,55 +309,6 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     script.src = "https://embed.typeform.com/next/embed.js";
     script.async = true;
     document.body.appendChild(script);
-  }
-
-  /** Mood Zen se muestra en app-seleccion-para-ti para suscriptores. */
-  isMoodZenInSeleccionParaTi(section: { name?: string } | null | undefined): boolean {
-    return this.isSubscriber() && section?.name === MOOD_ZEN_SECTION_NAME;
-  }
-
-  /**
-   * Oculta secciones legacy (+ publicidad) en Home para invitado,
-   * registrado y suscriptor. Mood Zen en suscriptor va a Selección para ti.
-   */
-  isHiddenHomeSection(section: { name?: string } | null | undefined): boolean {
-    const normalized = this.normalizeSectionName(section?.name);
-    if ((HIDDEN_HOME_SECTIONS as readonly string[]).includes(normalized)) {
-      return true;
-    }
-    // Variantes tipo "5 min de paz" / "5 minutos de paz"
-    if (/^5\s*min(utos)?\s+de\s+paz$/.test(normalized)) {
-      return true;
-    }
-    // Por si el nombre exacto de Mood Zen no normaliza igual
-    if (section?.name === MOOD_ZEN_SECTION_NAME) {
-      return true;
-    }
-    return false;
-  }
-
-  shouldShowSection(section: any): boolean {
-    if (this.isHiddenHomeSection(section)) {
-      return false;
-    }
-    // Verificamos si la sección tiene una categoría con id 8 (Astrología)
-    if (
-      section?.category?.id === 8 ||
-      section?.category?.name?.toLowerCase() === "astrología" ||
-      section?.category?.slug?.includes("astrologia")
-    ) {
-      return this.isVenezuela();
-    }
-    return true;
-  }
-
-  private normalizeSectionName(name: string | null | undefined): string {
-    return (name || "")
-      .toLocaleLowerCase("es-ES")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/\s+/g, " ")
-      .trim();
   }
 
   private showStreakInvitation(): void {
