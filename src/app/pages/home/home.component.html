@@ -9,30 +9,9 @@
   <app-pain-points-subscriber />
   <div class="body-home">
 
-    @if (isMobile()) {
-      <app-search [config]="searchConfig" />
-    }
     <!--SCRIPT VENTANA AL LADO-->
     <div data-tf-live="01JCR148APQ7KSQDXACN6B6NZJ"></div>
 
-    @for (item of sectionData().sections; track $index) {
-    @if (!isHiddenHomeSection(item)) {
-    @if(item?.type === 1){
-    @defer(on viewport){
-    <app-section-home [section]="item" [epomScriptLoaded]="false" />
-    }@placeholder (minimum 1s) {
-    <app-skeleton-section class="overflow-hidden" />
-    }
-    }
-    @else if(item?.type === 2){
-    @defer(on viewport){
-    <app-collaborators [setSection]="item" />
-    }@placeholder (minimum 0.5s) {
-    <app-skeleton-section class="overflow-hidden" />
-    }
-    }
-    }
-    }
     <!--paginacion-->
     @if (sectionData().posts.length > 0) {
     <div class="sm:w-[100%] m-auto grid py-9 px-0 sm:px-8">
