@@ -36,6 +36,7 @@
   width: 1075px;
   max-width: 100%;
   margin: 0 auto;
+  gap: 8px;
   box-sizing: border-box;
 }
 
@@ -48,7 +49,7 @@
   font-style: normal;
   font-weight: 500;
   font-size: 45px;
-  line-height: 66.747px;
+  line-height: normal;
   letter-spacing: -2.1078px;
   width: auto;
   max-width: 100%;
@@ -57,7 +58,7 @@
 
 /* Figma 2357:2449 — Inter Regular 20 / lh 99.975% / #5a4a3e */
 .pain-points__description {
-  margin: 34.38px 0 0;
+  margin: 0;
   padding: 0;
   width: 769px;
   max-width: 100%;
