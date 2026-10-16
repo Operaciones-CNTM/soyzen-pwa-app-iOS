@@ -42,7 +42,7 @@
   box-sizing: border-box;
 }
 
-/* Misma tipografía que Aprende y conecta; “para ti” = Inter Italic mismo tamaño (Figma 1426:4205) */
+/* Figma 1426:4205 — Inter Medium 40 / 66.747; “para ti” Italic 400 */
 .seleccion-para-ti__title {
   margin: 0;
   padding: 0;
@@ -50,7 +50,7 @@
   font-family: Inter, 'Noto Sans', sans-serif;
   font-style: normal;
   font-weight: 500;
-  font-size: 50px;
+  font-size: 40px;
   line-height: 66.747px;
   letter-spacing: -2.1078px;
   white-space: nowrap;
@@ -61,7 +61,7 @@
 .seleccion-para-ti__title-main,
 .seleccion-para-ti__title-accent {
   font-family: Inter, 'Noto Sans', sans-serif;
-  font-size: 50px;
+  font-size: 40px;
   line-height: 66.747px;
   letter-spacing: -2.1078px;
   color: #2f2620;
@@ -126,15 +126,15 @@
   .seleccion-para-ti__title {
     white-space: normal;
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: 66.747px;
+    letter-spacing: -2.1078px;
   }
 
   .seleccion-para-ti__title-main,
   .seleccion-para-ti__title-accent {
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: 66.747px;
+    letter-spacing: -2.1078px;
   }
 }
 
@@ -149,16 +149,16 @@
 
   .seleccion-para-ti__title {
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: 66.747px;
+    letter-spacing: -2.1078px;
     white-space: normal;
   }
 
   .seleccion-para-ti__title-main,
   .seleccion-para-ti__title-accent {
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: 66.747px;
+    letter-spacing: -2.1078px;
   }
 }
 

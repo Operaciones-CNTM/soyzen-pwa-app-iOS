@@ -58,13 +58,13 @@
   box-sizing: border-box;
 }
 
-/* Figma 1426:2498 — top -0.5px, Inter Medium 48px, tracking -2.1078px */
+/* Figma 2357:2636 — Inter Medium 40, tracking -2.1078, lh normal, 585×48 */
 .digital-library__title {
   margin: 0;
   padding: 0;
   color: #2f2620;
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 48px;
+  font-size: 40px;
   font-style: normal;
   font-weight: 500;
   line-height: normal;
@@ -72,33 +72,30 @@
   white-space: nowrap;
 }
 
-/*
- * Figma 1426:2499 — left 4px, top 74.74px, w 565, h 48.
- * Figma 1426:2500 — Inter Regular 15px / lh 24px.
- */
+/* Figma 2357:2449 — Inter Regular 20 / lh 99.975% / #5a4a3e */
 .digital-library__subtitle {
   margin: 0;
   margin-top: 16.74px;
   padding-left: 4px;
-  width: 565px;
-  max-width: 565px;
+  width: 769px;
+  max-width: 100%;
   color: #5a4a3e;
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 15px;
+  font-size: 20px;
   font-style: normal;
   font-weight: 400;
-  line-height: 24px;
+  line-height: 99.975%;
 }
 
-/* Figma 1426:2501 — 193×58, y 21 dentro del header de 100px */
+/* Figma 2357:2639 — 160×50, Inter Medium 18/21, icon 16, gap 10 */
 .digital-library__cta {
   display: inline-flex;
-  flex: 0 0 193px;
+  flex: 0 0 160px;
   align-items: center;
   justify-content: center;
-  width: 193px;
-  height: 58px;
-  padding: 16px 36px;
+  width: 160px;
+  height: 50px;
+  padding: 0 25px;
   box-sizing: border-box;
   border: none;
   border-radius: 9999px;
@@ -127,7 +124,7 @@
 
 .digital-library__cta-label {
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 500;
   line-height: 21px;
   color: #f5efe4;

@@ -87,6 +87,7 @@
   letter-spacing: -2.1078px;
   text-align: right;
   text-decoration: underline;
+  text-decoration-thickness: from-font;
   text-underline-position: from-font;
   cursor: pointer;
   white-space: nowrap;
@@ -138,9 +139,9 @@
   }
 
   .pp-sub__more {
-    font-size: 20px;
-    line-height: 48px;
-    letter-spacing: -1px;
+    font-size: 25px;
+    line-height: 66.747px;
+    letter-spacing: -2.1078px;
   }
 }
 

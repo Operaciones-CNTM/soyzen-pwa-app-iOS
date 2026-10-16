@@ -79,21 +79,22 @@
       }
     }
 
-    /* Figma 351:548 — lila #e4cfe0, texto verde #004f49, h 39.5, pill */
+    /* Figma 2357:2422 — 139.63 × 39.5, Inter Bold 15 / 19.5 */
     &__cta {
       box-sizing: border-box;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
-      min-width: 140px;
+      justify-content: flex-start;
+      min-width: 139.63px;
+      width: auto;
       height: 39.5px;
-      padding: 0 22px;
+      padding: 10px 21px 10px 19.63px;
       border: none;
       border-radius: 9999px;
       background: var(--lila-soyzen, #e4cfe0);
       color: var(--verde-principal, #004f49);
       font-family: Inter, "Noto Sans", sans-serif;
-      font-size: 13px;
+      font-size: 15px;
       font-weight: 700;
       line-height: 19.5px;
       text-align: center;
@@ -236,27 +237,28 @@
       }
 
       .title {
-        /* Figma 463:1304 — Inter Medium / #f5efe4 */
+        /* Figma 2357:2434 — 616×194, Inter Medium 105.39 / 96.959 */
         color: #f5efe4;
         font-family: Inter, "Noto Sans", sans-serif;
         font-size: 0;
         font-style: normal;
         font-weight: 500;
         line-height: 0;
-        letter-spacing: -0.02em;
+        letter-spacing: -3.6886px;
         margin: 0;
         padding: 0;
-        max-width: 617px;
+        max-width: 616px;
         text-shadow: none;
         white-space: nowrap;
 
         .title-line {
           display: block;
+          font-family: inherit;
           font-size: 105.39px;
           font-weight: 500;
           font-style: normal;
-          line-height: 96.96px;
-          letter-spacing: -0.02em;
+          line-height: 96.959px;
+          letter-spacing: -3.6886px;
           color: #f5efe4;
           white-space: nowrap;
         }
@@ -264,40 +266,37 @@
         .title-emphasis {
           font-family: Inter, "Noto Sans", sans-serif;
           font-size: inherit;
-          font-weight: 500;
+          font-weight: 400;
           font-style: italic;
           line-height: inherit;
-          /* El tracking negativo aplasta más el italic que el roman */
-          letter-spacing: -0.01em;
+          letter-spacing: -3.6886px;
           color: inherit;
           font-synthesis: none;
         }
 
+        /* Figma 2357:2447 — solo el título del suscrito */
         &--period {
-          font-size: 56px;
-          line-height: 1.1;
-          letter-spacing: -0.02em;
-          font-weight: 600;
+          color: #2f2620;
+          font-size: 45px;
+          line-height: 66.747px;
+          letter-spacing: -2.1078px;
+          font-weight: 500;
           white-space: normal;
-
-          .title-line {
-            font-size: inherit;
-            line-height: inherit;
-            white-space: normal;
-          }
+          max-width: 100%;
         }
       }
 
       .subtitle {
+        /* Figma 2357:2431 — 586×56, Inter Regular 20 / 27.9 */
         color: #f5efe4;
         font-family: Inter, "Noto Sans", sans-serif;
-        font-size: 18px;
+        font-size: 20px;
         font-style: normal;
         font-weight: 400;
         line-height: 27.9px;
         margin: 0;
         padding: 0;
-        width: 520px;
+        width: 586px;
         max-width: 100%;
         text-shadow: none;
       }
@@ -312,14 +311,14 @@
       .button-start {
         box-sizing: border-box;
         display: inline-flex;
-        /* Figma 351:560 — 192.75 × 58 */
+        /* Figma 2357:2436 — 192.75 × 58, Inter Medium 18/21, icon 16 at x140 */
         width: auto;
         min-width: 192.75px;
         height: 58px;
-        padding: 0 36px 0 33px;
-        justify-content: center;
+        padding: 0 36.75px 0 38px;
+        justify-content: flex-start;
         align-items: center;
-        gap: 8px;
+        gap: 13px;
         border-radius: 100px;
         background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
         border: none;
@@ -327,13 +326,22 @@
         color: #f5efe4;
         text-align: center;
         font-family: Inter, "Noto Sans", sans-serif;
-        font-size: 20px;
+        font-size: 18px;
         font-style: normal;
         font-weight: 500;
         line-height: 21px;
         text-decoration: none;
         white-space: nowrap;
         transition: opacity 140ms ease-in-out;
+
+        span {
+          font-family: inherit;
+          font-size: inherit;
+          font-weight: inherit;
+          line-height: inherit;
+          letter-spacing: inherit;
+          color: inherit;
+        }
 
         &__arrow {
           display: block;
@@ -350,11 +358,11 @@
       .button-explore {
         box-sizing: border-box;
         display: inline-flex;
-        /* Figma 351:565 — 234.43 × 58 */
+        /* Figma 2357:2441 — 234.43 × 58, Inter Regular 18/21 */
         width: 234.43px;
         min-width: 234.43px;
         height: 58px;
-        padding: 0 34px;
+        padding: 0 42px;
         justify-content: center;
         align-items: center;
         border-radius: 9999px;
@@ -363,7 +371,7 @@
         color: #2f2620;
         text-align: center;
         font-family: Inter, "Noto Sans", sans-serif;
-        font-size: 20px;
+        font-size: 18px;
         font-style: normal;
         font-weight: 400;
         line-height: 21px;

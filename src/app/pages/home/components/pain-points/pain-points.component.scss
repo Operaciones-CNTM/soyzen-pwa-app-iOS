@@ -39,7 +39,7 @@
   box-sizing: border-box;
 }
 
-/* Figma 351:585 — Inter Medium 70.26 / lh 66.747 / tracking -2.1078 / w 645 */
+/* Figma 2357:2447 — Inter Medium 45 / 66.747 / tracking -2.1078 / #2f2620 */
 .pain-points__title {
   margin: 0;
   padding: 0;
@@ -47,26 +47,26 @@
   font-family: Inter, "Noto Sans", sans-serif;
   font-style: normal;
   font-weight: 500;
-  font-size: 70.26px;
+  font-size: 45px;
   line-height: 66.747px;
   letter-spacing: -2.1078px;
-  width: 645px;
+  width: auto;
   max-width: 100%;
   box-sizing: border-box;
 }
 
-/* Figma 351:587 — Inter Regular 15 / lh 24 / w 601; mtop 34.38 vs título */
+/* Figma 2357:2449 — Inter Regular 20 / lh 99.975% / #5a4a3e */
 .pain-points__description {
   margin: 34.38px 0 0;
   padding: 0;
-  max-width: 601px;
-  width: 601px;
+  width: 769px;
+  max-width: 100%;
   color: #5a4a3e;
   font-family: Inter, "Noto Sans", sans-serif;
   font-style: normal;
   font-weight: 400;
-  font-size: 15px;
-  line-height: 24px;
+  font-size: 20px;
+  line-height: 99.975%;
   box-sizing: border-box;
 }
 
@@ -329,13 +329,14 @@
     max-width: none;
   }
 
-  /* Figma 1586:2292 — 14px / w 348 */
+  /* Figma 2357:2449 */
   .pain-points__description {
     width: 100%;
-    max-width: 348px;
+    max-width: 100%;
     margin-top: 0;
-    font-size: 14px;
-    line-height: normal;
+    font-size: 20px;
+    line-height: 99.975%;
+    color: #5a4a3e;
   }
 
   /* Grid desktop oculto en móvil */
