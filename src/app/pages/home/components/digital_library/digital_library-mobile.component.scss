@@ -78,9 +78,10 @@
     padding-left: 0;
     max-width: none;
     width: 100%;
-    font-size: 13px;
+    font-size: 20px;
     font-weight: 400;
-    line-height: normal;
+    line-height: 99.975%;
+    color: #5a4a3e;
   }
 
   /* Mismo patrón que section_home-mobile */
@@ -173,7 +174,7 @@
 
   .digital-library__panel--desktop .digital-library__subtitle {
     width: auto;
-    max-width: 565px;
+    max-width: 769px;
   }
 }
 

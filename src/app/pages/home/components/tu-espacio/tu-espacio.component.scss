@@ -43,10 +43,12 @@
   }
 
   .tu-espacio__title {
-    font-size: 48px;
+    /* Figma 2357:2586 — Inter Medium 45, tracking -2.1078, lh normal */
+    font-size: 45px;
     font-weight: 500;
-    line-height: 1.1;
-    letter-spacing: -1px;
+    line-height: normal;
+    letter-spacing: -2.1078px;
+    color: #2f2620;
   }
 }
 
@@ -116,23 +118,24 @@
 }
 
 .tu-espacio__title {
+  /* Figma 2357:2586 — Bienvenido y Bienvenido, nombre */
   margin: 0;
   color: #2f2620;
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 70.26px;
+  font-size: 45px;
   font-weight: 500;
-  line-height: 66.747px;
+  line-height: normal;
   letter-spacing: -2.1078px;
 }
 
 .tu-espacio__subtitle {
   margin: 0;
-  max-width: 676px;
+  max-width: 769px;
   color: #5a4a3e;
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 400;
-  line-height: normal;
+  line-height: 99.975%;
 }
 
 .tu-espacio__grid {
@@ -452,19 +455,21 @@
 }
 
 .tu-espacio__join-text {
+  /* Figma 2357:2578 — 297×116, Inter Medium 24, tracking -0.44 */
   margin: 0;
   width: 100%;
   max-width: 297px;
   color: #2f2620;
   font-family: Inter, "Noto Sans", sans-serif;
   font-size: 24px;
-  font-weight: 700;
+  font-weight: 500;
   font-style: normal;
   line-height: normal;
   letter-spacing: -0.44px;
 }
 
 .tu-espacio__join-cta {
+  /* Figma 2357:2579 — 282×58, Inter Medium 18/21, #e0e2e7 */
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -477,10 +482,10 @@
   border: 0;
   border-radius: 2000px;
   background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
-  color: #fff;
+  color: #e0e2e7;
   font-family: Inter, "Noto Sans", sans-serif;
-  font-size: 20px;
-  font-weight: 700;
+  font-size: 18px;
+  font-weight: 500;
   font-style: normal;
   line-height: 21px;
   letter-spacing: 0;
@@ -618,8 +623,8 @@
   }
 
   .tu-espacio__subtitle {
-    font-size: 15px;
-    line-height: normal;
+    font-size: 20px;
+    line-height: 99.975%;
     max-width: none;
     color: #5a4a3e;
   }
