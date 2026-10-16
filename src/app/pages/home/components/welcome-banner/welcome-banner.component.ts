@@ -74,8 +74,8 @@ export class WelcomeBannerComponent implements OnInit {
   /** Desktop poster / still (Figma hero video fill). */
   readonly heroImageSrc = "assets/images/welcome-banner/bg-hero-figma.png";
 
-  /** Desktop media derived from the Figma hero still (video fill hash on 351:531). */
-  readonly heroVideoSrc = "assets/player/welcome-banner/bg-wb-figma.mp4";
+  /** Desktop hero loop. */
+  readonly heroVideoSrc = "assets/videoHero/videoHero.mp4";
 
   readonly isTryAndBuyActive = computed(() => {
     return this.tryAndBuy()?.active ?? false;

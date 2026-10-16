@@ -36,14 +36,15 @@
 }
 
 .learn-connect__title {
+  /* Figma 2370:3319 — Inter Medium 40, tracking -2.1078, lh normal */
   margin: 0;
   padding: 0;
   color: #2f2620;
   font-family: Inter, "Noto Sans", sans-serif;
   font-style: normal;
   font-weight: 500;
-  font-size: 50px;
-  line-height: 66.747px;
+  font-size: 40px;
+  line-height: normal;
   letter-spacing: -2.1078px;
   white-space: nowrap;
 }
@@ -122,8 +123,8 @@
   .learn-connect__title {
     white-space: normal;
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: normal;
+    letter-spacing: -2.1078px;
   }
 }
 
@@ -138,8 +139,8 @@
 
   .learn-connect__title {
     font-size: 40px;
-    line-height: 48px;
-    letter-spacing: -1.6px;
+    line-height: normal;
+    letter-spacing: -2.1078px;
     white-space: normal;
   }
 }
