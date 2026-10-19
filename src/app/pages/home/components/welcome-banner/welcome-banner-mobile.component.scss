@@ -242,21 +242,29 @@
           }
 
           .button-start {
+            display: flex;
             width: 100%;
             min-width: 0;
             height: auto;
             min-height: 56px;
             padding: 16px 24px;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
             font-size: 18px;
             line-height: 24px;
             gap: 12px;
           }
 
           .button-explore {
+            display: flex;
             width: 100%;
             min-width: 0;
             height: 56px;
             padding: 0 24px;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
             font-size: 18px;
             line-height: 21px;
             background: rgba(255, 255, 255, 0.7);
