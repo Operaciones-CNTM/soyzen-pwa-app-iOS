@@ -28,6 +28,7 @@
                 @for (subitem of item.menuCategories; track subitem.category.slug) {
                   <li class="mobile-submenu-item" 
                       [routerLink]="getCategoryRoute(subitem.category.slug)"
+                      [state]="{ categoryName: subitem.category.name }"
                       (click)="toggleMenu()"> {{ subitem.category.name }}
                   </li>
                 }

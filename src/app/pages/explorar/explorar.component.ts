@@ -111,6 +111,8 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private topZoneObserver?: ResizeObserver;
   /** Slug de categoría al entrar por `/home/section/:slug` o `?category=`. */
   private pendingCategorySlug: string | null = null;
+  /** Evita repetir el lookup de una categoría que no está en los chips de Explorar. */
+  private pendingLookupSlug: string | null = null;
   /** Slug de punto de dolor al entrar por `/home/pain-point/:slug`. */
   private pendingPainPointSlug: string | null = null;
   private categoriesLoaded = false;
@@ -711,13 +713,42 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe((slug) => {
+        if (slug !== this.pendingCategorySlug) {
+          this.pendingLookupSlug = null;
+        }
         this.pendingCategorySlug = slug;
         if (slug) {
           localStorage.setItem('goback', `home/section/${slug}`);
           this.applyCategorySeo(slug);
+          this.applyCategoryNameFromNavigation();
         }
         this.applyPendingCategory();
       });
+  }
+
+  /** Nombre pasado al navegar (menú / home) para no mostrar "Explorar" mientras carga. */
+  private applyCategoryNameFromNavigation(): void {
+    const name = this.readCategoryNameFromNavigation();
+    if (!name) {
+      return;
+    }
+    this.explorarService.setPageTitle(name);
+    if (!CATEGORY_SEO[this.pendingCategorySlug ?? '']) {
+      this.titleService.setTitle(`${name} | SoyZen`);
+    }
+  }
+
+  private readCategoryNameFromNavigation(): string | null {
+    const navState = this.router.getCurrentNavigation()?.extras?.state as
+      | { categoryName?: string }
+      | undefined;
+    const historyState =
+      typeof history !== 'undefined'
+        ? (history.state as { categoryName?: string } | null)
+        : null;
+    const name = navState?.categoryName ?? historyState?.categoryName;
+    const normalized = name?.trim();
+    return normalized || null;
   }
 
   private applyPendingCategory(): void {
@@ -730,17 +761,50 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
         item.slug?.toLowerCase() === slug ||
         item.name?.toLowerCase() === slug,
     );
-    if (!category) {
-      if (this.selectedCategoryId() === null) {
-        this.loadEmptyStatePosts();
-      }
+    if (category) {
+      this.activateCategory(category);
       return;
+    }
+    this.resolveCategoryOutsideExplorar(slug);
+  }
+
+  /**
+   * Menú y home enlazan categorías con `show_in_explorar = false`
+   * (p. ej. "Volver a tu Centro"). No salen en los chips, pero la página
+   * debe titularse con su nombre y listar sus posts.
+   */
+  private resolveCategoryOutsideExplorar(slug: string): void {
+    if (this.pendingLookupSlug === slug) {
+      return;
+    }
+    this.pendingLookupSlug = slug;
+    this.explorarService
+      .getCategoryBySlug(slug)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((category) => {
+        if (this.pendingCategorySlug !== slug) {
+          return;
+        }
+        if (!category) {
+          if (this.selectedCategoryId() === null) {
+            this.loadEmptyStatePosts();
+          }
+          return;
+        }
+        this.activateCategory(category);
+      });
+  }
+
+  private activateCategory(category: ExplorarCategory): void {
+    this.explorarService.setPageTitle(category.name);
+    const slug = category.slug?.trim().toLowerCase();
+    if (!slug || !CATEGORY_SEO[slug]) {
+      this.titleService.setTitle(`${category.name} | SoyZen`);
     }
     if (this.selectedCategoryId() === category.id) {
       return;
     }
     this.selectedCategoryId.set(category.id);
-    this.explorarService.setPageTitle(category.name);
     this.clearPanelFilters();
     this.subcategories.set([]);
     this.closeFiltersSheet();
