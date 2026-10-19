@@ -330,14 +330,21 @@
     max-width: none;
   }
 
-  /* Figma 2357:2449 */
+  .pain-points__title-br {
+    display: block;
+    height: 0;
+    overflow: hidden;
+    font-size: 0;
+    line-height: 0;
+  }
+
+  /* Figma 1586:2292 — 14px / w 348 */
   .pain-points__description {
     width: 100%;
-    max-width: 100%;
+    max-width: 348px;
     margin-top: 0;
-    font-size: 20px;
-    line-height: 99.975%;
-    color: #5a4a3e;
+    font-size: 14px;
+    line-height: normal;
   }
 
   /* Grid desktop oculto en móvil */

@@ -3,6 +3,12 @@
     height: calc(70dvh - var(--all-header-height-mobile));
     min-height: 420px;
 
+    /* El padding de 100px es solo de escritorio. */
+    .bg-welcome-banner .text-button-container {
+      padding: 0;
+      padding-top: 20px;
+    }
+
     &.subscriber {
       height: 70dvh;
     }
@@ -89,9 +95,12 @@
           width: auto;
           height: 34px;
           padding: 8px 16px;
+          justify-content: center;
+          align-items: center;
           font-size: 12px;
           font-weight: 700;
           line-height: 18px;
+          text-align: center;
           background: #e4cfe0;
           color: #004f49;
           border-radius: 9999px;
