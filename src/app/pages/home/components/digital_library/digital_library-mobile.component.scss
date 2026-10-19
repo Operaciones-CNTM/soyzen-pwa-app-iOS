@@ -57,7 +57,8 @@
   .digital-library__mobile-intro {
     display: flex;
     flex-direction: column;
-    gap: 0;
+    /* Misma separación título/subtítulo que Bienvenido en móvil. */
+    gap: 16px;
     align-self: stretch;
     width: 100%;
     min-width: 0;
