@@ -623,10 +623,20 @@
   }
 
   .tu-espacio__subtitle {
-    font-size: 20px;
-    line-height: 99.975%;
+    font-size: 15px;
+    line-height: normal;
     max-width: none;
     color: #5a4a3e;
+  }
+
+  .tu-espacio__join-text {
+    font-weight: 700;
+  }
+
+  .tu-espacio__join-cta {
+    color: #fff;
+    font-size: 20px;
+    font-weight: 700;
   }
 
   .tu-espacio__grid {
