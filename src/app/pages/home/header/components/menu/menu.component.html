@@ -20,7 +20,11 @@
     <ul class="submenu-list">
         @for (subitem of submenuItems; track $index) {
             <!-- Submenu Item -->
-            <li class="submenu-item" [routerLink]="getCategoryRoute(subitem.category.slug)">
+            <li
+                class="submenu-item"
+                [routerLink]="getCategoryRoute(subitem.category.slug)"
+                [state]="{ categoryName: subitem.category.name }"
+            >
                 {{ subitem.category.name }}
             </li>
         }

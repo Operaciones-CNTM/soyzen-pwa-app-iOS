@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { environment } from '../../../../environments/environment';
-import { map, Observable, of } from 'rxjs';
+import { map, Observable, of, shareReplay } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { Post, PostMediaType } from '@interfaces/post';
 
@@ -87,6 +87,8 @@ export class ExplorarService {
   private readonly http = inject(HttpClient);
   private readonly apiUrl = environment.apiUrl;
   readonly urlMedia = environment.urlMedia;
+  /** Catálogo completo (incluye categorías fuera del filtro de Explorar). */
+  private categoryCatalog$: Observable<ExplorarCategory[]> | null = null;
 
   /**
    * Título del chrome Explorar (header desktop + título móvil).
@@ -128,6 +130,61 @@ export class ExplorarService {
         return of([]);
       }),
     );
+  }
+
+  /**
+   * Categoría por slug aunque no esté en el filtro de Explorar
+   * (`show_in_explorar = false`). El menú y home sí pueden enlazarla.
+   */
+  getCategoryBySlug(slug: string): Observable<ExplorarCategory | null> {
+    const normalized = slug.trim().toLowerCase();
+    if (!normalized) {
+      return of(null);
+    }
+    return this.getCategoryCatalog().pipe(
+      map(
+        (categories) =>
+          categories.find(
+            (category) =>
+              category.slug?.toLowerCase() === normalized ||
+              category.name?.toLowerCase() === normalized,
+          ) ?? null,
+      ),
+    );
+  }
+
+  private getCategoryCatalog(): Observable<ExplorarCategory[]> {
+    if (!this.categoryCatalog$) {
+      this.categoryCatalog$ = this.http
+        .get<
+          Array<{
+            id: number;
+            name: string;
+            slug: string;
+            show_to_user?: boolean;
+          }>
+        >(`${this.apiUrl}/categories`)
+        .pipe(
+          map((items) =>
+            (items ?? [])
+              .filter((item) => item.show_to_user !== false)
+              .map((item) => ({
+                id: item.id,
+                name: item.name,
+                slug: item.slug,
+                icon: null,
+                color: null,
+                show_to_user: true,
+              })),
+          ),
+          catchError((error) => {
+            console.error('Error loading category catalog:', error);
+            return of([]);
+          }),
+          shareReplay(1),
+        );
+    }
+    return this.categoryCatalog$;
   }
 
   getSubcategories(categoryId: number): Observable<ExplorarSubcategory[]> {
