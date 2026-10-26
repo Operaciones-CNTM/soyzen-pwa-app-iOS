@@ -5,7 +5,6 @@ import {
   CUSTOM_ELEMENTS_SCHEMA,
   inject,
   computed,
-  effect,
   HostListener,
   OnInit,
 } from "@angular/core";
@@ -21,14 +20,9 @@ import { environment } from "../../../environments/environment";
 import { SectionDetailSwiperComponent } from "./section-detail-swiper/section-detail-swiper.component";
 import { SectionDetailType } from "@interfaces/section_detail";
 import { DomSanitizer } from "@angular/platform-browser";
-import { FormsModule } from "@angular/forms";
 import { Post } from "@interfaces/post";
 import { CardArticleComponent } from "@shared/components/card_article/card_article.component";
 import { SkeletonSectionComponent } from "@shared/components/skeleton_section/skeleton_section.component";
-import {
-  SearchComponent,
-  SearchConfig,
-} from "@shared/components/search/search.component";
 import { UtilsService, PostsLayoutResult } from "@shared/utils/utils.service";
 import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.component";
 
@@ -39,11 +33,9 @@ import { ChipSliderComponent } from "@shared/components/chip-slider/chip-slider.
     SectionDetailSwiperComponent,
     MatChipsModule,
     RouterModule,
-    FormsModule,
     CardComponent,
     CardArticleComponent,
     SkeletonSectionComponent,
-    SearchComponent,
     ChipSliderComponent,
   ],
   templateUrl: "./section-detail.component.html",
@@ -77,50 +69,12 @@ export default class SectionDetailComponent implements OnInit {
   private id: string = "";
   public showLoadMoreButton: boolean = false;
   postsForTwoColumns: Post[] = [];
-  categoryAct: number | null = null;
   url_img: string = "";
   title: string = "";
   category: string = "";
 
-  // Configuración del componente de búsqueda
-  public searchConfig: SearchConfig = {
-    placeholder: "¿En qué te enfocarás hoy?",
-    debounceTime: 500,
-    minCharacters: 1,
-    maxWidth: "350px",
-    showOnMobile: true,
-    showOnDesktop: false,
-  };
-
   constructor() {
     this.filter_options.set(filter_options_data);
-
-    // Aquí sincronizamos el categoryId para el SearchComponent desde sectionData.subcategoriesDetail.
-    effect(() => {
-      const subcategoriesDetail = this.sectionData().subcategoriesDetail;
-      const categoryId: number | null =
-        subcategoriesDetail?.[0]?.category?.id ?? null;
-
-      if (!categoryId) {
-        // Si todavía no hay data (o se limpió por cambio de ruta), evitar usar un categoryId anterior
-        if (this.categoryAct !== null) {
-          this.categoryAct = null;
-          this.searchConfig = {
-            ...this.searchConfig,
-            categoryId: undefined,
-          };
-        }
-        return;
-      }
-
-      if (this.categoryAct === categoryId) return;
-
-      this.categoryAct = categoryId;
-      this.searchConfig = {
-        ...this.searchConfig,
-        categoryId: this.categoryAct,
-      };
-    });
   }
 
   @HostListener("window:resize", ["$event"])
@@ -135,13 +89,6 @@ export default class SectionDetailComponent implements OnInit {
     this.routeActive.params.subscribe(({ slug }) => {
       localStorage.setItem("goback", "home/section/" + slug);
       this.id = slug;
-
-      // Resetear la categoría para evitar búsquedas con datos previos mientras carga la nueva sección
-      this.categoryAct = null;
-      this.searchConfig = {
-        ...this.searchConfig,
-        categoryId: undefined,
-      };
 
       // Establecer SEO específico para la sección
       this.setSectionSEO(slug);
