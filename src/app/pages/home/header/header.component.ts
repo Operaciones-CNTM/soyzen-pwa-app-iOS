@@ -11,10 +11,6 @@ import {
 } from "@angular/core";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { Roles } from "@services/auth.service";
-import {
-  SearchComponent,
-  SearchConfig,
-} from "@shared/components/search/search.component";
 import { HeadbandComponent } from "./components/headband/headband.component";
 import { MenuComponent } from "./components/menu/menu.component";
 import { SessionManagementComponent } from "./components/session-management/session-management.component";
@@ -29,7 +25,6 @@ import { ExplorarService } from "../../explorar/services/explorar.service";
   selector: "app-header",
   standalone: true,
   imports: [
-    SearchComponent,
     HeadbandComponent,
     MenuComponent,
     SessionManagementComponent,
@@ -108,15 +103,6 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
       this.roleService.roleSignal() !== Roles.SUBSCRIBE &&
       !this.isProfileLogoOnly(),
   );
-
-  searchConfig: SearchConfig = {
-    placeholder: "¿En qué te enfocarás hoy?",
-    debounceTime: 500,
-    minCharacters: 1,
-    hideOnRoutes: ["explorar", "section"],
-    maxWidth: "350px",
-    showOnMobile: false,
-  };
 
   ngOnInit() {
     this.onResize();
