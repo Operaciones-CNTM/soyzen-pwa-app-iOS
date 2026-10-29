@@ -37,6 +37,7 @@ import { LearnAndConnectComponent } from "./components/learn-and-connect/learn-a
 import { TuEspacioComponent } from "./components/tu-espacio/tu-espacio.component";
 import { SeleccionParaTiComponent } from "./components/seleccion-para-ti/seleccion-para-ti.component";
 import { PainPointsSubscriberComponent } from "./components/pain-points-subscriber/pain-points-subscriber.component";
+import { WellnessRoutesComponent } from "./components/wellness-routes/wellness-routes.component";
 
 @Component({
   selector: "app-home",
@@ -53,6 +54,7 @@ import { PainPointsSubscriberComponent } from "./components/pain-points-subscrib
     TuEspacioComponent,
     SeleccionParaTiComponent,
     PainPointsSubscriberComponent,
+    WellnessRoutesComponent,
   ],
   templateUrl: "./home.component.html",
   styleUrls: ["./home.component.scss", "./home-mobile.component.scss"],

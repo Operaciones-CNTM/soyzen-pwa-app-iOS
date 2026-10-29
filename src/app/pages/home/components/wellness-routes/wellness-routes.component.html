@@ -1,0 +1,116 @@
+@if (shouldShow()) {
+<!-- Figma 2540:3453 (desktop) / 2556:5103 (móvil) -->
+<section class="wellness-routes" aria-labelledby="wellness-routes-title">
+  <div class="wellness-routes__container">
+    <header class="wellness-routes__header">
+      <div class="wellness-routes__heading">
+        <h2 id="wellness-routes-title" class="wellness-routes__title">
+          Rutas de bienestar
+        </h2>
+        <p class="wellness-routes__description">
+          Programas guiados paso a paso para transformar tus hábitos a tu propio
+          ritmo.
+        </p>
+      </div>
+
+      @if (hasArrows()) {
+      <div class="wellness-routes__arrows">
+        <button
+          type="button"
+          class="wellness-routes__arrow wellness-routes__arrow--prev"
+          aria-label="Programa anterior"
+          [disabled]="isBeginning()"
+          (click)="slidePrev()"
+        >
+          <img
+            src="assets/icons/wellness-routes/arrow-prev.svg"
+            width="50"
+            height="50"
+            alt=""
+          />
+        </button>
+        <button
+          type="button"
+          class="wellness-routes__arrow"
+          aria-label="Programa siguiente"
+          [disabled]="isEnd()"
+          (click)="slideNext()"
+        >
+          <img
+            src="assets/icons/wellness-routes/arrow-next.svg"
+            width="50"
+            height="50"
+            alt=""
+          />
+        </button>
+      </div>
+      }
+    </header>
+
+    <div class="wellness-routes__track">
+      <swiper-container
+        #swiper
+        init="false"
+        class="wellness-routes__swiper"
+        aria-label="Rutas de bienestar"
+      >
+        @for (item of items(); track item.id) {
+        <swiper-slide class="wellness-routes__slide">
+          <article
+            class="wellness-routes__card"
+            role="link"
+            tabindex="0"
+            [attr.aria-label]="item.title + ', ' + item.duration"
+            (click)="openRoute(item)"
+            (keydown.enter)="openRoute(item)"
+            (keydown.space)="$event.preventDefault(); openRoute(item)"
+          >
+            <div class="wellness-routes__media">
+              @if (resolveCover(item.cover); as coverUrl) {
+              <img
+                class="wellness-routes__image"
+                [src]="coverUrl"
+                [alt]="item.title"
+                loading="lazy"
+              />
+              }
+              <span
+                class="wellness-routes__go wellness-routes__go--mobile"
+                aria-hidden="true"
+              >
+                <img
+                  src="assets/icons/wellness-routes/card-arrow.svg"
+                  width="14"
+                  height="14"
+                  alt=""
+                />
+              </span>
+            </div>
+
+            <div class="wellness-routes__body">
+              <h3 class="wellness-routes__card-title" [title]="item.title">
+                {{ item.title }}
+              </h3>
+              <div class="wellness-routes__footer">
+                <span class="wellness-routes__duration">{{ item.duration }}</span>
+                <span
+                  class="wellness-routes__go wellness-routes__go--desktop"
+                  aria-hidden="true"
+                >
+                  <img
+                    src="assets/icons/wellness-routes/card-arrow.svg"
+                    width="14"
+                    height="14"
+                    alt=""
+                  />
+                </span>
+              </div>
+            </div>
+          </article>
+        </swiper-slide>
+        }
+      </swiper-container>
+    </div>
+  </div>
+</section>
+}

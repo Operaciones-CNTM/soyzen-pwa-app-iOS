@@ -199,6 +199,10 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/explorar/explorar.component"),
       },
       {
+        path: "wellness-route/:wellnessRouteSlug",
+        loadComponent: () => import("./pages/explorar/explorar.component"),
+      },
+      {
         path: "filter-category",
         loadComponent: () =>
           import("./pages/filter-category/filter-category.component"),
