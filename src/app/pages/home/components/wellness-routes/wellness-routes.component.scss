@@ -1,0 +1,361 @@
+:host {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.wellness-routes {
+  width: 100%;
+  background: #f5efe4;
+  padding: 40px 0 32px;
+  box-sizing: border-box;
+}
+
+/* Figma 2540:3453 — px 48, gap 50 entre header y tarjetas */
+.wellness-routes__container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 50px;
+  width: 100%;
+  padding: 0 48px;
+  box-sizing: border-box;
+}
+
+/* Figma 2540:3454 — banda 1109px: título a la izquierda, flechas a la derecha */
+.wellness-routes__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 1109px;
+  max-width: 100%;
+  min-height: 100px;
+}
+
+.wellness-routes__heading {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+/* Figma 2540:3456 — Inter Medium 40 / tracking -2.1078 / #2f2620 */
+.wellness-routes__title {
+  margin: 0;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-weight: 500;
+  font-size: 40px;
+  line-height: normal;
+  letter-spacing: -2.1078px;
+}
+
+/* Figma 2540:3458 — Inter Regular 20 / #5a4a3e / w 632 */
+.wellness-routes__description {
+  margin: 0;
+  max-width: 632px;
+  color: #5a4a3e;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-weight: 400;
+  font-size: 20px;
+  line-height: normal;
+}
+
+/* Figma 2547:3640 — 2 círculos de 50px separados 12px */
+.wellness-routes__arrows {
+  display: flex;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.wellness-routes__arrow {
+  display: block;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+
+  img {
+    display: block;
+  }
+
+  &:hover:not(:disabled) {
+    transform: scale(1.05);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 3px;
+  }
+
+  /* Figma: ambas flechas siempre al 100%; en los extremos solo no responden. */
+  &:disabled {
+    cursor: default;
+  }
+}
+
+/* Figma invierte el mismo círculo (rotate 180 + scaleY -1) */
+.wellness-routes__arrow--prev img {
+  transform: scaleX(-1);
+}
+
+/* Figma 2540:3465 — 3 tarjetas de 300 + gap 30 = 960 */
+.wellness-routes__track {
+  width: 960px;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.wellness-routes__swiper {
+  display: block;
+  width: 100%;
+}
+
+/* Deja aire para la sombra de la tarjeta (el swiper recorta overflow). */
+.wellness-routes__slide {
+  width: auto;
+  height: auto;
+  padding-bottom: 20px;
+  box-sizing: content-box;
+}
+
+/* Figma 2540:3467 — 300×300, radius 24, #e8dfd0 */
+.wellness-routes__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 300px;
+  height: 300px;
+  border-radius: 24px;
+  background: #e8dfd0;
+  box-shadow: 0 8px 12px rgba(47, 38, 32, 0.06);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 20px rgba(47, 38, 32, 0.1);
+  }
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 2px;
+  }
+}
+
+.wellness-routes__media {
+  position: relative;
+  flex-shrink: 0;
+  height: 193px;
+  background: #d9cfbf;
+  border-radius: 20px 20px 0 0;
+  overflow: hidden;
+}
+
+.wellness-routes__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.wellness-routes__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 17px 28px 15px 20px;
+}
+
+/* Figma 2540:3475 — Inter Regular 15 / #2f2620; truncado a 1 línea */
+.wellness-routes__card-title {
+  margin: 0;
+  overflow: hidden;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-weight: 400;
+  font-size: 15px;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.wellness-routes__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+/* Figma 2540:3483 — pill duración: h30, #d6dec8, 11px tracking 1 */
+.wellness-routes__duration {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 65px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0.524px solid rgba(162, 185, 155, 0.31);
+  border-radius: 100px;
+  background: #d6dec8;
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-weight: 400;
+  font-size: 11px;
+  line-height: 16.5px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+/* Figma 2540:3479 — círculo lila 30.67 con flecha ↗ rotada 45° (→) */
+.wellness-routes__go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #e4cfe0;
+
+  img {
+    display: block;
+  }
+}
+
+.wellness-routes__go--desktop {
+  width: 30.669px;
+  height: 30.669px;
+
+  img {
+    transform: rotate(45deg);
+  }
+}
+
+.wellness-routes__go--mobile {
+  display: none;
+}
+
+@media (max-width: 1100px) {
+  .wellness-routes__header {
+    width: 100%;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  .wellness-routes__container {
+    padding: 0 32px;
+  }
+
+  .wellness-routes__title {
+    font-size: 36px;
+    letter-spacing: -1.6px;
+  }
+}
+
+/* Figma 2556:5103 — móvil: px 20, tarjetas 175×193 con swipe */
+@media (max-width: 767px) {
+  /* Figma: pt 20; 15px bajo las tarjetas (lo aporta el slide, deja ver la sombra) */
+  .wellness-routes {
+    padding: 20px 0 0;
+    overflow-x: clip;
+  }
+
+  .wellness-routes__slide {
+    padding-bottom: 15px;
+  }
+
+  .wellness-routes__container {
+    align-items: stretch;
+    gap: 30px;
+    padding: 0;
+  }
+
+  .wellness-routes__header {
+    min-height: 0;
+    padding: 0 20px;
+    box-sizing: border-box;
+  }
+
+  .wellness-routes__heading {
+    gap: 10px;
+  }
+
+  /* Figma 2556:5104 — Inter Medium 22 */
+  .wellness-routes__title {
+    font-size: 22px;
+    letter-spacing: 0;
+  }
+
+  /* Figma 2556:5105 — Inter Regular 13 */
+  .wellness-routes__description {
+    font-size: 13px;
+  }
+
+  /* Figma móvil: sin flechas, solo swipe */
+  .wellness-routes__arrows {
+    display: none;
+  }
+
+  .wellness-routes__track {
+    width: 100%;
+  }
+
+  /* Figma ContentCard — 175×193, radius 18 */
+  .wellness-routes__card {
+    width: 175px;
+    height: 193px;
+    border-radius: 18px;
+    box-shadow: 0 6px 12px rgba(47, 38, 32, 0.06);
+
+    &:hover {
+      transform: none;
+      box-shadow: 0 6px 12px rgba(47, 38, 32, 0.06);
+    }
+  }
+
+  .wellness-routes__media {
+    height: 119px;
+    border-radius: 0;
+  }
+
+  .wellness-routes__body {
+    padding: 10px 12px 12px;
+  }
+
+  /* Figma — Inter Regular 13 / lh 17.55 */
+  .wellness-routes__card-title {
+    font-size: 13px;
+    line-height: 17.55px;
+  }
+
+  .wellness-routes__footer {
+    margin-top: 8px;
+  }
+
+  .wellness-routes__duration {
+    min-width: 54px;
+    height: 26px;
+    padding: 4px 9px;
+  }
+
+  .wellness-routes__go--desktop {
+    display: none;
+  }
+
+  /* Figma Button 28×28 en (134, 14) sobre la imagen; flecha ↗ sin rotar */
+  .wellness-routes__go--mobile {
+    position: absolute;
+    top: 14px;
+    right: 13px;
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+  }
+}

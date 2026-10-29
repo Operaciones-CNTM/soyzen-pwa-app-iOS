@@ -108,7 +108,8 @@ export class ExplorarService {
 
   /**
    * Chrome Explorar (header/layout/footer): `/explorar`, categorías
-   * (`/home/section/:slug`) y puntos de dolor (`/home/pain-point/:slug`).
+   * (`/home/section/:slug`), puntos de dolor (`/home/pain-point/:slug`)
+   * y rutas de bienestar (`/home/wellness-route/:slug`).
    */
   isExplorarChromeUrl(url: string): boolean {
     const path = (url ?? "").split("?")[0];
@@ -116,7 +117,8 @@ export class ExplorarService {
       path === "/explorar" ||
       path.startsWith("/explorar/") ||
       path.includes("/home/section/") ||
-      path.includes("/home/pain-point/")
+      path.includes("/home/pain-point/") ||
+      path.includes("/home/wellness-route/")
     );
   }
 
@@ -255,10 +257,11 @@ export class ExplorarService {
       );
   }
 
+  /** `title` es null si la petición falla (el componente decide el respaldo). */
   getPostsByPainPointSlug(
     slug: string,
     perPage = 1000,
-  ): Observable<{ title: string; posts: ExplorarPostItem[] }> {
+  ): Observable<{ title: string | null; posts: ExplorarPostItem[] }> {
     return this.http
       .get<{
         painPoint: { name: string };
@@ -268,18 +271,46 @@ export class ExplorarService {
       })
       .pipe(
         map((response) => ({
-          title: response?.painPoint?.name ?? 'Punto de dolor',
-          posts: this.sortByMostRecent(
-            (response?.content ?? [])
-              .filter((post) => this.isExplorablePostType(post.postType?.name))
-              .map((post) => this.mapPost(post)),
-          ),
+          title: response?.painPoint?.name ?? null,
+          posts: this.mapExplorablePosts(response?.content),
         })),
         catchError((error) => {
           console.error('Error loading pain point posts:', error);
-          return of({ title: 'Punto de dolor', posts: [] });
+          return of({ title: null, posts: [] });
         }),
       );
+  }
+
+  /** `title` es null si la petición falla (el componente decide el respaldo). */
+  getPostsByWellnessRouteSlug(
+    slug: string,
+    perPage = 1000,
+  ): Observable<{ title: string | null; posts: ExplorarPostItem[] }> {
+    return this.http
+      .get<{
+        wellnessRoute: { title: string };
+        content: Post[];
+      }>(`${this.apiUrl}/wellness-routes/slug/${slug}/posts`, {
+        params: { page: '1', perPage: String(perPage) },
+      })
+      .pipe(
+        map((response) => ({
+          title: response?.wellnessRoute?.title ?? null,
+          posts: this.mapExplorablePosts(response?.content),
+        })),
+        catchError((error) => {
+          console.error('Error loading wellness route posts:', error);
+          return of({ title: null, posts: [] });
+        }),
+      );
+  }
+
+  private mapExplorablePosts(posts: Post[] | null | undefined): ExplorarPostItem[] {
+    return this.sortByMostRecent(
+      (posts ?? [])
+        .filter((post) => this.isExplorablePostType(post.postType?.name))
+        .map((post) => this.mapPost(post)),
+    );
   }
 
   searchPosts(

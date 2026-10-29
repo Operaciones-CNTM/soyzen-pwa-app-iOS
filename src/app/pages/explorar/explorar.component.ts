@@ -19,7 +19,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { Meta, Title } from '@angular/platform-browser';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
 import { RoleService } from '../../services/role.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
@@ -51,6 +51,30 @@ const SEARCH_PAGE_SIZE = 24;
 const SEARCH_LOAD_COOLDOWN_MS = 1500;
 const SEARCH_NEAR_BOTTOM_PX = 320;
 const SEARCH_LEAVE_BOTTOM_PX = 600;
+
+type TagCollectionKind = 'pain-point' | 'wellness-route';
+
+interface TagCollectionRoute {
+  kind: TagCollectionKind;
+  slug: string;
+}
+
+/** Param de ruta, clave del `history.state` con el nombre y título por defecto, por tipo de colección. */
+const TAG_COLLECTION_ROUTES: Record<
+  TagCollectionKind,
+  { param: string; stateKey: string; fallbackTitle: string }
+> = {
+  'pain-point': {
+    param: 'painPointSlug',
+    stateKey: 'painPointName',
+    fallbackTitle: 'Punto de dolor',
+  },
+  'wellness-route': {
+    param: 'wellnessRouteSlug',
+    stateKey: 'wellnessRouteName',
+    fallbackTitle: 'Ruta de bienestar',
+  },
+};
 
 /** SEO de páginas de categoría (`/home/section/:slug`). */
 const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
@@ -113,10 +137,10 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private pendingCategorySlug: string | null = null;
   /** Evita repetir el lookup de una categoría que no está en los chips de Explorar. */
   private pendingLookupSlug: string | null = null;
-  /** Slug de punto de dolor al entrar por `/home/pain-point/:slug`. */
-  private pendingPainPointSlug: string | null = null;
+  /** Colección por tags al entrar por `/home/pain-point/:slug` o `/home/wellness-route/:slug`. */
+  private pendingTagCollection: TagCollectionRoute | null = null;
   private categoriesLoaded = false;
-  readonly isPainPointMode = signal(false);
+  readonly isTagCollectionMode = signal(false);
 
   readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
   readonly isMobile = signal<boolean>(false);
@@ -196,7 +220,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     () =>
       !this.hasActiveSearch() &&
       this.selectedCategoryId() === null &&
-      !this.isPainPointMode(),
+      !this.isTagCollectionMode(),
   );
   /**
    * Título del chrome: categoría seleccionada o "Explorar".
@@ -225,7 +249,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.isMobile() ? 'list' : 'grid',
   );
   readonly showFilters = computed(
-    () => this.selectedCategoryId() !== null || this.isPainPointMode(),
+    () => this.selectedCategoryId() !== null || this.isTagCollectionMode(),
   );
   /** Botón/panel de filtros: solo con categoría activa (páginas de categoría o chip en Explorar). */
   readonly showFiltersUi = computed(() => this.showFilters());
@@ -266,9 +290,9 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     });
     this.detectDevice();
     this.setupCategoryRoute();
-    this.setupPainPointRoute();
+    this.setupTagCollectionRoute();
     this.loadCategories();
-    if (!this.pendingCategorySlug && !this.pendingPainPointSlug) {
+    if (!this.pendingCategorySlug && !this.pendingTagCollection) {
       this.loadEmptyStatePosts();
     }
     this.loadSuggestionPool();
@@ -641,56 +665,78 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   }
 
   /**
-   * Entrada desde home: `/home/pain-point/:slug`.
-   * Misma UI de categoría, filtrando posts por tags del punto de dolor.
-   * El título arriba (header + móvil) usa el nombre del punto de dolor.
+   * Entrada desde home: `/home/pain-point/:slug` o `/home/wellness-route/:slug`.
+   * Misma UI de categoría, filtrando posts por los tags de la colección.
+   * El título arriba (header + móvil) usa el nombre de la colección.
    */
-  private setupPainPointRoute(): void {
+  private setupTagCollectionRoute(): void {
     this.route.paramMap
       .pipe(
-        map((paramMap) => paramMap.get('painPointSlug')?.trim().toLowerCase() || null),
-        distinctUntilChanged(),
+        map((paramMap) => this.readTagCollectionRoute(paramMap)),
+        distinctUntilChanged(
+          (previous, current) =>
+            previous?.kind === current?.kind && previous?.slug === current?.slug,
+        ),
         takeUntilDestroyed(this.destroyRef),
       )
-      .subscribe((slug) => {
-        this.pendingPainPointSlug = slug;
-        this.isPainPointMode.set(!!slug);
-        if (!slug) {
+      .subscribe((collection) => {
+        this.pendingTagCollection = collection;
+        this.isTagCollectionMode.set(!!collection);
+        if (!collection) {
           return;
         }
-        const nameFromNav = this.readPainPointNameFromNavigation();
+        const nameFromNav = this.readTagCollectionNameFromNavigation(collection.kind);
         if (nameFromNav) {
           this.explorarService.setPageTitle(nameFromNav);
           this.titleService.setTitle(`${nameFromNav} | SoyZen`);
         }
-        localStorage.setItem('goback', `home/pain-point/${slug}`);
-        this.loadPainPointPosts(slug);
+        localStorage.setItem('goback', `home/${collection.kind}/${collection.slug}`);
+        this.loadTagCollectionPosts(collection);
       });
   }
 
+  private readTagCollectionRoute(paramMap: ParamMap): TagCollectionRoute | null {
+    const kind = (Object.keys(TAG_COLLECTION_ROUTES) as TagCollectionKind[]).find(
+      (key) => paramMap.get(TAG_COLLECTION_ROUTES[key].param)?.trim(),
+    );
+    if (!kind) {
+      return null;
+    }
+    const slug = paramMap.get(TAG_COLLECTION_ROUTES[kind].param)!.trim().toLowerCase();
+    return { kind, slug };
+  }
+
   /** Nombre pasado desde home al hacer click en la card (evita flash "Explorar"). */
-  private readPainPointNameFromNavigation(): string | null {
+  private readTagCollectionNameFromNavigation(kind: TagCollectionKind): string | null {
+    const stateKey = TAG_COLLECTION_ROUTES[kind].stateKey;
     const navState = this.router.getCurrentNavigation()?.extras?.state as
-      | { painPointName?: string }
+      | Record<string, string | undefined>
       | undefined;
     const historyState =
       typeof history !== 'undefined'
-        ? (history.state as { painPointName?: string } | null)
+        ? (history.state as Record<string, string | undefined> | null)
         : null;
-    const name = navState?.painPointName ?? historyState?.painPointName;
+    const name = navState?.[stateKey] ?? historyState?.[stateKey];
     const normalized = name?.trim();
     return normalized || null;
   }
 
-  private loadPainPointPosts(slug: string): void {
+  private loadTagCollectionPosts({ kind, slug }: TagCollectionRoute): void {
     this.loading.set(true);
     this.selectedCategoryId.set(null);
-    this.explorarService
-      .getPostsByPainPointSlug(slug, FILTER_RESULTS_LIMIT)
+    const posts$ =
+      kind === 'wellness-route'
+        ? this.explorarService.getPostsByWellnessRouteSlug(slug, FILTER_RESULTS_LIMIT)
+        : this.explorarService.getPostsByPainPointSlug(slug, FILTER_RESULTS_LIMIT);
+    posts$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ title, posts }) => {
-        this.explorarService.setPageTitle(title);
-        this.titleService.setTitle(`${title} | SoyZen`);
+        const resolvedTitle =
+          title ??
+          this.readTagCollectionNameFromNavigation(kind) ??
+          TAG_COLLECTION_ROUTES[kind].fallbackTitle;
+        this.explorarService.setPageTitle(resolvedTitle);
+        this.titleService.setTitle(`${resolvedTitle} | SoyZen`);
         this.setRawPosts(posts);
         this.loading.set(false);
         this.changeDetectorRef.markForCheck();
@@ -1054,8 +1100,8 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
 
   private reloadCurrentView(): void {
     this.resetSearchPagination();
-    if (this.isPainPointMode() && this.pendingPainPointSlug) {
-      this.loadPainPointPosts(this.pendingPainPointSlug);
+    if (this.isTagCollectionMode() && this.pendingTagCollection) {
+      this.loadTagCollectionPosts(this.pendingTagCollection);
       return;
     }
     if (this.selectedCategoryId() !== null) {
