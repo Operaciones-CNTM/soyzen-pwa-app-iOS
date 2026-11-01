@@ -205,7 +205,9 @@ describe('SearchComponent', () => {
       
       component.onItemClick(mockSearchItems[0]); // GUEST tier item
       
-      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(mockSearchItems[0]);
+      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(
+        jasmine.objectContaining({ tier: { name: mockSearchItems[0].tier } })
+      );
       expect(mockNavigationService.navigateToContent).toHaveBeenCalledWith(mockSearchItems[0]);
       expect(component.showSearch()).toBe(false);
       expect(component.searchStateChange.emit).toHaveBeenCalledWith(false);
@@ -217,7 +219,9 @@ describe('SearchComponent', () => {
       
       component.onItemClick(mockSearchItems[1]); // SUBSCRIBE tier item
       
-      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(mockSearchItems[1]);
+      expect(mockAuthService.isUnLock).toHaveBeenCalledWith(
+        jasmine.objectContaining({ tier: { name: mockSearchItems[1].tier } })
+      );
       expect(mockModalService.openSubscriptionModal).toHaveBeenCalled();
       expect(component.showSearch()).toBe(false);
     });
