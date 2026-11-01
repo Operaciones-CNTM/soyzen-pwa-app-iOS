@@ -1,14 +1,9 @@
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { environment } from '../../environments/environment';
 import { WeglotLanguageService } from './services/weglot-language.service';
+import { isSoyZenApiRequest } from './utils/api-request';
 
 const CONTENT_LANGUAGE_HEADER = 'x-context-language';
-
-const isApiRequest = (url: string): boolean => {
-  const apiUrl = environment.apiUrl.replace(/\/+$/, '');
-  return url === apiUrl || url.startsWith(`${apiUrl}/`) || url.startsWith(`${apiUrl}?`);
-};
 
 /** `en` → `en`, `pt-br` → `pt-BR`, `es-419` → `es-419`. */
 export const toContentLanguageTag = (language: string): string => {
@@ -27,7 +22,7 @@ export const toContentLanguageTag = (language: string): string => {
  * Solo aplica a la API de SoyZen; nunca a terceros (S3, Weglot, Stripe, Google...).
  */
 export const contentLanguageInterceptor: HttpInterceptorFn = (req, next) => {
-  if (!isApiRequest(req.url)) {
+  if (!isSoyZenApiRequest(req.url)) {
     return next(req);
   }
 
