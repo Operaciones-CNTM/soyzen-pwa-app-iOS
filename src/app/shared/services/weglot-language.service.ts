@@ -9,6 +9,11 @@ export class WeglotLanguageService {
   private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
   private readonly STORAGE_KEY = "weglot_selected_language";
+  /**
+   * Idioma elegido explícitamente en un selector. `STORAGE_KEY` no sirve para esto porque
+   * también se rellena con el idioma que Weglot reporta sin intervención de la persona.
+   */
+  private readonly EXPLICIT_STORAGE_KEY = "soyzen_explicit_language";
   private readonly ENABLE_FORCED_RETRANSLATION = false;
 
   readonly currentLanguage = signal<string>("es");
@@ -312,7 +317,7 @@ export class WeglotLanguageService {
 
     if (currentBase !== persistedBase) {
       this.debug("restorePersistedLanguageIfNeeded: switchLanguage", { persisted, weglotCurrent });
-      void this.switchLanguage(persisted);
+      void this.switchLanguage(persisted, false);
     }
   }
 
@@ -379,7 +384,15 @@ export class WeglotLanguageService {
     }, 250);
   }
 
-  async switchLanguage(language: string): Promise<void> {
+  /**
+   * Idioma elegido explícitamente por la persona, o `null` si nunca eligió uno.
+   * Es la fuente del header `x-context-language`.
+   */
+  getExplicitLanguage(): string | null {
+    return this.normalizeLanguageCode(localStorage.getItem(this.EXPLICIT_STORAGE_KEY));
+  }
+
+  async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
     const switchTo = window.Weglot?.switchTo;
     if (!switchTo) return;
 
@@ -393,6 +406,9 @@ export class WeglotLanguageService {
     // Guardamos la intención del usuario inmediatamente para mantener consistencia
     // entre rutas aunque Weglot tarde en aplicar el cambio.
     this.persistSelectedLanguage(normalized);
+    if (isExplicitChoice) {
+      this.persistExplicitLanguage(normalized);
+    }
     const current = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.()) || "es";
     const base = normalized.split("-")[0];
 
@@ -719,6 +735,12 @@ export class WeglotLanguageService {
     const normalized = this.normalizeLanguageCode(language);
     if (!normalized) return;
     localStorage.setItem(this.STORAGE_KEY, normalized);
+  }
+
+  private persistExplicitLanguage(language: string): void {
+    const normalized = this.normalizeLanguageCode(language);
+    if (!normalized) return;
+    localStorage.setItem(this.EXPLICIT_STORAGE_KEY, normalized);
   }
 
   private getRetranslationPivotLanguage(persisted: string | null): string | null {
