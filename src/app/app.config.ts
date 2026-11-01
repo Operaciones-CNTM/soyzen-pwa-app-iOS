@@ -14,6 +14,7 @@ import { provideAnimations } from '@angular/platform-browser/animations';
 import { HttpClientModule } from '@angular/common/http';
 import { jwtInterceptor } from './shared/jwt.interceptor';
 import { contentLanguageInterceptor } from './shared/content-language.interceptor';
+import { contentCountryInterceptor } from './shared/content-country.interceptor';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { registerLocaleData } from '@angular/common';
@@ -49,7 +50,7 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAnimations(),
     importProvidersFrom(HttpClientModule),
-    provideHttpClient(withFetch(), withInterceptors([jwtInterceptor, contentLanguageInterceptor])),
+    provideHttpClient(withFetch(), withInterceptors([jwtInterceptor, contentLanguageInterceptor, contentCountryInterceptor])),
     {
       provide: APP_INITIALIZER,
       useFactory: initializeAppFactory,
