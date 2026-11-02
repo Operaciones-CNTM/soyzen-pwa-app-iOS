@@ -22,6 +22,7 @@ describe('WeglotLanguageService explicit language', () => {
   let reloadSpy: jasmine.Spy;
 
   afterEach(() => {
+    document.documentElement.classList.remove('wg-translating');
     window.Weglot = originalWeglot;
     localStorage.removeItem(SELECTED_KEY);
     localStorage.removeItem(EXPLICIT_KEY);
@@ -70,6 +71,24 @@ describe('WeglotLanguageService explicit language', () => {
     flush();
 
     expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it('hides the page before reloading, so the original language never flashes', fakeAsync(() => {
+    mockWeglot();
+
+    void service.switchLanguage('en');
+
+    expect(document.documentElement.classList).toContain('wg-translating');
+    flush();
+  }));
+
+  it('does not hide the page for internal restores', fakeAsync(() => {
+    mockWeglot();
+
+    void service.switchLanguage('en', false);
+    flush();
+
+    expect(document.documentElement.classList).not.toContain('wg-translating');
   }));
 
   it('does not reload when the same language is chosen again', fakeAsync(() => {

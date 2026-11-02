@@ -14,6 +14,8 @@ export class WeglotLanguageService {
    * también se rellena con el idioma que Weglot reporta sin intervención de la persona.
    */
   private readonly EXPLICIT_STORAGE_KEY = "soyzen_explicit_language";
+  /** Clase que index.html pone en <html> mientras Weglot traduce la carga inicial. */
+  private readonly TRANSLATING_CLASS = "wg-translating";
   private readonly ENABLE_FORCED_RETRANSLATION = false;
 
   readonly currentLanguage = signal<string>("es");
@@ -402,12 +404,37 @@ export class WeglotLanguageService {
     // idioma del contenido que entrega la API (header x-context-language).
     const previousExplicit = this.getExplicitLanguage();
     this.persistExplicitLanguage(normalized);
-    await this.applyWeglotLanguage(normalized);
-    if (previousExplicit !== this.getExplicitLanguage()) {
-      // El contenido ya cargado vino en el idioma anterior; recargar lo vuelve
-      // a pedir a la API en el nuevo y Weglot restaura el idioma guardado.
-      this.reloadPage();
+    const changed = previousExplicit !== this.getExplicitLanguage();
+    if (changed) {
+      // El contenido ya cargado vino en el idioma anterior; se recarga para
+      // pedirlo a la API en el nuevo. Se oculta antes para no mostrar ni el
+      // cambio intermedio ni el destello del idioma original al recargar.
+      this.reloadPending = true;
+      this.hidePageUntilTranslated();
     }
+    await this.applyWeglotLanguage(normalized);
+    if (changed) this.reloadPage();
+  }
+
+  private reloadPending = false;
+
+  private hidePageUntilTranslated(): void {
+    document.documentElement.classList.add(this.TRANSLATING_CLASS);
+  }
+
+  /**
+   * Muestra la página que index.html ocultó mientras Weglot traducía, solo
+   * cuando Weglot ya está en el idioma esperado (si arrancó en el original y
+   * luego se restaura el guardado, mostrarla antes sería el destello).
+   */
+  private revealIfTranslatedTo(language: unknown): void {
+    if (this.reloadPending) return;
+    const target = this.normalizeLanguageCode(
+      this.getExplicitLanguage() ?? localStorage.getItem(this.STORAGE_KEY)
+    )?.split("-")[0];
+    const current = this.normalizeLanguageCode(language)?.split("-")[0];
+    if (target && target !== "es" && current !== target) return;
+    document.documentElement.classList.remove(this.TRANSLATING_CLASS);
   }
 
   /**
@@ -526,6 +553,8 @@ export class WeglotLanguageService {
       this.listenersBound = true;
 
       window.Weglot.on?.("languageChanged", (newLang?: unknown) => {
+        // Weglot lo emite con la página ya traducida.
+        this.revealIfTranslatedTo(newLang);
         this.ngZone.run(() => {
           const normalized = this.normalizeLanguageCode(newLang);
           if (normalized) {
@@ -535,6 +564,12 @@ export class WeglotLanguageService {
       });
 
       window.Weglot.on?.("initialized", () => {
+        // En otro idioma, Weglot ya informa el destino pero aún no tradujo:
+        // se espera a languageChanged. En el original no hay nada que esperar.
+        const initial = window.Weglot?.getCurrentLang?.();
+        if (this.normalizeLanguageCode(initial)?.split("-")[0] === "es") {
+          this.revealIfTranslatedTo(initial);
+        }
         this.ngZone.run(() => {
           this.syncLanguages();
           this.scheduleTranslation([100, 400]);
