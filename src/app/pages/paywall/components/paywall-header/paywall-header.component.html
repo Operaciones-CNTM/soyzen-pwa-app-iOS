@@ -12,7 +12,6 @@
         }
       </a>
       <div class="header-mobile-actions">
-        <!-- Weglot: selector de idioma temporalmente oculto
         <div class="language-switcher-wrapper mobile">
           <button
             type="button"
@@ -46,7 +45,6 @@
             </div>
           }
         </div>
-        -->
         <div class="close-button" [ngClass]="{'paywall-close': isPaywall()}" (click)="onClose()">
           <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
         </div>
@@ -58,7 +56,6 @@
       <a class="logo-container" [routerLink]="['/home']">
         <img srcset="/assets/images/logo.webp" alt="Soy Zen Logo" class="logo">
       </a>
-      <!-- Weglot: selector de idioma temporalmente oculto
       <div class="language-switcher-wrapper">
         <button
           type="button"
@@ -92,7 +89,6 @@
           </div>
         }
       </div>
-      -->
       <div class="close-button" (click)="onClose()">
         <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
       </div>
