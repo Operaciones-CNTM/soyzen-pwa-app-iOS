@@ -230,7 +230,7 @@ export class WeglotLanguageService {
    */
   private markPendingOverlayTranslationSync(): void {
     this.pendingOverlayTranslationSync = true;
-    this.overlaySyncTargetLanguage = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    this.overlaySyncTargetLanguage = this.getTargetLanguage();
     this.clearOverlaySyncBackupTimer();
     this.overlaySyncBackupTimerId = setTimeout(() => {
       this.overlaySyncBackupTimerId = null;
@@ -290,7 +290,7 @@ export class WeglotLanguageService {
     const switchTo = window.Weglot?.switchTo;
     if (!switchTo || !window.__weglotInitialized) return;
 
-    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    const persisted = this.getTargetLanguage();
     if (!persisted) return;
 
     const now = Date.now();
@@ -344,7 +344,7 @@ export class WeglotLanguageService {
       return;
     }
 
-    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    const persisted = this.getTargetLanguage();
     const pivot = this.getRetranslationPivotLanguage(persisted);
     const weglotCurrent = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
 
@@ -394,6 +394,18 @@ export class WeglotLanguageService {
     return this.normalizeLanguageCode(localStorage.getItem(this.EXPLICIT_STORAGE_KEY));
   }
 
+  /**
+   * Idioma que la página debe mostrar: la elección explícita (la misma que
+   * pide el contenido a la API) y, si nunca hubo una, el último que aplicó
+   * Weglot. Una sola fuente evita interfaz y contenido en idiomas distintos.
+   */
+  private getTargetLanguage(): string | null {
+    return (
+      this.getExplicitLanguage() ??
+      this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY))
+    );
+  }
+
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
     if (!isExplicitChoice) {
@@ -429,9 +441,7 @@ export class WeglotLanguageService {
    */
   private revealIfTranslatedTo(language: unknown): void {
     if (this.reloadPending) return;
-    const target = this.normalizeLanguageCode(
-      this.getExplicitLanguage() ?? localStorage.getItem(this.STORAGE_KEY)
-    )?.split("-")[0];
+    const target = this.getTargetLanguage()?.split("-")[0];
     const current = this.normalizeLanguageCode(language)?.split("-")[0];
     if (target && target !== "es" && current !== target) return;
     document.documentElement.classList.remove(this.TRANSLATING_CLASS);
@@ -662,7 +672,7 @@ export class WeglotLanguageService {
     const currentLang = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
     if (!currentLang) return;
 
-    const persisted = this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY));
+    const persisted = this.getTargetLanguage();
     if (persisted) {
       // Si hay un idioma guardado por el usuario, el signal debe reflejarlo —
       // aunque Weglot aún no lo haya aplicado (se forzará después).

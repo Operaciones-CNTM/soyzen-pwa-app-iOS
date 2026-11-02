@@ -111,6 +111,23 @@ describe('WeglotLanguageService explicit language', () => {
     expect(reloadSpy).toHaveBeenCalledTimes(1);
   }));
 
+  it('brings Weglot back to the explicit choice when they diverge', fakeAsync(() => {
+    mockWeglot();
+    const originalInitialized = window.__weglotInitialized;
+    window.__weglotInitialized = true;
+    localStorage.setItem(EXPLICIT_KEY, 'en');
+    localStorage.setItem(SELECTED_KEY, 'es');
+
+    (service as unknown as { restorePersistedLanguageIfNeeded: () => void })
+      .restorePersistedLanguageIfNeeded();
+    flush();
+
+    expect(window.Weglot?.getCurrentLang?.()).toBe('en');
+    expect(localStorage.getItem(SELECTED_KEY)).toBe('en');
+    expect(reloadSpy).not.toHaveBeenCalled();
+    window.__weglotInitialized = originalInitialized;
+  }));
+
   describe('isServedInPageLanguage', () => {
     it('is true when the API served the language chosen for the page', () => {
       localStorage.setItem(EXPLICIT_KEY, 'en');
