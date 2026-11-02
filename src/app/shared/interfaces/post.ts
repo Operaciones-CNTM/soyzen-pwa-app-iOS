@@ -20,6 +20,8 @@ export interface Post {
   slug:string;
   prevSlug:string
   nextSlug:string
+  /** Solo frontend: idioma del detalle que sirvió la API (header Content-Language). */
+  servedLanguage?: string | null;
 
 }
 

@@ -12,6 +12,7 @@ import {
   Input,
   ChangeDetectorRef,
   OnDestroy,
+  computed,
 } from "@angular/core";
 import { MatDividerModule } from "@angular/material/divider";
 import { MatIconModule } from "@angular/material/icon";
@@ -40,6 +41,7 @@ import { RoleService } from "../../services/role.service";
 import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
 import { fromEvent, Subscription, timer } from "rxjs";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 
 @Component({
   selector: "app-post",
@@ -95,6 +97,11 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   public isPlaying = signal(false);
 
   post = signal<any>(null);
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
+  /** El contenido ya viene traducido por la API: Weglot no debe retraducirlo. */
+  readonly isContentInPageLanguage = computed(() =>
+    this.weglotLanguageService.isServedInPageLanguage(this.post()?.servedLanguage)
+  );
   section: any | undefined;
   idpost: any;
   idsection: any;

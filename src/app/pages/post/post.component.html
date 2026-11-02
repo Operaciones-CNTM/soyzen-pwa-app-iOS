@@ -67,7 +67,13 @@
         </div>
       }
 
-      <p class="no-global-styles" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
+      <p
+        class="no-global-styles"
+        [class.notranslate]="isContentInPageLanguage()"
+        [attr.translate]="isContentInPageLanguage() ? 'no' : null"
+        [attr.data-wg-notranslate]="isContentInPageLanguage() ? '' : null"
+        [innerHTML]="sanitizeContent(post()?.postDetail?.content)"
+      ></p>
 
       <div *ngIf="next || prev" class="pt-4"></div>
       <div *ngIf="next || prev" class="flex justify-between mt-7">

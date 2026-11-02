@@ -393,6 +393,40 @@ export class WeglotLanguageService {
   }
 
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
+    const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
+    if (!isExplicitChoice) {
+      await this.applyWeglotLanguage(normalized);
+      return;
+    }
+    // La elección explícita se guarda aunque Weglot no haya cargado: decide el
+    // idioma del contenido que entrega la API (header x-context-language).
+    const previousExplicit = this.getExplicitLanguage();
+    this.persistExplicitLanguage(normalized);
+    await this.applyWeglotLanguage(normalized);
+    if (previousExplicit !== this.getExplicitLanguage()) {
+      // El contenido ya cargado vino en el idioma anterior; recargar lo vuelve
+      // a pedir a la API en el nuevo y Weglot restaura el idioma guardado.
+      this.reloadPage();
+    }
+  }
+
+  /**
+   * Indica si un contenido que la API sirvió en `servedLanguage` ya está en el
+   * idioma de la página, para que Weglot no lo vuelva a traducir.
+   */
+  isServedInPageLanguage(servedLanguage: string | null | undefined): boolean {
+    const served = this.normalizeLanguageCode(servedLanguage)?.split("-")[0];
+    const page = this.normalizeLanguageCode(
+      this.getExplicitLanguage() ?? this.currentLanguage()
+    )?.split("-")[0];
+    return Boolean(served) && served === page;
+  }
+
+  private reloadPage(): void {
+    window.location.reload();
+  }
+
+  private async applyWeglotLanguage(normalized: string): Promise<void> {
     const switchTo = window.Weglot?.switchTo;
     if (!switchTo) return;
 
@@ -402,13 +436,9 @@ export class WeglotLanguageService {
     this.pendingOverlayTranslationSync = false;
     this.overlaySyncTargetLanguage = null;
 
-    const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
     // Guardamos la intención del usuario inmediatamente para mantener consistencia
     // entre rutas aunque Weglot tarde en aplicar el cambio.
     this.persistSelectedLanguage(normalized);
-    if (isExplicitChoice) {
-      this.persistExplicitLanguage(normalized);
-    }
     const current = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.()) || "es";
     const base = normalized.split("-")[0];
 

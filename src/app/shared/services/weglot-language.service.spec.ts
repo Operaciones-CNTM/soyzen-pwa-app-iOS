@@ -16,7 +16,10 @@ describe('WeglotLanguageService explicit language', () => {
 
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     service = TestBed.inject(WeglotLanguageService);
+    reloadSpy = spyOn(service as unknown as { reloadPage: () => void }, 'reloadPage');
   });
+
+  let reloadSpy: jasmine.Spy;
 
   afterEach(() => {
     window.Weglot = originalWeglot;
@@ -57,5 +60,62 @@ describe('WeglotLanguageService explicit language', () => {
 
     expect(service.getExplicitLanguage()).toBeNull();
     flush();
+    expect(reloadSpy).not.toHaveBeenCalled();
   }));
+
+  it('reloads once the explicit language changes, so the API serves the new one', fakeAsync(() => {
+    mockWeglot();
+
+    void service.switchLanguage('en');
+    flush();
+
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it('does not reload when the same language is chosen again', fakeAsync(() => {
+    mockWeglot();
+    localStorage.setItem(EXPLICIT_KEY, 'en');
+
+    void service.switchLanguage('en');
+    flush();
+
+    expect(reloadSpy).not.toHaveBeenCalled();
+  }));
+
+  it('records the choice even when Weglot did not load', fakeAsync(() => {
+    window.Weglot = undefined;
+
+    void service.switchLanguage('en');
+    flush();
+
+    expect(service.getExplicitLanguage()).toBe('en');
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  describe('isServedInPageLanguage', () => {
+    it('is true when the API served the language chosen for the page', () => {
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+
+      expect(service.isServedInPageLanguage('en')).toBeTrue();
+      expect(service.isServedInPageLanguage('en-US')).toBeTrue();
+    });
+
+    it('is false for a fallback, so Weglot can still translate it', () => {
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+
+      expect(service.isServedInPageLanguage('es')).toBeFalse();
+    });
+
+    it('is false when the API did not declare a language', () => {
+      expect(service.isServedInPageLanguage(null)).toBeFalse();
+      expect(service.isServedInPageLanguage(undefined)).toBeFalse();
+    });
+
+    it('uses the page language when nothing was chosen', () => {
+      service.currentLanguage.set('es-419');
+
+      expect(service.isServedInPageLanguage('es')).toBeTrue();
+      expect(service.isServedInPageLanguage('en')).toBeFalse();
+    });
+  });
 });
