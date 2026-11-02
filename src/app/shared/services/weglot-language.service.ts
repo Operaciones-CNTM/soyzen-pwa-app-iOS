@@ -14,6 +14,12 @@ export class WeglotLanguageService {
    * también se rellena con el idioma que Weglot reporta sin intervención de la persona.
    */
   private readonly EXPLICIT_STORAGE_KEY = "soyzen_explicit_language";
+  /**
+   * Idiomas que ofrece el selector. La configuración de Weglot puede incluir
+   * otros (p. ej. rumano) que el producto no quiere mostrar: se filtran aquí
+   * y una elección guardada no soportada se ignora.
+   */
+  private readonly SUPPORTED_LANGUAGES = new Set(["es", "en"]);
   /** Clase que index.html pone en <html> mientras Weglot traduce la carga inicial. */
   private readonly TRANSLATING_CLASS = "wg-translating";
   private readonly ENABLE_FORCED_RETRANSLATION = false;
@@ -54,6 +60,7 @@ export class WeglotLanguageService {
         path: window.location.pathname,
         stored: localStorage.getItem(this.STORAGE_KEY),
       });
+      this.sanitizeStoredLanguages();
       this.bindRouteSync();
       this.waitForWeglotAndInit();
       this.hideNativeWeglotWidget();
@@ -391,7 +398,30 @@ export class WeglotLanguageService {
    * Es la fuente del header `x-context-language`.
    */
   getExplicitLanguage(): string | null {
-    return this.normalizeLanguageCode(localStorage.getItem(this.EXPLICIT_STORAGE_KEY));
+    const language = this.normalizeLanguageCode(
+      localStorage.getItem(this.EXPLICIT_STORAGE_KEY)
+    );
+    if (language && !this.SUPPORTED_LANGUAGES.has(language.split("-")[0])) {
+      return null;
+    }
+    return language;
+  }
+
+  /** Descarta elecciones guardadas en idiomas que el producto ya no ofrece. */
+  private sanitizeStoredLanguages(): void {
+    if (!this.getExplicitLanguage()) {
+      localStorage.removeItem(this.EXPLICIT_STORAGE_KEY);
+    }
+    const selected = this.normalizeLanguageCode(
+      localStorage.getItem(this.STORAGE_KEY)
+    );
+    if (selected && !this.SUPPORTED_LANGUAGES.has(selected.split("-")[0])) {
+      localStorage.removeItem(this.STORAGE_KEY);
+    }
+    const weglotStored = this.normalizeLanguageCode(localStorage.getItem("wglang"));
+    if (weglotStored && !this.SUPPORTED_LANGUAGES.has(weglotStored.split("-")[0])) {
+      localStorage.removeItem("wglang");
+    }
   }
 
   /**
@@ -408,6 +438,7 @@ export class WeglotLanguageService {
 
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
+    if (!this.SUPPORTED_LANGUAGES.has(normalized.split("-")[0])) return;
     if (!isExplicitChoice) {
       await this.applyWeglotLanguage(normalized);
       return;
@@ -737,7 +768,8 @@ export class WeglotLanguageService {
   private setAvailableLanguages(candidates: string[], currentLang: string): boolean {
     const normalizedCandidates = candidates
       .map((lang) => this.normalizeLanguageCode(lang))
-      .filter(Boolean) as string[];
+      .filter((lang): lang is string => Boolean(lang))
+      .filter((lang) => this.SUPPORTED_LANGUAGES.has(lang.split("-")[0]));
 
     const merged = [...new Set([...this.availableLanguages(), ...normalizedCandidates, currentLang])];
     const uniqueByLabel = new Set<string>();

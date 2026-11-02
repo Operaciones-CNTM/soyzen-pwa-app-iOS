@@ -128,6 +128,25 @@ describe('WeglotLanguageService explicit language', () => {
     window.__weglotInitialized = originalInitialized;
   }));
 
+  describe('supported languages', () => {
+    it('ignores an explicit choice in a language the product does not offer', fakeAsync(() => {
+      localStorage.setItem(EXPLICIT_KEY, 'ro');
+
+      expect(service.getExplicitLanguage()).toBeNull();
+    }));
+
+    it('does not apply an unsupported language from the selector', fakeAsync(() => {
+      mockWeglot();
+
+      void service.switchLanguage('ro');
+      flush();
+
+      expect(service.getExplicitLanguage()).toBeNull();
+      expect(localStorage.getItem(SELECTED_KEY)).toBeNull();
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+  });
+
   describe('isServedInPageLanguage', () => {
     it('is true when the API served the language chosen for the page', () => {
       localStorage.setItem(EXPLICIT_KEY, 'en');
