@@ -147,6 +147,13 @@ describe('WeglotLanguageService explicit language', () => {
     }));
   });
 
+  it('keeps selector labels fixed in Spanish', () => {
+    expect(service.getLanguageLabel('es')).toBe('Español');
+    expect(service.getLanguageLabel('es-419')).toBe('Español');
+    expect(service.getLanguageLabel('en')).toBe('English');
+    expect(service.getLanguageLabel('pt')).toBe('PT');
+  });
+
   describe('isServedInPageLanguage', () => {
     it('is true when the API served the language chosen for the page', () => {
       localStorage.setItem(EXPLICIT_KEY, 'en');

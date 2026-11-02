@@ -550,17 +550,17 @@ export class WeglotLanguageService {
     this.syncLanguages();
   }
 
+  /**
+   * Etiqueta del selector en español siempre, con fallback al código en
+   * mayúsculas: el selector no debe cambiar de idioma junto con la página.
+   */
   getLanguageLabel(language: string): string {
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
-    try {
-      const label = window.Weglot?.getLanguageName?.(normalized);
-      if (typeof label === "string" && label.trim().length > 0) {
-        return label;
-      }
-    } catch {
-      // Weglot puede no tener lista interna en los primeros ciclos.
-    }
-    return normalized.toUpperCase();
+    const fixed: Record<string, string> = {
+      es: "Español",
+      en: "English",
+    };
+    return fixed[normalized.split("-")[0]] ?? normalized.toUpperCase();
   }
 
   private waitForWeglotAndInit(): void {

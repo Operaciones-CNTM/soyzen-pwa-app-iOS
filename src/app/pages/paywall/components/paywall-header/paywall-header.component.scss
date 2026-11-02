@@ -260,6 +260,14 @@
     padding: 8px 0;
     z-index: 1100;
     overflow: hidden;
+    /* Siempre montado; se oculta con clases (backdrop-filter + desmontar
+       a mitad de la animación deja un "fantasma" casi invisible). */
+    transition: opacity 0.12s ease;
+
+    &.closed {
+      opacity: 0;
+      pointer-events: none;
+    }
   }
 
   .language-option {

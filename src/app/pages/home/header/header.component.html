@@ -66,8 +66,7 @@
           </span>
         </button>
 
-        @if (languageMenuOpen()) {
-          <div class="language-dropdown">
+        <div class="language-dropdown" [class.closed]="!languageMenuOpen()">
             @for (language of availableLanguages(); track language) {
               <button
                 type="button"
@@ -79,7 +78,6 @@
               </button>
             }
           </div>
-        }
       </div>
 
       @if (!isExplorarPage()) {

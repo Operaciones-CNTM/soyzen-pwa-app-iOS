@@ -29,20 +29,18 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         </span>
       </button>
 
-      @if (menuOpen()) {
-        <div class="language-dropdown">
-          @for (language of availableLanguages(); track language) {
-            <button
-              type="button"
-              class="language-option"
-              [class.active]="language === currentLanguage()"
-              (click)="selectLanguage(language, $event)"
-            >
-              {{ getLanguageLabel(language) }}
-            </button>
-          }
-        </div>
-      }
+      <div class="language-dropdown" [class.closed]="!menuOpen()">
+        @for (language of availableLanguages(); track language) {
+          <button
+            type="button"
+            class="language-option"
+            [class.active]="language === currentLanguage()"
+            (click)="selectLanguage(language, $event)"
+          >
+            {{ getLanguageLabel(language) }}
+          </button>
+        }
+      </div>
     </div>
   `,
   styles: [
@@ -95,6 +93,14 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         -webkit-backdrop-filter: blur(16px);
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
         z-index: 1003;
+        /* Siempre montado; se oculta con clases (backdrop-filter + desmontar
+           a mitad de la animación deja un "fantasma" casi invisible). */
+        transition: opacity 0.12s ease;
+
+        &.closed {
+          opacity: 0;
+          pointer-events: none;
+        }
       }
       .language-option {
         padding: 8px 12px;

@@ -30,8 +30,7 @@
             </span>
           </button>
 
-          @if (languageMenuOpen()) {
-            <div class="language-dropdown">
+          <div class="language-dropdown" [class.closed]="!languageMenuOpen()">
               @for (language of availableLanguages(); track language) {
                 <button
                   type="button"
@@ -43,7 +42,6 @@
                 </button>
               }
             </div>
-          }
         </div>
         <div class="close-button" [ngClass]="{'paywall-close': isPaywall()}" (click)="onClose()">
           <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
@@ -74,8 +72,7 @@
           </span>
         </button>
 
-        @if (languageMenuOpen()) {
-          <div class="language-dropdown">
+        <div class="language-dropdown" [class.closed]="!languageMenuOpen()">
             @for (language of availableLanguages(); track language) {
               <button
                 type="button"
@@ -87,7 +84,6 @@
               </button>
             }
           </div>
-        }
       </div>
       <div class="close-button" (click)="onClose()">
         <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
