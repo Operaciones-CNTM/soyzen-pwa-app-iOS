@@ -1,0 +1,145 @@
+import { Component, HostListener, inject, signal } from "@angular/core";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+
+/**
+ * Selector de idioma reutilizable (encabezado, paywall, reproductores).
+ * Aplica la misma elección explícita que decide el idioma del contenido de
+ * la API; cambiar de idioma recarga la página (ver WeglotLanguageService).
+ */
+@Component({
+  selector: "app-language-switcher",
+  standalone: true,
+  template: `
+    <div class="language-switcher-wrapper">
+      <button
+        type="button"
+        class="language-switcher"
+        [class.open]="menuOpen()"
+        aria-label="Cambiar idioma"
+        title="Cambiar idioma"
+        (click)="toggleMenu($event)"
+      >
+        <span
+          class="material-symbols-rounded notranslate"
+          translate="no"
+          data-wg-notranslate
+          aria-hidden="true"
+        >
+          language
+        </span>
+      </button>
+
+      @if (menuOpen()) {
+        <div class="language-dropdown">
+          @for (language of availableLanguages(); track language) {
+            <button
+              type="button"
+              class="language-option"
+              [class.active]="language === currentLanguage()"
+              (click)="selectLanguage(language, $event)"
+            >
+              {{ getLanguageLabel(language) }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  `,
+  styles: [
+    `
+      :host {
+        display: flex;
+      }
+      .language-switcher-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+      }
+      .language-switcher {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        border: 0;
+        border-radius: 60px;
+        background: rgba(255, 255, 255, 0.14);
+        color: #ffffff;
+        cursor: pointer;
+        transition: background-color 0.2s ease;
+      }
+      .language-switcher:hover,
+      .language-switcher.open {
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .language-switcher .material-symbols-rounded {
+        font-size: 22px;
+        line-height: 1;
+      }
+      .language-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        min-width: 96px;
+        padding: 4px;
+        border-radius: 12px;
+        background: rgba(28, 25, 23, 0.92);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        z-index: 1003;
+      }
+      .language-option {
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #ffffff;
+        font-size: 14px;
+        text-align: left;
+        cursor: pointer;
+      }
+      .language-option:hover {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .language-option.active {
+        background: rgba(255, 255, 255, 0.18);
+        font-weight: 600;
+      }
+    `,
+  ],
+})
+export class LanguageSwitcherComponent {
+  private readonly weglotLanguageService = inject(WeglotLanguageService);
+
+  readonly menuOpen = signal<boolean>(false);
+  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
+  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
+
+  toggleMenu(event: MouseEvent): void {
+    event.stopPropagation();
+    this.menuOpen.update((isOpen) => !isOpen);
+  }
+
+  selectLanguage(language: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.menuOpen.set(false);
+    void this.weglotLanguageService.switchLanguage(language);
+  }
+
+  getLanguageLabel(language: string): string {
+    return this.weglotLanguageService.getLanguageLabel(language);
+  }
+
+  @HostListener("document:click")
+  onDocumentClick(): void {
+    this.menuOpen.set(false);
+  }
+}
