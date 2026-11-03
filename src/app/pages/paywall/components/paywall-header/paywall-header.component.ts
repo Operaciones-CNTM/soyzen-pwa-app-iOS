@@ -69,6 +69,11 @@ export class PaywallHeaderComponent implements OnInit {
     return this.weglotLanguageService.getLanguageLabel(language);
   }
 
+  @HostListener("document:keydown.escape")
+  onEscape(): void {
+    this.languageMenuOpen.set(false);
+  }
+
   @HostListener("document:click")
   onDocumentClick() {
     this.languageMenuOpen.set(false);

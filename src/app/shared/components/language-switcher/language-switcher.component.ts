@@ -16,6 +16,8 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         class="language-switcher"
         [class.open]="menuOpen()"
         aria-label="Cambiar idioma"
+        aria-haspopup="true"
+        [attr.aria-expanded]="menuOpen()"
         title="Cambiar idioma"
         (click)="toggleMenu($event)"
       >
@@ -29,12 +31,14 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         </span>
       </button>
 
-      <div class="language-dropdown" [class.closed]="!menuOpen()">
+      <div class="language-dropdown" [class.closed]="!menuOpen()" [attr.inert]="menuOpen() ? null : \'\'">
         @for (language of availableLanguages(); track language) {
           <button
             type="button"
             class="language-option"
             [class.active]="language === currentLanguage()"
+            [attr.aria-pressed]="language === currentLanguage()"
+            [attr.lang]="language"
             (click)="selectLanguage(language, $event)"
           >
             {{ getLanguageLabel(language) }}
@@ -142,6 +146,11 @@ export class LanguageSwitcherComponent {
 
   getLanguageLabel(language: string): string {
     return this.weglotLanguageService.getLanguageLabel(language);
+  }
+
+  @HostListener("document:keydown.escape")
+  onEscape(): void {
+    this.menuOpen.set(false);
   }
 
   @HostListener("document:click")
