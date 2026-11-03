@@ -53,6 +53,8 @@ export interface ExplorarContentTypeOption {
 }
 
 const DEFAULT_PAGE_TITLE = 'Explorar';
+/** Título visible en chrome Explorar (móvil + header): máx. 20 caracteres. */
+const PAGE_TITLE_MAX_LENGTH = 20;
 const DURATION_BUCKET_MINUTES = 5;
 const MAX_DURATION_OPTIONS = 4;
 
@@ -92,14 +94,25 @@ export class ExplorarService {
 
   /**
    * Título del chrome Explorar (header desktop + título móvil).
-   * Categoría seleccionada → su nombre; sin filtro → "Explorar".
+   * Categoría / punto de dolor / ruta de bienestar → su nombre (máx. 20 chars);
+   * sin filtro → "Explorar".
    */
   private readonly _pageTitle = signal(DEFAULT_PAGE_TITLE);
   readonly pageTitle = this._pageTitle.asReadonly();
 
   setPageTitle(title: string | null | undefined): void {
     const normalized = title?.trim();
-    this._pageTitle.set(normalized || DEFAULT_PAGE_TITLE);
+    if (!normalized) {
+      this._pageTitle.set(DEFAULT_PAGE_TITLE);
+      return;
+    }
+    if (normalized.length <= PAGE_TITLE_MAX_LENGTH) {
+      this._pageTitle.set(normalized);
+      return;
+    }
+    this._pageTitle.set(
+      `${normalized.substring(0, PAGE_TITLE_MAX_LENGTH - 3)}...`,
+    );
   }
 
   resetPageTitle(): void {
