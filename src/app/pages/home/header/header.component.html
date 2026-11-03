@@ -68,7 +68,7 @@
           </span>
         </button>
 
-        <div class="language-dropdown" [class.closed]="!languageMenuOpen()" [attr.inert]="languageMenuOpen() ? null : \'\'">
+        <div class="language-dropdown" [class.closed]="!languageMenuOpen()" [attr.inert]="languageMenuOpen() ? null : ''">
             @for (language of availableLanguages(); track language) {
               <button
                 type="button"

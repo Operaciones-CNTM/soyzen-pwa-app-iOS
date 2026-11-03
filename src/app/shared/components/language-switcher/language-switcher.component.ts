@@ -31,7 +31,7 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         </span>
       </button>
 
-      <div class="language-dropdown" [class.closed]="!menuOpen()" [attr.inert]="menuOpen() ? null : \'\'">
+      <div class="language-dropdown" [class.closed]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
         @for (language of availableLanguages(); track language) {
           <button
             type="button"
