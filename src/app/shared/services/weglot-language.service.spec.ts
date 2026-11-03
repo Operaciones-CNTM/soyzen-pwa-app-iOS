@@ -82,6 +82,28 @@ describe('WeglotLanguageService explicit language', () => {
     flush();
   }));
 
+  it('still reloads when Weglot fails to switch, so the page does not stay hidden', fakeAsync(() => {
+    mockWeglot();
+    spyOn(
+      service as unknown as { applyWeglotLanguage: () => Promise<void> },
+      'applyWeglotLanguage',
+    ).and.rejectWith(new Error('weglot down'));
+
+    service.switchLanguage('en').catch(() => undefined);
+    flush();
+
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+  }));
+
+  it('shows the hidden page after the safety delay if the reload never happens', fakeAsync(() => {
+    mockWeglot();
+
+    void service.switchLanguage('en');
+    flush();
+
+    expect(document.documentElement.classList).not.toContain('wg-translating');
+  }));
+
   it('does not hide the page for internal restores', fakeAsync(() => {
     mockWeglot();
 

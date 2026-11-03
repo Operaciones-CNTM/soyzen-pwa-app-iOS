@@ -399,12 +399,25 @@ export class WeglotLanguageService {
    */
   getExplicitLanguage(): string | null {
     const language = this.normalizeLanguageCode(
-      localStorage.getItem(this.EXPLICIT_STORAGE_KEY)
+      this.readStorage(this.EXPLICIT_STORAGE_KEY)
     );
     if (language && !this.SUPPORTED_LANGUAGES.has(language.split("-")[0])) {
       return null;
     }
     return language;
+  }
+
+  /**
+   * Lee el almacenamiento sin propagar errores: con el almacenamiento
+   * bloqueado `localStorage` lanza `SecurityError`, y esta lectura corre en el
+   * interceptor de cada petición a la API.
+   */
+  private readStorage(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
   }
 
   /** Descarta elecciones guardadas en idiomas que el producto ya no ofrece. */
@@ -430,9 +443,11 @@ export class WeglotLanguageService {
    * Weglot. Una sola fuente evita interfaz y contenido en idiomas distintos.
    */
   private getTargetLanguage(): string | null {
+    // Mismo orden que el script de index.html que oculta la página al arrancar.
     return (
       this.getExplicitLanguage() ??
-      this.normalizeLanguageCode(localStorage.getItem(this.STORAGE_KEY))
+      this.normalizeLanguageCode(this.readStorage(this.STORAGE_KEY)) ??
+      this.normalizeLanguageCode(this.readStorage("wglang"))
     );
   }
 
@@ -455,14 +470,24 @@ export class WeglotLanguageService {
       this.reloadPending = true;
       this.hidePageUntilTranslated();
     }
-    await this.applyWeglotLanguage(normalized);
-    if (changed) this.reloadPage();
+    try {
+      await this.applyWeglotLanguage(normalized);
+    } finally {
+      // Aunque Weglot falle, la recarga es la que pide el contenido nuevo y
+      // la que vuelve a mostrar la página que se acaba de ocultar.
+      if (changed) this.reloadPage();
+    }
   }
 
   private reloadPending = false;
 
+  /** Mismo límite que index.html: la página nunca queda oculta si algo falla. */
+  private readonly REVEAL_SAFETY_MS = 2500;
+
   private hidePageUntilTranslated(): void {
-    document.documentElement.classList.add(this.TRANSLATING_CLASS);
+    const html = document.documentElement;
+    html.classList.add(this.TRANSLATING_CLASS);
+    setTimeout(() => html.classList.remove(this.TRANSLATING_CLASS), this.REVEAL_SAFETY_MS);
   }
 
   /**

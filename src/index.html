@@ -82,7 +82,9 @@
       try {
         // La elección del selector se guarda al instante; la de Weglot puede
         // no estar escrita aún si la recarga sigue justo al cambio de idioma.
+        // Mismo orden que WeglotLanguageService.getTargetLanguage().
         var lang = (localStorage.getItem('soyzen_explicit_language') ||
+          localStorage.getItem('weglot_selected_language') ||
           localStorage.getItem('wglang') || '').toLowerCase();
         if (!lang || lang.split('-')[0] === 'es') return;
         var html = document.documentElement;
