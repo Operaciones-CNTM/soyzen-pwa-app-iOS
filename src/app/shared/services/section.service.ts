@@ -302,6 +302,9 @@ export class SectionService {
 
   /** Copia en el post el idioma en que la API sirvió su detalle. */
   private withServedLanguage(response: HttpResponse<Post>): Post {
+    // Sin cuerpo no hay post: se devuelve el mismo null que antes entregaba
+    // HttpClient (tipado como Post), en vez de un objeto casi vacío.
+    if (!response.body) return null as unknown as Post;
     return {
       ...(response.body as Post),
       servedLanguage: response.headers.get("Content-Language"),
