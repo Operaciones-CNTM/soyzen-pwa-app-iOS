@@ -4,37 +4,7 @@
       <img src="/assets/images/logo.webp" alt="Soy Zen Logo" class="mobile-logo" />
     </div>
     <div class="mobile-top-actions">
-      <div class="language-switcher-wrapper">
-        <button
-          type="button"
-          class="language-switcher"
-          aria-label="Cambiar idioma"
-          title="Cambiar idioma"
-          (click)="toggleLanguageMenu($event)"
-        >
-          <span
-            class="material-symbols-rounded notranslate"
-            translate="no"
-            data-wg-notranslate
-            aria-hidden="true"
-          >
-            language
-          </span>
-        </button>
-
-        <div class="language-dropdown" [class.closed]="!languageMenuOpen()">
-            @for (language of availableLanguages(); track language) {
-              <button
-                type="button"
-                class="language-option"
-                [class.active]="language === currentLanguage()"
-                (click)="selectLanguage(language, $event)"
-              >
-                {{ getLanguageLabel(language) }}
-              </button>
-            }
-          </div>
-      </div>
+      <app-language-switcher variant="paywall" [mobile]="true" class="payment-mobile" />
 
       <button type="button" class="close-button" aria-label="Cerrar" (click)="onClose()">
         <mat-icon svgIcon="my-cancelOriginal"></mat-icon>
