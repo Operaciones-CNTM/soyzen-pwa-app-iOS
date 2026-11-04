@@ -116,20 +116,26 @@
           (keydown.space)="$event.preventDefault(); openRecommendation()"
           [attr.aria-label]="recommendationLabel()"
         >
-          <img
-            class="tu-espacio__reco-image"
-            [src]="recommendationImage()"
-            [alt]="recommendation()?.title || 'Recomendación del día'"
-          />
+          @if (recommendationImage()) {
+            <img
+              class="tu-espacio__reco-image"
+              [src]="recommendationImage()"
+              [alt]="recommendation()?.title || 'Recomendación del día'"
+            />
+          } @else {
+            <div class="tu-espacio__reco-placeholder" aria-hidden="true"></div>
+          }
           <div class="tu-espacio__reco-overlay" aria-hidden="true"></div>
           <span class="tu-espacio__reco-badge">{{ recommendationLabel() }}</span>
-          <button
-            type="button"
-            class="tu-espacio__reco-cta"
-            (click)="$event.stopPropagation(); openRecommendation()"
-          >
-            {{ recommendationCta() }}
-          </button>
+          @if (recommendationImage()) {
+            <button
+              type="button"
+              class="tu-espacio__reco-cta"
+              (click)="$event.stopPropagation(); openRecommendation()"
+            >
+              {{ recommendationCta() }}
+            </button>
+          }
         </article>
 
         @if (showGamification()) {

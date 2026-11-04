@@ -149,8 +149,7 @@ export class TuEspacioComponent implements OnInit {
   readonly hasRecommendation = computed(() => !!this.recommendation());
 
   readonly recommendationImage = computed(() => {
-    const thumb = this.recommendation()?.postDetail?.thumbnail;
-    return thumb || 'assets/images/tu-espacio/reco-fallback.png';
+    return this.recommendation()?.postDetail?.thumbnail || '';
   });
 
   readonly recommendationLabel = computed(() => 'Recomendación del día');
