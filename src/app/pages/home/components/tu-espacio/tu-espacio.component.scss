@@ -333,13 +333,21 @@
   flex-shrink: 0;
 }
 
-.tu-espacio__reco-image {
+.tu-espacio__reco-image,
+.tu-espacio__reco-placeholder {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
   border-radius: 32px;
+}
+
+.tu-espacio__reco-image {
+  object-fit: cover;
+}
+
+.tu-espacio__reco-placeholder {
+  background: linear-gradient(135deg, #d7d0c8 0%, #b7aea4 100%);
 }
 
 .tu-espacio__reco-overlay {
