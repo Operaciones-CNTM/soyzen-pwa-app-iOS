@@ -1,4 +1,4 @@
-import { Component, HostListener, inject, signal } from "@angular/core";
+import { Component, HostListener, inject, input, signal } from "@angular/core";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 
 /**
@@ -9,12 +9,19 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
 @Component({
   selector: "app-language-switcher",
   standalone: true,
+  host: {
+    '[class.header]': "variant() === 'header'",
+    '[class.paywall]': "variant() === 'paywall'",
+    '[class.player]': "variant() === 'player'",
+    '[class.mobile]': 'mobile()',
+  },
   template: `
-    <div class="language-switcher-wrapper">
+    <div class="language-switcher-wrapper" [class.mobile]="mobile()">
       <button
         type="button"
         class="language-switcher"
-        [class.open]="menuOpen()"
+        [class.mobile]="mobile()"
+        [class.open]="menuOpen() && variant() === 'player'"
         aria-label="Cambiar idioma"
         aria-haspopup="true"
         [attr.aria-expanded]="menuOpen()"
@@ -47,6 +54,7 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
       </div>
     </div>
   `,
+  styleUrl: './language-switcher.component.scss',
   styles: [
     `
       :host {
@@ -127,6 +135,8 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
   ],
 })
 export class LanguageSwitcherComponent {
+  readonly variant = input<'header' | 'paywall' | 'player'>('player');
+  readonly mobile = input<boolean>(false);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
 
   readonly menuOpen = signal<boolean>(false);

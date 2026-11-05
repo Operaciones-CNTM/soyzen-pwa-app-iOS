@@ -30,6 +30,42 @@ describe('LanguageSwitcherComponent accessibility', () => {
   const toggle = () => element.querySelector<HTMLButtonElement>('.language-switcher')!;
   const dropdown = () => element.querySelector<HTMLElement>('.language-dropdown')!;
 
+  it('defaults to the unchanged player variant', () => {
+    expect(element.classList.contains('player')).toBeTrue();
+    expect(element.classList.contains('mobile')).toBeFalse();
+  });
+
+  for (const variant of ['header', 'paywall', 'player']) {
+    it(`applies ${variant} and mobile classes to host, wrapper and button`, () => {
+      fixture.componentRef.setInput('variant', variant);
+      fixture.componentRef.setInput('mobile', true);
+      fixture.detectChanges();
+      expect(element.classList.contains(variant)).toBeTrue();
+      expect(element.classList.contains('mobile')).toBeTrue();
+      expect(element.querySelector('.language-switcher-wrapper.mobile')).not.toBeNull();
+      expect(element.querySelector('.language-switcher.mobile')).not.toBeNull();
+      fixture.componentRef.setInput('mobile', false);
+      fixture.detectChanges();
+      expect(element.classList.contains('mobile')).toBeFalse();
+    });
+  }
+
+  it('keeps separate instances open independently', () => {
+    const second = TestBed.createComponent(LanguageSwitcherComponent);
+    second.detectChanges();
+    toggle().click();
+    fixture.detectChanges();
+    second.detectChanges();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(second.nativeElement.querySelector('.language-switcher').getAttribute('aria-expanded')).toBe('false');
+    second.nativeElement.querySelector('.language-switcher').click();
+    fixture.detectChanges();
+    second.detectChanges();
+    expect(toggle().getAttribute('aria-expanded')).toBe('true');
+    expect(second.nativeElement.querySelector('.language-switcher').getAttribute('aria-expanded')).toBe('true');
+    second.destroy();
+  });
+
   it('keeps the closed menu out of the tab order and the accessibility tree', () => {
     expect(toggle().getAttribute('aria-expanded')).toBe('false');
     expect(dropdown().hasAttribute('inert')).toBeTrue();

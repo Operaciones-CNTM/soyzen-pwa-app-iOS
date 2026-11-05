@@ -13,6 +13,7 @@ import { PAYMENT_METHODS, PAYMENT_METHODS_PE } from '@shared/constants/paywall.c
 import { PaywallResolverData } from '../paywall/resolvers/paywall.resolver';
 import { PaywallHowItWorksModalComponent } from '../paywall/components/paywall-how-it-works-modal/paywall-how-it-works-modal.component';
 import { WeglotLanguageService } from '@shared/services/weglot-language.service';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-paywall-payment-mobile',
@@ -22,7 +23,8 @@ import { WeglotLanguageService } from '@shared/services/weglot-language.service'
     MatIconModule,
     PaywallPaymentComponent,
     PaywallFooterComponent,
-    MatBottomSheetModule
+    MatBottomSheetModule,
+    LanguageSwitcherComponent
   ],
   templateUrl: './paywall-payment-mobile.component.html',
   styleUrls: ['./paywall-payment-mobile.component.scss']
@@ -36,15 +38,12 @@ export class PaywallPaymentMobileComponent implements OnInit {
   plans = signal<any[]>([]);
   isPE = signal(false);
   showAllBenefits = signal(false);
-  languageMenuOpen = signal(false);
   // Servicios inyectados
   private router = inject(Router);
   private activatedRoute = inject(ActivatedRoute);
   private modalService = inject(ModalService);
   private utilsService = inject(UtilsService);
   private weglotLanguageService = inject(WeglotLanguageService);
-  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
-  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
    @HostListener("window:resize", ["$event"])
     onResize() {
@@ -127,20 +126,6 @@ export class PaywallPaymentMobileComponent implements OnInit {
     this.router.navigate(['/home']);
   }
 
-  toggleLanguageMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  selectLanguage(language: string, event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.set(false);
-    void this.weglotLanguageService.switchLanguage(language);
-  }
-
-  getLanguageLabel(language: string): string {
-    return this.weglotLanguageService.getLanguageLabel(language);
-  }
   
   onTermsClick(): void {
     this.modalService.openTermsAndConditions({
@@ -182,10 +167,4 @@ export class PaywallPaymentMobileComponent implements OnInit {
       },
     });
   }
-
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    this.languageMenuOpen.set(false);
-  }
 }
-
