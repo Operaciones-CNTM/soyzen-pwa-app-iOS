@@ -149,20 +149,10 @@ export class TuEspacioComponent implements OnInit {
   readonly hasRecommendation = computed(() => !!this.recommendation());
 
   readonly recommendationImage = computed(() => {
-    const thumb = this.recommendation()?.postDetail?.thumbnail;
-    return thumb || 'assets/images/tu-espacio/reco-fallback.png';
+    return this.recommendation()?.postDetail?.thumbnail || '';
   });
 
-  readonly recommendationLabel = computed(() => {
-    const type = this.recommendation()?.postType?.name;
-    if (type === PostMediaType.audio) {
-      return 'audio recomendado del día';
-    }
-    if (type === PostMediaType.blog) {
-      return 'lectura recomendada del día';
-    }
-    return 'video recomendado del día';
-  });
+  readonly recommendationLabel = computed(() => 'Recomendación del día');
 
   readonly recommendationCta = computed(() => 'Ver ahora');
 
