@@ -1,8 +1,29 @@
-import { Component, WritableSignal, signal } from '@angular/core';
+import { AfterViewInit, Component, WritableSignal, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { WeglotLanguageService } from '@shared/services/weglot-language.service';
 import { SkipAutoTranslateDirective } from './skip-auto-translate.directive';
+
+@Component({
+  standalone: true,
+  imports: [SkipAutoTranslateDirective],
+  template: `
+    <h2 id="sync-render-pass" [appSkipAutoTranslate]="resolvedLang">
+      <span>Contenido</span>
+    </h2>
+  `,
+})
+class SyncRenderTestComponent implements AfterViewInit {
+  resolvedLang = 'es';
+  attrAtViewInit: string | null = null;
+  classAtViewInit = false;
+
+  ngAfterViewInit(): void {
+    const el = document.getElementById('sync-render-pass');
+    this.attrAtViewInit = el?.getAttribute('data-wg-notranslate') ?? null;
+    this.classAtViewInit = el?.classList.contains('notranslate') ?? false;
+  }
+}
 
 @Component({
   standalone: true,
@@ -227,5 +248,29 @@ describe('SkipAutoTranslateDirective', () => {
     expect(el.hasAttribute('data-wg-notranslate')).toBeFalse();
     expect(el.hasAttribute('translate')).toBeFalse();
     expect(el.classList.contains('notranslate')).toBeFalse();
+  });
+
+  it('aplica atributos sincrónicamente en el mismo pase de renderizado durante AfterViewInit sin esperar a un effect diferido', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [SyncRenderTestComponent],
+      providers: [
+        {
+          provide: WeglotLanguageService,
+          useValue: {
+            currentLanguage: signal('es'),
+            contentLanguage: signal('es'),
+          },
+        },
+      ],
+    }).compileComponents();
+
+    const syncFixture = TestBed.createComponent(SyncRenderTestComponent);
+    syncFixture.detectChanges();
+
+    const comp = syncFixture.componentInstance;
+    // Si se usa effect(), en AfterViewInit (durante el render pass inicial) los atributos aún son null/false
+    expect(comp.attrAtViewInit).toBe('');
+    expect(comp.classAtViewInit).toBeTrue();
   });
 });
