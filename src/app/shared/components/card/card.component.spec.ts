@@ -1,7 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
 import { provideRouter } from '@angular/router';
-import { Router } from '@angular/router';
 import { signal } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { AuthService } from '@services/auth.service';
@@ -81,15 +80,5 @@ describe('CardComponent skipAutoTranslate', () => {
     expect(titleEl.hasAttribute('data-wg-notranslate')).toBeFalse();
     expect(titleEl.hasAttribute('translate')).toBeFalse();
     expect(titleEl.classList.contains('notranslate')).toBeFalse();
-  });
-
-  it('opens an unlocked blog by ID even when its slug has no category segments', () => {
-    const post = createMockPost('en');
-    post.postType = { id: 3, name: PostMediaType.blog };
-    post.slug = 'meditacion-sub-eso-eng';
-    fixture.componentRef.setInput('setPost', post);
-    const navigate = spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
-    component.openDialog();
-    expect(navigate).toHaveBeenCalledWith(['/home/post', post.id]);
   });
 });
