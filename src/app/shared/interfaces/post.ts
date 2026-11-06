@@ -22,6 +22,8 @@ export interface Post {
   nextSlug:string
   /** Solo frontend: idioma del detalle que sirvió la API (header Content-Language). */
   servedLanguage?: string | null;
+  /** Idioma resuelto por la API desde post_detail (Sprint 2). */
+  resolvedLanguage?: string | null;
 
 }
 
@@ -43,6 +45,8 @@ export interface PostSummary {
   category:   Category;
   subcategory:Category;
   tier:       Category;
+  /** Idioma resuelto por la API desde post_detail (Sprint 2). */
+  resolvedLanguage?: string | null;
 }
 
 

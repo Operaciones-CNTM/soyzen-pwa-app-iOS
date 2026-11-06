@@ -31,4 +31,5 @@ export interface PainPointHomePost {
   tier?: { name?: string } | string;
   category?: { name?: string };
   subcategory?: { id?: number };
+  resolvedLanguage?: string | null;
 }

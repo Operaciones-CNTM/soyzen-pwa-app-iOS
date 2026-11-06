@@ -28,6 +28,7 @@ import { SkeletonSectionComponent } from '@shared/components/skeleton_section/sk
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 interface Posto {
   id: number; // Asegúrate de ajustar el tipo de 'id' según la estructura de tu objeto
+  resolvedLanguage?: string | null;
   // Otras propiedades según la estructura de tus objetos
 }
 @Component({

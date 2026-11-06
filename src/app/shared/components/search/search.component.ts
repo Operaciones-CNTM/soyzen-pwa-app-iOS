@@ -39,6 +39,7 @@ export interface SearchItem {
   tier: string;
   audioUrl?: string;
   videoUrl?: string;
+  resolvedLanguage?: string | null;
 }
 
 /**
