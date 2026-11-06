@@ -56,6 +56,7 @@
             </div>
 
             <h2
+                [appSkipAutoTranslate]="setPost()?.resolvedLanguage"
                 class="self-center text-white text-center sm:leading-[22px] text-[16px] sm:text-[18px] leading-[20px] font-bold overflow-card-text tituloShadow"
             >
                 {{
@@ -68,7 +69,7 @@
             </h2>
 
             <div class="flex justify-between px-1 items-center hgt">
-                <p style="width: 90%">
+                <p style="width: 90%" [appSkipAutoTranslate]="setPost()?.resolvedLanguage">
                     {{
                         setPost()?.postType?.name === postTypes.ads ||
                         titleSection() === "Taróscopo" ||

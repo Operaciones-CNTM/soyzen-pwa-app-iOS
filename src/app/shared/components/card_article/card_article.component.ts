@@ -13,6 +13,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { Router, RouterModule } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { PostSummary } from '@interfaces/post';
+import { SkipAutoTranslateDirective } from '@shared/directives/skip-auto-translate.directive';
 import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscription.component';
 
 @Component({
@@ -24,6 +25,7 @@ import { ModalSubscriptionComponent } from '../modal-subscription/modal-subscrip
     MatDialogModule,
     RouterModule,
     ModalSubscriptionComponent,
+    SkipAutoTranslateDirective,
   ],
   templateUrl: './card_article.component.html',
   styleUrls: ['./card_article.component.scss', './card_article-mobile.component.scss'],
@@ -34,6 +36,7 @@ export class CardArticleComponent {
   private router = inject(Router);
 
   setPost = input<PostSummary | null>(null);
+  resolvedLanguage = input<string | null | undefined>(undefined);
   isNew = input(false, { transform: booleanAttribute });
   isLock = input(false, { transform: booleanAttribute });
   isList = input(false, { transform: booleanAttribute });

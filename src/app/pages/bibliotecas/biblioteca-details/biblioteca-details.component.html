@@ -29,12 +29,12 @@
             </div>
           </div>
           <div>
-            <h1 class="text-[#F5FAFB] font-['cunia'] text-[28px] font-bold">
+            <h1 class="text-[#F5FAFB] font-['cunia'] text-[28px] font-bold" [appSkipAutoTranslate]="resource()?.resolvedLanguage">
               {{ resource()?.title }}
             </h1>
           </div>
 
-          <div [innerHTML]="resource()?.description"></div>
+          <div [appSkipAutoTranslate]="resource()?.resolvedLanguage" [innerHTML]="resource()?.description"></div>
         </div>
 
         <!-- Formulario dentro del content-resource-desktop -->
@@ -127,11 +127,11 @@
               </div>
             </div>
             <div>
-              <h1 class="text-[#F5FAFB] font-['cunia'] text-[18px] font-semibold">
+              <h1 class="text-[#F5FAFB] font-['cunia'] text-[18px] font-semibold" [appSkipAutoTranslate]="resource()?.resolvedLanguage">
                 {{ resource()?.title }}
               </h1>
             </div>
-            <div class="!text-[#F5FAFB] !font-['Noto_Sans'] !text-sm !font-light" [innerHTML]="resource()?.description">
+            <div class="!text-[#F5FAFB] !font-['Noto_Sans'] !text-sm !font-light" [appSkipAutoTranslate]="resource()?.resolvedLanguage" [innerHTML]="resource()?.description">
               <!-- <p class="!text-[#F5FAFB] !font-['Noto_Sans'] !text-sm !font-light">
                 {{ resource()?.description }}
               </p> -->

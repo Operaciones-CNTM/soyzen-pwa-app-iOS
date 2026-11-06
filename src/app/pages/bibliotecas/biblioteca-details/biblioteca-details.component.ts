@@ -18,9 +18,11 @@ import { MatDialog } from "@angular/material/dialog";
 import { UtilsService } from "../../../shared/utils/utils.service";
 import { ModalSendEmailComponent } from "@shared/components/modal-send-email/modal-send-email.component";
 
+import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-translate.directive";
+
 @Component({
   selector: "app-biblioteca-details",
-  imports: [MatIconModule, CommonModule, ReactiveFormsModule, RouterModule],
+  imports: [MatIconModule, CommonModule, ReactiveFormsModule, RouterModule, SkipAutoTranslateDirective],
   templateUrl: "./biblioteca-details.component.html",
   styleUrl: "./biblioteca-details.component.scss",
   standalone: true,

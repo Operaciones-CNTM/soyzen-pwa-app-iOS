@@ -36,6 +36,7 @@ import {
   MatDialogRef,
 } from "@angular/material/dialog";
 import { ModalSubscriptionComponent } from "@shared/components/modal-subscription/modal-subscription.component";
+import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-translate.directive";
 import { NavigationService } from "@shared/services/navigation.service";
 import { RoleService } from "../../services/role.service";
 import { GamificationService } from "@shared/services/gamification.service";
@@ -58,6 +59,7 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
     VgBufferingModule,
     MatDialogModule,
     ModalSubscriptionComponent,
+    SkipAutoTranslateDirective,
   ],
   templateUrl: "./post.component.html",
   styleUrls: ["./post.component.scss", "./post-mobile.component.scss"],

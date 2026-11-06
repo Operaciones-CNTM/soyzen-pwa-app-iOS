@@ -14,6 +14,7 @@ import { Router, RouterModule } from "@angular/router";
 import { environment } from "../../../../environments/environment";
 import { PostMediaType, PostSummary } from "@interfaces/post";
 import { AuthService } from "@services/auth.service";
+import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-translate.directive";
 import { ModalSubscriptionComponent } from "../modal-subscription/modal-subscription.component";
 
 @Component({
@@ -25,6 +26,7 @@ import { ModalSubscriptionComponent } from "../modal-subscription/modal-subscrip
     MatDialogModule,
     RouterModule,
     ModalSubscriptionComponent,
+    SkipAutoTranslateDirective,
   ],
   templateUrl: "./card.component.html",
   styleUrls: ["./card.component.scss", "./card-mobile.component.scss"],

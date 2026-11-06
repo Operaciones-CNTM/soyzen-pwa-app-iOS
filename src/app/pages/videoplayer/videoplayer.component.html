@@ -14,6 +14,7 @@
       <div class="flex justify-between">
         <h1
           class="text-white text-[16px] leading-[32px] font-bold"
+          [appSkipAutoTranslate]="post()?.resolvedLanguage"
           [innerHtml]="post()?.title"
         ></h1>
 

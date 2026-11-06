@@ -15,6 +15,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '@services/auth.service';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
+import { SkipAutoTranslateDirective } from '@shared/directives/skip-auto-translate.directive';
 import { NavigationService } from '@shared/services/navigation.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { StreakEventSource, StreakEventType } from '@shared/enums/gamification.enum';
@@ -34,7 +35,8 @@ import { Capacitor, SystemBars } from '@capacitor/core';
     MatDialogModule,
     RouterModule,
     ModalSubscriptionComponent,
-    LanguageSwitcherComponent
+    LanguageSwitcherComponent,
+    SkipAutoTranslateDirective,
   ],
   templateUrl: './audio-player.component.html',
   styleUrls: ['./audio-player.component.scss', './audio-player-mobile.component.scss'],

@@ -36,7 +36,7 @@
 
           <span class="text-[40px] leading-[32px] text-white text-center letraGrande" >{{category}}</span>
 
-          <span class="text-white text-center text-[20px] leading-[28px] font-bold margin-subtitle subtePEque" [innerHtml]="titleBold()">
+          <span class="text-white text-center text-[20px] leading-[28px] font-bold margin-subtitle subtePEque" [appSkipAutoTranslate]="post()?.resolvedLanguage" [innerHtml]="titleBold()">
 
           </span>
         </div>
@@ -228,8 +228,8 @@
 <ng-template #modalInfo>
   <div class="line-close-modal"></div>
   <div class="temp-info" (click)="closeSheet()">
-    <span class="text-[20px] leading-[27.24px] font-bold"  > {{post()?.title ? getContentFromHtmlString(post()?.title) : ''}} </span>
-    <div class="text-[16px] leading-[24px] font-normal" [innerHtml]="post()?.description">
+    <span class="text-[20px] leading-[27.24px] font-bold" [appSkipAutoTranslate]="post()?.resolvedLanguage"> {{post()?.title ? getContentFromHtmlString(post()?.title) : ''}} </span>
+    <div class="text-[16px] leading-[24px] font-normal" [appSkipAutoTranslate]="post()?.resolvedLanguage" [innerHtml]="post()?.description">
     </div>
 
 
