@@ -1,4 +1,4 @@
-import { Injectable, NgZone, inject, signal } from "@angular/core";
+import { Injectable, NgZone, computed, inject, signal } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter } from "rxjs/operators";
 
@@ -26,6 +26,17 @@ export class WeglotLanguageService {
 
   readonly currentLanguage = signal<string>("es");
   readonly availableLanguages = signal<string[]>([]);
+  readonly hasWeglotReported = signal<boolean>(false);
+  readonly contentLanguage = computed<string>(() => {
+    if (this.hasWeglotReported()) {
+      return this.currentLanguage();
+    }
+    return this.getTargetLanguage() ?? this.currentLanguage();
+  });
+
+  markWeglotReported(reported = true): void {
+    this.hasWeglotReported.set(reported);
+  }
 
   private listenersBound = false;
   private routeSyncBound = false;
@@ -442,13 +453,19 @@ export class WeglotLanguageService {
    * pide el contenido a la API) y, si nunca hubo una, el último que aplicó
    * Weglot. Una sola fuente evita interfaz y contenido en idiomas distintos.
    */
-  private getTargetLanguage(): string | null {
+  getTargetLanguage(): string | null {
     // Mismo orden que el script de index.html que oculta la página al arrancar.
-    return (
-      this.getExplicitLanguage() ??
-      this.normalizeLanguageCode(this.readStorage(this.STORAGE_KEY)) ??
-      this.normalizeLanguageCode(this.readStorage("wglang"))
-    );
+    const explicit = this.getExplicitLanguage();
+    if (explicit) return explicit;
+    const selected = this.normalizeLanguageCode(this.readStorage(this.STORAGE_KEY));
+    if (selected && this.SUPPORTED_LANGUAGES.has(selected.split("-")[0])) {
+      return selected;
+    }
+    const wglang = this.normalizeLanguageCode(this.readStorage("wglang"));
+    if (wglang && this.SUPPORTED_LANGUAGES.has(wglang.split("-")[0])) {
+      return wglang;
+    }
+    return null;
   }
 
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
@@ -522,6 +539,7 @@ export class WeglotLanguageService {
   private async applyWeglotLanguage(normalized: string): Promise<void> {
     const switchTo = window.Weglot?.switchTo;
     if (!switchTo) return;
+    this.hasWeglotReported.set(true);
 
     // Cancelar traducciones automáticas para que no interfieran con la del usuario.
     this.cancelPendingTranslations(true);
@@ -620,6 +638,7 @@ export class WeglotLanguageService {
 
       window.Weglot.on?.("languageChanged", (newLang?: unknown) => {
         // Weglot lo emite con la página ya traducida.
+        this.hasWeglotReported.set(true);
         this.revealIfTranslatedTo(newLang);
         this.ngZone.run(() => {
           const normalized = this.normalizeLanguageCode(newLang);
@@ -630,6 +649,7 @@ export class WeglotLanguageService {
       });
 
       window.Weglot.on?.("initialized", () => {
+        this.hasWeglotReported.set(true);
         // En otro idioma, Weglot ya informa el destino pero aún no tradujo:
         // se espera a languageChanged. En el original no hay nada que esperar.
         const initial = window.Weglot?.getCurrentLang?.();
@@ -644,6 +664,7 @@ export class WeglotLanguageService {
       });
 
       window.Weglot.on?.("switchersReady", () => {
+        this.hasWeglotReported.set(true);
         this.ngZone.run(() => {
           this.syncLanguagesFromDOM();
           this.scheduleTranslation([100, 400]);
@@ -727,6 +748,7 @@ export class WeglotLanguageService {
   private syncCurrentLanguageFromWeglot(): void {
     const currentLang = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
     if (!currentLang) return;
+    this.hasWeglotReported.set(true);
 
     const persisted = this.getTargetLanguage();
     if (persisted) {
@@ -791,12 +813,12 @@ export class WeglotLanguageService {
   }
 
   private setAvailableLanguages(candidates: string[], currentLang: string): boolean {
-    const normalizedCandidates = candidates
+    const normalizedCandidates = [...this.availableLanguages(), ...candidates, currentLang]
       .map((lang) => this.normalizeLanguageCode(lang))
       .filter((lang): lang is string => Boolean(lang))
       .filter((lang) => this.SUPPORTED_LANGUAGES.has(lang.split("-")[0]));
 
-    const merged = [...new Set([...this.availableLanguages(), ...normalizedCandidates, currentLang])];
+    const merged = [...new Set(normalizedCandidates)];
     const uniqueByLabel = new Set<string>();
     const dedupedByVisibleLabel: string[] = [];
 
@@ -808,9 +830,15 @@ export class WeglotLanguageService {
       dedupedByVisibleLabel.push(language);
     }
 
+    this.availableLanguages.set(dedupedByVisibleLabel);
     if (dedupedByVisibleLabel.length > 0) {
-      this.availableLanguages.set(dedupedByVisibleLabel);
-      this.currentLanguage.set(currentLang);
+      const normalizedCurrent = this.normalizeLanguageCode(currentLang);
+      const isCurrentSupported =
+        Boolean(normalizedCurrent) &&
+        this.SUPPORTED_LANGUAGES.has(normalizedCurrent!.split("-")[0]);
+      const explicit = this.getExplicitLanguage();
+      const fallbackLang = isCurrentSupported ? normalizedCurrent! : "es";
+      this.currentLanguage.set(explicit ?? fallbackLang);
     }
 
     return dedupedByVisibleLabel.length >= 2;

@@ -19,18 +19,20 @@ export class SkipAutoTranslateDirective {
   });
 
   private readonly hadInitialNotranslateClass: boolean;
-  private readonly hadInitialTranslateAttr: boolean;
-  private readonly hadInitialWgAttr: boolean;
+  private readonly initialTranslateAttr: string | null;
+  private readonly initialWgAttr: string | null;
 
   constructor() {
     const el = this.host.nativeElement;
     this.hadInitialNotranslateClass = el.classList.contains('notranslate');
-    this.hadInitialTranslateAttr = el.hasAttribute('translate');
-    this.hadInitialWgAttr = el.hasAttribute('data-wg-notranslate');
+    this.initialTranslateAttr = el.getAttribute('translate');
+    this.initialWgAttr = el.getAttribute('data-wg-notranslate');
 
     effect(() => {
       const resolved = this.resolvedLanguage();
-      const current = this.weglotLanguage.currentLanguage();
+      const current = this.weglotLanguage.contentLanguage
+        ? this.weglotLanguage.contentLanguage()
+        : this.weglotLanguage.currentLanguage();
       const shouldSkip = sameBaseLanguage(resolved, current);
 
       if (shouldSkip) {
@@ -38,11 +40,15 @@ export class SkipAutoTranslateDirective {
         el.setAttribute('translate', 'no');
         el.classList.add('notranslate');
       } else {
-        if (!this.hadInitialWgAttr) {
+        if (this.initialWgAttr === null) {
           el.removeAttribute('data-wg-notranslate');
+        } else {
+          el.setAttribute('data-wg-notranslate', this.initialWgAttr);
         }
-        if (!this.hadInitialTranslateAttr) {
+        if (this.initialTranslateAttr === null) {
           el.removeAttribute('translate');
+        } else {
+          el.setAttribute('translate', this.initialTranslateAttr);
         }
         if (!this.hadInitialNotranslateClass) {
           el.classList.remove('notranslate');

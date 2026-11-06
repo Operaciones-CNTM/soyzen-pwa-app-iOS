@@ -4,6 +4,7 @@ import { WeglotLanguageService } from './weglot-language.service';
 
 const SELECTED_KEY = 'weglot_selected_language';
 const EXPLICIT_KEY = 'soyzen_explicit_language';
+const WGLANG_KEY = 'wglang';
 
 describe('WeglotLanguageService explicit language', () => {
   let service: WeglotLanguageService;
@@ -13,6 +14,7 @@ describe('WeglotLanguageService explicit language', () => {
     originalWeglot = window.Weglot;
     localStorage.removeItem(SELECTED_KEY);
     localStorage.removeItem(EXPLICIT_KEY);
+    localStorage.removeItem(WGLANG_KEY);
 
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     service = TestBed.inject(WeglotLanguageService);
@@ -26,6 +28,7 @@ describe('WeglotLanguageService explicit language', () => {
     window.Weglot = originalWeglot;
     localStorage.removeItem(SELECTED_KEY);
     localStorage.removeItem(EXPLICIT_KEY);
+    localStorage.removeItem(WGLANG_KEY);
   });
 
   const mockWeglot = () => {
@@ -200,6 +203,56 @@ describe('WeglotLanguageService explicit language', () => {
 
       expect(service.isServedInPageLanguage('es')).toBeTrue();
       expect(service.isServedInPageLanguage('en')).toBeFalse();
+    });
+  });
+
+  describe('contentLanguage at startup', () => {
+    it('returns target language before Weglot reports when explicit language is stored', () => {
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('en');
+    });
+
+    it('returns target language before Weglot reports when weglot_selected_language is stored', () => {
+      localStorage.setItem(SELECTED_KEY, 'en');
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('en');
+    });
+
+    it('returns target language before Weglot reports when wglang is stored', () => {
+      localStorage.setItem(WGLANG_KEY, 'en');
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('en');
+    });
+
+    it('returns currentLanguage when no target language is stored', () => {
+      expect(service.contentLanguage()).toBe('es');
+    });
+
+    it('returns currentLanguage once Weglot has reported', () => {
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+      expect(service.contentLanguage()).toBe('en');
+
+      service.markWeglotReported(true);
+      service.currentLanguage.set('es');
+
+      expect(service.contentLanguage()).toBe('es');
+    });
+  });
+
+  describe('unsupported language filtering', () => {
+    it('filters out unsupported languages from availableLanguages and defaults current to a supported language', () => {
+      const sync = service as unknown as { setAvailableLanguages: (candidates: string[], currentLang: string) => boolean };
+
+      sync.setAvailableLanguages(['es', 'en', 'ro'], 'ro');
+
+      expect(service.availableLanguages()).toEqual(['es', 'en']);
+      expect(service.availableLanguages()).not.toContain('ro');
+      // No debe ser 'ro': debe caer en un idioma soportado ('es')
+      expect(service.currentLanguage()).toBe('es');
     });
   });
 });

@@ -4,10 +4,14 @@ describe('sameBaseLanguage', () => {
   it('identifica la misma base BCP-47 de forma insensible a mayúsculas/minúsculas', () => {
     expect(sameBaseLanguage('es', 'es')).toBeTrue();
     expect(sameBaseLanguage('es', 'es-419')).toBeTrue();
+    expect(sameBaseLanguage('es_419', 'es')).toBeTrue();
+    expect(sameBaseLanguage('es', 'es_419')).toBeTrue();
     expect(sameBaseLanguage('es-419', 'ES')).toBeTrue();
     expect(sameBaseLanguage('ES', 'es-ES')).toBeTrue();
     expect(sameBaseLanguage('en-US', 'en-GB')).toBeTrue();
     expect(sameBaseLanguage('en', 'en-US')).toBeTrue();
+    expect(sameBaseLanguage('  es  ', 'es')).toBeTrue();
+    expect(sameBaseLanguage('es', '  es-419  ')).toBeTrue();
   });
 
   it('retorna false para idiomas con distinta base', () => {
