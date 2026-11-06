@@ -25,6 +25,7 @@ describe('WeglotLanguageService explicit language', () => {
 
   afterEach(() => {
     document.documentElement.classList.remove('wg-translating');
+    document.documentElement.lang = 'es';
     window.Weglot = originalWeglot;
     localStorage.removeItem(SELECTED_KEY);
     localStorage.removeItem(EXPLICIT_KEY);
@@ -254,5 +255,34 @@ describe('WeglotLanguageService explicit language', () => {
       // No debe ser 'ro': debe caer en un idioma soportado ('es')
       expect(service.currentLanguage()).toBe('es');
     });
+  });
+
+  describe('dynamic <html lang> (C3)', () => {
+    it('sets document.documentElement.lang to the target language at service initialization', () => {
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+      TestBed.resetTestingModule();
+      TestBed.configureTestingModule({ providers: [provideRouter([])] });
+      const localService = TestBed.inject(WeglotLanguageService);
+      expect(localService).toBeTruthy();
+      expect(document.documentElement.lang).toBe('en');
+    });
+
+    it('updates document.documentElement.lang when switchLanguage is called', fakeAsync(() => {
+      mockWeglot();
+      void service.switchLanguage('en');
+      flush();
+      expect(document.documentElement.lang).toBe('en');
+
+      void service.switchLanguage('es');
+      flush();
+      expect(document.documentElement.lang).toBe('es');
+    }));
+
+    it('keeps document.documentElement.lang as a supported language when an unsupported language is provided', fakeAsync(() => {
+      mockWeglot();
+      void service.switchLanguage('ro');
+      flush();
+      expect(document.documentElement.lang).toBe('es');
+    }));
   });
 });

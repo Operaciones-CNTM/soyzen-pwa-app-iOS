@@ -86,6 +86,12 @@
         var lang = (localStorage.getItem('soyzen_explicit_language') ||
           localStorage.getItem('weglot_selected_language') ||
           localStorage.getItem('wglang') || '').toLowerCase();
+        if (lang) {
+          var base = lang.split('-')[0];
+          if (base === 'es' || base === 'en') {
+            document.documentElement.lang = base;
+          }
+        }
         if (!lang || lang.split('-')[0] === 'es') return;
         var html = document.documentElement;
         html.classList.add('wg-translating');

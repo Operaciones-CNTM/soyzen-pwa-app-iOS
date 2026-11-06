@@ -38,6 +38,18 @@ export class WeglotLanguageService {
     this.hasWeglotReported.set(reported);
   }
 
+  constructor() {
+    this.syncDocumentHtmlLang(this.getTargetLanguage() ?? this.currentLanguage());
+  }
+
+  syncDocumentHtmlLang(lang: string | null | undefined): void {
+    if (typeof document === "undefined" || !document?.documentElement) return;
+    const normalized = this.normalizeLanguageCode(lang);
+    const base = normalized ? normalized.split("-")[0] : "es";
+    const supported = this.SUPPORTED_LANGUAGES.has(base) ? base : "es";
+    document.documentElement.lang = supported;
+  }
+
   private listenersBound = false;
   private routeSyncBound = false;
   private syncAttempt = 0;
@@ -471,6 +483,7 @@ export class WeglotLanguageService {
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
     if (!this.SUPPORTED_LANGUAGES.has(normalized.split("-")[0])) return;
+    this.syncDocumentHtmlLang(normalized);
     if (!isExplicitChoice) {
       await this.applyWeglotLanguage(normalized);
       return;
@@ -640,6 +653,7 @@ export class WeglotLanguageService {
         // Weglot lo emite con la página ya traducida.
         this.hasWeglotReported.set(true);
         this.revealIfTranslatedTo(newLang);
+        this.syncDocumentHtmlLang(newLang as string);
         this.ngZone.run(() => {
           const normalized = this.normalizeLanguageCode(newLang);
           if (normalized) {
@@ -755,9 +769,11 @@ export class WeglotLanguageService {
       // Si hay un idioma guardado por el usuario, el signal debe reflejarlo —
       // aunque Weglot aún no lo haya aplicado (se forzará después).
       this.currentLanguage.set(persisted);
+      this.syncDocumentHtmlLang(persisted);
     } else {
       this.currentLanguage.set(currentLang);
       this.persistSelectedLanguage(currentLang);
+      this.syncDocumentHtmlLang(currentLang);
     }
   }
 
@@ -838,7 +854,9 @@ export class WeglotLanguageService {
         this.SUPPORTED_LANGUAGES.has(normalizedCurrent!.split("-")[0]);
       const explicit = this.getExplicitLanguage();
       const fallbackLang = isCurrentSupported ? normalizedCurrent! : "es";
-      this.currentLanguage.set(explicit ?? fallbackLang);
+      const target = explicit ?? fallbackLang;
+      this.currentLanguage.set(target);
+      this.syncDocumentHtmlLang(target);
     }
 
     return dedupedByVisibleLabel.length >= 2;
