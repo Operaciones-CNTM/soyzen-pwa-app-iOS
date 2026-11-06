@@ -62,6 +62,19 @@
   max-width: 100%;
   margin: 0 auto;
   box-sizing: border-box;
+  position: relative;
+}
+
+/* Arriba a la derecha, a la altura del isotipo. */
+.tu-espacio__fixed-bar-inner > .tu-espacio__language {
+  position: absolute;
+  top: -7px;
+  right: 0;
+  margin: 0;
+
+  &.mobile {
+    top: 2px;
+  }
 }
 
 .tu-espacio__isotipo {

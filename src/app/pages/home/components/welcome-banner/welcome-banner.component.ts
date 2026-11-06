@@ -20,6 +20,7 @@ import { TryAndBuyService } from "@shared/services/try-and-buy.service";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { OnboardingStateService } from "../../../onboarding/services/onboarding-state.service";
 import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
+import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
 
 /**
  * Diccionario de mensajes
@@ -42,7 +43,7 @@ const SUBTITLES_MESSAGES: Record<DayPeriod, string> = {
 @Component({
   selector: "app-welcome-banner",
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, LanguageSwitcherComponent],
   templateUrl: "./welcome-banner.component.html",
   styleUrls: [
     "./welcome-banner.component.scss",

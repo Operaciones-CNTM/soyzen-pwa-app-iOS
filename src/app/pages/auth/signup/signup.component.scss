@@ -60,11 +60,22 @@
   padding: 29px 80px;
   grid-template-rows: max-content auto 15%;
 
-  .header {
+  // Hijo directo: el selector de idioma también lleva la clase `header`.
+  > .header {
     display: flex;
     width: 100%;
     justify-content: space-between;
     align-items: center;
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+
+      // La variante `header` trae `order: 4` (pensado para app-header).
+      > app-language-switcher {
+        order: 0;
+      }
+    }
 
     img {
       width: 241px;
