@@ -193,6 +193,7 @@ export class PainPointsSubscriberComponent implements OnInit {
       tier: tierName ?? Roles.GUEST,
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
+      resolvedLanguage: post.resolvedLanguage ?? null,
     };
   }
 
