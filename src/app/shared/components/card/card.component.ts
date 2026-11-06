@@ -75,6 +75,8 @@ export class CardComponent {
     if (postTypeName === PostMediaType.video || postTypeName === PostMediaType.audio) {
       const slugParts = this.setPost()!.slug.split("/");
       this.router.navigate(["/home", slugParts[0], slugParts[1], slugParts[2]]);
+    } else if (postTypeName === PostMediaType.blog) {
+      this.router.navigate(["/home/post", this.setPost()!.id]);
     } else if (postTypeName === PostMediaType.ads && adsUrl) {
       window.open(adsUrl, "_blank");
     } else {
