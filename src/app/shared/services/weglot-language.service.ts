@@ -27,7 +27,17 @@ export class WeglotLanguageService {
   readonly currentLanguage = signal<string>("es");
   readonly availableLanguages = signal<string[]>([]);
   readonly hasWeglotReported = signal<boolean>(false);
+  /**
+   * Idioma de la página para el contenido de la API. La elección explícita
+   * manda: es la que se pidió a la API y solo cambia recargando. Weglot no
+   * debe moverla: al arrancar en el original y pasar al elegido reporta un
+   * instante el original, y las hojas ya servidas perderían la marca.
+   */
   readonly contentLanguage = computed<string>(() => {
+    const explicit = this.getExplicitLanguage();
+    if (explicit) {
+      return explicit;
+    }
     if (this.hasWeglotReported()) {
       return this.currentLanguage();
     }

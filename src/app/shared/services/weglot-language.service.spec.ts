@@ -233,8 +233,20 @@ describe('WeglotLanguageService explicit language', () => {
       expect(service.contentLanguage()).toBe('es');
     });
 
-    it('returns currentLanguage once Weglot has reported', () => {
+    // Al arrancar en el original y cambiar al elegido, Weglot reporta un
+    // instante el original: si contentLanguage lo siguiera, las hojas en el
+    // idioma elegido perderían la marca y Weglot las retraduciría.
+    it('keeps the explicit choice while Weglot reports another language', () => {
       localStorage.setItem(EXPLICIT_KEY, 'en');
+
+      service.markWeglotReported(true);
+      service.currentLanguage.set('es');
+
+      expect(service.contentLanguage()).toBe('en');
+    });
+
+    it('returns currentLanguage once Weglot has reported when nothing was chosen', () => {
+      localStorage.setItem(SELECTED_KEY, 'en');
       expect(service.contentLanguage()).toBe('en');
 
       service.markWeglotReported(true);

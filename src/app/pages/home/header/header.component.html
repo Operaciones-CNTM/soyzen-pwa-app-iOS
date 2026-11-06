@@ -27,13 +27,12 @@
     />
 
     @if (isExplorarPage()) {
-      <h1
-        class="header-explorar-title"
-        [class.mobile]="isMobile()"
-        data-wg-notranslate
-      >
-        {{ explorarPageTitle() }}
-      </h1>
+      <!-- Un elemento por título: Weglot traduce cada uno al aparecer. -->
+      @for (title of [explorarPageTitle()]; track title) {
+        <h1 class="header-explorar-title" [class.mobile]="isMobile()">
+          {{ title }}
+        </h1>
+      }
     }
 
     @if (!isProfileLogoOnly()) {
