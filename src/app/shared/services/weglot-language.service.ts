@@ -653,12 +653,10 @@ export class WeglotLanguageService {
         // Weglot lo emite con la página ya traducida.
         this.hasWeglotReported.set(true);
         this.revealIfTranslatedTo(newLang);
-        this.syncDocumentHtmlLang(newLang as string);
+        const supported = this.toSupportedLanguage(newLang);
+        this.syncDocumentHtmlLang(supported);
         this.ngZone.run(() => {
-          const normalized = this.normalizeLanguageCode(newLang);
-          if (normalized) {
-            this.currentLanguage.set(normalized);
-          }
+          this.currentLanguage.set(supported);
         });
       });
 
@@ -760,7 +758,8 @@ export class WeglotLanguageService {
   }
 
   private syncCurrentLanguageFromWeglot(): void {
-    const currentLang = this.normalizeLanguageCode(window.Weglot?.getCurrentLang?.());
+    const rawCurrent = window.Weglot?.getCurrentLang?.();
+    const currentLang = this.normalizeLanguageCode(rawCurrent);
     if (!currentLang) return;
     this.hasWeglotReported.set(true);
 
@@ -771,10 +770,26 @@ export class WeglotLanguageService {
       this.currentLanguage.set(persisted);
       this.syncDocumentHtmlLang(persisted);
     } else {
-      this.currentLanguage.set(currentLang);
-      this.persistSelectedLanguage(currentLang);
-      this.syncDocumentHtmlLang(currentLang);
+      const supported = this.toSupportedLanguage(currentLang);
+      this.currentLanguage.set(supported);
+      if (this.isSupportedLanguageCode(currentLang)) {
+        this.persistSelectedLanguage(supported);
+      }
+      this.syncDocumentHtmlLang(supported);
     }
+  }
+
+  private toSupportedLanguage(code: unknown, fallback = "es"): string {
+    const normalized = this.normalizeLanguageCode(code);
+    if (!normalized) return fallback;
+    const base = normalized.split("-")[0];
+    return this.SUPPORTED_LANGUAGES.has(base) ? normalized : fallback;
+  }
+
+  private isSupportedLanguageCode(code: unknown): boolean {
+    const normalized = this.normalizeLanguageCode(code);
+    if (!normalized) return false;
+    return this.SUPPORTED_LANGUAGES.has(normalized.split("-")[0]);
   }
 
   private extractLanguagesFromWeglot(weglot: unknown): string[] {

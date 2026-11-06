@@ -255,6 +255,38 @@ describe('WeglotLanguageService explicit language', () => {
       // No debe ser 'ro': debe caer en un idioma soportado ('es')
       expect(service.currentLanguage()).toBe('es');
     });
+
+    it('falls back to es and never sets unsupported language on languageChanged event', () => {
+      const callbacks: Record<string, (arg?: unknown) => void> = {};
+      window.Weglot = {
+        initialize: () => undefined,
+        on: (event: string, cb: (arg?: unknown) => void) => {
+          callbacks[event] = cb;
+        },
+      } as unknown as Window['Weglot'];
+
+      (service as unknown as { listenersBound: boolean; setupWeglot: () => void }).listenersBound = false;
+      (service as unknown as { setupWeglot: () => void }).setupWeglot();
+
+      // Weglot emite languageChanged con un idioma no soportado 'ro'
+      callbacks['languageChanged']?.('ro');
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(document.documentElement.lang).toBe('es');
+    });
+
+    it('falls back to es and does not persist unsupported language on syncCurrentLanguageFromWeglot', () => {
+      window.Weglot = {
+        initialize: () => undefined,
+        getCurrentLang: () => 'ro',
+      } as unknown as Window['Weglot'];
+
+      (service as unknown as { syncCurrentLanguageFromWeglot: () => void }).syncCurrentLanguageFromWeglot();
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(localStorage.getItem(SELECTED_KEY)).toBeNull();
+      expect(document.documentElement.lang).toBe('es');
+    });
   });
 
   describe('dynamic <html lang> (C3)', () => {

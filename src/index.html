@@ -83,16 +83,20 @@
         // La elección del selector se guarda al instante; la de Weglot puede
         // no estar escrita aún si la recarga sigue justo al cambio de idioma.
         // Mismo orden que WeglotLanguageService.getTargetLanguage().
-        var lang = (localStorage.getItem('soyzen_explicit_language') ||
-          localStorage.getItem('weglot_selected_language') ||
-          localStorage.getItem('wglang') || '').toLowerCase();
-        if (lang) {
-          var base = lang.split('-')[0];
+        var keys = ['soyzen_explicit_language', 'weglot_selected_language', 'wglang'];
+        var targetLang = '';
+        for (var i = 0; i < keys.length; i++) {
+          var val = (localStorage.getItem(keys[i]) || '').trim().toLowerCase();
+          var base = val.split(/[-_]/)[0];
           if (base === 'es' || base === 'en') {
-            document.documentElement.lang = base;
+            targetLang = base;
+            break;
           }
         }
-        if (!lang || lang.split('-')[0] === 'es') return;
+        if (targetLang) {
+          document.documentElement.lang = targetLang;
+        }
+        if (!targetLang || targetLang === 'es') return;
         var html = document.documentElement;
         html.classList.add('wg-translating');
         setTimeout(function () { html.classList.remove('wg-translating'); }, 2500);
