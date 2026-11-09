@@ -24,6 +24,8 @@ export interface Post {
   servedLanguage?: string | null;
   /** Idioma resuelto por la API desde post_detail (Sprint 2). */
   resolvedLanguage?: string | null;
+  /** `'auto'` cuando la versión servida es una traducción automática; ausente en las demás. */
+  translationSource?: 'auto' | null;
 
 }
 
@@ -47,6 +49,8 @@ export interface PostSummary {
   tier:       Category;
   /** Idioma resuelto por la API desde post_detail (Sprint 2). */
   resolvedLanguage?: string | null;
+  /** `'auto'` cuando la versión servida es una traducción automática; ausente en las demás. */
+  translationSource?: 'auto' | null;
 }
 
 

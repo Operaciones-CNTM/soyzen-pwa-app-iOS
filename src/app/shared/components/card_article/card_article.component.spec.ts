@@ -77,4 +77,31 @@ describe('CardArticleComponent skipAutoTranslate', () => {
     expect(titleEl.hasAttribute('translate')).toBeFalse();
     expect(titleEl.classList.contains('notranslate')).toBeFalse();
   });
+
+  describe('versión automática de la API', () => {
+    const titleOf = (): HTMLElement =>
+      fixture.debugElement.query(By.css('.content-title span.title')).nativeElement as HTMLElement;
+
+    it('no deja que Weglot retraduzca una versión automática servida en el idioma de la página', () => {
+      currentLanguageSignal.set('en');
+      fixture.componentRef.setInput('setPost', { ...createMockPost('en'), translationSource: 'auto' } satisfies PostSummary);
+      fixture.componentRef.setInput('title', 'Editorial Article');
+      fixture.componentRef.setInput('url_img', 'thumb.jpg');
+      fixture.detectChanges();
+
+      expect(titleOf().hasAttribute('data-wg-notranslate')).toBeTrue();
+      expect(titleOf().getAttribute('translate')).toBe('no');
+    });
+
+    it('deja que Weglot traduzca en pantalla un blog que aún no tiene versión en ese idioma', () => {
+      currentLanguageSignal.set('en');
+      fixture.componentRef.setInput('setPost', createMockPost('es'));
+      fixture.componentRef.setInput('title', 'Artículo Editorial');
+      fixture.componentRef.setInput('url_img', 'thumb.jpg');
+      fixture.detectChanges();
+
+      expect(titleOf().hasAttribute('data-wg-notranslate')).toBeFalse();
+    });
+  });
 });
+
