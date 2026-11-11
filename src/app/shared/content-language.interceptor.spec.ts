@@ -11,9 +11,11 @@ describe('contentLanguageInterceptor', () => {
   let http: HttpClient;
   let httpMock: HttpTestingController;
   let explicitLanguage: string | null;
+  let isEnabled: boolean;
 
   beforeEach(() => {
     explicitLanguage = null;
+    isEnabled = true;
 
     TestBed.configureTestingModule({
       providers: [
@@ -21,7 +23,10 @@ describe('contentLanguageInterceptor', () => {
         provideHttpClientTesting(),
         {
           provide: WeglotLanguageService,
-          useValue: { getExplicitLanguage: () => explicitLanguage },
+          useValue: {
+            isEnabled: () => isEnabled,
+            getExplicitLanguage: () => explicitLanguage,
+          },
         },
       ],
     });
@@ -31,6 +36,18 @@ describe('contentLanguageInterceptor', () => {
   });
 
   afterEach(() => httpMock.verify());
+
+  it('never sends the header while localization is off in the API', () => {
+    explicitLanguage = 'en';
+    isEnabled = false;
+    const url = `${environment.apiUrl}/posts/all`;
+
+    http.get(url).subscribe();
+
+    const req = httpMock.expectOne(url);
+    expect(req.request.headers.has(HEADER)).toBeFalse();
+    req.flush({});
+  });
 
   it('adds the header to SoyZen API requests when there is an explicit choice', () => {
     explicitLanguage = 'en';

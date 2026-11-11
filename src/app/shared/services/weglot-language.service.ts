@@ -1,6 +1,7 @@
 import { Injectable, NgZone, computed, inject, signal } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter } from "rxjs/operators";
+import { ContentFeaturesService } from "./content-features.service";
 
 @Injectable({
   providedIn: "root",
@@ -8,6 +9,9 @@ import { filter } from "rxjs/operators";
 export class WeglotLanguageService {
   private readonly ngZone = inject(NgZone);
   private readonly router = inject(Router);
+  private readonly contentFeatures = inject(ContentFeaturesService);
+  /** Multilenguaje público encendido en la API; apagado, no hay selector ni Weglot. */
+  readonly isEnabled = this.contentFeatures.localizationEnabled;
   private readonly STORAGE_KEY = "weglot_selected_language";
   /**
    * Idioma elegido explícitamente en un selector. `STORAGE_KEY` no sirve para esto porque
@@ -87,6 +91,8 @@ export class WeglotLanguageService {
   private applyStep2Id: number | null = null;
 
   init(): void {
+    // Apagado en la API: Weglot no se inicializa y la página queda en el original.
+    if (!this.isEnabled()) return;
     if (!this.initBootstrapped) {
       this.initBootstrapped = true;
       this.debug("init bootstrap", {
@@ -110,6 +116,16 @@ export class WeglotLanguageService {
 
     this.syncCurrentLanguageFromWeglot();
     this.syncLanguages();
+  }
+
+  /**
+   * Con el multilenguaje apagado: muestra la página que index.html pudo ocultar
+   * por un idioma guardado y deja el documento en el idioma original.
+   */
+  showOriginalLanguage(): void {
+    if (typeof document === "undefined") return;
+    document.documentElement.classList.remove(this.TRANSLATING_CLASS);
+    document.documentElement.lang = "es";
   }
 
   forceRetranslateCurrentView(): void {
@@ -491,6 +507,7 @@ export class WeglotLanguageService {
   }
 
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
+    if (!this.isEnabled()) return;
     const normalized = this.normalizeLanguageCode(language) || language.toLowerCase();
     if (!this.SUPPORTED_LANGUAGES.has(normalized.split("-")[0])) return;
     this.syncDocumentHtmlLang(normalized);

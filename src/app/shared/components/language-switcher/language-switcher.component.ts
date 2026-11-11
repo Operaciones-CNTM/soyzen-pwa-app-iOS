@@ -14,6 +14,8 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
     '[class.paywall]': "variant() === 'paywall'",
     '[class.player]': "variant() === 'player'",
     '[class.mobile]': 'mobile()',
+    // Inline: el `display: flex` de :host le ganaría a [hidden].
+    '[style.display]': "isEnabled() ? null : 'none'",
   },
   template: `
     <div class="language-switcher-wrapper" [class.mobile]="mobile()">
@@ -140,6 +142,7 @@ export class LanguageSwitcherComponent {
   private readonly weglotLanguageService = inject(WeglotLanguageService);
 
   readonly menuOpen = signal<boolean>(false);
+  readonly isEnabled = this.weglotLanguageService.isEnabled;
   readonly currentLanguage = this.weglotLanguageService.currentLanguage;
   readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 

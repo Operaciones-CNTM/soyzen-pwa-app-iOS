@@ -17,7 +17,8 @@ export const toContentLanguageTag = (language: string): string => {
 };
 
 /**
- * Envía a la API el idioma elegido explícitamente en el selector.
+ * Envía a la API el idioma elegido explícitamente en el selector, solo con el
+ * multilenguaje público encendido.
  * Sin elección explícita no se envía: la API debe poder caer en `Accept-Language`.
  * Solo aplica a la API de SoyZen; nunca a terceros (S3, Weglot, Stripe, Google...).
  */
@@ -26,7 +27,10 @@ export const contentLanguageInterceptor: HttpInterceptorFn = (req, next) => {
     return next(req);
   }
 
-  const explicitLanguage = inject(WeglotLanguageService).getExplicitLanguage();
+  const languageService = inject(WeglotLanguageService);
+  const explicitLanguage = languageService.isEnabled()
+    ? languageService.getExplicitLanguage()
+    : null;
   if (!explicitLanguage) {
     return next(req);
   }

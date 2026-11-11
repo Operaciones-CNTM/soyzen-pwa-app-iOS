@@ -6,14 +6,17 @@ import { LanguageSwitcherComponent } from './language-switcher.component';
 describe('LanguageSwitcherComponent accessibility', () => {
   let fixture: ComponentFixture<LanguageSwitcherComponent>;
   let element: HTMLElement;
+  const isEnabled = signal(true);
 
   beforeEach(() => {
+    isEnabled.set(true);
     TestBed.configureTestingModule({
       imports: [LanguageSwitcherComponent],
       providers: [
         {
           provide: WeglotLanguageService,
           useValue: {
+            isEnabled: isEnabled,
             currentLanguage: signal('es'),
             availableLanguages: signal(['es', 'en']),
             getLanguageLabel: (language: string) => (language === 'es' ? 'Español' : 'English'),
@@ -80,6 +83,18 @@ describe('LanguageSwitcherComponent accessibility', () => {
     const options = Array.from(element.querySelectorAll<HTMLElement>('.language-option'));
     expect(options.map((option) => option.getAttribute('lang'))).toEqual(['es', 'en']);
     expect(options.map((option) => option.getAttribute('aria-pressed'))).toEqual(['true', 'false']);
+  });
+
+  it('hides itself while localization is off in the API', () => {
+    isEnabled.set(false);
+    fixture.detectChanges();
+
+    expect(element.style.display).toBe('none');
+
+    isEnabled.set(true);
+    fixture.detectChanges();
+
+    expect(element.style.display).toBe('');
   });
 
   it('closes with Escape', () => {

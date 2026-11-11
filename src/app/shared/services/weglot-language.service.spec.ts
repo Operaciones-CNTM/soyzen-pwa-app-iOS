@@ -1,5 +1,6 @@
 import { TestBed, fakeAsync, flush } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { ContentFeaturesService } from './content-features.service';
 import { WeglotLanguageService } from './weglot-language.service';
 
 const SELECTED_KEY = 'weglot_selected_language';
@@ -17,6 +18,7 @@ describe('WeglotLanguageService explicit language', () => {
     localStorage.removeItem(WGLANG_KEY);
 
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    TestBed.inject(ContentFeaturesService).setLocalizationEnabled(true);
     service = TestBed.inject(WeglotLanguageService);
     reloadSpy = spyOn(service as unknown as { reloadPage: () => void }, 'reloadPage');
   });
@@ -153,6 +155,32 @@ describe('WeglotLanguageService explicit language', () => {
     expect(reloadSpy).not.toHaveBeenCalled();
     window.__weglotInitialized = originalInitialized;
   }));
+
+  describe('while localization is off in the API', () => {
+    beforeEach(() => TestBed.inject(ContentFeaturesService).setLocalizationEnabled(false));
+
+    it('ignores the selector: no stored choice and no reload', fakeAsync(() => {
+      void service.switchLanguage('en');
+      flush();
+      expect(service.getExplicitLanguage()).toBeNull();
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('does not initialize Weglot', () => {
+      const initialize = jasmine.createSpy('initialize');
+      window.Weglot = { initialize } as unknown as Window['Weglot'];
+      service.init();
+      expect(initialize).not.toHaveBeenCalled();
+    });
+
+    it('shows a page that index.html hid for a stored language', () => {
+      document.documentElement.classList.add('wg-translating');
+      document.documentElement.lang = 'en';
+      service.showOriginalLanguage();
+      expect(document.documentElement.classList.contains('wg-translating')).toBeFalse();
+      expect(document.documentElement.lang).toBe('es');
+    });
+  });
 
   describe('supported languages', () => {
     it('ignores an explicit choice in a language the product does not offer', fakeAsync(() => {
