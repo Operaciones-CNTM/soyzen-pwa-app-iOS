@@ -170,6 +170,7 @@ export class SeleccionParaTiComponent implements OnInit {
       tier: post.tier?.name ?? Roles.GUEST,
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
+      resolvedLanguage: post.resolvedLanguage ?? null,
     };
   }
 }

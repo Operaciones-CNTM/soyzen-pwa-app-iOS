@@ -25,6 +25,10 @@ import {
   COUNTRIES_BY_VALUE,
 } from "@shared/constants/countries.const";
 import { SnackbarService } from "@shared/services/snackbar.service";
+import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { toSignal } from "@angular/core/rxjs-interop";
+import { map } from "rxjs";
 
 enum TypeLogin {
   email,
@@ -51,6 +55,7 @@ enum Country {
     MatInputModule,
     MatFormFieldModule,
     OnlyNumberDirective,
+    LanguageSwitcherComponent,
   ],
   templateUrl: "./login.component.html",
   styleUrls: ["./login.component.scss", "./login-mobile.component.scss"],
@@ -90,6 +95,14 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
   });
 
   selectedOperator: TypeLogin | null = null;
+
+  /** Mismo corte que login-mobile.component.scss. */
+  readonly isMobile = toSignal(
+    inject(BreakpointObserver)
+      .observe("(width < 540px), (max-device-width: 540px)")
+      .pipe(map((state) => state.matches)),
+    { initialValue: false }
+  );
 
   constructor() {
     // Detectar país automáticamente

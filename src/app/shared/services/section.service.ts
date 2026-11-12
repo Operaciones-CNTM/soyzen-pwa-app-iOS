@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from "@angular/common/http";
+import { HttpClient, HttpParams, HttpResponse } from "@angular/common/http";
 import { Injectable, computed, inject, signal } from "@angular/core";
 import { Router } from "@angular/router";
 import { environment } from "../../../environments/environment";
@@ -295,9 +295,20 @@ export class SectionService {
   }
 
   getPost(id: any) {
-    const response = this.http.get<Post>(`${this.urlApi}/posts/${id}`).pipe();
+    return this.http
+      .get<Post>(`${this.urlApi}/posts/${id}`, { observe: "response" })
+      .pipe(map((response) => this.withServedLanguage(response)));
+  }
 
-    return response;
+  /** Copia en el post el idioma en que la API sirvió su detalle. */
+  private withServedLanguage(response: HttpResponse<Post>): Post {
+    // Sin cuerpo no hay post: se devuelve el mismo null que antes entregaba
+    // HttpClient (tipado como Post), en vez de un objeto casi vacío.
+    if (!response.body) return null as unknown as Post;
+    return {
+      ...(response.body as Post),
+      servedLanguage: response.headers.get("Content-Language"),
+    };
   }
 
   getSection(id: any) {
@@ -588,7 +599,9 @@ export class SectionService {
     // mal como @UseInterceptors y siempre queda guest → content/video/audio null.
     // /posts/:id (ruta admin) aún entrega el detalle completo; lo usamos de
     // fallback solo cuando el slug no trae el body premium.
-    return this.http.get<Post>(`${this.urlApi}/posts/slug/${encodedId}`).pipe(
+    const url = `${this.urlApi}/posts/slug/${encodedId}`;
+    return this.http.get<Post>(url, { observe: "response" }).pipe(
+      map((response) => this.withServedLanguage(response)),
       switchMap((post) => {
         const detail = post?.postDetail;
         const missingPremiumBody =
@@ -599,9 +612,10 @@ export class SectionService {
         if (!missingPremiumBody || !post?.id) {
           return of(post);
         }
-        return this.http.get<Post>(`${this.urlApi}/posts/${post.id}`).pipe(
+        return this.getPost(post.id).pipe(
           map((full) => ({
             ...post,
+            servedLanguage: full.servedLanguage ?? post.servedLanguage,
             postDetail: {
               ...detail,
               content: full.postDetail?.content ?? detail.content,

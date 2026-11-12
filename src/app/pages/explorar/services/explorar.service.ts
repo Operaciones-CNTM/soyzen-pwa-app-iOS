@@ -32,6 +32,7 @@ export interface ExplorarPostItem {
   subcategoryId?: number | null;
   /** Epoch ms para ordenar por más reciente. */
   createdAtMs?: number | null;
+  resolvedLanguage?: string | null;
 }
 
 /** Id dinámico: "0-5" | "5-10" | "15+" etc. */
@@ -80,6 +81,7 @@ interface SearchPostResponse {
   posttype: PostMediaType | string;
   category?: string;
   duration?: string;
+  resolvedLanguage?: string | null;
 }
 
 @Injectable({
@@ -583,6 +585,7 @@ export class ExplorarService {
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
       createdAtMs: this.parseCreatedAtMs(post.created_at),
+      resolvedLanguage: post.resolvedLanguage ?? null,
     };
   }
 
@@ -598,6 +601,7 @@ export class ExplorarService {
       categoryName: item.category,
       subcategoryId: null,
       createdAtMs: null,
+      resolvedLanguage: item.resolvedLanguage ?? null,
     };
   }
 }

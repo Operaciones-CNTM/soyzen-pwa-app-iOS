@@ -63,6 +63,22 @@
       gap: 15px;
     }
 
+    /*
+     * Mismo alto que el CTA; el gap de __actions reemplaza el margen y el
+     * orden que la variante `header` trae para app-header.
+     */
+    &__actions > .hero-nav__language {
+      order: 0;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+
+      &.mobile {
+        width: 30px;
+        height: 30px;
+      }
+    }
+
     &__login {
       color: #fff;
       font-family: Inter, "Noto Sans", sans-serif;

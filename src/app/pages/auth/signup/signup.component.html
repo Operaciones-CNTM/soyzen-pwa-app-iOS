@@ -3,9 +3,13 @@
   <header class="header">
     <img class="btn-boton-logo" routerLink="/home" srcset="/assets/images/logoSZ-green.svg" alt="Logo soyzen">
 
-    <button class="btn" routerLink="/" aria-label="Cerrar">
-      <mat-icon class="icon-close" svgIcon="my-cancelOriginal"></mat-icon>
-    </button>
+    <div class="header-actions">
+      <app-language-switcher variant="header" [mobile]="isMobile()" />
+
+      <button class="btn" routerLink="/" aria-label="Cerrar">
+        <mat-icon class="icon-close" svgIcon="my-cancelOriginal"></mat-icon>
+      </button>
+    </div>
   </header>
 
   <div class="content">

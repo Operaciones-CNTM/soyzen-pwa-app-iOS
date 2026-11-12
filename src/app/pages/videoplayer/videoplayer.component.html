@@ -14,10 +14,12 @@
       <div class="flex justify-between">
         <h1
           class="text-white text-[16px] leading-[32px] font-bold"
+          [appSkipAutoTranslate]="post()?.resolvedLanguage"
           [innerHtml]="post()?.title"
         ></h1>
 
         <div class="endTopPlayer">
+          <app-language-switcher class="video-language-switcher"/>
           <button class="btn close grid place-content-center rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" aria-label="Cerrar reproductor" matTooltip="Cerrar" (click)="goBack()">
             <mat-icon
               class="material-symbols-rounded !font-thin !w-[30px] !h-[30px] !text-[30px]"

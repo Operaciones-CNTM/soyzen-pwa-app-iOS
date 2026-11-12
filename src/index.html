@@ -71,6 +71,32 @@
   <script src="https://js.stripe.com/v3/"></script>
   <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
   <!--
+    Weglot traduce en el navegador después de que Angular pinta la página. Si el
+    idioma elegido en el selector no es el original, se oculta hasta que Weglot
+    avise (languageChanged en WeglotLanguageService) para no mostrar un destello
+    en español. El temporizador la muestra igual si Weglot no carga.
+  -->
+  <style>html.wg-translating body { visibility: hidden; }</style>
+  <script>
+    (function () {
+      try {
+        // Solo la elección del selector decide aquí (WeglotLanguageService.getTargetLanguage).
+        // weglot_selected_language y wglang los escribe Weglot sin que nadie elija;
+        // sin elección, el idioma se resuelve con la API y no se oculta la página.
+        var val = (localStorage.getItem('soyzen_explicit_language') || '').trim().toLowerCase();
+        var base = val.split(/[-_]/)[0];
+        var targetLang = base === 'es' || base === 'en' ? base : '';
+        if (targetLang) {
+          document.documentElement.lang = targetLang;
+        }
+        if (!targetLang || targetLang === 'es') return;
+        var html = document.documentElement;
+        html.classList.add('wg-translating');
+        setTimeout(function () { html.classList.remove('wg-translating'); }, 2500);
+      } catch (e) {}
+    })();
+  </script>
+  <!--
     S3 agrega trailing slash a deep links (301). Sin esto, Angular no matchea
     /home/:category/:subCategory/:slug y redirige a /404.
   -->

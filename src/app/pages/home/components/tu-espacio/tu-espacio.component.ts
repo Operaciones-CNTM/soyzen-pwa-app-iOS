@@ -20,6 +20,7 @@ import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
 import { UtilsService } from '@shared/utils/utils.service';
 import { StreakStatusCardComponent } from '@shared/components/streak-status-card/streak-status-card.component';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { GamificationCardState } from '@shared/enums/gamification.enum';
 import { PostMediaType } from '@interfaces/post';
 import {
@@ -41,6 +42,7 @@ import { TU_ESPACIO_QUOTE_GRADIENT } from './tu-espacio.constants';
     MatIconModule,
     RouterLink,
     StreakStatusCardComponent,
+    LanguageSwitcherComponent,
   ],
   templateUrl: './tu-espacio.component.html',
   styleUrls: ['./tu-espacio.component.scss'],

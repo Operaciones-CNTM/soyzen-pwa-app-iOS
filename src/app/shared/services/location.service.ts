@@ -1,7 +1,8 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, BehaviorSubject, of } from 'rxjs';
 import { catchError, timeout, map } from 'rxjs/operators';
+import { ContentCountryService } from './content-country.service';
 
 export interface LocationData { isVenezuela: boolean, countryName: string, countryCode: string };
 export interface IpInfo {
@@ -58,6 +59,11 @@ export class LocationService {
   
   // Flag para controlar si ya se ha intentado obtener la ubicación
   private locationChecked = false;
+
+  private readonly contentCountryService = inject(ContentCountryService);
+
+  // Respuesta usada cuando fallan todos los servicios; no es un país resuelto de verdad
+  private readonly fallbackIpInfo: IpInfo = { country_code: 'VE', country_name: 'Venezuela (por defecto)' };
   
   constructor(private http: HttpClient) {
     if (this.GEOLOCATION_ENABLED) {
@@ -112,6 +118,7 @@ export class LocationService {
       this._isVenezuela.next(isVE);
       this._countryName.next(overrideCountryName);
       this._countryCode.next(this.DEV_COUNTRY_OVERRIDE);
+      this.contentCountryService.setResolvedCountry(this.DEV_COUNTRY_OVERRIDE);
       this.locationChecked = true;
       
       return of({
@@ -150,6 +157,10 @@ export class LocationService {
             this._countryName.next(countryName);
             this._countryCode.next(countryCode);
             this.locationChecked = true;
+
+            if (response !== this.fallbackIpInfo) {
+              this.contentCountryService.setResolvedCountry(countryCode);
+            }
           }/* else {
             console.warn('⚠️ Respuesta de API inválida, usando Venezuela por defecto');
           }*/
@@ -188,25 +199,11 @@ export class LocationService {
               region: response.region
             } as IpInfo;
           }),
-          catchError(error2 => {
-            //console.warn('⚠️ Error con ipinfo.io:', error2);
-            //console.log('🔄 Intentando con ip-api.com...');
-            
-            // Tercer intento con ip-api.com
-            return this.http.get<any>('http://ip-api.com/json').pipe(
-              map((response: any) => {
-                return {
-                  country_code: response.countryCode,
-                  country_name: response.country,
-                  city: response.city,
-                  region: response.regionName
-                } as IpInfo;
-              }),
-              catchError(error3 => {
-                console.error('❌ Error con todos los servicios de geolocalización');
-                return of({ country_code: 'VE', country_name: 'Venezuela (por defecto)' });
-              })
-            );
+          // Sin tercer intento: ip-api.com solo ofrece HTTP en claro (bloqueado
+          // por mixed content en web y en la APK).
+          catchError(() => {
+            console.error('❌ Error con todos los servicios de geolocalización');
+            return of(this.fallbackIpInfo);
           })
         );
       })

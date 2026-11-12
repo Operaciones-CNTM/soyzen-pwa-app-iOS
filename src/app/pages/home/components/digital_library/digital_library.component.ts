@@ -101,6 +101,7 @@ export class DigitalLibraryComponent implements OnInit {
     postType?: { name?: string };
     category?: { name?: string };
     subcategory?: { id?: number };
+    resolvedLanguage?: string | null;
   }): ExplorarPostItem {
     return {
       id: post.id,
@@ -112,6 +113,7 @@ export class DigitalLibraryComponent implements OnInit {
       tier: Roles.GUEST,
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
+      resolvedLanguage: post.resolvedLanguage ?? null,
     };
   }
 }

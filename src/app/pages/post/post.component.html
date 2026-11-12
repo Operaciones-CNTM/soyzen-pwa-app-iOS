@@ -15,7 +15,7 @@
     </div>
 
     <div class="info">
-      <span class="text-white text-[24px] leading-[32px] font-medium">{{post()?.title}}</span>
+      <span class="text-white text-[24px] leading-[32px] font-medium" [appSkipAutoTranslate]="post()?.resolvedLanguage ?? post()?.servedLanguage">{{post()?.title}}</span>
     </div>
   </div>
 
@@ -67,7 +67,11 @@
         </div>
       }
 
-      <p class="no-global-styles" [innerHTML]="sanitizeContent(post()?.postDetail?.content)"></p>
+      <p
+        class="no-global-styles"
+        [appSkipAutoTranslate]="post()?.resolvedLanguage ?? post()?.servedLanguage"
+        [innerHTML]="sanitizeContent(post()?.postDetail?.content)"
+      ></p>
 
       <div *ngIf="next || prev" class="pt-4"></div>
       <div *ngIf="next || prev" class="flex justify-between mt-7">

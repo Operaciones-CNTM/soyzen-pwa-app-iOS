@@ -16,7 +16,7 @@
       </div>
 
       <div class="content-title">
-        <span class="self-start font-sm text-white text-start leading-normal title">{{ limitText(title(), 'blog') }}</span>
+        <span class="self-start font-sm text-white text-start leading-normal title" [appSkipAutoTranslate]="resolvedLanguage() ?? setPost()?.resolvedLanguage">{{ limitText(title(), 'blog') }}</span>
       </div>
     </div>
   </div>

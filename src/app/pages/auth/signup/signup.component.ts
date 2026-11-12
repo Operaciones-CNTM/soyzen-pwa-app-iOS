@@ -12,11 +12,14 @@ import { MatIconModule } from "@angular/material/icon";
 import { MatDividerModule } from "@angular/material/divider";
 import { Router, RouterModule } from "@angular/router";
 import { AuthService } from "@services/auth.service";
-import { tap } from "rxjs";
+import { map, tap } from "rxjs";
 import { MatBottomSheetModule } from "@angular/material/bottom-sheet";
+import { BreakpointObserver } from "@angular/cdk/layout";
+import { toSignal } from "@angular/core/rxjs-interop";
 import { ModalService } from "../../../shared/services/modal.service";
 import { FirebaseAuthService } from "@shared/services/firebase-auth.service";
 import { SnackbarService } from "@shared/services/snackbar.service";
+import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
 
 @Component({
   selector: "app-signup",
@@ -28,6 +31,7 @@ import { SnackbarService } from "@shared/services/snackbar.service";
     MatDividerModule,
     RouterModule,
     MatBottomSheetModule,
+    LanguageSwitcherComponent,
   ],
   templateUrl: "./signup.component.html",
   styleUrls: ["./signup.component.scss", "./signup-mobile.component.scss"],
@@ -56,6 +60,14 @@ export default class SignupComponent implements AfterViewInit {
   });
 
   private modalService = inject(ModalService);
+
+  /** Mismo corte que signup-mobile.component.scss. */
+  readonly isMobile = toSignal(
+    inject(BreakpointObserver)
+      .observe("(width < 500px), (max-device-width: 500px)")
+      .pipe(map((state) => state.matches)),
+    { initialValue: false }
+  );
 
   ngAfterViewInit() {
     this.form.valueChanges
