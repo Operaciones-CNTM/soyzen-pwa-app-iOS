@@ -72,27 +72,20 @@
   <script type="text/javascript" src="https://cdn.weglot.com/weglot.min.js"></script>
   <!--
     Weglot traduce en el navegador después de que Angular pinta la página. Si el
-    idioma guardado no es el original, se oculta hasta que Weglot avise
-    (languageChanged en WeglotLanguageService) para no mostrar un destello en
-    español. El temporizador la muestra igual si Weglot no carga.
+    idioma elegido en el selector no es el original, se oculta hasta que Weglot
+    avise (languageChanged en WeglotLanguageService) para no mostrar un destello
+    en español. El temporizador la muestra igual si Weglot no carga.
   -->
   <style>html.wg-translating body { visibility: hidden; }</style>
   <script>
     (function () {
       try {
-        // La elección del selector se guarda al instante; la de Weglot puede
-        // no estar escrita aún si la recarga sigue justo al cambio de idioma.
-        // Mismo orden que WeglotLanguageService.getTargetLanguage().
-        var keys = ['soyzen_explicit_language', 'weglot_selected_language', 'wglang'];
-        var targetLang = '';
-        for (var i = 0; i < keys.length; i++) {
-          var val = (localStorage.getItem(keys[i]) || '').trim().toLowerCase();
-          var base = val.split(/[-_]/)[0];
-          if (base === 'es' || base === 'en') {
-            targetLang = base;
-            break;
-          }
-        }
+        // Solo la elección del selector decide aquí (WeglotLanguageService.getTargetLanguage).
+        // weglot_selected_language y wglang los escribe Weglot sin que nadie elija;
+        // sin elección, el idioma se resuelve con la API y no se oculta la página.
+        var val = (localStorage.getItem('soyzen_explicit_language') || '').trim().toLowerCase();
+        var base = val.split(/[-_]/)[0];
+        var targetLang = base === 'es' || base === 'en' ? base : '';
         if (targetLang) {
           document.documentElement.lang = targetLang;
         }

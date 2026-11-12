@@ -1,4 +1,21 @@
-import { sameBaseLanguage } from './language';
+import { sameBaseLanguage, toSupportedLanguageCode } from './language';
+
+describe('toSupportedLanguageCode', () => {
+  it('normaliza códigos de idiomas que ofrece el producto', () => {
+    expect(toSupportedLanguageCode('en')).toBe('en');
+    expect(toSupportedLanguageCode(' EN_us ')).toBe('en-us');
+    expect(toSupportedLanguageCode('es-419')).toBe('es-419');
+  });
+
+  it('retorna null para idiomas no ofrecidos o valores inválidos', () => {
+    expect(toSupportedLanguageCode('pt')).toBeNull();
+    expect(toSupportedLanguageCode('ro-RO')).toBeNull();
+    expect(toSupportedLanguageCode('')).toBeNull();
+    expect(toSupportedLanguageCode('english')).toBeNull();
+    expect(toSupportedLanguageCode(null)).toBeNull();
+    expect(toSupportedLanguageCode(42)).toBeNull();
+  });
+});
 
 describe('sameBaseLanguage', () => {
   it('identifica la misma base BCP-47 de forma insensible a mayúsculas/minúsculas', () => {

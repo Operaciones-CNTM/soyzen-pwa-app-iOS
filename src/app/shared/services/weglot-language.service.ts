@@ -2,6 +2,11 @@ import { Injectable, NgZone, computed, inject, signal } from "@angular/core";
 import { NavigationEnd, Router } from "@angular/router";
 import { filter } from "rxjs/operators";
 import { ContentFeaturesService } from "./content-features.service";
+import {
+  SUPPORTED_LANGUAGES,
+  normalizeLanguageCode,
+  toSupportedLanguageCode,
+} from "../utils/language";
 
 @Injectable({
   providedIn: "root",
@@ -23,7 +28,7 @@ export class WeglotLanguageService {
    * otros (p. ej. rumano) que el producto no quiere mostrar: se filtran aquí
    * y una elección guardada no soportada se ignora.
    */
-  private readonly SUPPORTED_LANGUAGES = new Set(["es", "en"]);
+  private readonly SUPPORTED_LANGUAGES = SUPPORTED_LANGUAGES;
   /** Clase que index.html pone en <html> mientras Weglot traduce la carga inicial. */
   private readonly TRANSLATING_CLASS = "wg-translating";
   private readonly ENABLE_FORCED_RETRANSLATION = false;
@@ -32,21 +37,20 @@ export class WeglotLanguageService {
   readonly availableLanguages = signal<string[]>([]);
   readonly hasWeglotReported = signal<boolean>(false);
   /**
-   * Idioma de la página para el contenido de la API. La elección explícita
-   * manda: es la que se pidió a la API y solo cambia recargando. Weglot no
-   * debe moverla: al arrancar en el original y pasar al elegido reporta un
-   * instante el original, y las hojas ya servidas perderían la marca.
+   * Idioma resuelto al arrancar sin elección explícita (ver
+   * `applyInitialLanguage`). Igual que la elección explícita, no cambia hasta
+   * recargar: la API sigue sirviendo el contenido en ese idioma.
    */
-  readonly contentLanguage = computed<string>(() => {
-    const explicit = this.getExplicitLanguage();
-    if (explicit) {
-      return explicit;
-    }
-    if (this.hasWeglotReported()) {
-      return this.currentLanguage();
-    }
-    return this.getTargetLanguage() ?? this.currentLanguage();
-  });
+  private readonly initialLanguage = signal<string | null>(null);
+  /**
+   * Idioma de la página para el contenido de la API: el efectivo
+   * (`getTargetLanguage`), que solo cambia recargando. Weglot no debe moverlo:
+   * al arrancar en el original y pasar al efectivo reporta un instante el
+   * original, y las hojas ya servidas perderían la marca.
+   */
+  readonly contentLanguage = computed<string>(
+    () => this.getTargetLanguage() ?? this.currentLanguage()
+  );
 
   markWeglotReported(reported = true): void {
     this.hasWeglotReported.set(reported);
@@ -100,6 +104,7 @@ export class WeglotLanguageService {
         stored: localStorage.getItem(this.STORAGE_KEY),
       });
       this.sanitizeStoredLanguages();
+      this.applyInitialLanguage();
       this.bindRouteSync();
       this.waitForWeglotAndInit();
       this.hideNativeWeglotWidget();
@@ -116,6 +121,64 @@ export class WeglotLanguageService {
 
     this.syncCurrentLanguageFromWeglot();
     this.syncLanguages();
+  }
+
+  /**
+   * Resuelve el idioma efectivo al encender el multilenguaje. Sin elección
+   * explícita, la interfaz va al idioma en que la API sirve el contenido sin
+   * `x-context-language` (navegador → país); si no sugiere uno que el producto
+   * ofrezca, al del navegador; si tampoco, al español. Eso no es una elección
+   * explícita: no se guarda como tal, no recarga ni cambia el header, porque la
+   * API ya sirve ese idioma. `weglot_selected_language` y `wglang` no cuentan:
+   * Weglot ya corría en producción y los escribió sin que nadie eligiera.
+   * `setupWeglot` lleva Weglot hasta el idioma efectivo con la restauración.
+   */
+  private applyInitialLanguage(): void {
+    if (!this.getExplicitLanguage()) {
+      const resolved =
+        toSupportedLanguageCode(this.contentFeatures.suggestedLanguage()) ??
+        this.getBrowserLanguage() ??
+        "es";
+      // Weglot trabaja con el código base (`en-US` → `en`).
+      this.initialLanguage.set(resolved.split("-")[0]);
+    }
+    const target = this.getTargetLanguage() ?? "es";
+    this.debug("applyInitialLanguage", {
+      target,
+      explicit: this.getExplicitLanguage(),
+      suggested: this.contentFeatures.suggestedLanguage(),
+    });
+    this.persistSelectedLanguage(target);
+    this.forgetStaleWeglotLanguage(target);
+    this.currentLanguage.set(target);
+    this.syncDocumentHtmlLang(target);
+  }
+
+  /**
+   * Sin esto, Weglot podría arrancar en el idioma que recordaba y la
+   * restauración lo devolvería enseguida al efectivo: un cambio visible de más.
+   */
+  private forgetStaleWeglotLanguage(target: string): void {
+    if (window.__weglotInitialized) return;
+    const stored = this.normalizeLanguageCode(this.readStorage("wglang"));
+    if (stored && stored.split("-")[0] !== target.split("-")[0]) {
+      localStorage.removeItem("wglang");
+    }
+  }
+
+  /** Primer idioma del navegador que ofrece el producto, en orden de preferencia. */
+  private getBrowserLanguage(): string | null {
+    for (const language of this.readBrowserLanguages()) {
+      const supported = toSupportedLanguageCode(language);
+      if (supported) return supported;
+    }
+    return null;
+  }
+
+  private readBrowserLanguages(): readonly string[] {
+    if (typeof navigator === "undefined") return [];
+    if (navigator.languages?.length) return navigator.languages;
+    return navigator.language ? [navigator.language] : [];
   }
 
   /**
@@ -487,23 +550,16 @@ export class WeglotLanguageService {
   }
 
   /**
-   * Idioma que la página debe mostrar: la elección explícita (la misma que
-   * pide el contenido a la API) y, si nunca hubo una, el último que aplicó
-   * Weglot. Una sola fuente evita interfaz y contenido en idiomas distintos.
+   * Idioma efectivo de la página: la elección explícita del selector (la misma
+   * que pide el contenido a la API) o, sin ella, el resuelto al encender el
+   * multilenguaje (sugerencia de la API → navegador → español). Una sola fuente
+   * evita interfaz y contenido en idiomas distintos. `null` antes de encenderlo
+   * sin elección explícita. `weglot_selected_language` y `wglang` solo reflejan
+   * lo que aplicó Weglot: no deciden. index.html oculta la página al arrancar
+   * solo por una elección explícita que no sea español.
    */
   getTargetLanguage(): string | null {
-    // Mismo orden que el script de index.html que oculta la página al arrancar.
-    const explicit = this.getExplicitLanguage();
-    if (explicit) return explicit;
-    const selected = this.normalizeLanguageCode(this.readStorage(this.STORAGE_KEY));
-    if (selected && this.SUPPORTED_LANGUAGES.has(selected.split("-")[0])) {
-      return selected;
-    }
-    const wglang = this.normalizeLanguageCode(this.readStorage("wglang"));
-    if (wglang && this.SUPPORTED_LANGUAGES.has(wglang.split("-")[0])) {
-      return wglang;
-    }
-    return null;
+    return this.getExplicitLanguage() ?? this.initialLanguage();
   }
 
   async switchLanguage(language: string, isExplicitChoice = true): Promise<void> {
@@ -567,7 +623,7 @@ export class WeglotLanguageService {
   isServedInPageLanguage(servedLanguage: string | null | undefined): boolean {
     const served = this.normalizeLanguageCode(servedLanguage)?.split("-")[0];
     const page = this.normalizeLanguageCode(
-      this.getExplicitLanguage() ?? this.currentLanguage()
+      this.getTargetLanguage() ?? this.currentLanguage()
     )?.split("-")[0];
     return Boolean(served) && served === page;
   }
@@ -792,8 +848,8 @@ export class WeglotLanguageService {
 
     const persisted = this.getTargetLanguage();
     if (persisted) {
-      // Si hay un idioma guardado por el usuario, el signal debe reflejarlo —
-      // aunque Weglot aún no lo haya aplicado (se forzará después).
+      // El signal refleja el idioma efectivo aunque Weglot aún no lo haya
+      // aplicado (se forzará después).
       this.currentLanguage.set(persisted);
       this.syncDocumentHtmlLang(persisted);
     } else {
@@ -894,9 +950,10 @@ export class WeglotLanguageService {
       const isCurrentSupported =
         Boolean(normalizedCurrent) &&
         this.SUPPORTED_LANGUAGES.has(normalizedCurrent!.split("-")[0]);
-      const explicit = this.getExplicitLanguage();
+      // El selector muestra el idioma efectivo aunque Weglot, que arranca en
+      // el original, todavía no lo haya aplicado.
       const fallbackLang = isCurrentSupported ? normalizedCurrent! : "es";
-      const target = explicit ?? fallbackLang;
+      const target = this.getTargetLanguage() ?? fallbackLang;
       this.currentLanguage.set(target);
       this.syncDocumentHtmlLang(target);
     }
@@ -905,9 +962,7 @@ export class WeglotLanguageService {
   }
 
   private normalizeLanguageCode(code: unknown): string | null {
-    if (typeof code !== "string") return null;
-    const normalized = code.trim().replace("_", "-").toLowerCase();
-    return /^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/.test(normalized) ? normalized : null;
+    return normalizeLanguageCode(code);
   }
 
   private bindRouteSync(): void {

@@ -7,7 +7,16 @@ import { ContentFeaturesService } from './content-features.service';
 
 interface ContentFeaturesResponse {
   localization?: boolean;
+  /** Ausente en versiones anteriores de la API: equivale a `null`. */
+  suggestedLanguage?: string | null;
 }
+
+interface ContentFeatures {
+  localization: boolean;
+  suggestedLanguage: unknown;
+}
+
+const FEATURES_OFF: ContentFeatures = { localization: false, suggestedLanguage: null };
 
 /** Tiempo máximo de espera: si la API no responde, el multilenguaje queda apagado. */
 const FEATURES_TIMEOUT_MS = 5000;
@@ -27,9 +36,21 @@ export class ContentFeaturesLoaderService {
   load(): Observable<boolean> {
     return this.http.get<ContentFeaturesResponse>(`${environment.apiUrl}/content-features`).pipe(
       timeout(FEATURES_TIMEOUT_MS),
-      map((response) => response?.localization === true),
-      catchError(() => of(false)),
-      tap((enabled) => this.contentFeatures.setLocalizationEnabled(enabled)),
+      map((response): ContentFeatures => {
+        const localization = response?.localization === true;
+        return {
+          localization,
+          suggestedLanguage: localization ? response?.suggestedLanguage ?? null : null,
+        };
+      }),
+      catchError(() => of(FEATURES_OFF)),
+      // El idioma sugerido se guarda antes de encender: quien reaccione al
+      // encendido (WeglotLanguageService.init) ya lo encuentra.
+      tap(({ localization, suggestedLanguage }) => {
+        this.contentFeatures.setSuggestedLanguage(suggestedLanguage);
+        this.contentFeatures.setLocalizationEnabled(localization);
+      }),
+      map(({ localization }) => localization),
     );
   }
 }

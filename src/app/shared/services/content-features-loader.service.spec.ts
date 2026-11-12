@@ -61,4 +61,62 @@ describe('ContentFeaturesLoaderService', () => {
 
     expect(features.localizationEnabled()).toBeFalse();
   });
+
+  describe('suggested language', () => {
+    it('starts as null before the API answers', () => {
+      expect(features.suggestedLanguage()).toBeNull();
+    });
+
+    it('keeps the language the API would serve this visitor', () => {
+      loader.load().subscribe();
+
+      httpMock.expectOne(url).flush({ localization: true, suggestedLanguage: 'EN' });
+
+      expect(features.suggestedLanguage()).toBe('en');
+    });
+
+    it('is already set when localization turns on', () => {
+      let suggestedWhenEnabled: string | null | undefined;
+      loader.load().subscribe(() => (suggestedWhenEnabled = features.suggestedLanguage()));
+
+      httpMock.expectOne(url).flush({ localization: true, suggestedLanguage: 'en' });
+
+      expect(suggestedWhenEnabled).toBe('en');
+    });
+
+    it('parses a missing field as null (old API)', () => {
+      loader.load().subscribe();
+
+      httpMock.expectOne(url).flush({ localization: true });
+
+      expect(features.localizationEnabled()).toBeTrue();
+      expect(features.suggestedLanguage()).toBeNull();
+    });
+
+    it('ignores languages the product does not offer and invalid values', () => {
+      loader.load().subscribe();
+      httpMock.expectOne(url).flush({ localization: true, suggestedLanguage: 'pt' });
+      expect(features.suggestedLanguage()).toBeNull();
+
+      loader.load().subscribe();
+      httpMock.expectOne(url).flush({ localization: true, suggestedLanguage: 42 });
+      expect(features.suggestedLanguage()).toBeNull();
+    });
+
+    it('is null while localization is off', () => {
+      loader.load().subscribe();
+
+      httpMock.expectOne(url).flush({ localization: false, suggestedLanguage: 'en' });
+
+      expect(features.suggestedLanguage()).toBeNull();
+    });
+
+    it('is null when the API fails', () => {
+      loader.load().subscribe();
+
+      httpMock.expectOne(url).flush('Not found', { status: 404, statusText: 'Not Found' });
+
+      expect(features.suggestedLanguage()).toBeNull();
+    });
+  });
 });

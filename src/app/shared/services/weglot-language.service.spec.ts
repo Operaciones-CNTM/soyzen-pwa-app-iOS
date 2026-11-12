@@ -1,4 +1,4 @@
-import { TestBed, fakeAsync, flush } from '@angular/core/testing';
+import { TestBed, fakeAsync, flush, tick } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ContentFeaturesService } from './content-features.service';
 import { WeglotLanguageService } from './weglot-language.service';
@@ -182,6 +182,187 @@ describe('WeglotLanguageService explicit language', () => {
     });
   });
 
+  describe('first visit without a stored language', () => {
+    let features: ContentFeaturesService;
+    let originalInitialized: boolean | undefined;
+    let callbacks: Record<string, (arg?: unknown) => void>;
+    let browserLanguages: string[];
+
+    const mockWeglotWithEvents = () => {
+      let current = 'es';
+      callbacks = {};
+      window.Weglot = {
+        initialize: () => undefined,
+        on: (event: string, cb: (arg?: unknown) => void) => {
+          callbacks[event] = cb;
+        },
+        switchTo: (language: string) => {
+          current = language;
+          callbacks['languageChanged']?.(language);
+        },
+        getCurrentLang: () => current,
+        options: { language_from: 'es', languages: [{ language_to: 'en' }] },
+      } as unknown as Window['Weglot'];
+    };
+
+    /** Arranca como lo hace AppComponent y deja que Weglot termine de restaurar. */
+    const startUp = () => {
+      service.init();
+      tick(250);
+      callbacks['initialized']?.();
+      tick(2000);
+      flush();
+    };
+
+    beforeEach(() => {
+      features = TestBed.inject(ContentFeaturesService);
+      originalInitialized = window.__weglotInitialized;
+      window.__weglotInitialized = false;
+      browserLanguages = ['es-ES'];
+      spyOn(
+        service as unknown as { readBrowserLanguages: () => readonly string[] },
+        'readBrowserLanguages',
+      ).and.callFake(() => browserLanguages);
+      mockWeglotWithEvents();
+    });
+
+    afterEach(() => {
+      window.__weglotInitialized = originalInitialized;
+      document.getElementById('weglot-hide-native')?.remove();
+    });
+
+    it('shows the interface in the suggested language without making it an explicit choice', fakeAsync(() => {
+      features.setSuggestedLanguage('en');
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('en');
+      expect(service.contentLanguage()).toBe('en');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('en');
+      expect(document.documentElement.lang).toBe('en');
+      expect(localStorage.getItem(SELECTED_KEY)).toBe('en');
+      expect(service.getExplicitLanguage()).toBeNull();
+      expect(localStorage.getItem(EXPLICIT_KEY)).toBeNull();
+      expect(reloadSpy).not.toHaveBeenCalled();
+      expect(document.documentElement.classList).not.toContain('wg-translating');
+    }));
+
+    it('keeps the selector on the suggested language while Weglot still reports the original', fakeAsync(() => {
+      features.setSuggestedLanguage('en');
+
+      service.init();
+      tick(250);
+      callbacks['initialized']?.();
+
+      expect(service.currentLanguage()).toBe('en');
+      expect(service.contentLanguage()).toBe('en');
+      tick(2000);
+      flush();
+    }));
+
+    // Visitas previas con Weglot en producción dejaron 'es' guardado sin elegirlo.
+    it('applies the suggestion over a language Weglot stored without an explicit choice', fakeAsync(() => {
+      localStorage.setItem(SELECTED_KEY, 'es');
+      localStorage.setItem(WGLANG_KEY, 'es');
+      features.setSuggestedLanguage('en');
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('en');
+      expect(service.contentLanguage()).toBe('en');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('en');
+      expect(localStorage.getItem(SELECTED_KEY)).toBe('en');
+      expect(localStorage.getItem(EXPLICIT_KEY)).toBeNull();
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('brings Weglot back to Spanish when it remembered another language nobody chose', fakeAsync(() => {
+      localStorage.setItem(SELECTED_KEY, 'en');
+      localStorage.setItem(WGLANG_KEY, 'en');
+      features.setSuggestedLanguage(null);
+      browserLanguages = ['es-AR'];
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('es');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('es');
+      expect(localStorage.getItem(SELECTED_KEY)).toBe('es');
+      expect(localStorage.getItem(WGLANG_KEY)).toBeNull();
+      expect(document.documentElement.lang).toBe('es');
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('lets an explicit choice win over the suggestion', fakeAsync(() => {
+      localStorage.setItem(EXPLICIT_KEY, 'es');
+      features.setSuggestedLanguage('en');
+      browserLanguages = ['en-US'];
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('es');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('es');
+      expect(localStorage.getItem(EXPLICIT_KEY)).toBe('es');
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('keeps an explicit non-Spanish choice and shows the page once translated', fakeAsync(() => {
+      // index.html oculta la página al arrancar por esta elección.
+      document.documentElement.classList.add('wg-translating');
+      localStorage.setItem(EXPLICIT_KEY, 'en');
+      localStorage.setItem(SELECTED_KEY, 'es');
+      features.setSuggestedLanguage('es');
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('en');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('en');
+      expect(document.documentElement.classList).not.toContain('wg-translating');
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('falls back to the browser language when the API suggests none', fakeAsync(() => {
+      features.setSuggestedLanguage(null);
+      browserLanguages = ['fr-FR', 'en-US', 'es'];
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('en');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('en');
+      expect(localStorage.getItem(SELECTED_KEY)).toBe('en');
+      expect(service.getExplicitLanguage()).toBeNull();
+      expect(reloadSpy).not.toHaveBeenCalled();
+    }));
+
+    it('stays in Spanish when neither the suggestion nor the browser is supported', fakeAsync(() => {
+      features.setSuggestedLanguage('pt');
+      browserLanguages = ['pt-BR', 'fr'];
+
+      startUp();
+
+      expect(service.currentLanguage()).toBe('es');
+      expect(window.Weglot?.getCurrentLang?.()).toBe('es');
+      expect(service.getExplicitLanguage()).toBeNull();
+      expect(document.documentElement.lang).toBe('es');
+    }));
+
+    it('applies nothing while localization is off', fakeAsync(() => {
+      features.setLocalizationEnabled(false);
+      features.setSuggestedLanguage('en');
+      browserLanguages = ['en-US'];
+      const initialize = spyOn(window.Weglot!, 'initialize');
+
+      startUp();
+
+      expect(initialize).not.toHaveBeenCalled();
+      expect(service.currentLanguage()).toBe('es');
+      expect(service.contentLanguage()).toBe('es');
+      expect(localStorage.getItem(SELECTED_KEY)).toBeNull();
+      expect(document.documentElement.lang).toBe('es');
+    }));
+  });
+
   describe('supported languages', () => {
     it('ignores an explicit choice in a language the product does not offer', fakeAsync(() => {
       localStorage.setItem(EXPLICIT_KEY, 'ro');
@@ -243,18 +424,13 @@ describe('WeglotLanguageService explicit language', () => {
       expect(service.contentLanguage()).toBe('en');
     });
 
-    it('returns target language before Weglot reports when weglot_selected_language is stored', () => {
+    // Weglot ya corría en producción: estas claves pueden existir sin que nadie eligiera.
+    it('ignores a language Weglot stored without an explicit choice', () => {
       localStorage.setItem(SELECTED_KEY, 'en');
-
-      expect(service.currentLanguage()).toBe('es');
-      expect(service.contentLanguage()).toBe('en');
-    });
-
-    it('returns target language before Weglot reports when wglang is stored', () => {
       localStorage.setItem(WGLANG_KEY, 'en');
 
-      expect(service.currentLanguage()).toBe('es');
-      expect(service.contentLanguage()).toBe('en');
+      expect(service.getTargetLanguage()).toBeNull();
+      expect(service.contentLanguage()).toBe('es');
     });
 
     it('returns currentLanguage when no target language is stored', () => {
@@ -273,8 +449,8 @@ describe('WeglotLanguageService explicit language', () => {
       expect(service.contentLanguage()).toBe('en');
     });
 
-    it('returns currentLanguage once Weglot has reported when nothing was chosen', () => {
-      localStorage.setItem(SELECTED_KEY, 'en');
+    it('follows currentLanguage while no language has been resolved', () => {
+      service.currentLanguage.set('en');
       expect(service.contentLanguage()).toBe('en');
 
       service.markWeglotReported(true);
