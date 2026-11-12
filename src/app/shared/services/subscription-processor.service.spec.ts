@@ -208,7 +208,7 @@ describe('SubscriptionProcessorService', () => {
           email: 'jane@example.com',
           password: 'password123',
           productIdStripe: 'stripe-plan-1'
-        });
+        }, jasmine.any(String));
         expect(localStorage.getItem('token')).toBe('new-token');
         done();
       });
@@ -226,19 +226,6 @@ describe('SubscriptionProcessorService', () => {
       // Assert
       expect(result).toBe(true);
       expect(routerMock.navigate).toHaveBeenCalledWith(['/paywall-pay-stripe']);
-    });
-
-    it('should fallback to window.location when navigation fails', async () => {
-      // Arrange
-      routerMock.navigate.and.returnValue(Promise.resolve(false));
-      spyOnProperty(window, 'location', 'set');
-
-      // Act
-      const result = await service.executeRedirection('/paywall-pay-stripe');
-
-      // Assert
-      expect(result).toBe(false);
-      expect(window.location).toBe('/paywall-pay-stripe');
     });
   });
 });

@@ -14,7 +14,10 @@
         <app-headband [sticky]="false" />
       }
       <div class="explorar__mobile-title-row">
-        <h1 class="explorar__mobile-title" data-wg-notranslate>{{ pageTitle() }}</h1>
+        <!-- Un elemento por título: Weglot traduce cada uno al aparecer. -->
+        @for (title of [pageTitle()]; track title) {
+          <h1 class="explorar__mobile-title">{{ title }}</h1>
+        }
         @if (showFiltersUi()) {
           <button
             type="button"

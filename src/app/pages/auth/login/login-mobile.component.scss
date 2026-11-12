@@ -6,7 +6,7 @@
     background-repeat: no-repeat;
     grid-template-rows: max-content auto max-content;
 
-    .header {
+    > .header {
       padding-left: 16px;
       width: 100% !important;
 

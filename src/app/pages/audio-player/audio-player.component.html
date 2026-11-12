@@ -24,16 +24,19 @@
 
 
     <vg-controls >
-      <button class="btn close rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" aria-label="Cerrar reproductor" matTooltip="Cerrar" (click)="goBack()">
-        <mat-icon class="material-symbols-rounded !font-thin !w-[38px] !h-[38px] !text-[38px] text-white" >close</mat-icon>
-      </button>
+      <div class="audio-top-actions">
+        <button class="btn close rounded-full focus-visible:ring-2 focus-visible:ring-white focus:outline-none" aria-label="Cerrar reproductor" matTooltip="Cerrar" (click)="goBack()">
+          <mat-icon class="material-symbols-rounded !font-thin !w-[38px] !h-[38px] !text-[38px] text-white" >close</mat-icon>
+        </button>
+        <app-language-switcher class="audio-language-switcher"/>
+      </div>
       <div class="info-audio">
         <div class="grid content-start gap-8">
 
 
           <span class="text-[40px] leading-[32px] text-white text-center letraGrande" >{{category}}</span>
 
-          <span class="text-white text-center text-[20px] leading-[28px] font-bold margin-subtitle subtePEque" [innerHtml]="titleBold()">
+          <span class="text-white text-center text-[20px] leading-[28px] font-bold margin-subtitle subtePEque" [appSkipAutoTranslate]="post()?.resolvedLanguage" [innerHtml]="titleBold()">
 
           </span>
         </div>
@@ -225,8 +228,8 @@
 <ng-template #modalInfo>
   <div class="line-close-modal"></div>
   <div class="temp-info" (click)="closeSheet()">
-    <span class="text-[20px] leading-[27.24px] font-bold"  > {{post()?.title ? getContentFromHtmlString(post()?.title) : ''}} </span>
-    <div class="text-[16px] leading-[24px] font-normal" [innerHtml]="post()?.description">
+    <span class="text-[20px] leading-[27.24px] font-bold" [appSkipAutoTranslate]="post()?.resolvedLanguage"> {{post()?.title ? getContentFromHtmlString(post()?.title) : ''}} </span>
+    <div class="text-[16px] leading-[24px] font-normal" [appSkipAutoTranslate]="post()?.resolvedLanguage" [innerHtml]="post()?.description">
     </div>
 
 

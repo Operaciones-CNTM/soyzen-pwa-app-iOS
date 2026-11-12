@@ -54,6 +54,13 @@
       display: grid !important;
       grid-template-rows: max-content auto max-content !important;
 
+      .audio-top-actions{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+      }
+
       .info-audio{
         max-width: 700px;
         margin: 0px auto;

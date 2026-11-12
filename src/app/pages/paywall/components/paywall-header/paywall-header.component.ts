@@ -11,12 +11,12 @@ import {
 import { CommonModule } from "@angular/common";
 import { MatIconModule } from "@angular/material/icon";
 import { Router, RouterModule } from "@angular/router";
-import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
 
 @Component({
   selector: "app-paywall-header",
   standalone: true,
-  imports: [CommonModule, MatIconModule, RouterModule],
+  imports: [CommonModule, MatIconModule, RouterModule, LanguageSwitcherComponent],
   templateUrl: "./paywall-header.component.html",
   styleUrls: ["./paywall-header.component.scss"],
 })
@@ -27,13 +27,9 @@ export class PaywallHeaderComponent implements OnInit {
   back = output<void>();
 
   isMobile = signal(false);
-  languageMenuOpen = signal(false);
 
   private router = inject(Router);
   private utilsService = inject(UtilsService);
-  private weglotLanguageService = inject(WeglotLanguageService);
-  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
-  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
   ngOnInit(): void {
     this.onResize();
@@ -52,25 +48,5 @@ export class PaywallHeaderComponent implements OnInit {
 
   onBack(): void {
     this.back.emit();
-  }
-
-  toggleLanguageMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  selectLanguage(language: string, event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.set(false);
-    void this.weglotLanguageService.switchLanguage(language);
-  }
-
-  getLanguageLabel(language: string): string {
-    return this.weglotLanguageService.getLanguageLabel(language);
-  }
-
-  @HostListener("document:click")
-  onDocumentClick() {
-    this.languageMenuOpen.set(false);
   }
 }

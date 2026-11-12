@@ -21,6 +21,11 @@
         </a>
         <p class="tu-espacio__eyebrow">tu espacio</p>
         <h2 id="tu-espacio-title" class="tu-espacio__title">{{ greeting() }}</h2>
+        <app-language-switcher
+          class="tu-espacio__language"
+          variant="header"
+          [mobile]="isMobile()"
+        />
       </div>
     </header>
   }

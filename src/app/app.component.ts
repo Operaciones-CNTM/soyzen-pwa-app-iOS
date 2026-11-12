@@ -23,6 +23,7 @@ import { filter } from "rxjs/operators";
 import { UrlParamManagerService, normalizeBpCode } from "./services/url-param-manager.service";
 import { BpService } from "@shared/services/bp.service";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { ContentFeaturesLoaderService } from "@shared/services/content-features-loader.service";
 import { PushNotificationService } from "./services/push-notification.service";
 import { Capacitor } from "@capacitor/core";
 import packageJson from "../../package.json";
@@ -51,6 +52,7 @@ export class AppComponent implements OnInit {
   private readonly bpService = inject(BpService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly pushService = inject(PushNotificationService);
+  private readonly contentFeaturesLoader = inject(ContentFeaturesLoaderService);
 
   constructor(private readonly iconService: IconService) {
     console.info(`Versión ${packageJson.version}`);
@@ -66,7 +68,13 @@ export class AppComponent implements OnInit {
 
   async ngOnInit() {
     this.applyCapacitorPlatformClasses();
-    this.weglotLanguageService.init();
+    this.contentFeaturesLoader.load().subscribe((isLocalizationEnabled) => {
+      if (isLocalizationEnabled) {
+        this.weglotLanguageService.init();
+      } else {
+        this.weglotLanguageService.showOriginalLanguage();
+      }
+    });
     await this.pushService.initialize();
     const role = localStorage.getItem("role");
     if (localStorage.getItem("token") && role && role !== "guest") {

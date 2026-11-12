@@ -18,6 +18,7 @@ import { MenuMobileComponent } from "./components/menu-mobile/menu-mobile.compon
 import { NavigationEnd, Router, RouterLink } from "@angular/router";
 import { filter, map } from "rxjs/operators";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
 import { RoleService } from "../../../services/role.service";
 import { ExplorarService } from "../../explorar/services/explorar.service";
 
@@ -29,7 +30,8 @@ import { ExplorarService } from "../../explorar/services/explorar.service";
     MenuComponent,
     SessionManagementComponent,
     MenuMobileComponent,
-    RouterLink
+    RouterLink,
+    LanguageSwitcherComponent
 ],
   templateUrl: "./header.component.html",
   styleUrls: ["./header.component.scss"],
@@ -52,9 +54,6 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   readonly explorarPageTitle = this.explorarService.pageTitle;
   readonly isMobile = signal<boolean>(false);
   readonly headerScrolled = signal<boolean>(false);
-  readonly languageMenuOpen = signal<boolean>(false);
-  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
-  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -110,26 +109,6 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
 
   ngAfterViewInit() {
     this.weglotLanguageService.init();
-  }
-
-  toggleLanguageMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  selectLanguage(language: string, event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.set(false);
-    void this.weglotLanguageService.switchLanguage(language);
-  }
-
-  getLanguageLabel(language: string): string {
-    return this.weglotLanguageService.getLanguageLabel(language);
-  }
-
-  @HostListener("document:click")
-  onDocumentClick() {
-    this.languageMenuOpen.set(false);
   }
 
   @HostListener("window:resize")

@@ -1,0 +1,112 @@
+// Host owns flex-item placement; the wrapper remains the dropdown anchor.
+:host(.header), :host(.paywall) {
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  z-index: 1002;
+
+  .language-switcher-wrapper {
+    width: 100%;
+    height: 100%;
+  }
+
+  .language-switcher {
+    background: rgba(81, 88, 99, 0.1);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    filter: drop-shadow(2px 2px 24px rgba(99, 86, 143, 0.12));
+    position: relative;
+    text-decoration: none;
+    transition: transform 0.2s ease, background-color 0.2s ease;
+
+    .material-symbols-rounded {
+      font-size: 24px;
+      color: var(--dark-gray);
+    }
+
+    &:hover {
+      background: rgba(81, 88, 99, 0.14);
+      transform: translateY(-1px);
+    }
+
+    &:active { transform: translateY(0); }
+  }
+
+  .language-dropdown {
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    width: 73px;
+    min-width: 73px;
+    border: 1px solid #004f49;
+    border-radius: 4px;
+    background: #f1ededd6;
+    padding: 8px 0;
+    z-index: 1100;
+    overflow: hidden;
+    box-shadow: none;
+  }
+
+  .language-option {
+    width: 100%;
+    border-radius: 0;
+    text-align: center;
+    padding: 4px 0;
+    color: #444748;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    letter-spacing: 0.5px;
+
+    &:hover, &.active { background: #e6e6e6; }
+  }
+}
+
+:host(.header) {
+  order: 4;
+  margin-left: auto;
+  margin-right: 12px;
+
+  &.mobile {
+    width: 30px;
+    height: 30px;
+    margin-right: 8px;
+
+    .language-switcher .material-symbols-rounded { font-size: 15px; }
+  }
+}
+
+:host(.paywall) {
+  flex-shrink: 0;
+  margin-right: 12px;
+
+  &.mobile { margin-right: 0; }
+
+  .language-switcher {
+    background: rgba(255, 255, 255, 0.1);
+    filter: none;
+    box-shadow: 2px 2px 24px 0 rgba(99, 86, 143, 0.12);
+
+    .material-symbols-rounded { color: #ffffff; }
+    &:hover { background: rgba(255, 255, 255, 0.16); }
+  }
+}
+
+// The payment page's original dropdown is right-aligned, not centered.
+:host(.paywall.payment-mobile) {
+  .language-dropdown {
+    left: auto;
+    right: 0;
+    transform: none;
+  }
+
+  .language-switcher {
+    transition: none;
+    &:hover, &:active {
+      background: rgba(255, 255, 255, 0.1);
+      transform: none;
+    }
+  }
+}

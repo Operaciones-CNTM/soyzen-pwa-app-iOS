@@ -10,11 +10,12 @@ import { Subcategory } from '@shared/interfaces/section_detail';
 import { Router, RouterModule } from '@angular/router';
 import { UtilsService } from '../../../shared/utils/utils.service';
 import { MatChipsModule } from '@angular/material/chips';
+import { SkipAutoTranslateDirective } from '@shared/directives/skip-auto-translate.directive';
 import { SectionService } from '@shared/services/section.service';
 
 @Component({
   selector: 'app-biblioteca',
-  imports: [MatIconModule, CommonModule, MatChipsModule, RouterModule],
+  imports: [MatIconModule, CommonModule, MatChipsModule, RouterModule, SkipAutoTranslateDirective],
   templateUrl: './biblioteca.component.html',
   styleUrl: './biblioteca.component.scss',
   standalone: true,

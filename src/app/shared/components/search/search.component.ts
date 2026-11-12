@@ -22,6 +22,7 @@ import { PostMediaType, Post } from "@interfaces/post";
 import { AuthService, Roles } from "@services/auth.service";
 import { UtilsService } from "@shared/utils/utils.service";
 import { ModalService } from "@shared/services/modal.service";
+import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-translate.directive";
 import { NavigationService } from "@shared/services/navigation.service";
 import { RoleService } from "../../../services/role.service";
 
@@ -39,6 +40,7 @@ export interface SearchItem {
   tier: string;
   audioUrl?: string;
   videoUrl?: string;
+  resolvedLanguage?: string | null;
 }
 
 /**
@@ -87,7 +89,7 @@ export interface SearchConfig {
 @Component({
   selector: "app-search",
   standalone: true,
-  imports: [CommonModule, FormsModule, MatIconModule],
+  imports: [CommonModule, FormsModule, MatIconModule, SkipAutoTranslateDirective],
   templateUrl: "./search.component.html",
   styleUrls: ["./search.component.scss", "./search-mobile.component.scss"],
 })

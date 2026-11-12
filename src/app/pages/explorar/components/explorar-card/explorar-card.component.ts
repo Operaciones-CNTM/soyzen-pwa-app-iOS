@@ -8,6 +8,7 @@ import {
   output,
 } from '@angular/core';
 import { PostMediaType } from '@interfaces/post';
+import { SkipAutoTranslateDirective } from '@shared/directives/skip-auto-translate.directive';
 import { Roles } from '@shared/services/auth.service';
 import { ExplorarPostItem, ExplorarService } from '../../services/explorar.service';
 
@@ -16,7 +17,7 @@ const TITLE_MAX_LENGTH = 35;
 @Component({
   selector: 'app-explorar-card',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, SkipAutoTranslateDirective],
   templateUrl: './explorar-card.component.html',
   styleUrl: './explorar-card.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

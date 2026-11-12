@@ -26,8 +26,10 @@ import { ReelService } from '@services/reel.service';
 import { ReelComponent } from '@shared/components/reel/reel.component';
 import { SkeletonSectionComponent } from '@shared/components/skeleton_section/skeleton_section.component';
 import { ModalSubscriptionComponent } from '@shared/components/modal-subscription/modal-subscription.component';
+import { SkipAutoTranslateDirective } from '@shared/directives/skip-auto-translate.directive';
 interface Posto {
   id: number; // Asegúrate de ajustar el tipo de 'id' según la estructura de tu objeto
+  resolvedLanguage?: string | null;
   // Otras propiedades según la estructura de tus objetos
 }
 @Component({
@@ -47,7 +49,8 @@ interface Posto {
     CardArticleComponent,
     ReelComponent,
     SkeletonSectionComponent,
-    ModalSubscriptionComponent
+    ModalSubscriptionComponent,
+    SkipAutoTranslateDirective,
   ],
   templateUrl: './program-detail.component.html',
   styleUrls: ['./program-detail.component.scss', './program-detail-mobile.component.scss'],
