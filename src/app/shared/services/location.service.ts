@@ -199,25 +199,11 @@ export class LocationService {
               region: response.region
             } as IpInfo;
           }),
-          catchError(error2 => {
-            //console.warn('⚠️ Error con ipinfo.io:', error2);
-            //console.log('🔄 Intentando con ip-api.com...');
-            
-            // Tercer intento con ip-api.com
-            return this.http.get<any>('http://ip-api.com/json').pipe(
-              map((response: any) => {
-                return {
-                  country_code: response.countryCode,
-                  country_name: response.country,
-                  city: response.city,
-                  region: response.regionName
-                } as IpInfo;
-              }),
-              catchError(error3 => {
-                console.error('❌ Error con todos los servicios de geolocalización');
-                return of(this.fallbackIpInfo);
-              })
-            );
+          // Sin tercer intento: ip-api.com solo ofrece HTTP en claro (bloqueado
+          // por mixed content en web y en la APK).
+          catchError(() => {
+            console.error('❌ Error con todos los servicios de geolocalización');
+            return of(this.fallbackIpInfo);
           })
         );
       })

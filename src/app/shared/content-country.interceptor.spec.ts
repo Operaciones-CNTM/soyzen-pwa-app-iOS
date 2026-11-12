@@ -90,7 +90,7 @@ describe('contentCountryInterceptor', () => {
   it('does not send the VE fallback when every lookup fails', () => {
     failLookup(IPAPI_URL);
     failLookup(IPINFO_URL);
-    failLookup(IP_API_URL);
+    httpMock.expectNone(IP_API_URL);
 
     http.get(API_URL).subscribe();
 
