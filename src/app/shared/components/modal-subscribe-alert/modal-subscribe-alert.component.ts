@@ -10,6 +10,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RoleService } from '../../../services/role.service';
+import { clearLocalStorageKeepingLanguage } from '@shared/utils/clear-storage-keeping-language';
 @Injectable({
   providedIn: 'root'
 })
@@ -81,7 +82,7 @@ export class ModalSubscribeAlertComponent {
           horizontalPosition: 'left',
           verticalPosition: 'bottom',
         });
-        localStorage.clear();
+        clearLocalStorageKeepingLanguage();
         // window.open(`${link}`, "_blank");
         this.router.navigate(['/'])
         this.roleService.role = Roles.GUEST;

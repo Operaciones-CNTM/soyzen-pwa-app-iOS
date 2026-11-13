@@ -29,6 +29,7 @@ import { LanguageSwitcherComponent } from "@shared/components/language-switcher/
 import { BreakpointObserver } from "@angular/cdk/layout";
 import { toSignal } from "@angular/core/rxjs-interop";
 import { map } from "rxjs";
+import { clearLocalStorageKeepingLanguage } from "@shared/utils/clear-storage-keeping-language";
 
 enum TypeLogin {
   email,
@@ -279,7 +280,7 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
             }
           } else {
             this.snackbarService.error("Usuario Inactivo");
-            localStorage.clear();
+            clearLocalStorageKeepingLanguage();
           }
         },
         error: ({ error }) => {

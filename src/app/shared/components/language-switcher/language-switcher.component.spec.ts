@@ -1,15 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { signal } from '@angular/core';
 import { WeglotLanguageService } from '@shared/services/weglot-language.service';
+import { UserLanguageSyncService } from '@shared/services/user-language-sync.service';
 import { LanguageSwitcherComponent } from './language-switcher.component';
 
 describe('LanguageSwitcherComponent accessibility', () => {
   let fixture: ComponentFixture<LanguageSwitcherComponent>;
   let element: HTMLElement;
   const isEnabled = signal(true);
+  let selectLanguage: jasmine.Spy;
 
   beforeEach(() => {
     isEnabled.set(true);
+    selectLanguage = jasmine.createSpy('selectLanguage').and.returnValue(Promise.resolve());
     TestBed.configureTestingModule({
       imports: [LanguageSwitcherComponent],
       providers: [
@@ -23,6 +26,7 @@ describe('LanguageSwitcherComponent accessibility', () => {
             switchLanguage: () => Promise.resolve(),
           },
         },
+        { provide: UserLanguageSyncService, useValue: { selectLanguage } },
       ],
     });
     fixture = TestBed.createComponent(LanguageSwitcherComponent);
@@ -38,7 +42,7 @@ describe('LanguageSwitcherComponent accessibility', () => {
     expect(element.classList.contains('mobile')).toBeFalse();
   });
 
-  for (const variant of ['header', 'paywall', 'player']) {
+  for (const variant of ['header', 'paywall', 'player', 'footer']) {
     it(`applies ${variant} and mobile classes to host, wrapper and button`, () => {
       fixture.componentRef.setInput('variant', variant);
       fixture.componentRef.setInput('mobile', true);
@@ -102,6 +106,45 @@ describe('LanguageSwitcherComponent accessibility', () => {
     fixture.detectChanges();
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('selects through the user language sync, so the account keeps the choice', () => {
+    toggle().click();
+    fixture.detectChanges();
+    element.querySelectorAll<HTMLButtonElement>('.language-option')[1].click();
+    fixture.detectChanges();
+
+    expect(selectLanguage).toHaveBeenCalledOnceWith('en');
+    expect(toggle().getAttribute('aria-expanded')).toBe('false');
+  });
+
+  it('shows only the globe outside the footer', () => {
+    fixture.componentRef.setInput('variant', 'header');
+    fixture.detectChanges();
+    expect(element.querySelector('.language-switcher-label')).toBeNull();
+  });
+
+  it('footer pill shows the full language name on desktop and the code on mobile', () => {
+    fixture.componentRef.setInput('variant', 'footer');
+    fixture.detectChanges();
+    const label = () => element.querySelector<HTMLElement>('.language-switcher-label')!;
+    expect(label().textContent!.trim()).toBe('Español');
+    expect(label().classList.contains('notranslate')).toBeTrue();
+    expect(toggle().getAttribute('aria-haspopup')).toBe('true');
+
+    fixture.componentRef.setInput('mobile', true);
+    fixture.detectChanges();
+    expect(label().textContent!.trim()).toBe('ES');
+  });
+
+  it('closes on an outside click', () => {
+    toggle().click();
+    fixture.detectChanges();
+
+    document.body.click();
     fixture.detectChanges();
 
     expect(toggle().getAttribute('aria-expanded')).toBe('false');

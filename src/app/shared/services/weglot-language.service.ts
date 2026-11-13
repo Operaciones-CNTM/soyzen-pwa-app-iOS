@@ -8,6 +8,15 @@ import {
   toSupportedLanguageCode,
 } from "../utils/language";
 
+/**
+ * Claves con el idioma del dispositivo. Cerrar sesión las conserva: el
+ * dispositivo sigue en el último idioma usado entre sesiones.
+ */
+export const LANGUAGE_STORAGE_KEYS: readonly string[] = [
+  "soyzen_explicit_language",
+  "weglot_selected_language",
+];
+
 @Injectable({
   providedIn: "root",
 })
@@ -52,6 +61,15 @@ export class WeglotLanguageService {
     () => this.getTargetLanguage() ?? this.currentLanguage()
   );
 
+  private resolveLanguageResolved!: () => void;
+  /**
+   * Se cumple cuando, con el multilenguaje encendido, ya se conoce el idioma
+   * efectivo (`getTargetLanguage`). Apagado, no se cumple nunca.
+   */
+  readonly languageResolved = new Promise<void>((resolve) => {
+    this.resolveLanguageResolved = resolve;
+  });
+
   markWeglotReported(reported = true): void {
     this.hasWeglotReported.set(reported);
   }
@@ -90,7 +108,7 @@ export class WeglotLanguageService {
   private pendingPersistedRestoreIds: number[] = [];
   private lastPersistedRestoreAt = 0;
   private readonly PERSISTED_RESTORE_MIN_INTERVAL_MS = 400;
-  private debugEnabled = true;
+  private debugEnabled = false;
   private isApplyingTranslation = false;
   private applyStep2Id: number | null = null;
 
@@ -152,6 +170,7 @@ export class WeglotLanguageService {
     this.forgetStaleWeglotLanguage(target);
     this.currentLanguage.set(target);
     this.syncDocumentHtmlLang(target);
+    this.resolveLanguageResolved();
   }
 
   /**
