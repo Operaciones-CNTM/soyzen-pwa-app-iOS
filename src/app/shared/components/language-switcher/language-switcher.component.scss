@@ -110,3 +110,68 @@
     }
   }
 }
+
+// Pie: pill con borde blanco sobre el verde oscuro; el menú abre hacia arriba.
+:host(.footer) {
+  position: relative;
+  flex-shrink: 0;
+
+  .language-switcher-wrapper {
+    width: auto;
+    height: auto;
+  }
+
+  .language-switcher {
+    gap: 6px;
+    width: auto;
+    height: 32px;
+    padding: 0 14px 0 10px;
+    border: 1px solid var(--white, #fff);
+    border-radius: 9999px;
+    background: transparent;
+    color: var(--white, #fff);
+    font-family: Inter, sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+
+    .material-symbols-rounded { font-size: 18px; }
+
+    // The global `*` rule sets font on every element, so the label cannot inherit it.
+    .language-switcher-label {
+      font-family: Inter, sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 18px;
+      color: var(--white, #fff);
+    }
+
+    &:hover, &.open { background: rgba(255, 255, 255, 0.12); }
+
+    &:focus-visible {
+      outline: 2px solid var(--white, #fff);
+      outline-offset: 2px;
+    }
+  }
+
+  .language-dropdown {
+    top: auto;
+    bottom: calc(100% + 8px);
+    right: 0;
+    left: auto;
+    min-width: 100%;
+  }
+
+  &.mobile .language-dropdown {
+    right: auto;
+    left: 0;
+  }
+}
+
+// Último elemento junto al borde derecho: el menú no se sale de la pantalla.
+:host(.dropdown-end) .language-dropdown {
+  left: auto;
+  right: 0;
+  transform: none;
+}

@@ -6,7 +6,6 @@ import {
   Component,
   computed,
   HostBinding,
-  HostListener,
   inject,
   OnDestroy,
   signal
@@ -21,6 +20,7 @@ import { UtilsService } from '../../../utils/utils.service';
 import { TypeConfigGlobal } from '../../../interfaces/config-global.interface';
 import { WeglotLanguageService } from '../../../services/weglot-language.service';
 import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
+import { LanguageSwitcherComponent } from '../../language-switcher/language-switcher.component';
 
 @Component({
   selector: 'app-footer',
@@ -28,6 +28,7 @@ import { ExplorarService } from '../../../../pages/explorar/services/explorar.se
   imports: [
     CommonModule,
     RouterLink,
+    LanguageSwitcherComponent,
   ],
   templateUrl: './footer.component.html',
   styleUrls: ['./footer.component.scss', 'footer-mobile.component.scss'],
@@ -43,9 +44,6 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
 
   readonly ExternalLinks = ExternalLinks;
   isActiveTryAndBuy = signal<boolean>(false);
-  readonly languageMenuOpen = signal<boolean>(false);
-  readonly currentLanguage = this.weglotLanguageService.currentLanguage;
-  readonly availableLanguages = this.weglotLanguageService.availableLanguages;
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -131,30 +129,5 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     if (url) {
       window.open(url, '_blank');
     }
-  }
-
-  toggleLanguageMenu(event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.update((isOpen) => !isOpen);
-  }
-
-  selectLanguage(language: string, event: MouseEvent): void {
-    event.stopPropagation();
-    this.languageMenuOpen.set(false);
-    void this.weglotLanguageService.switchLanguage(language);
-  }
-
-  getLanguageLabel(language: string): string {
-    return this.weglotLanguageService.getLanguageLabel(language);
-  }
-
-  getLanguagePrefix(language: string): string {
-    if (!language) return '';
-    return language.split('-')[0].toUpperCase();
-  }
-
-  @HostListener('document:click')
-  onDocumentClick(): void {
-    this.languageMenuOpen.set(false);
   }
 }
