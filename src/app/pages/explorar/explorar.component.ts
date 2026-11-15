@@ -19,7 +19,7 @@ import {
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { RoleService } from '../../services/role.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
@@ -48,6 +48,8 @@ const EMPTY_MOBILE_LIMIT = 8;
 const FILTER_RESULTS_LIMIT = 1000;
 /** Página de búsqueda: cumple “sin límite” con scroll infinito, sin pedir 1000 de golpe. */
 const SEARCH_PAGE_SIZE = 24;
+/** Parámetro de la URL con el término buscado (sobrevive al cambio de idioma). */
+const SEARCH_QUERY_PARAM = 'q';
 /** Evita ráfagas de page=2,3,4… que disparan Throttler 429 en móvil. */
 const SEARCH_LOAD_COOLDOWN_MS = 1500;
 const SEARCH_NEAR_BOTTOM_PX = 320;
@@ -136,6 +138,8 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   readonly hasActiveSearch = signal<boolean>(false);
   /** Paginación de búsqueda (scroll infinito). */
   private readonly searchPage = signal(1);
+  /** Término leído de `?q=` al entrar, pendiente de aplicar. */
+  private restoredSearchTerm = '';
   readonly searchHasMore = signal(false);
   readonly loadingMore = signal(false);
   /** Lock síncrono: el signal solo no alcanza ante muchos scroll events del mismo frame. */
@@ -269,14 +273,46 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.setBodyScrollLocked(false);
     });
     this.detectDevice();
+    this.restoredSearchTerm = this.readSearchQueryParam();
     this.setupCategoryRoute();
     this.setupTagCollectionRoute();
     this.loadCategories();
-    if (!this.pendingCategorySlug && !this.pendingTagCollection) {
+    if (
+      !this.pendingCategorySlug &&
+      !this.pendingTagCollection &&
+      !this.restoredSearchTerm
+    ) {
       this.loadEmptyStatePosts();
     }
     this.loadSuggestionPool();
     this.setupSearch();
+    this.restoreSearch();
+  }
+
+  /**
+   * La búsqueda vive en la URL (`?q=`): cambiar de idioma recarga la página y
+   * así se repite en el nuevo idioma (la API filtra por idioma y país).
+   */
+  private readSearchQueryParam(): string {
+    return this.route.snapshot.queryParamMap.get(SEARCH_QUERY_PARAM)?.trim() ?? '';
+  }
+
+  private restoreSearch(): void {
+    const term = this.restoredSearchTerm;
+    if (!term || this.pendingCategorySlug) return;
+    this.searchText.set(term);
+    this.runSearch(term);
+    this.restoredSearchTerm = '';
+  }
+
+  private syncSearchQueryParam(term: string): void {
+    if (term === this.readSearchQueryParam()) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [SEARCH_QUERY_PARAM]: term || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   ngAfterViewInit(): void {
@@ -836,11 +872,20 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.clearPanelFilters();
     this.subcategories.set([]);
     this.closeFiltersSheet();
+    this.loadSubcategories(category.id);
+    this.scheduleCategoriesSwiperInit();
+    // Entrada con `?q=` (p. ej. tras cambiar de idioma): se repite la búsqueda
+    // dentro de la categoría en vez de borrarla.
+    const restored = this.restoredSearchTerm;
+    if (restored) {
+      this.restoredSearchTerm = '';
+      this.searchText.set(restored);
+      this.runSearch(restored);
+      return;
+    }
     this.hasActiveSearch.set(false);
     this.searchText.set('');
-    this.loadSubcategories(category.id);
     this.loadCategoryPosts(category.id);
-    this.scheduleCategoriesSwiperInit();
   }
 
   private applyCategorySeo(slug: string): void {
@@ -973,6 +1018,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .pipe(
         debounceTime(400),
         distinctUntilChanged(),
+        tap((raw) => this.syncSearchQueryParam(raw.trim())),
         switchMap((raw) => {
           const term = raw.trim();
           if (!term) {
