@@ -7,7 +7,7 @@ import {
   ValidatorFn,
   Validators,
 } from "@angular/forms";
-import { ActivatedRoute, RouterModule } from "@angular/router";
+import { ActivatedRoute, Router, RouterModule } from "@angular/router";
 import { Post } from "@shared/interfaces/post";
 import { PostService } from "../../../shared/services/posts.service";
 import { MatIconModule } from "@angular/material/icon";
@@ -19,6 +19,7 @@ import { UtilsService } from "../../../shared/utils/utils.service";
 import { ModalSendEmailComponent } from "@shared/components/modal-send-email/modal-send-email.component";
 
 import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-translate.directive";
+import { isContentUnavailableInRegion, showContentUnavailable } from "@shared/utils/content-unavailable";
 
 @Component({
   selector: "app-biblioteca-details",
@@ -29,6 +30,7 @@ import { SkipAutoTranslateDirective } from "@shared/directives/skip-auto-transla
 })
 export default class BibliotecaDetailsComponent {
   private dialog = inject(MatDialog);
+  private readonly router = inject(Router);
   deviceInfo: any = null;
   isMobile: boolean = false;
   isTablet: boolean = false;
@@ -263,8 +265,12 @@ export default class BibliotecaDetailsComponent {
         this.loading.set(false);
       },
       error: (err) => {
-        console.error("Error al cargar el post:", err);
         this.loading.set(false);
+        if (isContentUnavailableInRegion(err)) {
+          void showContentUnavailable(this.router);
+          return;
+        }
+        console.error("Error al cargar el post:", err);
       },
     });
   }

@@ -19,6 +19,7 @@ import HeaderComponent from "../home/header/header.component";
 import { FooterComponent } from "@shared/components/layout/footer/footer.component";
 import { RoleService } from "../../services/role.service";
 import { EventCatcherService } from "@shared/services/event-catcher.service";
+import { isContentUnavailableInRegion, showContentUnavailable } from "@shared/utils/content-unavailable";
 @Component({
   selector: "app-player",
   standalone: true,
@@ -127,7 +128,9 @@ export class PlayerComponent implements OnInit {
         },
         error: (err) => {
           console.error("Error al cargar post por slug:", this.slugcomplete, err);
-          if (err?.status === 404) {
+          if (isContentUnavailableInRegion(err)) {
+            void showContentUnavailable(this.router);
+          } else if (err?.status === 404) {
             this.router.navigate(["/404"]);
           }
         },

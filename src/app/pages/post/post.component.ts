@@ -43,6 +43,7 @@ import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
 import { fromEvent, Subscription, timer } from "rxjs";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { isContentUnavailableInRegion, showContentUnavailable } from "@shared/utils/content-unavailable";
 import { PageTitleService } from "@shared/services/page-title.service";
 
 @Component({
@@ -318,6 +319,10 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
       },
       (error: any) => {
         this.loading = false;
+        if (isContentUnavailableInRegion(error)) {
+          void showContentUnavailable(this.router);
+          return;
+        }
         console.error("Error al cargar el post:", error);
         this.goBack();
       }

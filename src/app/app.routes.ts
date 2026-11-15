@@ -195,6 +195,11 @@ export const routes: Routes = [
         loadComponent: () => import("./pages/explorar/explorar.component"),
       },
       {
+        path: "contenido-no-disponible",
+        loadComponent: () =>
+          import("./pages/content-unavailable/content-unavailable.component"),
+      },
+      {
         path: "pain-point/:painPointSlug",
         loadComponent: () => import("./pages/explorar/explorar.component"),
       },
