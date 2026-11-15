@@ -6,8 +6,14 @@
     <p class="content-unavailable__text">
       Haz una pausa y descubre lo que tenemos disponible para ti.
     </p>
-    <button type="button" class="content-unavailable__cta" (click)="goHome()">
-      Ir al inicio
+    <button
+      type="button"
+      class="content-unavailable__cta notranslate"
+      translate="no"
+      data-wg-notranslate
+      (click)="goHome()"
+    >
+      {{ ctaLabel() }}
     </button>
   </div>
 </section>
