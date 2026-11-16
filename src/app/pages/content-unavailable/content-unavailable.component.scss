@@ -1,0 +1,76 @@
+// Figma "contenido no disponible": tarjeta gris centrada sobre el fondo crema.
+.content-unavailable {
+  display: flex;
+  justify-content: center;
+  padding: 72px 20px 32px;
+}
+
+.content-unavailable__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  max-width: 892px;
+  padding: 48px 32px;
+  border-radius: 24px;
+  background: #e6e3dd;
+  text-align: center;
+}
+
+.content-unavailable__title {
+  margin: 0;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 32px;
+  color: #2b2a28;
+}
+
+.content-unavailable__text {
+  max-width: 380px;
+  margin: 0;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 22px;
+  color: #2b2a28;
+}
+
+.content-unavailable__cta {
+  margin-top: 12px;
+  min-width: 140px;
+  height: 40px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #004f49 0%, #5a8676 100%);
+  color: #f5efe4;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 21px;
+  white-space: nowrap;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid #004f49;
+    outline-offset: 3px;
+  }
+}
+
+@media (max-width: 767px) {
+  .content-unavailable {
+    padding: 24px 0 32px;
+  }
+
+  .content-unavailable__card {
+    max-width: 290px;
+    padding: 40px 24px 48px;
+  }
+
+  .content-unavailable__title {
+    font-size: 26px;
+    line-height: 32px;
+  }
+}

@@ -37,10 +37,23 @@ describe('contentLanguageInterceptor', () => {
 
   afterEach(() => httpMock.verify());
 
-  it('never sends the header while localization is off in the API', () => {
-    explicitLanguage = 'en';
+  it('sends the explicit choice before the content features are known', () => {
+    // Tras cambiar de idioma la página recarga y pide el contenido antes de
+    // que responda GET /content-features (isEnabled() aún es false).
+    explicitLanguage = 'es';
     isEnabled = false;
-    const url = `${environment.apiUrl}/posts/all`;
+    const url = `${environment.apiUrl}/posts/501`;
+
+    http.get(url).subscribe();
+
+    const req = httpMock.expectOne(url);
+    expect(req.request.headers.get(HEADER)).toBe('es');
+    req.flush({});
+  });
+
+  it('does not add the header without an explicit choice before the features are known', () => {
+    isEnabled = false;
+    const url = `${environment.apiUrl}/posts/501`;
 
     http.get(url).subscribe();
 

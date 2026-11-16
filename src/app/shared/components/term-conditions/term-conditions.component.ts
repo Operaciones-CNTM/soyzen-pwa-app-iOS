@@ -1,6 +1,30 @@
 import { Component, effect, inject, input, signal, untracked } from "@angular/core";
 import { TypeConfigGlobal } from "@shared/interfaces/config-global.interface";
 import { TermConditionsService } from "@shared/services/terms-conditions.service";
+import {
+  LocalizedText,
+  PageTitleService,
+} from "@shared/services/page-title.service";
+
+/** Título de la pestaña por documento legal. */
+const PAGE_TITLES: Partial<Record<TypeConfigGlobal, LocalizedText>> = {
+  [TypeConfigGlobal.TermsAndConditions]: {
+    es: "Términos y Condiciones | SoyZen",
+    en: "Terms and Conditions | SoyZen",
+  },
+  [TypeConfigGlobal.CookiePolicy]: {
+    es: "Políticas de Cookies | SoyZen",
+    en: "Cookie Policy | SoyZen",
+  },
+  [TypeConfigGlobal.TermsAndConditionsTryAndBuy]: {
+    es: "T&C período de prueba gratuito | SoyZen",
+    en: "Free Trial T&C | SoyZen",
+  },
+  [TypeConfigGlobal.PrivacyPolicy]: {
+    es: "Políticas de Privacidad | SoyZen",
+    en: "Privacy Policy | SoyZen",
+  },
+};
 
 @Component({
   selector: "app-term-conditions",
@@ -14,6 +38,7 @@ export class TermConditionsComponent {
   type = input<TypeConfigGlobal>(TypeConfigGlobal.TermsAndConditions);
 
   termConditionsService = inject(TermConditionsService);
+  private readonly pageTitleService = inject(PageTitleService);
 
   content = signal<string>("");
   loading = signal<boolean>(true);
@@ -29,6 +54,10 @@ export class TermConditionsComponent {
       () => {
         const type = this.type();
         untracked(() => {
+          const pageTitle = PAGE_TITLES[type];
+          if (pageTitle) {
+            this.pageTitleService.setTitle(pageTitle);
+          }
           void this.loadContent(type);
         });
       },

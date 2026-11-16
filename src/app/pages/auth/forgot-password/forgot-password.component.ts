@@ -10,6 +10,7 @@ import {MatInputModule} from '@angular/material/input';
 import {MatFormFieldModule} from '@angular/material/form-field';
 import { MatBottomSheet, MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { SnackbarService } from '@shared/services/snackbar.service';
+import { clearLocalStorageKeepingLanguage } from '@shared/utils/clear-storage-keeping-language';
 enum TypeLogin { email, movistar, digitel};
 
 @Component({
@@ -79,7 +80,7 @@ export default class ForgotPasswordComponent {
             this.router.navigate(['/home']);
           }else{
             this.snackBarService.error('Usuario Inactivo');
-            localStorage.clear()
+            clearLocalStorageKeepingLanguage();
           }
         
 

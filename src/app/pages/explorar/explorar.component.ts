@@ -18,9 +18,8 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Meta, Title } from '@angular/platform-browser';
 import { ActivatedRoute, ParamMap, Router } from '@angular/router';
-import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap } from 'rxjs';
+import { Subject, combineLatest, debounceTime, distinctUntilChanged, map, of, switchMap, tap } from 'rxjs';
 import { RoleService } from '../../services/role.service';
 import { TryAndBuyService } from '@shared/services/try-and-buy.service';
 import { SubscriptionNavigationService } from '@shared/services/subscription-navigation.service';
@@ -28,6 +27,8 @@ import { NavigationService } from '@shared/services/navigation.service';
 import { ModalService } from '@shared/services/modal.service';
 import { AuthService, Roles } from '@shared/services/auth.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { CATEGORY_SEO } from '@shared/utils/category-seo';
+import { LocalizedText, PageTitleService } from '@shared/services/page-title.service';
 import { PostMediaType } from '@interfaces/post';
 import {
   ExplorarCategory,
@@ -47,6 +48,8 @@ const EMPTY_MOBILE_LIMIT = 8;
 const FILTER_RESULTS_LIMIT = 1000;
 /** Página de búsqueda: cumple “sin límite” con scroll infinito, sin pedir 1000 de golpe. */
 const SEARCH_PAGE_SIZE = 24;
+/** Parámetro de la URL con el término buscado (sobrevive al cambio de idioma). */
+const SEARCH_QUERY_PARAM = 'q';
 /** Evita ráfagas de page=2,3,4… que disparan Throttler 429 en móvil. */
 const SEARCH_LOAD_COOLDOWN_MS = 1500;
 const SEARCH_NEAR_BOTTOM_PX = 320;
@@ -59,44 +62,24 @@ interface TagCollectionRoute {
   slug: string;
 }
 
-/** Param de ruta, clave del `history.state` con el nombre y título por defecto, por tipo de colección. */
+/**
+ * Param de ruta, clave del `history.state` con el nombre y título por defecto,
+ * por tipo de colección. En pantalla el título por defecto va en español
+ * (Weglot lo traduce); en la pestaña, en el idioma de la página.
+ */
 const TAG_COLLECTION_ROUTES: Record<
   TagCollectionKind,
-  { param: string; stateKey: string; fallbackTitle: string }
+  { param: string; stateKey: string; fallbackTitle: LocalizedText }
 > = {
   'pain-point': {
     param: 'painPointSlug',
     stateKey: 'painPointName',
-    fallbackTitle: 'Punto de dolor',
+    fallbackTitle: { es: 'Punto de dolor', en: 'Pain point' },
   },
   'wellness-route': {
     param: 'wellnessRouteSlug',
     stateKey: 'wellnessRouteName',
-    fallbackTitle: 'Ruta de bienestar',
-  },
-};
-
-/** SEO de páginas de categoría (`/home/section/:slug`). */
-const CATEGORY_SEO: Record<string, { title: string; description: string }> = {
-  astrologia: {
-    title: 'Taroscopo semanal | SoyZen',
-    description:
-      'Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.',
-  },
-  yoga: {
-    title: 'Clases de yoga online | SoyZen',
-    description:
-      'Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.',
-  },
-  meditacion: {
-    title: 'Meditación guiada online | SoyZen',
-    description:
-      'Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.',
-  },
-  'paz-mental': {
-    title: 'Ejercicios para la paz mental | SoyZen',
-    description:
-      'Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.',
+    fallbackTitle: { es: 'Ruta de bienestar', en: 'Wellness route' },
   },
 };
 
@@ -126,8 +109,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly titleService = inject(Title);
-  private readonly metaService = inject(Meta);
+  private readonly pageTitleService = inject(PageTitleService);
   private readonly categoriesSwiper = viewChild<ElementRef<HTMLElement>>(
     'categoriesSwiper',
   );
@@ -156,6 +138,8 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
   readonly hasActiveSearch = signal<boolean>(false);
   /** Paginación de búsqueda (scroll infinito). */
   private readonly searchPage = signal(1);
+  /** Término leído de `?q=` al entrar, pendiente de aplicar. */
+  private restoredSearchTerm = '';
   readonly searchHasMore = signal(false);
   readonly loadingMore = signal(false);
   /** Lock síncrono: el signal solo no alcanza ante muchos scroll events del mismo frame. */
@@ -289,14 +273,46 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       this.setBodyScrollLocked(false);
     });
     this.detectDevice();
+    this.restoredSearchTerm = this.readSearchQueryParam();
     this.setupCategoryRoute();
     this.setupTagCollectionRoute();
     this.loadCategories();
-    if (!this.pendingCategorySlug && !this.pendingTagCollection) {
+    if (
+      !this.pendingCategorySlug &&
+      !this.pendingTagCollection &&
+      !this.restoredSearchTerm
+    ) {
       this.loadEmptyStatePosts();
     }
     this.loadSuggestionPool();
     this.setupSearch();
+    this.restoreSearch();
+  }
+
+  /**
+   * La búsqueda vive en la URL (`?q=`): cambiar de idioma recarga la página y
+   * así se repite en el nuevo idioma (la API filtra por idioma y país).
+   */
+  private readSearchQueryParam(): string {
+    return this.route.snapshot.queryParamMap.get(SEARCH_QUERY_PARAM)?.trim() ?? '';
+  }
+
+  private restoreSearch(): void {
+    const term = this.restoredSearchTerm;
+    if (!term || this.pendingCategorySlug) return;
+    this.searchText.set(term);
+    this.runSearch(term);
+    this.restoredSearchTerm = '';
+  }
+
+  private syncSearchQueryParam(term: string): void {
+    if (term === this.readSearchQueryParam()) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { [SEARCH_QUERY_PARAM]: term || null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
   }
 
   ngAfterViewInit(): void {
@@ -688,7 +704,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
         const nameFromNav = this.readTagCollectionNameFromNavigation(collection.kind);
         if (nameFromNav) {
           this.explorarService.setPageTitle(nameFromNav);
-          this.titleService.setTitle(`${nameFromNav} | SoyZen`);
+          this.pageTitleService.setTitle(`${nameFromNav} | SoyZen`);
         }
         localStorage.setItem('goback', `home/${collection.kind}/${collection.slug}`);
         this.loadTagCollectionPosts(collection);
@@ -731,12 +747,14 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     posts$
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(({ title, posts }) => {
-        const resolvedTitle =
-          title ??
-          this.readTagCollectionNameFromNavigation(kind) ??
-          TAG_COLLECTION_ROUTES[kind].fallbackTitle;
-        this.explorarService.setPageTitle(resolvedTitle);
-        this.titleService.setTitle(`${resolvedTitle} | SoyZen`);
+        const name = title ?? this.readTagCollectionNameFromNavigation(kind);
+        const { fallbackTitle } = TAG_COLLECTION_ROUTES[kind];
+        this.explorarService.setPageTitle(name ?? fallbackTitle.es);
+        this.pageTitleService.setTitle(
+          name
+            ? `${name} | SoyZen`
+            : { es: `${fallbackTitle.es} | SoyZen`, en: `${fallbackTitle.en} | SoyZen` },
+        );
         this.setRawPosts(posts);
         this.loading.set(false);
         this.changeDetectorRef.markForCheck();
@@ -780,7 +798,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     }
     this.explorarService.setPageTitle(name);
     if (!CATEGORY_SEO[this.pendingCategorySlug ?? '']) {
-      this.titleService.setTitle(`${name} | SoyZen`);
+      this.pageTitleService.setTitle(`${name} | SoyZen`);
     }
   }
 
@@ -845,7 +863,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.explorarService.setPageTitle(category.name);
     const slug = category.slug?.trim().toLowerCase();
     if (!slug || !CATEGORY_SEO[slug]) {
-      this.titleService.setTitle(`${category.name} | SoyZen`);
+      this.pageTitleService.setTitle(`${category.name} | SoyZen`);
     }
     if (this.selectedCategoryId() === category.id) {
       return;
@@ -854,11 +872,20 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     this.clearPanelFilters();
     this.subcategories.set([]);
     this.closeFiltersSheet();
+    this.loadSubcategories(category.id);
+    this.scheduleCategoriesSwiperInit();
+    // Entrada con `?q=` (p. ej. tras cambiar de idioma): se repite la búsqueda
+    // dentro de la categoría en vez de borrarla.
+    const restored = this.restoredSearchTerm;
+    if (restored) {
+      this.restoredSearchTerm = '';
+      this.searchText.set(restored);
+      this.runSearch(restored);
+      return;
+    }
     this.hasActiveSearch.set(false);
     this.searchText.set('');
-    this.loadSubcategories(category.id);
     this.loadCategoryPosts(category.id);
-    this.scheduleCategoriesSwiperInit();
   }
 
   private applyCategorySeo(slug: string): void {
@@ -866,11 +893,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
     if (!seo) {
       return;
     }
-    this.titleService.setTitle(seo.title);
-    this.metaService.updateTag({
-      name: 'description',
-      content: seo.description,
-    });
+    this.pageTitleService.setTitle(seo.title, seo.description);
   }
 
   /**
@@ -995,6 +1018,7 @@ export default class ExplorarComponent implements OnInit, AfterViewInit {
       .pipe(
         debounceTime(400),
         distinctUntilChanged(),
+        tap((raw) => this.syncSearchQueryParam(raw.trim())),
         switchMap((raw) => {
           const term = raw.trim();
           if (!term) {

@@ -8,6 +8,7 @@ import { AuthService } from "@services/auth.service";
 import { finalize, startWith } from "rxjs";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { toSignal } from "@angular/core/rxjs-interop";
+import { clearLocalStorageKeepingLanguage } from "@shared/utils/clear-storage-keeping-language";
 
 @Component({
   selector: "app-reset",
@@ -136,7 +137,7 @@ export default class ResetComponent {
       )
       .subscribe({
         next: () => {
-          localStorage.clear();
+          clearLocalStorageKeepingLanguage();
           this.router.navigate([`/auth/success-reset`], {
             queryParams: { onboarding: this.onboarding() },
           });

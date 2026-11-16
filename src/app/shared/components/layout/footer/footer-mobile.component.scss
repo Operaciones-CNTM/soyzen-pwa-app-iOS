@@ -21,6 +21,7 @@
     grid-template-areas:
       "brand social"
       "legal legal"
+      "language language"
       "stores stores";
     align-items: start;
     padding: 28px 24px;
@@ -82,6 +83,17 @@
 
   .footer-legal-row {
     display: contents;
+  }
+
+  .footer-language--desktop {
+    display: none;
+  }
+
+  .footer-language--mobile {
+    display: flex;
+    grid-area: language;
+    justify-self: start;
+    margin-top: 16px;
   }
 
   .footer-legal-link {

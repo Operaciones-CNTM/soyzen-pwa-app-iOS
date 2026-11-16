@@ -28,13 +28,6 @@
       </a>
 
       <div class="hero-nav__actions">
-        <!-- Sobre el video el ícono va en blanco (variante paywall); en la barra crema, oscuro. -->
-        <app-language-switcher
-          class="hero-nav__language"
-          [variant]="isMobile() || isDesktopHeroNavSolid() ? 'header' : 'paywall'"
-          [mobile]="isMobile()"
-        />
-
         @if (roleService.isGuest) {
           <a routerLink="/auth/login" class="hero-nav__login">Ingresar</a>
         }
@@ -46,6 +39,14 @@
         >
           {{ headerCtaText() }}
         </button>
+
+        <!-- Figma: Ingresar · Prueba gratis · idioma (último a la derecha).
+             Sobre el video el ícono va en blanco (variante paywall); en la barra crema, oscuro. -->
+        <app-language-switcher
+          class="hero-nav__language dropdown-end"
+          [variant]="isMobile() || isDesktopHeroNavSolid() ? 'header' : 'paywall'"
+          [mobile]="isMobile()"
+        />
       </div>
     </nav>
   }

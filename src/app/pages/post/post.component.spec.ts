@@ -82,6 +82,7 @@ describe('PostComponent skipAutoTranslate', () => {
           useValue: {
             currentLanguage: currentLanguageSignal,
             contentLanguage: currentLanguageSignal,
+            isEnabled: signal(true),
             isServedInPageLanguage: () => true,
           },
         },

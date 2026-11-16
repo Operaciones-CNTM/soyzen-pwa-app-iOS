@@ -28,6 +28,7 @@ import { RoleService } from '../../../services/role.service';
 import { ModalService } from '@shared/services/modal.service';
 import { WeglotLanguageService } from '@shared/services/weglot-language.service';
 import { UtilsService } from '@shared/utils/utils.service';
+import { FooterComponent } from '../layout/footer/footer.component';
 
 // Render each real parent template, but leave unrelated children shallow.
 // An empty switcher stub makes any parent-owned dropdown detectable directly.
@@ -151,6 +152,20 @@ describe('Language switcher outside the app header', () => {
     expect(switchers[0].componentInstance.mobile()).toBeFalse();
   });
 
+  it('guest home hero renders the switcher last: Ingresar, CTA, globe', async () => {
+    const fixture = await render(WelcomeBannerComponent, { role: 'guest', mobile: false });
+    const actions = fixture.nativeElement.querySelector('.hero-nav__actions') as HTMLElement;
+    const order = Array.from(actions.children).map((child) => child.classList[0] ?? child.tagName);
+    expect(order).toEqual(['hero-nav__login', 'hero-nav__cta', 'hero-nav__language']);
+  });
+
+  it('registered home hero keeps the CTA and puts the switcher last', async () => {
+    const fixture = await render(WelcomeBannerComponent, { role: 'register', mobile: true });
+    const actions = fixture.nativeElement.querySelector('.hero-nav__actions') as HTMLElement;
+    const order = Array.from(actions.children).map((child) => child.classList[0] ?? child.tagName);
+    expect(order).toEqual(['hero-nav__cta', 'hero-nav__language']);
+  });
+
   it('guest home hero switches to the dark (header) variant once the nav is solid', async () => {
     const fixture = await render(WelcomeBannerComponent, { role: 'guest', mobile: false });
     fixture.componentInstance.isDesktopHeroNavSolid.set(true);
@@ -193,4 +208,39 @@ describe('Language switcher outside the app header', () => {
       });
     }
   }
+});
+
+describe('Footer language switcher', () => {
+  it('renders a desktop pill on the legal row and a mobile pill before the store badges', async () => {
+    TestBed.configureTestingModule({
+      imports: [FooterComponent],
+      providers: [
+        { provide: Router, useValue: { events: EMPTY, url: '/home' } },
+        { provide: TryAndBuyService, useValue: { tryAndBuy$: of(null) } },
+        { provide: UtilsService, useValue: { getDefaultTermsTitle: () => 'Términos' } },
+        { provide: WeglotLanguageService, useValue: { init: () => undefined } },
+        { provide: ExplorarService, useValue: { isExplorarChromeUrl: () => false } },
+      ],
+    }).overrideComponent(FooterComponent, {
+      set: {
+        imports: [CommonModule, LanguageSwitcherStubComponent],
+        schemas: [NO_ERRORS_SCHEMA],
+      },
+    });
+    await TestBed.compileComponents();
+    const fixture = TestBed.createComponent(FooterComponent);
+    fixture.detectChanges();
+
+    const switchers = fixture.debugElement.queryAll(By.directive(LanguageSwitcherStubComponent));
+    expect(switchers.length).toBe(2);
+    const [desktop, mobile] = switchers;
+    expect(desktop.componentInstance.variant()).toBe('footer');
+    expect(desktop.componentInstance.mobile()).toBeFalse();
+    expect(desktop.nativeElement.parentElement.classList).toContain('footer-legal');
+    expect(desktop.nativeElement.previousElementSibling.classList).toContain('footer-legal-row');
+    expect(mobile.componentInstance.variant()).toBe('footer');
+    expect(mobile.componentInstance.mobile()).toBeTrue();
+    expect(mobile.nativeElement.classList).toContain('footer-language--mobile');
+    expect(fixture.nativeElement.querySelector('.language-dropdown')).toBeNull();
+  });
 });
