@@ -21,6 +21,8 @@ import { PushNotificationService } from "../../services/push-notification.servic
 import {
   SHOW_ACCOUNT_DELETED_SNACKBAR_KEY,
 } from "@shared/services/snackbar.service";
+import { UserLanguageSyncService } from "@shared/services/user-language-sync.service";
+import { clearLocalStorageKeepingLanguage } from "@shared/utils/clear-storage-keeping-language";
 
 export enum Roles {
   GUEST = "guest",
@@ -54,6 +56,7 @@ export class AuthService {
   private _user = signal<any>(null);
   private readonly urlParamManagerService = inject(UrlParamManagerService);
   private readonly gamificationService = inject(GamificationService);
+  private readonly userLanguageSync = inject(UserLanguageSyncService);
 
   #authData = signal<AuthServiceData>({
     loading: false,
@@ -164,6 +167,7 @@ export class AuthService {
     this.clearOnboardingStorage();
     this.updateAuthState(data);
     this.saveUserInLocalStorage(data);
+    this.userLanguageSync.syncFromUser(data);
     if (data?.tier?.name !== "guest") {
       setTimeout(() => this.pushService.getUserToken(), 0);
     }
@@ -251,7 +255,7 @@ export class AuthService {
     // Unregister FCM token while the JWT is still in localStorage so the
     // DELETE /devices/:token request can authenticate.
     this.pushService.unregisterCurrentDevice();
-    localStorage.clear();
+    clearLocalStorageKeepingLanguage();
     localStorage.setItem("role", "guest");
     this.resetInMemoryAuthState();
     this.updateInitialAuthState();
@@ -259,7 +263,7 @@ export class AuthService {
   }
 
   logoutAfterAccountDeletion(): void {
-    localStorage.clear();
+    clearLocalStorageKeepingLanguage();
     sessionStorage.clear();
     this.resetInMemoryAuthState();
     localStorage.setItem("role", "guest");
@@ -318,7 +322,7 @@ export class AuthService {
             data.operator == OperatorEnum.DIGITEL ||
             data.operator == OperatorEnum.MOVISTAR
           ) {
-            localStorage.clear();
+            clearLocalStorageKeepingLanguage();
             // window.open(`${data.link}`, "_blank");
             this.router.navigate(["/home"]);
             localStorage.setItem("role", "guest");
@@ -338,7 +342,7 @@ export class AuthService {
                   panelClass: "snack-green",
                 }
               );
-              localStorage.clear();
+              clearLocalStorageKeepingLanguage();
               this.router.navigate(["/"]);
               localStorage.setItem("role", "guest");
               this.updateInitialAuthState(); // Actualizar el estado de autenticación
@@ -465,7 +469,10 @@ export class AuthService {
     return this.http
       .get<any>(`${this.urlApi}/users/${userId}`, { headers })
       .pipe(
-        tap((user) => this._user.set(user)),
+        tap((user) => {
+          this._user.set(user);
+          this.userLanguageSync.syncFromUser(user);
+        }),
         catchError((error) => {
           console.error("Error al consultar al usuario:", error);
           this._user.set(null);
@@ -594,6 +601,9 @@ export class AuthService {
     this.userInfoRequest$ = this.http.get<any>(`${this.urlApi}/auth/user`).pipe(
       tap({
         next: (response) => {
+          // Respuesta de una sesión ya cerrada (logout, otro usuario): no debe
+          // restaurar su token, rol ni estado sobre la sesión actual.
+          if (localStorage.getItem("token") !== token) return;
           // El backend solo envía token cuando cambió el tier.
           // Si viene, debemos reemplazar el token local por el nuevo.
           if (response?.token) {
@@ -605,6 +615,7 @@ export class AuthService {
 
             // Actualizar el estado de autenticación con los datos del usuario
             this.updateAuthState(response);
+            this.userLanguageSync.syncFromUser(response);
           }
         },
         error: (err) => {

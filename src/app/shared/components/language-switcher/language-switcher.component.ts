@@ -1,8 +1,9 @@
 import { Component, HostListener, inject, input, signal } from "@angular/core";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { UserLanguageSyncService } from "@shared/services/user-language-sync.service";
 
 /**
- * Selector de idioma reutilizable (encabezado, paywall, reproductores).
+ * Selector de idioma reutilizable (encabezado, paywall, reproductores, pie).
  * Aplica la misma elección explícita que decide el idioma del contenido de
  * la API; cambiar de idioma recarga la página (ver WeglotLanguageService).
  */
@@ -13,6 +14,7 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
     '[class.header]': "variant() === 'header'",
     '[class.paywall]': "variant() === 'paywall'",
     '[class.player]': "variant() === 'player'",
+    '[class.footer]': "variant() === 'footer'",
     '[class.mobile]': 'mobile()',
     // Inline: el `display: flex` de :host le ganaría a [hidden].
     '[style.display]': "isEnabled() ? null : 'none'",
@@ -38,6 +40,12 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
         >
           language
         </span>
+        @if (variant() === 'footer') {
+          <!-- Pie: escritorio con el nombre del idioma; móvil con el código. -->
+          <span class="language-switcher-label notranslate" translate="no" data-wg-notranslate>
+            {{ mobile() ? getLanguageCode(currentLanguage()) : getLanguageLabel(currentLanguage()) }}
+          </span>
+        }
       </button>
 
       <div class="language-dropdown" [class.closed]="!menuOpen()" [attr.inert]="menuOpen() ? null : ''">
@@ -137,9 +145,10 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
   ],
 })
 export class LanguageSwitcherComponent {
-  readonly variant = input<'header' | 'paywall' | 'player'>('player');
+  readonly variant = input<'header' | 'paywall' | 'player' | 'footer'>('player');
   readonly mobile = input<boolean>(false);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly userLanguageSync = inject(UserLanguageSyncService);
 
   readonly menuOpen = signal<boolean>(false);
   readonly isEnabled = this.weglotLanguageService.isEnabled;
@@ -154,11 +163,15 @@ export class LanguageSwitcherComponent {
   selectLanguage(language: string, event: MouseEvent): void {
     event.stopPropagation();
     this.menuOpen.set(false);
-    void this.weglotLanguageService.switchLanguage(language);
+    void this.userLanguageSync.selectLanguage(language);
   }
 
   getLanguageLabel(language: string): string {
     return this.weglotLanguageService.getLanguageLabel(language);
+  }
+
+  getLanguageCode(language: string): string {
+    return (language || '').split('-')[0].toUpperCase();
   }
 
   @HostListener("document:keydown.escape")

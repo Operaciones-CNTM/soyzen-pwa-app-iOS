@@ -1,0 +1,30 @@
+<section class="content-unavailable" aria-labelledby="content-unavailable-title">
+  <div class="content-unavailable__card">
+    @if (reason() === "language") {
+      <h1
+        id="content-unavailable-title"
+        class="content-unavailable__title notranslate"
+        translate="no"
+        data-wg-notranslate
+      >
+        {{ languageTitle() }}
+      </h1>
+    } @else {
+      <h1 id="content-unavailable-title" class="content-unavailable__title">
+        Este contenido no está disponible en tu región.
+      </h1>
+    }
+    <p class="content-unavailable__text">
+      Haz una pausa y descubre lo que tenemos disponible para ti.
+    </p>
+    <button
+      type="button"
+      class="content-unavailable__cta notranslate"
+      translate="no"
+      data-wg-notranslate
+      (click)="goHome()"
+    >
+      {{ ctaLabel() }}
+    </button>
+  </div>
+</section>

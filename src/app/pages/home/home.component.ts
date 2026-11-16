@@ -14,7 +14,6 @@ import {
   ElementRef,
   effect,
 } from "@angular/core";
-import { Title, Meta } from "@angular/platform-browser";
 import { MatIconModule } from "@angular/material/icon";
 import { SectionService, SectionServiceData } from "@services/section.service";
 import { environment } from "../../../environments/environment";
@@ -22,6 +21,7 @@ import { notifyItem } from "@interfaces/notify-item";
 import { AuthService, Roles } from "@services/auth.service";
 import { RoleService } from "../../services/role.service";
 import { ModalService } from "@shared/services/modal.service";
+import { PageTitleService } from "@shared/services/page-title.service";
 import { SnackbarService, SHOW_ACCOUNT_DELETED_SNACKBAR_KEY } from "@shared/services/snackbar.service";
 import { UtilsService } from "@shared/utils/utils.service";
 import { CardComponent } from "@shared/components/card/card.component";
@@ -91,8 +91,7 @@ export default class HomeComponent implements OnInit, AfterViewInit {
     this.sectionService.sectionData(),
   );
 
-  private titleService = inject(Title);
-  private metaService = inject(Meta);
+  private pageTitleService = inject(PageTitleService);
   private gamificationService = inject(GamificationService);
   private snackbarService = inject(SnackbarService);
   private isStreakModalOpen = false;
@@ -164,17 +163,16 @@ export default class HomeComponent implements OnInit, AfterViewInit {
    * Establece el SEO específico para la página de home
    */
   private setHomeSEO(): void {
-    // Establecer el title tag
-    this.titleService.setTitle(
-      "Ejercicios para el bienestar cuerpo y mente | SoyZen",
+    this.pageTitleService.setTitle(
+      {
+        es: "Ejercicios para el bienestar cuerpo y mente | SoyZen",
+        en: "Exercises for body and mind wellness | SoyZen",
+      },
+      {
+        es: "Conéctate con tu bienestar en cuerpo y mente. Encuentra paz, equilibrio y claridad en tu vida. Suscríbete y comienza tu viaje hacia una vida más plena.",
+        en: "Connect with your body and mind wellness. Find peace, balance and clarity in your life. Subscribe and start your journey toward a fuller life.",
+      },
     );
-
-    // Establecer el meta description
-    this.metaService.updateTag({
-      name: "description",
-      content:
-        "Conéctate con tu bienestar en cuerpo y mente. Encuentra paz, equilibrio y claridad en tu vida. Suscríbete y comienza tu viaje hacia una vida más plena.",
-    });
   }
 
   loadSectionData() {

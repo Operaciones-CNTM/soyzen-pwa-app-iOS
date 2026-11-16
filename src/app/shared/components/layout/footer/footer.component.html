@@ -116,6 +116,17 @@
           {{ privacyPolicyTitle }}
         </a>
       </div>
+      <app-language-switcher
+        class="footer-language footer-language--desktop"
+        variant="footer"
+      />
     </div>
+
+    <!-- Móvil: debajo de los legales y encima de las tiendas. -->
+    <app-language-switcher
+      class="footer-language footer-language--mobile"
+      variant="footer"
+      [mobile]="true"
+    />
   </div>
 </footer>

@@ -289,6 +289,21 @@
   display: contents;
 }
 
+/*
+ * Selector de idioma: en escritorio cierra la fila de legales a la derecha;
+ * en móvil va en su propia fila (footer-mobile.component.scss).
+ * Con el multilenguaje apagado el selector se oculta solo y los legales
+ * vuelven a quedar centrados.
+ */
+.footer-language--desktop {
+  margin-left: auto;
+  align-self: center;
+}
+
+.footer-language--mobile {
+  display: none;
+}
+
 .footer-legal-link {
   margin: 0;
   padding: 0;

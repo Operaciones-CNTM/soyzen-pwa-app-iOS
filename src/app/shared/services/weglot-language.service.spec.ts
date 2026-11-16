@@ -101,6 +101,23 @@ describe('WeglotLanguageService explicit language', () => {
     expect(reloadSpy).toHaveBeenCalledTimes(1);
   }));
 
+  it('still reloads when the Weglot switch never finishes', fakeAsync(() => {
+    mockWeglot();
+    spyOn(
+      service as unknown as { applyWeglotLanguage: () => Promise<void> },
+      'applyWeglotLanguage',
+    ).and.returnValue(new Promise<void>(() => undefined));
+
+    void service.switchLanguage('en');
+    tick(service.WEGLOT_SWITCH_BEFORE_RELOAD_MS - 1);
+    expect(reloadSpy).not.toHaveBeenCalled();
+
+    tick(1);
+    expect(reloadSpy).toHaveBeenCalledTimes(1);
+    expect(service.getExplicitLanguage()).toBe('en');
+    flush();
+  }));
+
   it('shows the hidden page after the safety delay if the reload never happens', fakeAsync(() => {
     mockWeglot();
 

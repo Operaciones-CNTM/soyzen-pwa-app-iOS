@@ -36,6 +36,8 @@ export interface UserAuth {
   gender: string;
   subscription_source?: string;
   hasCompletedOnboarding: boolean;
+  /** Idioma guardado en la cuenta; `null` si la persona nunca eligió uno. */
+  preferredLanguage?: string | null;
 }
 
 export interface Tier {

@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { AuthService } from "../../shared/services/auth.service";
 import { MatSnackBar } from "@angular/material/snack-bar";
 import { RoleService } from "../../services/role.service";
+import { clearLocalStorageKeepingLanguage } from "@shared/utils/clear-storage-keeping-language";
 
 @Component({
   selector: "app-phone-number",
@@ -84,11 +85,11 @@ export class PhoneNumberComponent implements OnInit {
               this.router.navigate(["/home"]); // Redirigir al usuario a una página después de agregar el número
             }
             if (!response.status && response.message) {
-              await localStorage.clear();
+              clearLocalStorageKeepingLanguage();
               this.router.navigate(["/auth/login"]);
             }
           } else {
-            await localStorage.clear();
+            clearLocalStorageKeepingLanguage();
             this.router.navigate(["/auth/login"]);
             this._snackBar.open("Número de teléfono no agregado", "", {
               duration: 6000,
@@ -102,7 +103,7 @@ export class PhoneNumberComponent implements OnInit {
             panelClass: ["phone-number-snack", "snack-red"],
           });
           console.error("Error al agregar el número de teléfono:", error);
-          localStorage.clear();
+          clearLocalStorageKeepingLanguage();
           this.router.navigate(["/auth/login"]);
         },
       });

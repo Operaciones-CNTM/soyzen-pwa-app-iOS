@@ -133,6 +133,10 @@ header {
       }
     }
 
+    app-language-switcher {
+      margin-top: 28px;
+    }
+
     /*
      * Figma 758:1888 — en móvil el header de Explorar es solo el título
      * centrado (sin logo): el bloque "buscador" arranca 7px bajo el cintillo.
@@ -145,6 +149,10 @@ header {
 
       #logo {
         display: none;
+      }
+
+      app-language-switcher {
+        margin-top: 0;
       }
     }
   }

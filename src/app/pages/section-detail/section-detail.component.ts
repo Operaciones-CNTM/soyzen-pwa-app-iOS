@@ -9,13 +9,14 @@ import {
   OnInit,
 } from "@angular/core";
 import { ActivatedRoute, RouterModule } from "@angular/router";
-import { Title, Meta } from "@angular/platform-browser";
 import { FilterOption } from "@interfaces/filter_option.interface";
 import { filter_options_data } from "../home/data/filter_options_data";
 import { MatChipsModule } from "@angular/material/chips";
 import { AuthService, Roles } from "@services/auth.service";
 import { CardComponent } from "@shared/components/card/card.component";
 import { SectionService, SectionServiceData } from "@services/section.service";
+import { PageTitleService } from "@shared/services/page-title.service";
+import { CATEGORY_SEO } from "@shared/utils/category-seo";
 import { environment } from "../../../environments/environment";
 import { SectionDetailSwiperComponent } from "./section-detail-swiper/section-detail-swiper.component";
 import { SectionDetailType } from "@interfaces/section_detail";
@@ -54,8 +55,7 @@ export default class SectionDetailComponent implements OnInit {
   private sectionService = inject(SectionService);
   private authSevice = inject(AuthService);
   private readonly utilsService = inject(UtilsService);
-  private titleService = inject(Title);
-  private metaService = inject(Meta);
+  private pageTitleService = inject(PageTitleService);
 
   filter_options = signal<FilterOption[]>([]);
   public subscribe = localStorage.getItem("role") == Roles.SUBSCRIBE;
@@ -210,46 +210,10 @@ export default class SectionDetailComponent implements OnInit {
    * Establece el SEO específico para cada sección basado en el slug
    */
   private setSectionSEO(slug: string): void {
-    const seoData = this.getSEODataBySlug(slug);
+    const seoData = CATEGORY_SEO[slug];
 
     if (seoData) {
-      this.titleService.setTitle(seoData.title);
-      this.metaService.updateTag({
-        name: "description",
-        content: seoData.description,
-      });
+      this.pageTitleService.setTitle(seoData.title, seoData.description);
     }
-  }
-
-  /**
-   * Obtiene los datos de SEO basado en el slug de la sección
-   */
-  private getSEODataBySlug(
-    slug: string
-  ): { title: string; description: string } | null {
-    const seoMap: { [key: string]: { title: string; description: string } } = {
-      astrologia: {
-        title: "Taroscopo semanal | SoyZen",
-        description:
-          "Descubre tu taroscopo semanal en SoyZen y conecta con la energía del momento. Prácticas de mindfulness y guía espiritual para tu bienestar.",
-      },
-      yoga: {
-        title: "Clases de yoga online | SoyZen",
-        description:
-          "Explora nuestras clases de yoga online para mejorar tu bienestar físico y mental. Practica con instructores expertos y conecta con tu equilibrio interior.",
-      },
-      meditacion: {
-        title: "Meditación guiada online | SoyZen",
-        description:
-          "Únete a nuestras meditaciones guiadas online en SoyZen. Relájate, reduce el estrés y encuentra paz interior con prácticas sencillas.",
-      },
-      "paz-mental": {
-        title: "Ejercicios para la paz mental | SoyZen",
-        description:
-          "Encuentra ejercicios para la paz mental en SoyZen. Con nuestros psicólogos, relájate y equilibra tu mente en cualquier momento y lugar.",
-      },
-    };
-
-    return seoMap[slug] || null;
   }
 }
