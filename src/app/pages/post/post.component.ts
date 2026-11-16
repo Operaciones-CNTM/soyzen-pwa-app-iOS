@@ -43,6 +43,7 @@ import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
 import { fromEvent, Subscription, timer } from "rxjs";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import { PageTitleService } from "@shared/services/page-title.service";
 
 @Component({
   selector: "app-post",
@@ -85,6 +86,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input() set setItem(item: any) {
     if (!item) return;
     this.post.set(item);
+    this.setPostTitle(item);
     this.next = item.nextSlug ?? "";
     this.prev = item.prevSlug ?? "";
     if (item.category?.id) {
@@ -100,6 +102,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
   post = signal<any>(null);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
+  private readonly pageTitleService = inject(PageTitleService);
   /** El contenido ya viene traducido por la API: Weglot no debe retraducirlo. */
   readonly isContentInPageLanguage = computed(() =>
     this.weglotLanguageService.isServedInPageLanguage(this.post()?.servedLanguage)
@@ -274,6 +277,14 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     return hasAccess;
   }
 
+  /** Título servido por la API: ya viene en el idioma del contenido. */
+  private setPostTitle(post: { title?: string } | null): void {
+    const title = post?.title?.trim();
+    if (title) {
+      this.pageTitleService.setTitle(`${title} | SoyZen`);
+    }
+  }
+
   loadPostAndCheckAccess(id: any) {
     this.loading = true;
     this.modalShown = false;
@@ -282,6 +293,7 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
     this.sectionService.getPost(id).subscribe(
       (data) => {
         this.post.set(data);
+        this.setPostTitle(data);
         this.next = data.nextSlug ?? "";
         this.prev = data.prevSlug ?? "";
         this.loading = false;
