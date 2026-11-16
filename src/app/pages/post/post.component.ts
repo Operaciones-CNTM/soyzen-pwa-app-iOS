@@ -43,7 +43,11 @@ import { GamificationService } from "@shared/services/gamification.service";
 import { StreakEventSource, StreakEventType } from "@shared/enums/gamification.enum";
 import { fromEvent, Subscription, timer } from "rxjs";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
-import { isContentUnavailableInRegion, showContentUnavailable } from "@shared/utils/content-unavailable";
+import {
+  isContentUnavailableInRegion,
+  isMediaUnavailableInLanguage,
+  showContentUnavailable,
+} from "@shared/utils/content-unavailable";
 import { PageTitleService } from "@shared/services/page-title.service";
 
 @Component({
@@ -293,6 +297,17 @@ export default class PostComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.sectionService.getPost(id).subscribe(
       (data) => {
+        if (
+          isMediaUnavailableInLanguage(
+            data,
+            this.weglotLanguageService.contentLanguage(),
+            this.weglotLanguageService.isEnabled() || this.weglotLanguageService.getExplicitLanguage() !== null,
+          )
+        ) {
+          this.loading = false;
+          void showContentUnavailable(this.router, "language");
+          return;
+        }
         this.post.set(data);
         this.setPostTitle(data);
         this.next = data.nextSlug ?? "";

@@ -21,8 +21,9 @@ describe("ContentUnavailableComponent", () => {
     }).compileComponents();
   });
 
-  function render(): HTMLElement {
+  function render(reason?: "region" | "language"): HTMLElement {
     const fixture = TestBed.createComponent(ContentUnavailableComponent);
+    if (reason) fixture.componentRef.setInput("reason", reason);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
   }
@@ -46,6 +47,24 @@ describe("ContentUnavailableComponent", () => {
 
     expect(button.textContent?.trim()).toBe("Go to Home");
     expect(button.classList).toContain("notranslate");
+  });
+
+  it("sin versión en el idioma muestra su título en español, sin pasar por Weglot", () => {
+    const title = render("language").querySelector("h1")!;
+
+    expect(title.textContent?.trim()).toBe("Este contenido no está disponible en tu idioma.");
+    expect(title.classList).toContain("notranslate");
+  });
+
+  it("sin versión en el idioma muestra su título en inglés", () => {
+    contentLanguage.set("en");
+
+    const element = render("language");
+
+    expect(element.querySelector("h1")?.textContent?.trim()).toBe(
+      "This content is not available in your language.",
+    );
+    expect(element.querySelector("button")?.textContent?.trim()).toBe("Go to Home");
   });
 
   it("el CTA lleva al Home", () => {

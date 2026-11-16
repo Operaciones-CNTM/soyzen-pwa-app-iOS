@@ -200,6 +200,12 @@ export const routes: Routes = [
           import("./pages/content-unavailable/content-unavailable.component"),
       },
       {
+        path: "contenido-no-disponible/idioma",
+        loadComponent: () =>
+          import("./pages/content-unavailable/content-unavailable.component"),
+        data: { reason: "language" },
+      },
+      {
         path: "pain-point/:painPointSlug",
         loadComponent: () => import("./pages/explorar/explorar.component"),
       },
