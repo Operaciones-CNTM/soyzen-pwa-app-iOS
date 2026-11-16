@@ -91,4 +91,20 @@ describe('AuthService language', () => {
 
     expect(syncFromUser).toHaveBeenCalledOnceWith(jasmine.objectContaining({ id: 7, preferredLanguage: null }));
   });
+
+  it('ignores a session refresh that answers after logout', () => {
+    localStorage.setItem('token', 'jwt-r');
+    localStorage.setItem('userId', '7');
+
+    service.getUserInfo()!.subscribe();
+    service.logout();
+    http.expectOne(`${environment.apiUrl}/auth/user`).flush({
+      id: 7, token: 'jwt-r2', tier: { name: 'register' }, preferredLanguage: 'es',
+    });
+
+    expect(syncFromUser).not.toHaveBeenCalled();
+    expect(localStorage.getItem('token')).toBeNull();
+    expect(localStorage.getItem('role')).toBe('guest');
+    expect(service.authData().userAuth).toBeNull();
+  });
 });

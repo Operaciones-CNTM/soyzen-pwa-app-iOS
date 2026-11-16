@@ -20,7 +20,11 @@ export class UserLanguageSyncService {
   private readonly urlApi = environment.apiUrl;
   /** Espera máxima por el guardado antes de cambiar de idioma (que recarga). */
   readonly SAVE_BEFORE_SWITCH_TIMEOUT_MS = 1500;
-  /** Última combinación usuario/idioma de la cuenta/idioma de la página ya atendida. */
+  /**
+   * Última combinación sesión/usuario/idioma de la cuenta/idioma de la página
+   * ya atendida. Incluye el token: cerrar sesión no recarga, y un nuevo inicio
+   * de sesión (aunque repita usuario e idiomas) debe volver a evaluarse.
+   */
   private lastSyncKey: string | null = null;
 
   /**
@@ -67,7 +71,7 @@ export class UserLanguageSyncService {
     if (this.getLoggedInUserId() !== userId) return;
 
     const pageLanguage = this.getPageLanguage();
-    const key = `${userId}:${preferredLanguage}:${pageLanguage}`;
+    const key = `${this.readStorage("token")}:${userId}:${preferredLanguage}:${pageLanguage}`;
     if (key === this.lastSyncKey) return;
     this.lastSyncKey = key;
 
@@ -100,10 +104,14 @@ export class UserLanguageSyncService {
   }
 
   private getLoggedInUserId(): number | null {
+    if (!this.readStorage("token")) return null;
+    const userId = Number(this.readStorage("userId"));
+    return Number.isInteger(userId) && userId > 0 ? userId : null;
+  }
+
+  private readStorage(key: string): string | null {
     try {
-      if (!localStorage.getItem("token")) return null;
-      const userId = Number(localStorage.getItem("userId"));
-      return Number.isInteger(userId) && userId > 0 ? userId : null;
+      return localStorage.getItem(key);
     } catch {
       return null;
     }

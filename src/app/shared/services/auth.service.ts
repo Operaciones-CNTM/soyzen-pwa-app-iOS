@@ -601,6 +601,9 @@ export class AuthService {
     this.userInfoRequest$ = this.http.get<any>(`${this.urlApi}/auth/user`).pipe(
       tap({
         next: (response) => {
+          // Respuesta de una sesión ya cerrada (logout, otro usuario): no debe
+          // restaurar su token, rol ni estado sobre la sesión actual.
+          if (localStorage.getItem("token") !== token) return;
           // El backend solo envía token cuando cambió el tier.
           // Si viene, debemos reemplazar el token local por el nuevo.
           if (response?.token) {

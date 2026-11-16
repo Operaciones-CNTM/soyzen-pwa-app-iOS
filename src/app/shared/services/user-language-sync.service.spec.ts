@@ -117,6 +117,55 @@ describe('UserLanguageSyncService', () => {
       expect(switchLanguage).toHaveBeenCalledOnceWith('es');
     }));
 
+    it('applies the account language on every new login, even a combination already handled', fakeAsync(() => {
+      // S (7, en) inicia sesión con la página en español: cambia a inglés.
+      localStorage.setItem('token', 'jwt-s1');
+      service.syncFromUser({ id: 7, preferredLanguage: 'en' });
+      flushMicrotasks();
+      expect(switchLanguage).toHaveBeenCalledOnceWith('en');
+
+      // Si el cambio no llegó a recargar, cerrar sesión no recarga: la página
+      // sigue en español y la misma combinación vuelve con un nuevo login.
+      localStorage.removeItem('token');
+      localStorage.setItem('token', 'jwt-s2');
+      service.syncFromUser({ id: 7, preferredLanguage: 'en' });
+      flushMicrotasks();
+      expect(switchLanguage).toHaveBeenCalledTimes(2);
+      expect(switchLanguage.calls.mostRecent().args).toEqual(['en']);
+    }));
+
+    it('applies the account language after another user logs out on the same page', fakeAsync(() => {
+      localStorage.setItem('userId', '8');
+      localStorage.setItem('token', 'jwt-r');
+      service.syncFromUser({ id: 8, preferredLanguage: 'es' });
+      flushMicrotasks();
+      expect(switchLanguage).not.toHaveBeenCalled();
+
+      localStorage.setItem('userId', '7');
+      localStorage.setItem('token', 'jwt-s');
+      service.syncFromUser({ id: 7, preferredLanguage: 'en' });
+      flushMicrotasks();
+      expect(switchLanguage).toHaveBeenCalledOnceWith('en');
+    }));
+
+    it('waits for the content features when they are not known yet at login', fakeAsync(() => {
+      let resolveLanguage!: () => void;
+      const languageService = TestBed.inject(WeglotLanguageService) as unknown as {
+        languageResolved: Promise<void>;
+      };
+      languageService.languageResolved = new Promise<void>((resolve) => (resolveLanguage = resolve));
+      isEnabled.set(false);
+
+      service.syncFromUser({ id: 7, preferredLanguage: 'en' });
+      flushMicrotasks();
+      expect(switchLanguage).not.toHaveBeenCalled();
+
+      isEnabled.set(true);
+      resolveLanguage();
+      flushMicrotasks();
+      expect(switchLanguage).toHaveBeenCalledOnceWith('en');
+    }));
+
     it('skips payloads without the field, a stale user or a closed session', fakeAsync(() => {
       service.syncFromUser({ id: 7 });
       service.syncFromUser({ id: 9, preferredLanguage: 'en' });

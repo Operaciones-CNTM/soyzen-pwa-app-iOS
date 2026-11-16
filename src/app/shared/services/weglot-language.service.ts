@@ -602,14 +602,24 @@ export class WeglotLanguageService {
       this.reloadPending = true;
       this.hidePageUntilTranslated();
     }
-    try {
+    if (!changed) {
       await this.applyWeglotLanguage(normalized);
+      return;
+    }
+    // Aunque Weglot falle o no termine, la recarga es la que pide el contenido
+    // nuevo, vuelve a aplicar Weglot y muestra la página que se acaba de ocultar.
+    try {
+      await Promise.race([
+        this.applyWeglotLanguage(normalized),
+        new Promise<void>((resolve) => setTimeout(resolve, this.WEGLOT_SWITCH_BEFORE_RELOAD_MS)),
+      ]);
     } finally {
-      // Aunque Weglot falle, la recarga es la que pide el contenido nuevo y
-      // la que vuelve a mostrar la página que se acaba de ocultar.
-      if (changed) this.reloadPage();
+      this.reloadPage();
     }
   }
+
+  /** Espera máxima por Weglot antes de recargar tras una elección explícita. */
+  readonly WEGLOT_SWITCH_BEFORE_RELOAD_MS = 1000;
 
   private reloadPending = false;
 
