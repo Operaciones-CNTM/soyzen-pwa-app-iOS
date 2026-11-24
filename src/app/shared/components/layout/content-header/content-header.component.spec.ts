@@ -96,4 +96,30 @@ describe("ContentHeaderComponent", () => {
     fixture.componentInstance.onResize();
     expect(fixture.componentInstance.isMobile()).toBeTrue();
   });
+
+  it("reserva el tono crema del header para móvil y no crea una banda en web", () => {
+    const { element } = render();
+    const background = getComputedStyle(element.querySelector(".content-header")!).backgroundColor;
+    expect(background).toBe(
+      window.matchMedia("(max-width: 768px)").matches ? "rgb(245, 239, 228)" : "rgba(0, 0, 0, 0)",
+    );
+  });
+
+  it("usa la fila web de 50px, logo a 40 y globo a 46 del borde", () => {
+    const { fixture, element } = render();
+    const host = fixture.nativeElement as HTMLElement;
+    host.style.display = "block";
+    host.style.width = "1512px";
+    const nav = element.querySelector(".content-header__nav") as HTMLElement;
+    const style = getComputedStyle(nav);
+    const logo = element.querySelector(".content-header__logo")!.getBoundingClientRect();
+    const globe = element.querySelector(".content-header__language")!.getBoundingClientRect();
+
+    expect(style.minHeight).toBe("50px");
+    expect(style.paddingTop).toBe("29px");
+    expect(Math.round(logo.left)).toBe(40);
+    expect(Math.round(1512 - globe.right)).toBe(46);
+    expect(getComputedStyle(element.querySelector(".content-header__login")!).color).toBe("rgb(0, 0, 0)");
+    expect(getComputedStyle(element.querySelector(".content-header__cta")!).height).toBe("39.5px");
+  });
 });

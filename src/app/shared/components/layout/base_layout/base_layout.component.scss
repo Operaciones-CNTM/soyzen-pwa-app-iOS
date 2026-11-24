@@ -69,18 +69,48 @@
   }
 }
 
+// Perfil no tiene cintillo: reservar únicamente su header (75px web /91 móvil).
+// Evita usar las alturas comerciales de invitado o suscrito en esta pantalla.
+.temp-layout:has(app-header.app-header--profile) {
+  .main,
+  .main.subscriber {
+    margin-top: calc(75px + var(--app-safe-area-top, 0px));
+  }
+}
+
+@media (max-width: 768px) {
+  .temp-layout:has(app-header.app-header--profile) {
+    .main,
+    .main.subscriber {
+      margin-top: calc(91px + var(--app-safe-area-top, 0px));
+    }
+  }
+}
+
 /* HU144: header en flujo solo para contenido no disponible.
  * No alterar alturas del header global ni otras páginas.
  */
 .temp-layout--content-unavailable {
+  // Tarjeta y footer deben usar exactamente el mismo ancho y gutter.
+  --content-unavailable-width: 960px;
+  --content-unavailable-gutter: 20px;
   height: auto;
   min-height: 100%;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: max-content max-content max-content max-content;
   background: #fbf9f4;
 
   .main,
   .main.subscriber {
     margin-top: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .temp-layout--content-unavailable {
+    --content-unavailable-width: 361px;
+    // Figma móvil: cuerpo #F9F5EE y header #F5EFE4 (tonos distintos).
+    background: #f9f5ee;
   }
 }
 

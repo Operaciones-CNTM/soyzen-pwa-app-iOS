@@ -71,6 +71,33 @@
   box-sizing: border-box;
 }
 
+// Solo HU144: el ancho disponible y el máximo son los mismos que la tarjeta.
+// Dos clases ganan a los gutters genéricos de footer-mobile en cualquier orden.
+.temp-footer-shell.temp-footer-shell--content-unavailable {
+  // La tarjeta ya aporta 30 px de aire inferior; el shell no añade otro.
+  padding-top: 0;
+  padding-inline: var(--content-unavailable-gutter, 20px);
+
+  .temp-footer {
+    width: 100%;
+    max-width: var(--content-unavailable-width, 960px);
+    margin-inline: auto;
+  }
+
+  // Figma web: 185 px de alto con 24 px entre la fila superior y los legales.
+  @media (min-width: 769px) {
+    .temp-footer {
+      min-height: 185px;
+      justify-content: space-between;
+    }
+
+    .footer-legal {
+      margin-top: 0;
+      padding-top: 16px;
+    }
+  }
+}
+
 .footer-top {
   display: flex;
   align-items: center;

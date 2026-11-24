@@ -60,3 +60,23 @@
     background: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
   }
 }
+
+/*
+ * Contenido no disponible móvil (Figma 2731:8159): la banda mide 89 px en el
+ * diseño, que incluye el área de la barra de estado. Se descuenta el inset del
+ * dispositivo para que el total visible más safe-area sea 89 px (mínimo 42).
+ */
+:host(.headband--figma) .headband-header-mobile {
+  --headband-figma-visible: max(42px, calc(89px - var(--app-safe-area-top, 0px)));
+
+  height: var(--headband-figma-visible);
+  min-height: var(--headband-figma-visible);
+  background: linear-gradient(270deg, #e4cfe0 0%, #02504a 100%);
+
+  p {
+    font-family: Inter, "Noto Sans", sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 22px;
+  }
+}

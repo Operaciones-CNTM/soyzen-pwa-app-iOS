@@ -17,6 +17,6 @@
   <main class="main" [class.subscriber]="roleService.isSubscriber">
     <router-outlet></router-outlet>
   </main>
-  <app-footer></app-footer>
+  <app-footer [alignWithUnavailableContent]="isContentUnavailablePage()"></app-footer>
   <app-mobile-nav></app-mobile-nav>
 </div>
