@@ -8,7 +8,7 @@ import { ContentUnavailableReason } from "@shared/utils/content-unavailable";
  * top" (ir arriba), así que el botón no pasa por Weglot.
  */
 const CTA_LABELS: Readonly<Record<string, string>> = {
-  es: "Ir al home",
+  es: "Ir al Home",
   en: "Go to Home",
 };
 

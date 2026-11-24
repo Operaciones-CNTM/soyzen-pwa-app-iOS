@@ -1,0 +1,126 @@
+:host {
+  display: block;
+}
+
+.content-header {
+  background: #f5efe4;
+  padding-top: var(--app-safe-area-top, 0px);
+}
+
+.content-header__nav {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 91px;
+  padding: 0 max(40px, env(safe-area-inset-right, 0px)) 0 max(40px, env(safe-area-inset-left, 0px));
+  gap: 8px;
+}
+
+.content-header__logo {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 1;
+  min-width: 64px;
+
+  img {
+    display: block;
+    width: 147px;
+    max-width: 100%;
+    height: 32px;
+    object-fit: contain;
+    object-position: left center;
+  }
+}
+
+.content-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+.content-header__login {
+  color: #2f2620;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.content-header__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 147px;
+  height: 40px;
+  padding: 10px 24px;
+  border: none;
+  border-radius: 9999px;
+  background: #e4cfe0;
+  color: #004f49;
+  font-family: Inter, "Noto Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.content-header__logo:focus-visible,
+.content-header__login:focus-visible,
+.content-header__cta:focus-visible {
+  outline: 2px solid #004f49;
+  outline-offset: 3px;
+}
+
+.content-header__actions > .content-header__language {
+  order: 0;
+  margin: 0;
+  flex-shrink: 0;
+}
+
+.content-header--subscriber .content-header__logo {
+  min-width: 44px;
+
+  img {
+    width: 44px;
+    height: 35px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content-header__nav {
+    padding: 0 max(17px, env(safe-area-inset-right, 0px)) 0 max(17px, env(safe-area-inset-left, 0px));
+  }
+
+  .content-header__logo img {
+    width: 140px;
+    height: 30.58px;
+  }
+
+  .content-header__actions {
+    gap: 8px;
+  }
+
+  .content-header__login {
+    font-size: 13px;
+    line-height: 19.5px;
+  }
+
+  .content-header__cta {
+    min-width: 111px;
+    height: 34px;
+    padding: 8px 16px;
+    font-size: 12px;
+    line-height: 18px;
+  }
+
+  .content-header__actions > .content-header__language {
+    width: 32px;
+    height: 32px;
+  }
+}
