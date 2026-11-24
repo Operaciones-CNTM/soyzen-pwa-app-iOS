@@ -3,7 +3,8 @@
 }
 
 .content-header {
-  background: #f5efe4;
+  // Web: sin banda de color, continúa el fondo de la página como en Figma.
+  background: transparent;
   padding-top: var(--app-safe-area-top, 0px);
 }
 
@@ -12,8 +13,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 91px;
-  padding: 0 max(40px, env(safe-area-inset-right, 0px)) 0 max(40px, env(safe-area-inset-left, 0px));
+  // Figma web: fila de 50 bajo 29 px de aire; logo a 40 y globo a 46 del borde.
+  min-height: 50px;
+  padding: 29px max(46px, env(safe-area-inset-right, 0px)) 0 max(40px, env(safe-area-inset-left, 0px));
   gap: 8px;
 }
 
@@ -22,6 +24,9 @@
   align-items: center;
   flex-shrink: 1;
   min-width: 64px;
+  // Figma web: logo 5px bajo el inicio de la fila (alineado con el CTA).
+  align-self: flex-start;
+  margin-top: 5px;
 
   img {
     display: block;
@@ -41,7 +46,7 @@
 }
 
 .content-header__login {
-  color: #2f2620;
+  color: #000;
   font-family: Inter, "Noto Sans", sans-serif;
   font-size: 14px;
   font-weight: 500;
@@ -56,7 +61,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-width: 147px;
-  height: 40px;
+  height: 39.5px;
   padding: 10px 24px;
   border: none;
   border-radius: 9999px;
@@ -65,7 +70,7 @@
   font-family: Inter, "Noto Sans", sans-serif;
   font-size: 15px;
   font-weight: 700;
-  line-height: 19.5px;
+  line-height: 20px;
   white-space: nowrap;
   cursor: pointer;
 }
@@ -83,6 +88,26 @@
   flex-shrink: 0;
 }
 
+/*
+ * Globo de Figma (2706:7581 / 2731:8159): círculo gris translúcido con borde
+ * blanco, sin desenfoque ni sombra. Se aplica solo en este header.
+ */
+.content-header ::ng-deep app-language-switcher.content-header__language {
+  .language-switcher {
+    background: rgba(203, 202, 202, 0.168627);
+    border: 0.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 60px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+    box-shadow: none;
+
+    .material-symbols-rounded {
+      color: #00524a;
+    }
+  }
+}
+
 .content-header--subscriber .content-header__logo {
   min-width: 44px;
 
@@ -93,7 +118,14 @@
 }
 
 @media (max-width: 768px) {
+  // Solo móvil lleva una banda crema de tono distinto al cuerpo.
+  .content-header {
+    background: #f5efe4;
+  }
+
   .content-header__nav {
+    // Figma móvil: fila de 91 con 17 px a cada lado.
+    min-height: 91px;
     padding: 0 max(17px, env(safe-area-inset-right, 0px)) 0 max(17px, env(safe-area-inset-left, 0px));
   }
 
@@ -107,8 +139,9 @@
   }
 
   .content-header__login {
+    color: #2f2620;
     font-size: 13px;
-    line-height: 19.5px;
+    line-height: 20px;
   }
 
   .content-header__cta {
@@ -119,8 +152,24 @@
     line-height: 18px;
   }
 
+  .content-header__logo {
+    align-self: center;
+    margin-top: 0;
+  }
+
   .content-header__actions > .content-header__language {
     width: 32px;
     height: 32px;
+  }
+
+  .content-header ::ng-deep app-language-switcher.content-header__language {
+    .language-switcher {
+      border-width: 0.32px;
+      border-radius: 38.4px;
+
+      .material-symbols-rounded {
+        font-size: 15.36px;
+      }
+    }
   }
 }
