@@ -72,11 +72,22 @@
   height: var(--headband-figma-visible);
   min-height: var(--headband-figma-visible);
   background: linear-gradient(270deg, #e4cfe0 0%, #02504a 100%);
+  // Figma: sin la flecha circular, texto centrado y pegado a la zona baja
+  // (arranca a 56 px en la banda de 89, con 10 px por debajo).
+  justify-content: center;
+  align-items: flex-end;
+  gap: 0;
+  padding: 0 16px 10px;
 
   p {
     font-family: Inter, "Noto Sans", sans-serif;
     font-size: 15px;
     font-weight: 500;
     line-height: 22px;
+    text-align: center;
+  }
+
+  svg {
+    display: none;
   }
 }
