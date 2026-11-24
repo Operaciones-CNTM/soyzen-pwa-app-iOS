@@ -15,6 +15,9 @@ import { PainPointsSubscriberComponent } from './pain-points-subscriber/pain-poi
 import { SeleccionParaTiComponent } from './seleccion-para-ti/seleccion-para-ti.component';
 import { DigitalLibraryComponent } from './digital_library/digital_library.component';
 import { PainPointHomePost } from './pain-points/pain-point.model';
+import { ForYouPost } from './seleccion-para-ti/seleccion-para-ti.model';
+import { SeleccionParaTiService } from './seleccion-para-ti/seleccion-para-ti.service';
+import { of } from 'rxjs';
 
 describe('Home cards mapping preserves resolvedLanguage', () => {
   beforeEach(() => {
@@ -30,6 +33,7 @@ describe('Home cards mapping preserves resolvedLanguage', () => {
         { provide: PostService, useValue: { getRecentResources: () => signal([]) } },
         { provide: SectionService, useValue: {} },
         { provide: GamificationService, useValue: {} },
+        { provide: SeleccionParaTiService, useValue: { getForYou: () => of([]) } },
       ],
     });
   });
@@ -51,29 +55,36 @@ describe('Home cards mapping preserves resolvedLanguage', () => {
     expect(mapped.resolvedLanguage).toBe('en');
   });
 
-  it('SeleccionParaTiComponent maps resolvedLanguage to card item', () => {
+  it('SeleccionParaTiComponent maps resolvedLanguage and reason to card item', () => {
     const fixture = TestBed.createComponent(SeleccionParaTiComponent);
     const comp = fixture.componentInstance as unknown as {
-      mapToCardItem: (post: PostSummary) => { resolvedLanguage?: string | null };
+      mapToCardItem: (post: ForYouPost) => {
+        resolvedLanguage?: string | null;
+        reason?: string | null;
+        thumbnail: string | null;
+        tier: string;
+      };
     };
 
-    const mockPost: PostSummary = {
+    const mockPost: ForYouPost = {
       id: 102,
       title: 'Selección Post',
       slug: 'seleccion-post',
       duration: '5:00',
-      created_at: new Date().toISOString(),
       postType: { id: 1, name: PostMediaType.video },
-      postDetail: { thumbnail: 'thumb.jpg', adsUrl: '' },
-      user: { id: 1, firstname: 'A', lastname: 'B', image: '' },
-      category: { id: 1, name: 'C', description: '' },
-      subcategory: { id: 1, name: 'S', description: '' },
-      tier: { id: 1, name: 'T', description: '' },
+      postDetail: { thumbnail: 'thumb.jpg' },
+      category: { id: 1, name: 'C' },
+      subcategory: { id: 1, name: 'S' },
+      tier: { id: 1, name: 'subscribe' },
       resolvedLanguage: 'en',
+      reason: 'porque te interesa Yoga',
     };
 
     const mapped = comp.mapToCardItem(mockPost);
     expect(mapped.resolvedLanguage).toBe('en');
+    expect(mapped.reason).toBe('porque te interesa Yoga');
+    expect(mapped.thumbnail).toBe('thumb.jpg');
+    expect(mapped.tier).toBe('subscribe');
   });
 
   it('DigitalLibraryComponent maps resolvedLanguage to card item', () => {

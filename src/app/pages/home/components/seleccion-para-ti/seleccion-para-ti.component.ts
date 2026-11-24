@@ -5,6 +5,7 @@ import {
   Component,
   computed,
   CUSTOM_ELEMENTS_SCHEMA,
+  DestroyRef,
   effect,
   ElementRef,
   HostListener,
@@ -14,11 +15,11 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthService, Roles } from '@shared/services/auth.service';
 import { GamificationService } from '@shared/services/gamification.service';
 import { ModalService } from '@shared/services/modal.service';
 import { NavigationService } from '@shared/services/navigation.service';
-import { SectionService } from '@shared/services/section.service';
 import { RoleService } from '../../../../services/role.service';
 import { UtilsService } from '@shared/utils/utils.service';
 import { StreakStatusCardComponent } from '@shared/components/streak-status-card/streak-status-card.component';
@@ -28,7 +29,8 @@ import {
   ExplorarPostItem,
 } from '../../../explorar/services/explorar.service';
 import { ExplorarCardComponent } from '../../../explorar/components/explorar-card/explorar-card.component';
-import { MOOD_ZEN_SECTION_NAME } from './seleccion-para-ti.constants';
+import { ForYouPost } from './seleccion-para-ti.model';
+import { SeleccionParaTiService } from './seleccion-para-ti.service';
 
 @Component({
   selector: 'app-seleccion-para-ti',
@@ -40,7 +42,8 @@ import { MOOD_ZEN_SECTION_NAME } from './seleccion-para-ti.constants';
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class SeleccionParaTiComponent implements OnInit {
-  private readonly sectionService = inject(SectionService);
+  private readonly seleccionParaTiService = inject(SeleccionParaTiService);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly roleService = inject(RoleService);
   private readonly authService = inject(AuthService);
   private readonly gamificationService = inject(GamificationService);
@@ -71,17 +74,12 @@ export class SeleccionParaTiComponent implements OnInit {
       GamificationCardState.NEW,
   );
 
-  readonly posts = computed<ExplorarPostItem[]>(() => {
-    const section = this.sectionService
-      .sectionData()
-      .sections?.find((item) => item?.name === MOOD_ZEN_SECTION_NAME);
-    if (!section?.posts?.length) {
-      return [];
-    }
-    return section.posts
-      .filter((post) => post?.postType?.name !== PostMediaType.ads)
-      .map((post) => this.mapToCardItem(post));
-  });
+  private readonly forYouPosts = signal<ForYouPost[]>([]);
+  private loadedForSubscriber = false;
+
+  readonly posts = computed<ExplorarPostItem[]>(() =>
+    this.forYouPosts().map((post) => this.mapToCardItem(post)),
+  );
 
   readonly shouldShow = computed(() => {
     if (!this.isSubscriber()) {
@@ -97,6 +95,16 @@ export class SeleccionParaTiComponent implements OnInit {
   );
 
   constructor() {
+    effect(() => {
+      if (!this.isSubscriber() || this.loadedForSubscriber) {
+        return;
+      }
+      this.loadedForSubscriber = true;
+      this.seleccionParaTiService
+        .getForYou()
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((posts) => this.forYouPosts.set(posts));
+    });
     effect(() => {
       const count = this.posts().length;
       if (count <= 0) {
@@ -159,7 +167,7 @@ export class SeleccionParaTiComponent implements OnInit {
     swiperEl.swiper.update();
   }
 
-  private mapToCardItem(post: PostSummary): ExplorarPostItem {
+  private mapToCardItem(post: ForYouPost): ExplorarPostItem {
     return {
       id: post.id,
       title: post.title,
@@ -171,6 +179,7 @@ export class SeleccionParaTiComponent implements OnInit {
       categoryName: post.category?.name,
       subcategoryId: post.subcategory?.id ?? null,
       resolvedLanguage: post.resolvedLanguage ?? null,
+      reason: post.reason ?? null,
     };
   }
 }
