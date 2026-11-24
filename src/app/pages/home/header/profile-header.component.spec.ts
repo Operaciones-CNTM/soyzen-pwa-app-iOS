@@ -141,6 +141,9 @@ describe("HU142 Perfil: logo e idioma sin captación", () => {
     expect(globe.top - origin.top).toBe(25);
     expect(globe.width).toBe(50);
     expect(globe.height).toBe(50);
+    // 12 px de respiro bajo el selector antes de que empiece el contenido.
+    expect(origin.height).toBe(87);
+    expect(Math.round(origin.height - (globe.top - origin.top) - globe.height)).toBe(12);
 
     const circle = el.querySelector(".language-switcher") as HTMLElement;
     const icon = circle.querySelector(".material-symbols-rounded") as HTMLElement;

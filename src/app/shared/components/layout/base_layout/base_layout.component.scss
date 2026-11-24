@@ -69,12 +69,12 @@
   }
 }
 
-// Perfil no tiene cintillo: reservar únicamente su header (75px web /91 móvil).
+// Perfil no tiene cintillo: reservar únicamente su header (87px web /91 móvil).
 // Evita usar las alturas comerciales de invitado o suscrito en esta pantalla.
 .temp-layout:has(app-header.app-header--profile) {
   .main,
   .main.subscriber {
-    margin-top: calc(75px + var(--app-safe-area-top, 0px));
+    margin-top: calc(87px + var(--app-safe-area-top, 0px));
   }
 }
 
