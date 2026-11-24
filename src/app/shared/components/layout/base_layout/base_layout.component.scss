@@ -69,6 +69,21 @@
   }
 }
 
+/* HU144: header en flujo solo para contenido no disponible.
+ * No alterar alturas del header global ni otras páginas.
+ */
+.temp-layout--content-unavailable {
+  height: auto;
+  min-height: 100%;
+  grid-template-rows: max-content max-content max-content max-content;
+  background: #fbf9f4;
+
+  .main,
+  .main.subscriber {
+    margin-top: 0;
+  }
+}
+
 @media (max-width: 768px) {
   .main {
     margin-top: var(--all-header-height-mobile);

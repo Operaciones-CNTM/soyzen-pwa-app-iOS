@@ -14,6 +14,7 @@ import { HeadbandComponent } from '../../../../pages/home/header/components/head
 import { ExplorarService } from '../../../../pages/explorar/services/explorar.service';
 import { FooterComponent } from '../footer/footer.component';
 import { MobileNavComponent } from '../mobile-nav/mobile-nav.component';
+import { ContentHeaderComponent } from '../content-header/content-header.component';
 import { ActivatedRoute, NavigationEnd, Router, RouterModule } from '@angular/router';
 import { filter, map } from 'rxjs/operators';
 
@@ -26,6 +27,7 @@ import { filter, map } from 'rxjs/operators';
     HeadbandComponent,
     FooterComponent,
     MobileNavComponent,
+    ContentHeaderComponent,
     RouterModule,
   ],
   templateUrl: './base_layout.component.html',
@@ -52,6 +54,13 @@ export default class BaseLayoutComponent implements OnInit {
   readonly isExplorarPage = computed(() =>
     this.explorarService.isExplorarChromeUrl(this.currentUrl() ?? ''),
   );
+
+  /** Router.url usa la ruta interna incluso cuando el bloqueo conserva la URL del post. */
+  readonly isContentUnavailablePage = computed(() => {
+    const path = (this.currentUrl() ?? '').split(/[?#]/)[0].replace(/\/+$/, '');
+    return path === '/home/contenido-no-disponible' ||
+      path === '/home/contenido-no-disponible/idioma';
+  });
 
   /** Home raíz para guest/registered: nav dentro del hero; cintillo Figma 544:109 arriba. */
   readonly isGuestHomeHero = computed(() => {
