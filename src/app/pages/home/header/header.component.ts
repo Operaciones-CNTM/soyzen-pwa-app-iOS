@@ -21,8 +21,6 @@ import { WeglotLanguageService } from "@shared/services/weglot-language.service"
 import { LanguageSwitcherComponent } from "@shared/components/language-switcher/language-switcher.component";
 import { RoleService } from "../../../services/role.service";
 import { ExplorarService } from "../../explorar/services/explorar.service";
-import { TryAndBuyService } from "@shared/services/try-and-buy.service";
-import { SubscriptionNavigationService } from "@shared/services/subscription-navigation.service";
 
 @Component({
   selector: "app-header",
@@ -42,7 +40,6 @@ import { SubscriptionNavigationService } from "@shared/services/subscription-nav
     "[class.app-header--explorar]": "isExplorarPage()",
     "[class.app-header--explorar-mobile]": "isExplorarPage() && isMobile()",
     "[class.app-header--profile-logo-only]": "isProfileLogoOnly()",
-    "[class.app-header--figma-nav]": "showFigmaNav()",
   },
 })
 export default class HeaderComponent implements OnInit, AfterViewInit {
@@ -51,10 +48,6 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
   private readonly router = inject(Router);
   private readonly roleService = inject(RoleService);
   private readonly explorarService = inject(ExplorarService);
-  private readonly tryAndBuyService = inject(TryAndBuyService);
-  private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
-
-  private readonly tryAndBuy = toSignal(this.tryAndBuyService.tryAndBuy$);
 
   readonly role = signal<string | null>(localStorage.getItem("role"));
   /** Título centrado en Explorar: categoría activa o "Explorar". */
@@ -110,27 +103,8 @@ export default class HeaderComponent implements OnInit, AfterViewInit {
       !this.isProfileLogoOnly(),
   );
 
-  /**
-   * Invitado y registrado fuera de Explorar (Figma 2706:7581 / 2731:8159,
-   * 2447:2901): logo, Ingresar (solo invitado), CTA y globo; sin menú,
-   * hamburguesa ni ícono de usuario. Navegación en la barra inferior.
-   */
-  readonly showFigmaNav = computed(
-    () => this.showHeadband() && !this.isExplorarPage(),
-  );
-
-  readonly isGuest = computed(() => this.roleService.roleSignal() === Roles.GUEST);
-
-  readonly ctaText = computed(() =>
-    this.tryAndBuy()?.active ? "Prueba gratis" : "Suscribirme",
-  );
-
   ngOnInit() {
     this.onResize();
-  }
-
-  goToSubscription(): void {
-    this.subscriptionNavigationService.navigateToSubscription();
   }
 
   ngAfterViewInit() {

@@ -131,7 +131,7 @@
   
   .modal-filter-header {
     border-bottom: 1px solid #E0E2E7;
-    min-height: calc(97px + var(--app-safe-area-top, 0px));
+    min-height: var(--all-header-height-mobile);
 
     &.subscriber {
       min-height: var(--all-header-height-subscriber-mobile);

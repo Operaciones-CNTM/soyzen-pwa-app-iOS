@@ -4,7 +4,6 @@
   [class.header--explorar-with-headband]="isExplorarPage() && showHeadband()"
   [class.header--explorar-subscriber]="isExplorarPage() && !showHeadband()"
   [class.header--profile-logo-only]="isProfileLogoOnly()"
-  [class.header--figma-nav]="showFigmaNav()"
   [style.position]="isExplorarPage() ? 'relative' : null"
 >
   @if (showHeadband()) {
@@ -17,72 +16,44 @@
     [class.mobile]="isMobile()"
     [class.temp-header--explorar]="isExplorarPage()"
     [class.temp-header--profile-logo-only]="isProfileLogoOnly()"
-    [class.temp-header--figma-nav]="showFigmaNav()"
   >
-    @if (showFigmaNav()) {
-      <a routerLink="/home" class="figma-nav__logo" aria-label="Soy Zen home">
-        <img
-          src="assets/images/welcome-banner/logo-soyzen-mobile-figma.svg"
-          width="147"
-          height="32"
-          alt="Soy Zen"
-        />
-      </a>
+    <img
+      class="logo"
+      [class.mobile]="isMobile()"
+      id="logo"
+      [src]="profileHeaderLogoSrc()"
+      alt="Logo soyzen"
+      routerLink="/home"
+    />
 
-      <div class="figma-nav__actions">
-        @if (isGuest()) {
-          <a routerLink="/auth/login" class="figma-nav__login">Ingresar</a>
-        }
+    @if (isExplorarPage()) {
+      <!-- Un elemento por título: Weglot traduce cada uno al aparecer. -->
+      @for (title of [explorarPageTitle()]; track title) {
+        <h1 class="header-explorar-title" [class.mobile]="isMobile()">
+          {{ title }}
+        </h1>
+      }
+    }
 
-        <button type="button" class="figma-nav__cta" (click)="goToSubscription()">
-          {{ ctaText() }}
-        </button>
-
-        <app-language-switcher
-          class="figma-nav__language dropdown-end"
-          variant="header"
-          [mobile]="isMobile()"
-        />
-      </div>
-    } @else {
-      <img
-        class="logo"
-        [class.mobile]="isMobile()"
-        id="logo"
-        [src]="profileHeaderLogoSrc()"
-        alt="Logo soyzen"
-        routerLink="/home"
-      />
-
-      @if (isExplorarPage()) {
-        <!-- Un elemento por título: Weglot traduce cada uno al aparecer. -->
-        @for (title of [explorarPageTitle()]; track title) {
-          <h1 class="header-explorar-title" [class.mobile]="isMobile()">
-            {{ title }}
-          </h1>
-        }
+    @if (!isProfileLogoOnly()) {
+      @if (isMobile() && !isExplorarPage()) {
+        <div class="menu" [class.mobile]="isMobile()">
+          <app-menu-mobile/>
+        </div>
+      } @else if (!isMobile() && !isExplorarPage()) {
+        <div class="menu">
+          <app-menu/>
+        </div>
       }
 
-      @if (!isProfileLogoOnly()) {
-        @if (isMobile() && !isExplorarPage()) {
-          <div class="menu" [class.mobile]="isMobile()">
-            <app-menu-mobile/>
-          </div>
-        } @else if (!isMobile() && !isExplorarPage()) {
-          <div class="menu">
-            <app-menu/>
-          </div>
-        }
+      <app-language-switcher variant="header" [mobile]="isMobile()" />
 
-        <app-language-switcher variant="header" [mobile]="isMobile()" />
-
-        @if (!isExplorarPage()) {
-          <app-session-management
-            class="session-management"
-            [class.mobile]="isMobile()"
-            (userLogout)="logout()"
-          />
-        }
+      @if (!isExplorarPage()) {
+        <app-session-management
+          class="session-management"
+          [class.mobile]="isMobile()"
+          (userLogout)="logout()"
+        />
       }
     }
   </div>

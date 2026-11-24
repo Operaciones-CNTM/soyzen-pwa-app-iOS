@@ -57,11 +57,6 @@
   .temp-footer-shell.temp-footer-shell--explorar {
     padding: 8px 16px calc(119px + var(--app-safe-area-bottom, 0px));
   }
-
-  /* Resto de /home (Figma MobileFooter 2731:8159, 1426:2668): 361px, alineado con las tarjetas */
-  :host(:not(.footer-host--explorar)) .temp-footer-shell.temp-footer-shell--explorar .temp-footer {
-    max-width: 361px;
-  }
 }
 
 .temp-footer {
