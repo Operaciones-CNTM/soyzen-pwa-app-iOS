@@ -3,7 +3,8 @@
 .content-unavailable {
   display: flex;
   justify-content: center;
-  padding: 66px 20px 30px;
+  // Cintillo 49 + fila 79 = 128; 128 + 68 = tarjeta en y196 (Figma).
+  padding: 68px var(--content-unavailable-gutter, 20px) 30px;
 }
 
 // Web: 960 px de ancho, padding vertical 50, radio 24, #CECECE al 38 %.
@@ -13,7 +14,7 @@
   align-items: center;
   gap: 20px;
   width: 100%;
-  max-width: 960px;
+  max-width: var(--content-unavailable-width, 960px);
   padding: 50px 32px;
   border-radius: 24px;
   background: rgba(206, 206, 206, 0.38);
@@ -27,7 +28,7 @@
   font-family: Inter, "Noto Sans", sans-serif;
   font-size: 28px;
   font-weight: 500;
-  line-height: 41.8px;
+  line-height: 42px;
   letter-spacing: -1px;
   color: #2f2620;
 }
@@ -39,8 +40,17 @@
   font-family: Inter, "Noto Sans", sans-serif;
   font-size: 20px;
   font-weight: 400;
-  line-height: 24.2px;
+  line-height: 24px;
   color: #000;
+}
+
+// Figma: el contenedor del CTA mide 31 px y el botón de 41 sobresale.
+.content-unavailable__cta-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 31px;
 }
 
 // Botón 152×41, radio 24, Inter SemiBold 18/21 blanco sobre el degradado verde.
@@ -69,11 +79,12 @@
 // entre título, texto y botón.
 @media (max-width: 767px) {
   .content-unavailable {
-    padding: 33px 20px 20px;
+    // Header 89+91=180; 180 + 23 = tarjeta en y203 (Figma).
+    padding: 23px var(--content-unavailable-gutter, 20px) 20px;
   }
 
   .content-unavailable__card {
-    max-width: 361px;
+    max-width: var(--content-unavailable-width, 361px);
     min-height: 307px;
     justify-content: center;
     gap: 25px;
@@ -84,14 +95,18 @@
   .content-unavailable__title {
     max-width: 251px;
     font-size: 21px;
-    line-height: 25.4px;
+    line-height: 25px;
   }
 
   // Inter Regular 16/19.4.
   .content-unavailable__text {
     max-width: 250px;
     font-size: 16px;
-    line-height: 19.4px;
+    line-height: 19px;
+  }
+
+  .content-unavailable__cta-row {
+    height: 41px;
   }
 
   .content-unavailable__cta {

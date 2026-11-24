@@ -94,6 +94,46 @@
   }
 }
 
+// Opt-in de Perfil móvil: no modifica los selectores de otras pantallas.
+// Perfil (Figma 1739:1469 web / 1739:1741 móvil): círculo gris con borde
+// blanco e icono verde; se aplica solo a esta pantalla.
+:host(.header.profile-header-language) {
+  width: 50px;
+  height: 50px;
+
+  .language-switcher {
+    box-sizing: border-box;
+    background: rgba(203, 202, 202, 0.168627);
+    border: 0.5px solid rgba(255, 255, 255, 0.7);
+    border-radius: 60px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    filter: none;
+    box-shadow: none;
+
+    .material-symbols-rounded {
+      font-size: 24px;
+      color: #00524a;
+      transform: translateY(1px);
+    }
+  }
+
+  &.mobile {
+    width: 32px;
+    height: 32px;
+
+    .language-switcher {
+      border-width: 0.32px;
+      border-radius: 38.4px;
+
+      .material-symbols-rounded {
+        font-size: 15.36px;
+        transform: translateY(0.64px);
+      }
+    }
+  }
+}
+
 // The payment page's original dropdown is right-aligned, not centered.
 :host(.paywall.payment-mobile) {
   .language-dropdown {

@@ -17,6 +17,7 @@ import { showContentUnavailable } from "@shared/utils/content-unavailable";
 import { ExplorarService } from "../../../../pages/explorar/services/explorar.service";
 import { SessionManagementComponent } from "../../../../pages/home/header/components/session-management/session-management.component";
 import BaseLayoutComponent from "../base_layout/base_layout.component";
+import { FooterComponent } from "../footer/footer.component";
 import { ContentHeaderComponent } from "./content-header.component";
 
 @Component({ standalone: true, template: "" })
@@ -38,9 +39,14 @@ describe("HU144: navegación real con URL de contenido retenida", () => {
         }]),
         { provide: RoleService, useValue: { roleSignal: signal(Roles.GUEST), isSubscriber: false } },
         { provide: ExplorarService, useValue: { isExplorarChromeUrl: () => false } },
+        { provide: TryAndBuyService, useValue: { tryAndBuy$: of(null) } },
+        { provide: UtilsService, useValue: { getDefaultTermsTitle: () => "" } },
+        { provide: WeglotLanguageService, useValue: { init: () => undefined } },
       ],
     }).overrideComponent(BaseLayoutComponent, {
-      set: { imports: [RouterOutlet], schemas: [NO_ERRORS_SCHEMA] },
+      set: { imports: [RouterOutlet, FooterComponent], schemas: [NO_ERRORS_SCHEMA] },
+    }).overrideComponent(FooterComponent, {
+      set: { imports: [], schemas: [NO_ERRORS_SCHEMA] },
     });
     await TestBed.compileComponents();
   });
@@ -51,16 +57,19 @@ describe("HU144: navegación real con URL de contenido retenida", () => {
       const router = TestBed.inject(Router);
       const location = TestBed.inject(Location);
       expect(harness.routeNativeElement?.querySelector("app-header")).not.toBeNull();
+      expect(harness.routeNativeElement?.querySelector(".temp-footer-shell--content-unavailable")).toBeNull();
       await showContentUnavailable(router, reason);
       harness.detectChanges();
       expect(location.path()).toBe("/home/post/123");
       expect(router.url).toBe(reason === "region" ? "/home/contenido-no-disponible" : "/home/contenido-no-disponible/idioma");
       expect(harness.routeNativeElement?.querySelector("app-content-header")).not.toBeNull();
       expect(harness.routeNativeElement?.querySelector("app-header")).toBeNull();
+      expect(harness.routeNativeElement?.querySelector(".temp-footer-shell--content-unavailable")).not.toBeNull();
       await harness.navigateByUrl("/home");
       expect(harness.routeNativeElement?.querySelector("app-content-header")).toBeNull();
       expect(harness.routeNativeElement?.querySelector("app-headband")).not.toBeNull();
       expect(location.path()).toBe("/home");
+      expect(harness.routeNativeElement?.querySelector(".temp-footer-shell--content-unavailable")).toBeNull();
     });
   }
 });

@@ -1,6 +1,6 @@
 <header class="content-header" [class.content-header--subscriber]="isSubscriber()">
   @if (!isSubscriber()) {
-    <app-headband />
+    <app-headband [figma]="true" />
   }
 
   <nav class="content-header__nav" aria-label="Principal">
