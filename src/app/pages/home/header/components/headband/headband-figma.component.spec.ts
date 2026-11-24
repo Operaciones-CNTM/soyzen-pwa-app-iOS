@@ -58,10 +58,13 @@ describe("HeadbandComponent variante Figma (contenido no disponible)", () => {
     const label = getComputedStyle(phone.band.querySelector("p")!);
     expect(label.fontSize).toBe("15px");
     expect(label.fontWeight).toBe("500");
-    // Figma móvil: texto a la izquierda, sin la flecha circular.
-    expect(label.textAlign).toBe("left");
-    expect(getComputedStyle(phone.band).justifyContent).toBe("flex-start");
-    expect(getComputedStyle(phone.band).paddingLeft).toBe("48px");
+    // Figma móvil: sin flecha, texto centrado y en la zona baja de la banda.
+    const bandStyle = getComputedStyle(phone.band);
+    expect(label.textAlign).toBe("center");
+    expect(bandStyle.justifyContent).toBe("center");
+    expect(bandStyle.alignItems).toBe("flex-end");
+    expect(bandStyle.paddingBottom).toBe("10px");
+    expect(bandStyle.paddingLeft).toBe("16px");
     expect(getComputedStyle(phone.band.querySelector("svg")!).display).toBe("none");
   });
 
