@@ -24,6 +24,8 @@
       "language language"
       "stores stores";
     align-items: start;
+    /* Figma MobileFooter (2731:8159, 1426:2668): 361px, mismo ancho que las tarjetas */
+    max-width: 361px;
     padding: 28px 24px;
     border-radius: 22px;
   }

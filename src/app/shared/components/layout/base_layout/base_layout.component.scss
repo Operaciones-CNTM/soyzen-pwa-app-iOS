@@ -89,6 +89,11 @@
     }
   }
 
+  /* Perfil registrado (logo solo, sin cintillo): conserva su margen previo */
+  .temp-layout:has(app-header.app-header--profile-logo-only) .main {
+    margin-top: calc(97px + var(--app-safe-area-top, 0px));
+  }
+
   .temp-layout--guest-home .main {
     /* Cintillo móvil sticky ~30px */
     margin-top: calc(30px + var(--app-safe-area-top, 0px));
