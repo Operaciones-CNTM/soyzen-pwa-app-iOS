@@ -162,14 +162,16 @@ header {
   }
 
   /* Figma 1739:1469: logo x51/y34 (147×32), globo x1179/y25 (50×50).
-   * Padding top25 + fila50 =75; mismos gutters laterales de51 en frame1280.
+   * Se conservan esos desplazamientos y se añaden 12 px abajo: en Figma el
+   * globo termina en el borde del header, pero la app muestra el fondo gris
+   * inmediatamente y se veía pegado.
    */
   &.temp-header--profile {
     justify-content: space-between;
     align-items: center;
     box-sizing: border-box;
-    height: 75px;
-    padding: 25px max(51px, env(safe-area-inset-right, 0px)) 0 max(51px, env(safe-area-inset-left, 0px));
+    height: 87px;
+    padding: 25px max(51px, env(safe-area-inset-right, 0px)) 12px max(51px, env(safe-area-inset-left, 0px));
 
     #logo {
       width: 147px;
