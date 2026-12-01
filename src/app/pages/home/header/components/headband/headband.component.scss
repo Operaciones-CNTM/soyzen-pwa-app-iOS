@@ -62,3 +62,17 @@
     display: none;
   }
 }
+
+/*
+ * Contenido no disponible (Figma 2706:7581): cintillo de 49 px, mismo degradado
+ * y Noto Sans 18/25. Solo cuando el consumidor activa la variante.
+ */
+:host(.headband--figma) .headband-header {
+  height: 49px;
+  min-height: 49px;
+  background: linear-gradient(90deg, #004f49 0%, #e4cfe0 100%);
+
+  p {
+    line-height: 25px;
+  }
+}

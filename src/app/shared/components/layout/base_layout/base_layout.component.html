@@ -3,8 +3,11 @@
   [class.temp-layout--explorar]="isExplorarPage()"
   [class.temp-layout--guest-home]="isGuestHomeHero()"
   [class.temp-layout--subscriber-home]="isSubscriberHome()"
+  [class.temp-layout--content-unavailable]="isContentUnavailablePage()"
 >
-  @if (isGuestHomeHero()) {
+  @if (isContentUnavailablePage()) {
+    <app-content-header />
+  } @else if (isGuestHomeHero()) {
     <!-- Figma 544:109: cintillo visible para no suscritos; el header blanco queda oculto -->
     <app-headband [sticky]="true" />
   } @else if (showAppHeader()) {
@@ -14,6 +17,6 @@
   <main class="main" [class.subscriber]="roleService.isSubscriber">
     <router-outlet></router-outlet>
   </main>
-  <app-footer></app-footer>
+  <app-footer [alignWithUnavailableContent]="isContentUnavailablePage()"></app-footer>
   <app-mobile-nav></app-mobile-nav>
 </div>

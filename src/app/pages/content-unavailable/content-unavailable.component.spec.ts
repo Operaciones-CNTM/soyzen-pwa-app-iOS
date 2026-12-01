@@ -37,7 +37,7 @@ describe("ContentUnavailableComponent", () => {
     expect(element.textContent).toContain(
       "Haz una pausa y descubre lo que tenemos disponible para ti.",
     );
-    expect(element.querySelector("button")?.textContent?.trim()).toBe("Ir al inicio");
+    expect(element.querySelector("button")?.textContent?.trim()).toBe("Ir al Home");
   });
 
   it("el CTA no pasa por Weglot y se muestra en el idioma elegido", () => {

@@ -13,6 +13,7 @@ import { SubscriptionNavigationService } from '@shared/services/subscription-nav
   styleUrls: ['./headband.component.scss', './headband-mobile.component.scss'],
   host: {
     '[class.headband--sticky]': 'sticky()',
+    '[class.headband--figma]': 'figma()',
   },
 })
 export class HeadbandComponent implements OnInit {
@@ -20,6 +21,9 @@ export class HeadbandComponent implements OnInit {
   private readonly utilsService = inject(UtilsService);
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly subscriptionNavigationService = inject(SubscriptionNavigationService);
+
+  /** Variante del header nuevo de Contenido no disponible (Figma 2706:7581 / 2731:8159). */
+  readonly figma = input(false);
 
   /** En Explorar el cintillo queda fijo arriba; el resto del header scrollea. */
   readonly sticky = input(false);

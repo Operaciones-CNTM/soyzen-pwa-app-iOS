@@ -3,7 +3,7 @@
   [class.header--explorar]="isExplorarPage()"
   [class.header--explorar-with-headband]="isExplorarPage() && showHeadband()"
   [class.header--explorar-subscriber]="isExplorarPage() && !showHeadband()"
-  [class.header--profile-logo-only]="isProfileLogoOnly()"
+  [class.header--profile]="isProfileHeader()"
   [style.position]="isExplorarPage() ? 'relative' : null"
 >
   @if (showHeadband()) {
@@ -15,7 +15,7 @@
     class="temp-header"
     [class.mobile]="isMobile()"
     [class.temp-header--explorar]="isExplorarPage()"
-    [class.temp-header--profile-logo-only]="isProfileLogoOnly()"
+    [class.temp-header--profile]="isProfileHeader()"
   >
     <img
       class="logo"
@@ -35,7 +35,7 @@
       }
     }
 
-    @if (!isProfileLogoOnly()) {
+    @if (!isProfileHeader()) {
       @if (isMobile() && !isExplorarPage()) {
         <div class="menu" [class.mobile]="isMobile()">
           <app-menu-mobile/>
@@ -45,16 +45,21 @@
           <app-menu/>
         </div>
       }
+    }
 
-      <app-language-switcher variant="header" [mobile]="isMobile()" />
+    <app-language-switcher
+      variant="header"
+      [mobile]="isMobile()"
+      [class.dropdown-end]="isProfileHeader()"
+      [class.profile-header-language]="isProfileHeader()"
+    />
 
-      @if (!isExplorarPage()) {
-        <app-session-management
-          class="session-management"
-          [class.mobile]="isMobile()"
-          (userLogout)="logout()"
-        />
-      }
+    @if (!isProfileHeader() && !isExplorarPage()) {
+      <app-session-management
+        class="session-management"
+        [class.mobile]="isMobile()"
+        (userLogout)="logout()"
+      />
     }
   </div>
 </header>

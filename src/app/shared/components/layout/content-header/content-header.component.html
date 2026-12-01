@@ -1,0 +1,33 @@
+<header class="content-header" [class.content-header--subscriber]="isSubscriber()">
+  @if (!isSubscriber()) {
+    <app-headband [figma]="true" />
+  }
+
+  <nav class="content-header__nav" aria-label="Principal">
+    <a class="content-header__logo" routerLink="/home" aria-label="Soy Zen Home">
+      @if (isSubscriber()) {
+        <img src="assets/images/tu-espacio/isotipo-soyzen.svg" width="44" height="35" alt="Soy Zen" />
+      } @else {
+        <img src="assets/images/welcome-banner/logo-soyzen-mobile-figma.svg" width="147" height="32" alt="Soy Zen" />
+      }
+    </a>
+
+    <div class="content-header__actions">
+      @if (!isSubscriber()) {
+        @if (isGuest()) {
+          <a class="content-header__login" routerLink="/auth/login">Ingresar</a>
+        }
+        <button class="content-header__cta" type="button" (click)="goToSubscription()">
+          {{ ctaLabel() }}
+        </button>
+      }
+
+      <app-language-switcher class="content-header__language dropdown-end" variant="header" [mobile]="isMobile()" />
+
+      @if (isSubscriber()) {
+        <!-- No perder Mi suscripción al retirar el menú de categorías. -->
+        <app-session-management />
+      }
+    </div>
+  </nav>
+</header>

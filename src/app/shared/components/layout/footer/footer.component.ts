@@ -7,6 +7,7 @@ import {
   computed,
   HostBinding,
   inject,
+  input,
   OnDestroy,
   signal
 } from '@angular/core';
@@ -35,6 +36,9 @@ import { LanguageSwitcherComponent } from '../../language-switcher/language-swit
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FooterComponent implements OnDestroy, AfterViewInit {
+  /** Opt-in del layout HU144: no cambia el footer de Home, Explorar u otras páginas. */
+  readonly alignWithUnavailableContent = input(false);
+
   private readonly tryAndBuyService = inject(TryAndBuyService);
   private readonly utilsService = inject(UtilsService);
   private readonly weglotLanguageService = inject(WeglotLanguageService);
