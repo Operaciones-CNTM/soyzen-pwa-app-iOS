@@ -79,4 +79,29 @@ describe('ExplorarCardComponent skipAutoTranslate', () => {
     expect(titleEl.hasAttribute('translate')).toBeFalse();
     expect(titleEl.classList.contains('notranslate')).toBeFalse();
   });
+
+  // Decisión del PO del 2026-12-02: el motivo de la recomendación no se muestra.
+  // La API puede seguir enviándolo; la tarjeta nunca debe pintarlo.
+  it('nunca pinta el motivo de la recomendación aunque la API lo envíe', () => {
+    fixture.componentRef.setInput('post', {
+      ...createMockItem('es'),
+      reason: 'porque te interesa Yoga',
+    });
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.explorar-card__reason'))).toBeNull();
+    const cardEl = fixture.debugElement.query(By.css('.explorar-card')).nativeElement as HTMLElement;
+    expect(cardEl.textContent).not.toContain('porque te interesa Yoga');
+  });
+
+  it('tampoco pinta el motivo en la variante de lista', () => {
+    fixture.componentRef.setInput('post', {
+      ...createMockItem('es'),
+      reason: 'porque te interesa Yoga',
+    });
+    fixture.componentRef.setInput('layout', 'list');
+    fixture.detectChanges();
+
+    expect(fixture.debugElement.query(By.css('.explorar-card__reason'))).toBeNull();
+  });
 });
