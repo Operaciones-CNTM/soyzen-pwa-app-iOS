@@ -33,6 +33,8 @@ export interface ExplorarPostItem {
   /** Epoch ms para ordenar por más reciente. */
   createdAtMs?: number | null;
   resolvedLanguage?: string | null;
+  /** Motivo de la recomendación (solo "Selección para ti"). */
+  reason?: string | null;
 }
 
 /** Id dinámico: "0-5" | "5-10" | "15+" etc. */
