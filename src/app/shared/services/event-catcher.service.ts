@@ -154,7 +154,8 @@ export class EventCatcherService {
     });
   }
 
-  private getAnonymousId(): string {
+  /** Id del dispositivo que acompaña a los eventos (también lo usan las recomendaciones). */
+  public getAnonymousId(): string {
     let id = localStorage.getItem('event_anonymous_id');
     if (!id) {
       id = this.generateUuid();
