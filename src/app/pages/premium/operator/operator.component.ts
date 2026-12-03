@@ -6,6 +6,7 @@ import {
   OnDestroy,
   TemplateRef,
   ViewChild,
+  computed,
   inject,
   signal,
 } from "@angular/core";
@@ -44,6 +45,16 @@ import {
 } from "@shared/services/digitel-network.service";
 import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
 import { Capacitor } from "@capacitor/core";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
+import {
+  OperatorMessageKey,
+  getOperatorMessage,
+} from "./operator-messages";
+import {
+  getSubscriberPhoneLengthMessage,
+  shouldShowPhoneLengthError,
+  subscriberPhoneLengthValidator,
+} from "./subscriber-phone-length.validator";
 
 @Component({
   selector: "app-operator",
@@ -97,6 +108,10 @@ export default class OperatorComponent implements OnDestroy {
   public phone = signal<string | null>("");
   public role = signal<string | null>("");
   orpetorsEnum = OperatorEnum;
+  private readonly weglotLanguage = inject(WeglotLanguageService);
+  readonly phoneLengthMessage = computed(() =>
+    getSubscriberPhoneLengthMessage(this.weglotLanguage.contentLanguage())
+  );
   paymentMethods = PAYMENT_METHODS_ALL;
   private detectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private digitelFlowInitialized = false;
@@ -109,7 +124,7 @@ export default class OperatorComponent implements OnDestroy {
     this.token = localStorage.getItem("token");
     this.emailForm = this.fb.group({
       firstname: [null, [Validators.required, Validators.maxLength(40)]],
-      phone: [null, [Validators.required]],
+      phone: [null, [Validators.required, subscriberPhoneLengthValidator]],
       phoneCode: [
         this.operador == "digitel" ? "412" : "414",
         [Validators.required],
@@ -323,8 +338,8 @@ export default class OperatorComponent implements OnDestroy {
       error: (err) => {
         console.error("Error al obtener datos del usuario:", err);
         this.showSnackBar(
-          "No se pudieron cargar los datos del usuario.",
-          "snack-red snack-bottom"
+          this.ownMessage("userDataLoadError"),
+          "snack-red snack-bottom notranslate"
         );
       },
     });
@@ -449,10 +464,14 @@ export default class OperatorComponent implements OnDestroy {
               return;
             }
 
-            const message =
-              response?.message ||
-              "No se pudo enviar el SMS de confirmación. Intenta nuevamente.";
-            this.showSnackBar(message, "snack-red snack-bottom");
+            const providerMessage = response?.message;
+            const message = providerMessage || this.ownMessage("smsNotSent");
+            this.showSnackBar(
+              message,
+              providerMessage
+                ? "snack-red snack-bottom"
+                : "snack-red snack-bottom notranslate"
+            );
             this.errMessage.set(message);
             return;
           }
@@ -485,12 +504,23 @@ export default class OperatorComponent implements OnDestroy {
             this.errMessage.set(err.error.message);
           } else {
             // Otro tipo de error
-            const errorMessage = err?.error?.message || "Ha ocurrido un error";
-            this.showSnackBar(errorMessage, "snack-red snack-bottom");
+            const apiMessage = err?.error?.message;
+            const errorMessage = apiMessage || this.ownMessage("genericError");
+            this.showSnackBar(
+              errorMessage,
+              apiMessage
+                ? "snack-red snack-bottom"
+                : "snack-red snack-bottom notranslate"
+            );
             this.errMessage.set(errorMessage);
           }
         },
       });
+  }
+
+  /** Own error text in the page language; it does not go through Weglot. */
+  private ownMessage(key: OperatorMessageKey): string {
+    return getOperatorMessage(key, this.weglotLanguage.contentLanguage());
   }
 
   // Método personalizado para mostrar SnackBar
@@ -513,6 +543,10 @@ export default class OperatorComponent implements OnDestroy {
       this.emailForm.get(field)?.touched &&
       this.emailForm.get(field)?.hasError(type)
     );
+  }
+
+  isPhoneLengthErrorVisible(): boolean {
+    return shouldShowPhoneLengthError(this.emailForm.get("phone"));
   }
 
   getInputError(field: any) {
