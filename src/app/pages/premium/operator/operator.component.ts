@@ -6,6 +6,7 @@ import {
   OnDestroy,
   TemplateRef,
   ViewChild,
+  computed,
   inject,
   signal,
 } from "@angular/core";
@@ -44,8 +45,9 @@ import {
 } from "@shared/services/digitel-network.service";
 import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
 import { Capacitor } from "@capacitor/core";
+import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import {
-  SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  getSubscriberPhoneLengthMessage,
   shouldShowPhoneLengthError,
   subscriberPhoneLengthValidator,
 } from "./subscriber-phone-length.validator";
@@ -102,7 +104,10 @@ export default class OperatorComponent implements OnDestroy {
   public phone = signal<string | null>("");
   public role = signal<string | null>("");
   orpetorsEnum = OperatorEnum;
-  readonly phoneLengthMessage = SUBSCRIBER_PHONE_LENGTH_MESSAGE;
+  private readonly weglotLanguage = inject(WeglotLanguageService);
+  readonly phoneLengthMessage = computed(() =>
+    getSubscriberPhoneLengthMessage(this.weglotLanguage.contentLanguage())
+  );
   paymentMethods = PAYMENT_METHODS_ALL;
   private detectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private digitelFlowInitialized = false;

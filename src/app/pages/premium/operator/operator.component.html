@@ -204,7 +204,13 @@
             @if(isPhoneLengthErrorVisible()){
             <span class="text-error"
               ><mat-icon class="icon">error_outline</mat-icon
-              ><span class="ft-text"> {{ phoneLengthMessage }}</span>
+              ><span
+                class="ft-text notranslate"
+                translate="no"
+                data-wg-notranslate
+              >
+                {{ phoneLengthMessage() }}</span
+              >
             </span>
             }
           </div>
