@@ -44,6 +44,11 @@ import {
 } from "@shared/services/digitel-network.service";
 import { DigitelLineFieldComponent } from "./components/digitel-line-field/digitel-line-field.component";
 import { Capacitor } from "@capacitor/core";
+import {
+  SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  shouldShowPhoneLengthError,
+  subscriberPhoneLengthValidator,
+} from "./subscriber-phone-length.validator";
 
 @Component({
   selector: "app-operator",
@@ -97,6 +102,7 @@ export default class OperatorComponent implements OnDestroy {
   public phone = signal<string | null>("");
   public role = signal<string | null>("");
   orpetorsEnum = OperatorEnum;
+  readonly phoneLengthMessage = SUBSCRIBER_PHONE_LENGTH_MESSAGE;
   paymentMethods = PAYMENT_METHODS_ALL;
   private detectionTimeoutId: ReturnType<typeof setTimeout> | null = null;
   private digitelFlowInitialized = false;
@@ -109,7 +115,7 @@ export default class OperatorComponent implements OnDestroy {
     this.token = localStorage.getItem("token");
     this.emailForm = this.fb.group({
       firstname: [null, [Validators.required, Validators.maxLength(40)]],
-      phone: [null, [Validators.required]],
+      phone: [null, [Validators.required, subscriberPhoneLengthValidator]],
       phoneCode: [
         this.operador == "digitel" ? "412" : "414",
         [Validators.required],
@@ -513,6 +519,10 @@ export default class OperatorComponent implements OnDestroy {
       this.emailForm.get(field)?.touched &&
       this.emailForm.get(field)?.hasError(type)
     );
+  }
+
+  isPhoneLengthErrorVisible(): boolean {
+    return shouldShowPhoneLengthError(this.emailForm.get("phone"));
   }
 
   getInputError(field: any) {
