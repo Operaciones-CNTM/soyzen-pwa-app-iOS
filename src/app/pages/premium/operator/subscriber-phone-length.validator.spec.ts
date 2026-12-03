@@ -1,6 +1,7 @@
 import { FormControl } from "@angular/forms";
 import {
   SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  getSubscriberPhoneLengthMessage,
   shouldShowPhoneLengthError,
   subscriberPhoneLengthValidator,
 } from "./subscriber-phone-length.validator";
@@ -83,6 +84,37 @@ describe("subscriberPhoneLengthValidator", () => {
     it("stays hidden when there is no control", () => {
       const actualVisible = shouldShowPhoneLengthError(null);
       expect(actualVisible).toBeFalse();
+    });
+  });
+
+  describe("getSubscriberPhoneLengthMessage", () => {
+    it("returns the Spanish wording for es", () => {
+      const actualMessage = getSubscriberPhoneLengthMessage("es");
+      expect(actualMessage).toBe("El número de teléfono debe tener 7 dígitos.");
+    });
+
+    it("returns the English wording for en", () => {
+      const actualMessage = getSubscriberPhoneLengthMessage("en");
+      expect(actualMessage).toBe("The phone number must have 7 digits.");
+    });
+
+    it("uses the base language of a regional code", () => {
+      const actualMessage = getSubscriberPhoneLengthMessage("en-US");
+      expect(actualMessage).toBe("The phone number must have 7 digits.");
+    });
+
+    it("is case insensitive", () => {
+      const actualMessage = getSubscriberPhoneLengthMessage("EN");
+      expect(actualMessage).toBe("The phone number must have 7 digits.");
+    });
+
+    [null, undefined, "", "fr"].forEach((inputLanguage) => {
+      it(`falls back to Spanish for ${inputLanguage}`, () => {
+        const actualMessage = getSubscriberPhoneLengthMessage(inputLanguage);
+        expect(actualMessage).toBe(
+          "El número de teléfono debe tener 7 dígitos.",
+        );
+      });
     });
   });
 

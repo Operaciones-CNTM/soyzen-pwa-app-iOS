@@ -7,6 +7,27 @@ export const SUBSCRIBER_PHONE_LENGTH_MESSAGE =
   "El número de teléfono debe tener 7 dígitos.";
 
 /**
+ * Wording per page language. Weglot did not translate this new text, which left
+ * Spanish on an English page, so the message does not go through Weglot.
+ */
+const PHONE_LENGTH_MESSAGES: Readonly<Record<string, string>> = {
+  es: SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  en: "The phone number must have 7 digits.",
+};
+
+/**
+ * Picks the phone length message for the page language.
+ * @param language Language code, with or without region (`en`, `en-US`).
+ * @returns The message in that language; Spanish when unknown or empty.
+ */
+export function getSubscriberPhoneLengthMessage(
+  language: string | null | undefined,
+): string {
+  const baseLanguage = (language ?? "").split("-")[0].toLowerCase();
+  return PHONE_LENGTH_MESSAGES[baseLanguage] ?? SUBSCRIBER_PHONE_LENGTH_MESSAGE;
+}
+
+/**
  * Requires exactly seven digits in the subscriber part of the phone.
  * An empty value is left to the required validator.
  * @param control Form control holding the subscriber digits.
