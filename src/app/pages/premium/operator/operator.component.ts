@@ -47,6 +47,10 @@ import { DigitelLineFieldComponent } from "./components/digitel-line-field/digit
 import { Capacitor } from "@capacitor/core";
 import { WeglotLanguageService } from "@shared/services/weglot-language.service";
 import {
+  OperatorMessageKey,
+  getOperatorMessage,
+} from "./operator-messages";
+import {
   getSubscriberPhoneLengthMessage,
   shouldShowPhoneLengthError,
   subscriberPhoneLengthValidator,
@@ -334,8 +338,8 @@ export default class OperatorComponent implements OnDestroy {
       error: (err) => {
         console.error("Error al obtener datos del usuario:", err);
         this.showSnackBar(
-          "No se pudieron cargar los datos del usuario.",
-          "snack-red snack-bottom"
+          this.ownMessage("userDataLoadError"),
+          "snack-red snack-bottom notranslate"
         );
       },
     });
@@ -460,10 +464,14 @@ export default class OperatorComponent implements OnDestroy {
               return;
             }
 
-            const message =
-              response?.message ||
-              "No se pudo enviar el SMS de confirmación. Intenta nuevamente.";
-            this.showSnackBar(message, "snack-red snack-bottom");
+            const providerMessage = response?.message;
+            const message = providerMessage || this.ownMessage("smsNotSent");
+            this.showSnackBar(
+              message,
+              providerMessage
+                ? "snack-red snack-bottom"
+                : "snack-red snack-bottom notranslate"
+            );
             this.errMessage.set(message);
             return;
           }
@@ -496,12 +504,23 @@ export default class OperatorComponent implements OnDestroy {
             this.errMessage.set(err.error.message);
           } else {
             // Otro tipo de error
-            const errorMessage = err?.error?.message || "Ha ocurrido un error";
-            this.showSnackBar(errorMessage, "snack-red snack-bottom");
+            const apiMessage = err?.error?.message;
+            const errorMessage = apiMessage || this.ownMessage("genericError");
+            this.showSnackBar(
+              errorMessage,
+              apiMessage
+                ? "snack-red snack-bottom"
+                : "snack-red snack-bottom notranslate"
+            );
             this.errMessage.set(errorMessage);
           }
         },
       });
+  }
+
+  /** Own error text in the page language; it does not go through Weglot. */
+  private ownMessage(key: OperatorMessageKey): string {
+    return getOperatorMessage(key, this.weglotLanguage.contentLanguage());
   }
 
   // Método personalizado para mostrar SnackBar
