@@ -23,3 +23,18 @@ export function subscriberPhoneLengthValidator(
     ? null
     : { phoneLength: true };
 }
+
+/**
+ * Tells whether the length message must be visible: the field has the length
+ * error and the user already typed in it or left it. The disabled submit button
+ * gives no other feedback, so waiting for a blur would leave the user guessing.
+ * @param control Phone control, or null when the form has none.
+ */
+export function shouldShowPhoneLengthError(
+  control: AbstractControl | null,
+): boolean {
+  if (!control || !control.hasError("phoneLength")) {
+    return false;
+  }
+  return control.touched || control.dirty;
+}

@@ -46,6 +46,7 @@ import { DigitelLineFieldComponent } from "./components/digitel-line-field/digit
 import { Capacitor } from "@capacitor/core";
 import {
   SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  shouldShowPhoneLengthError,
   subscriberPhoneLengthValidator,
 } from "./subscriber-phone-length.validator";
 
@@ -518,6 +519,10 @@ export default class OperatorComponent implements OnDestroy {
       this.emailForm.get(field)?.touched &&
       this.emailForm.get(field)?.hasError(type)
     );
+  }
+
+  isPhoneLengthErrorVisible(): boolean {
+    return shouldShowPhoneLengthError(this.emailForm.get("phone"));
   }
 
   getInputError(field: any) {

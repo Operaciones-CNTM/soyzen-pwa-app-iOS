@@ -1,6 +1,7 @@
 import { FormControl } from "@angular/forms";
 import {
   SUBSCRIBER_PHONE_LENGTH_MESSAGE,
+  shouldShowPhoneLengthError,
   subscriberPhoneLengthValidator,
 } from "./subscriber-phone-length.validator";
 
@@ -34,6 +35,54 @@ describe("subscriberPhoneLengthValidator", () => {
       const inputControl = new FormControl(inputValue);
       const actualErrors = subscriberPhoneLengthValidator(inputControl);
       expect(actualErrors).toBeNull();
+    });
+  });
+
+  describe("shouldShowPhoneLengthError", () => {
+    const buildControl = (inputValue: string): FormControl => {
+      const control = new FormControl(inputValue, [
+        subscriberPhoneLengthValidator,
+      ]);
+      return control;
+    };
+
+    it("stays hidden for a pristine untouched field", () => {
+      const inputControl = buildControl("123");
+      const actualVisible = shouldShowPhoneLengthError(inputControl);
+      expect(actualVisible).toBeFalse();
+    });
+
+    it("shows once the user has typed", () => {
+      const inputControl = buildControl("123");
+      inputControl.markAsDirty();
+      const actualVisible = shouldShowPhoneLengthError(inputControl);
+      expect(actualVisible).toBeTrue();
+    });
+
+    it("shows once the field was touched", () => {
+      const inputControl = buildControl("123");
+      inputControl.markAsTouched();
+      const actualVisible = shouldShowPhoneLengthError(inputControl);
+      expect(actualVisible).toBeTrue();
+    });
+
+    it("stays hidden when the field has seven digits", () => {
+      const inputControl = buildControl("1234567");
+      inputControl.markAsDirty();
+      const actualVisible = shouldShowPhoneLengthError(inputControl);
+      expect(actualVisible).toBeFalse();
+    });
+
+    it("stays hidden for an empty dirty field, which is the required error", () => {
+      const inputControl = buildControl("");
+      inputControl.markAsDirty();
+      const actualVisible = shouldShowPhoneLengthError(inputControl);
+      expect(actualVisible).toBeFalse();
+    });
+
+    it("stays hidden when there is no control", () => {
+      const actualVisible = shouldShowPhoneLengthError(null);
+      expect(actualVisible).toBeFalse();
     });
   });
 
