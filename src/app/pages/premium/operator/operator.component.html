@@ -200,6 +200,11 @@
               ><mat-icon class="icon">error_outline</mat-icon
               ><span class="ft-text"> Campo requerido.</span>
             </span>
+            } @else if(getTypeError('phone', 'phoneLength')){
+            <span class="text-error"
+              ><mat-icon class="icon">error_outline</mat-icon
+              ><span class="ft-text"> {{ phoneLengthMessage }}</span>
+            </span>
             }
           </div>
         </ng-container>
