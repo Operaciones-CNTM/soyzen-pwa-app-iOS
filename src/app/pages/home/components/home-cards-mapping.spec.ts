@@ -33,7 +33,10 @@ describe('Home cards mapping preserves resolvedLanguage', () => {
         { provide: PostService, useValue: { getRecentResources: () => signal([]) } },
         { provide: SectionService, useValue: {} },
         { provide: GamificationService, useValue: {} },
-        { provide: SeleccionParaTiService, useValue: { getForYou: () => of([]) } },
+        {
+          provide: SeleccionParaTiService,
+          useValue: { getForYou: () => of({ status: 'loaded', posts: [] }) },
+        },
       ],
     });
   });
