@@ -29,7 +29,7 @@ import {
   ExplorarPostItem,
 } from '../../../explorar/services/explorar.service';
 import { ExplorarCardComponent } from '../../../explorar/components/explorar-card/explorar-card.component';
-import { ForYouPost } from './seleccion-para-ti.model';
+import { ForYouPost, ForYouResult } from './seleccion-para-ti.model';
 import { SeleccionParaTiService } from './seleccion-para-ti.service';
 
 @Component({
@@ -74,8 +74,22 @@ export class SeleccionParaTiComponent implements OnInit {
       GamificationCardState.NEW,
   );
 
-  private readonly forYouPosts = signal<ForYouPost[]>([]);
+  private readonly forYouResult = signal<ForYouResult>({ status: 'loading' });
   private loadedForSubscriber = false;
+
+  private readonly forYouPosts = computed<ForYouPost[]>(() => {
+    const result = this.forYouResult();
+    return result.status === 'loaded' ? result.posts : [];
+  });
+
+  /** True when the request failed, as opposed to returning no content. */
+  readonly hasLoadError = computed(() => this.forYouResult().status === 'error');
+
+  /** HTTP status of the failed request, or null while there is no failure. */
+  readonly loadErrorStatus = computed(() => {
+    const result = this.forYouResult();
+    return result.status === 'error' ? result.httpStatus : null;
+  });
 
   readonly posts = computed<ExplorarPostItem[]>(() =>
     this.forYouPosts().map((post) => this.mapToCardItem(post)),
@@ -103,7 +117,7 @@ export class SeleccionParaTiComponent implements OnInit {
       this.seleccionParaTiService
         .getForYou()
         .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((posts) => this.forYouPosts.set(posts));
+        .subscribe((result) => this.forYouResult.set(result));
     });
     effect(() => {
       const count = this.posts().length;
