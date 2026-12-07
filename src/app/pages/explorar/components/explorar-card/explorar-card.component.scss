@@ -224,27 +224,6 @@
   display: none;
 }
 
-/* Motivo de la recomendación ("porque te interesa Yoga"); no cambia el alto de la tarjeta */
-.explorar-card__reason {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  max-width: calc(100% - 20px);
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.55);
-  color: #fff;
-  font-size: 11px;
-  line-height: 14px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.explorar-card--list .explorar-card__reason {
-  display: none;
-}
-
 /* Chevron de resultados de búsqueda (lista); solo visible en --list */
 .explorar-card__chevron {
   display: none;
