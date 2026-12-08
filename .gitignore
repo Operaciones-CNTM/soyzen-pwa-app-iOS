@@ -46,6 +46,15 @@ vapid-keys.json
 *.apk
 *.aab
 
+# ── Capacitor / iOS ───────────────────────────
+/ios/App/App/public/
+/ios/App/Pods/
+/ios/App/App/capacitor.config.json
+/ios/DerivedData/
+*.xcuserstate
+xcuserdata/
+GoogleService-Info.plist
+
 # ── Android signing (CRITICAL — never commit) ─
 *.jks
 *.keystore
