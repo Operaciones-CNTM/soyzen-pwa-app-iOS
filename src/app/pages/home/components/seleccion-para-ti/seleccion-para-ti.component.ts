@@ -109,16 +109,22 @@ export class SeleccionParaTiComponent implements OnInit {
   );
 
   constructor() {
-    effect(() => {
-      if (!this.isSubscriber() || this.loadedForSubscriber) {
-        return;
-      }
-      this.loadedForSubscriber = true;
-      this.seleccionParaTiService
-        .getForYou()
-        .pipe(takeUntilDestroyed(this.destroyRef))
-        .subscribe((result) => this.forYouResult.set(result));
-    });
+    // The request is subscribed inside the effect, and the HTTP interceptor
+    // writes the role signal on subscribe: without allowSignalWrites Angular
+    // aborts it with NG0600 and the request never leaves.
+    effect(
+      () => {
+        if (!this.isSubscriber() || this.loadedForSubscriber) {
+          return;
+        }
+        this.loadedForSubscriber = true;
+        this.seleccionParaTiService
+          .getForYou()
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe((result) => this.forYouResult.set(result));
+      },
+      { allowSignalWrites: true },
+    );
     effect(() => {
       const count = this.posts().length;
       if (count <= 0) {
