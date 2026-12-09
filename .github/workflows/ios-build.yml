@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       configuration:
-        description: "Configuración de Angular con la que se compila la web"
+        description: "Configuración Angular (por ahora TestFlight usa api-qa)"
         type: choice
         options:
           - qa
@@ -40,21 +40,28 @@ jobs:
       - name: 📥 Instalar dependencias
         run: npm install
 
-      # Los environments viven en .gitignore del repo GitLab; en este mirror de
-      # GitHub Actions se regeneran aquí para que ng build pueda fileReplace.
-      - name: 🌐 Preparar environments Angular (gitignored en GitLab)
+      # SoyZen no usa .env: Angular lee src/environments/*.ts (gitignored en GitLab).
+      # Por ahora TestFlight fuerza api-qa. Override opcional: secrets API_URL / URL_MEDIA.
+      # Origin Capacitor iOS = https://soyzenapp.com → WHITELIST de api-qa debe incluirlo.
+      - name: 🌐 Preparar environments Angular (api-qa)
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          URL_MEDIA: ${{ secrets.URL_MEDIA }}
         run: |
           mkdir -p src/environments
           node -e '
           const fs = require("fs");
+          const apiUrl = process.env.API_URL || "https://api-qa.soyzen.com/api/v1";
+          const urlMedia = process.env.URL_MEDIA || "https://dev-media.soyzen.com/";
           const shared = {
-            urlMedia: "https://dev-media.soyzen.com/",
+            apiUrl,
+            urlMedia,
             vapidPublicKey: "",
             STRIPE_PUBLISHABLE_KEY: "pk_test_HWqz8BZPQLKkhciKQZDfSW7X",
             externalLinks: {
               facebook: "https://www.facebook.com/p/Soy-Zen-100092244648405/",
               instagram: "https://www.instagram.com/_soyzen/",
-              tiktok: "https://www.tiktok.com/@_soyzen",
+              tiktok: "https://www.tiktok.com/@_soyzen/",
               conectium: "https://www.conectium.com/",
             },
             firebaseConfig: {
@@ -67,29 +74,17 @@ jobs:
             },
           };
           const write = (file, env) => {
-            fs.writeFileSync(
-              file,
-              "export const environment = " + JSON.stringify(env, null, 2) + ";\n"
-            );
+            fs.writeFileSync(file, "export const environment = " + JSON.stringify(env, null, 2) + ";\n");
           };
-          write("src/environments/environment.ts", {
-            production: true,
-            apiUrl: "https://api.soyzen.com/api/v1",
-            ...shared,
-          });
-          write("src/environments/environment.qa.ts", {
-            production: false,
-            apiUrl: "https://api-qa.soyzen.com/api/v1",
-            ...shared,
-            externalLinks: {
-              ...shared.externalLinks,
-              tiktok: "https://www.tiktok.com/@_soyzen/",
-            },
-          });
+          write("src/environments/environment.ts", { production: false, ...shared });
+          write("src/environments/environment.qa.ts", { production: false, ...shared });
+          write("src/environments/environment.development.ts", { production: false, ...shared });
+          console.log("Baked apiUrl=", apiUrl, "urlMedia=", urlMedia);
           '
 
       - name: 🔨 Compilar la aplicación web (Angular)
-        run: npx ng build --configuration ${{ inputs.configuration }}
+        # Forzado a qa mientras TestFlight valida contra api-qa.
+        run: npx ng build --configuration qa
 
       - name: 🏗️ Generar proyecto nativo iOS (Capacitor)
         run: |
