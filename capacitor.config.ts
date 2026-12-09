@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
-  appId: "com.soyzen.myapp",
+  appId: "com.soyzen.app",
   appName: "SoyZen",
   webDir: "dist/soy-zen/browser",
   server: {

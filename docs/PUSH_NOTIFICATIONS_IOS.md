@@ -10,7 +10,7 @@ Pasos para habilitar push en iOS cuando llegue el momento. Android ya está cabl
 
 1. Abrir el proyecto **andromeda-soyzen** en [Firebase Console](https://console.firebase.google.com/).
 2. Project Settings → tab "General" → "Your apps" → **Add app → iOS**.
-3. Bundle ID: el mismo de `capacitor.config.ts` (`appId`). Hoy es `com.soyzen.myapp` — verificar antes de registrar.
+3. Bundle ID: el mismo de `capacitor.config.ts` (`appId`). Hoy es `com.soyzen.app` — verificar antes de registrar.
 4. Descargar `GoogleService-Info.plist`. **No commitear este archivo si tiene claves sensibles** (revisar `.gitignore`).
 
 ---

@@ -55,6 +55,16 @@ vapid-keys.json
 xcuserdata/
 GoogleService-Info.plist
 
+# ── Apple signing / TestFlight (CRITICAL) ─────
+*.key
+*.csr
+*.p12
+*.cer
+*.pem
+*.mobileprovision
+*.p8
+AuthKey_*.p8
+
 # ── Android signing (CRITICAL — never commit) ─
 *.jks
 *.keystore

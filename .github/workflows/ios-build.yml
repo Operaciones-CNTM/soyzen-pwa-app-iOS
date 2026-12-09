@@ -1,0 +1,228 @@
+name: Build iOS IPA (Signed) + TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      configuration:
+        description: "Configuración de Angular con la que se compila la web"
+        type: choice
+        options:
+          - qa
+          - production
+        default: qa
+      upload_testflight:
+        description: "Subir el build a TestFlight al finalizar"
+        type: boolean
+        default: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    env:
+      XCODE_PROJECT: App.xcodeproj
+      XCODE_SCHEME: App
+      BUNDLE_ID: com.soyzen.app
+
+    steps:
+      - name: 📦 Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: 🧰 Mostrar versión de Xcode (referencia para depurar)
+        run: xcodebuild -version
+
+      - name: ⚙️ Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: 📥 Instalar dependencias
+        run: npm install
+
+      - name: 🔨 Compilar la aplicación web (Angular)
+        run: npx ng build --configuration ${{ inputs.configuration }}
+
+      - name: 🏗️ Generar proyecto nativo iOS (Capacitor)
+        run: |
+          if [ -d "ios" ]; then
+            npx cap sync ios
+          else
+            npx cap add ios
+          fi
+          npx @capacitor/assets generate --ios --assetPath resources \
+            --iconBackgroundColor "#2A5449" \
+            --iconBackgroundColorDark "#2A5449" \
+            --splashBackgroundColor "#2A5449" \
+            --splashBackgroundColorDark "#2A5449" \
+            --logoSplashScale 0.3
+
+      - name: 🔐 Importar certificado y provisioning profile
+        env:
+          CERT_P12_BASE64: ${{ secrets.IOS_DIST_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_DIST_CERT_PASSWORD }}
+          PROFILE_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_BASE64 }}
+        run: |
+          CERT_PATH="$RUNNER_TEMP/dist_cert.p12"
+          PROFILE_PATH="$RUNNER_TEMP/profile.mobileprovision"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          KEYCHAIN_PASSWORD=$(uuidgen)
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> $GITHUB_ENV
+
+          echo -n "$CERT_P12_BASE64" | base64 --decode -o "$CERT_PATH"
+          echo -n "$PROFILE_BASE64" | base64 --decode -o "$PROFILE_PATH"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security import "$CERT_PATH" \
+            -P "$CERT_PASSWORD" \
+            -A -t cert -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH" > /dev/null
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
+
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          mkdir -p ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles
+          cp "$PROFILE_PATH" ~/Library/MobileDevice/Provisioning\ Profiles/
+          cp "$PROFILE_PATH" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/
+
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+      - name: 🔢 Calcular versión y número de build
+        run: |
+          MARKETING_VERSION=$(node -p "require('./package.json').version")
+          BUILD_NUMBER=${{ github.run_number }}
+
+          echo "MARKETING_VERSION=$MARKETING_VERSION" >> $GITHUB_ENV
+          echo "BUILD_NUMBER=$BUILD_NUMBER" >> $GITHUB_ENV
+          echo "Versión: $MARKETING_VERSION ($BUILD_NUMBER)"
+
+      - name: 🔔 Ajustar entitlements para APNs de producción
+        run: |
+          /usr/libexec/PlistBuddy -c "Set :aps-environment production" \
+            ios/App/App/App.entitlements
+          cat ios/App/App/App.entitlements
+
+      - name: 📄 Generar ExportOptions.plist
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ secrets.IOS_PROVISION_PROFILE_NAME }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>destination</key>
+            <string>export</string>
+          </dict>
+          </plist>
+          PLIST
+          cat "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: ✍️ Configurar firma manual en el target App
+        env:
+          TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ secrets.IOS_PROVISION_PROFILE_NAME }}
+        run: |
+          PBXPROJ="ios/App/App.xcodeproj/project.pbxproj"
+
+          perl -pi -e 's|CODE_SIGN_STYLE = Automatic;|CODE_SIGN_STYLE = Manual;\n\t\t\t\tDEVELOPMENT_TEAM = $ENV{TEAM_ID};\n\t\t\t\tCODE_SIGN_IDENTITY = "Apple Distribution";\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "$ENV{PROFILE_NAME}";|g' "$PBXPROJ"
+
+          echo "=== Configuración de firma aplicada ==="
+          grep -n "CODE_SIGN_STYLE\|DEVELOPMENT_TEAM\|CODE_SIGN_IDENTITY\|PROVISIONING_PROFILE_SPECIFIER" "$PBXPROJ"
+
+          if ! grep -q "CODE_SIGN_STYLE = Manual;" "$PBXPROJ"; then
+            echo "ERROR: no se pudo aplicar la firma manual al .pbxproj"
+            exit 1
+          fi
+
+      - name: 🔨 Archivar en Xcode (firmado)
+        run: |
+          cd ios/App
+
+          xcodebuild -project "$XCODE_PROJECT" \
+                     -scheme "$XCODE_SCHEME" \
+                     -configuration Release \
+                     -destination 'generic/platform=iOS' \
+                     -archivePath "$RUNNER_TEMP/App.xcarchive" \
+                     clean archive \
+                     MARKETING_VERSION="$MARKETING_VERSION" \
+                     CURRENT_PROJECT_VERSION="$BUILD_NUMBER"
+
+      - name: 📦 Exportar el .ipa firmado
+        run: |
+          xcodebuild -exportArchive \
+                     -archivePath "$RUNNER_TEMP/App.xcarchive" \
+                     -exportPath "$RUNNER_TEMP/export" \
+                     -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist"
+
+          IPA_SOURCE=$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -n 1)
+          IPA_PATH="$RUNNER_TEMP/export/soyzen-${MARKETING_VERSION}-${BUILD_NUMBER}.ipa"
+          mv "$IPA_SOURCE" "$IPA_PATH"
+          echo "IPA_PATH=$IPA_PATH" >> $GITHUB_ENV
+          ls -lh "$RUNNER_TEMP/export"
+
+      - name: 🔑 Preparar App Store Connect API Key
+        if: ${{ inputs.upload_testflight }}
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_PRIVATE_KEY: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+        run: |
+          mkdir -p ~/.appstoreconnect/private_keys
+          echo -n "$API_PRIVATE_KEY" > ~/.appstoreconnect/private_keys/AuthKey_${API_KEY_ID}.p8
+
+      - name: ✅ Validar el build contra App Store Connect
+        if: ${{ inputs.upload_testflight }}
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+        run: |
+          xcrun altool --validate-app \
+                       --type ios \
+                       --file "$IPA_PATH" \
+                       --apiKey "$API_KEY_ID" \
+                       --apiIssuer "$API_ISSUER_ID"
+
+      - name: 🚀 Subir a TestFlight
+        if: ${{ inputs.upload_testflight }}
+        env:
+          API_KEY_ID: ${{ secrets.APPSTORE_API_KEY_ID }}
+          API_ISSUER_ID: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+        run: |
+          xcrun altool --upload-app \
+                       --type ios \
+                       --file "$IPA_PATH" \
+                       --apiKey "$API_KEY_ID" \
+                       --apiIssuer "$API_ISSUER_ID"
+
+      - name: 📤 Subir el .ipa como artefacto (respaldo descargable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: soyzen-ios-ipa-${{ env.MARKETING_VERSION }}-${{ env.BUILD_NUMBER }}
+          path: ${{ env.IPA_PATH }}
+          retention-days: 7
+
+      - name: 🧹 Limpiar credenciales del runner
+        if: ${{ always() }}
+        run: |
+          security delete-keychain "$KEYCHAIN_PATH" || true
+          rm -rf ~/.appstoreconnect/private_keys || true
+          rm -f ~/Library/MobileDevice/Provisioning\ Profiles/*.mobileprovision || true
+          rm -f ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision || true
