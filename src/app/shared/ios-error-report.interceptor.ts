@@ -10,7 +10,11 @@ import { isSoyZenApiRequest } from "./utils/api-request";
  */
 export const iosErrorReportInterceptor: HttpInterceptorFn = (req, next) => {
   const mailer = inject(IosErrorMailService);
-  if (!mailer.isEnabled() || !isSoyZenApiRequest(req.url)) {
+  if (
+    !mailer.isEnabled() ||
+    !isSoyZenApiRequest(req.url) ||
+    req.url.includes("/client-debug/")
+  ) {
     return next(req);
   }
 
