@@ -27,7 +27,6 @@ import { ContentFeaturesLoaderService } from "@shared/services/content-features-
 import { PushNotificationService } from "./services/push-notification.service";
 import { Capacitor } from "@capacitor/core";
 import packageJson from "../../package.json";
-import { IosErrorMailService } from "@shared/services/ios-error-mail.service";
 
 @Component({
   selector: "app-root",
@@ -54,7 +53,6 @@ export class AppComponent implements OnInit {
   private readonly weglotLanguageService = inject(WeglotLanguageService);
   private readonly pushService = inject(PushNotificationService);
   private readonly contentFeaturesLoader = inject(ContentFeaturesLoaderService);
-  private readonly iosErrorMail = inject(IosErrorMailService);
 
   constructor(private readonly iconService: IconService) {
     console.info(`Versión ${packageJson.version}`);
@@ -69,7 +67,6 @@ export class AppComponent implements OnInit {
   }
 
   async ngOnInit() {
-    this.iosErrorMail.activateGlobalHandlers();
     this.applyCapacitorPlatformClasses();
     this.contentFeaturesLoader.load().subscribe((isLocalizationEnabled) => {
       if (isLocalizationEnabled) {
