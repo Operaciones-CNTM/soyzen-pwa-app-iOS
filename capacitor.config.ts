@@ -1,4 +1,4 @@
-import type { CapacitorConfig } from "@capacitor/cli";
+﻿import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.soyzen.app",
@@ -7,15 +7,17 @@ const config: CapacitorConfig = {
   server: {
     hostname: "soyzenapp.com",
     androidScheme: "https",
-    iosScheme: "https",
-    // requiere agregar android:usesCleartextTraffic="true" en AndroidManifest.xml
+    // iOS no permite iosScheme https (reservado). Default capacitor → origin capacitor://soyzenapp.com
     cleartext: true,
   },
   plugins: {
+    // Bypass CORS del WKWebView: fetch/XHR van por URLSession nativo.
+    CapacitorHttp: {
+      enabled: true,
+    },
     PushNotifications: {
       presentationOptions: ["badge", "sound", "alert"],
     },
-    // Iconos claros sobre status bar verde de marca
     SystemBars: {
       style: "DARK",
     },
