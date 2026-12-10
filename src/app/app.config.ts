@@ -16,7 +16,7 @@ import { jwtInterceptor } from './shared/jwt.interceptor';
 import { contentLanguageInterceptor } from './shared/content-language.interceptor';
 import { contentCountryInterceptor } from './shared/content-country.interceptor';
 import { iosErrorReportInterceptor } from './shared/ios-error-report.interceptor';
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideServiceWorker } from '@angular/service-worker';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
@@ -51,7 +51,9 @@ export const appConfig: ApplicationConfig = {
     ),
     provideAnimations(),
     importProvidersFrom(HttpClientModule),
-    provideHttpClient(withFetch(), withInterceptors([
+    // Sin withFetch(): en Capacitor iOS (WKWebView) fetch suele fallar con "Load failed".
+    // XHR es el path estable también usado bien en Android WebView.
+    provideHttpClient(withInterceptors([
       jwtInterceptor,
       contentLanguageInterceptor,
       contentCountryInterceptor,

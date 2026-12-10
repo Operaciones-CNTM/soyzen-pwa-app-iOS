@@ -283,10 +283,12 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
             clearLocalStorageKeepingLanguage();
           }
         },
-        error: ({ error }) => {
+        error: (err) => {
           this.authService.finalLoading();
+          const error = err?.error ?? err;
+          const status = err?.status ?? error?.statusCode;
 
-          if (error.statusCode === 401) {
+          if (status === 401 || error?.statusCode === 401) {
             this.form.get("email")?.setErrors({ invalidCredentials: true });
             this.form.get("password")?.setErrors({ invalidCredentials: true });
             this.form.markAllAsTouched();
@@ -294,8 +296,13 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
           }
 
           console.error(error);
+          const rawMessage = String(err?.message ?? error?.message ?? "");
+          const networkHint =
+            status === 0 || /load failed|failed to fetch/i.test(rawMessage)
+              ? ` Red iOS: ${rawMessage || "Load failed"}`
+              : "";
           this.snackbarService.error(
-            "Ha ocurrido un error inesperado, por favor intente más tarde."
+            `Ha ocurrido un error inesperado, por favor intente más tarde.${networkHint}`
           );
           return;
         },
