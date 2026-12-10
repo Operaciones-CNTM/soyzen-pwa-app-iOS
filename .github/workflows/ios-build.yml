@@ -4,12 +4,12 @@ on:
   workflow_dispatch:
     inputs:
       configuration:
-        description: "Configuración Angular (por ahora TestFlight usa api-qa)"
+        description: "Configuración Angular (TestFlight usa API prod: home QA está vacío)"
         type: choice
         options:
           - qa
           - production
-        default: qa
+        default: production
       upload_testflight:
         description: "Subir el build a TestFlight al finalizar"
         type: boolean
@@ -41,9 +41,9 @@ jobs:
         run: npm install
 
       # SoyZen no usa .env: Angular lee src/environments/*.ts (gitignored en GitLab).
-      # Por ahora TestFlight fuerza api-qa. Override opcional: secrets API_URL / URL_MEDIA.
-      # Origin Capacitor iOS = https://soyzenapp.com → WHITELIST de api-qa debe incluirlo.
-      - name: 🌐 Preparar environments Angular (api-qa)
+      # Default = API PROD porque en api-qa pain-points/home y wellness-routes/home
+      # responden [] (sin posts en home). Override: secrets API_URL / URL_MEDIA.
+      - name: 🌐 Preparar environments Angular (API prod)
         env:
           API_URL: ${{ secrets.API_URL }}
           URL_MEDIA: ${{ secrets.URL_MEDIA }}
@@ -51,7 +51,7 @@ jobs:
           mkdir -p src/environments
           node -e '
           const fs = require("fs");
-          const apiUrl = process.env.API_URL || "https://api-qa.soyzen.com/api/v1";
+          const apiUrl = process.env.API_URL || "https://api.soyzen.com/api/v1";
           const urlMedia = process.env.URL_MEDIA || "https://dev-media.soyzen.com/";
           const shared = {
             apiUrl,
@@ -76,15 +76,14 @@ jobs:
           const write = (file, env) => {
             fs.writeFileSync(file, "export const environment = " + JSON.stringify(env, null, 2) + ";\n");
           };
-          write("src/environments/environment.ts", { production: false, ...shared });
-          write("src/environments/environment.qa.ts", { production: false, ...shared });
-          write("src/environments/environment.development.ts", { production: false, ...shared });
+          write("src/environments/environment.ts", { production: true, ...shared });
+          write("src/environments/environment.qa.ts", { production: true, ...shared });
+          write("src/environments/environment.development.ts", { production: true, ...shared });
           console.log("Baked apiUrl=", apiUrl, "urlMedia=", urlMedia);
           '
 
       - name: 🔨 Compilar la aplicación web (Angular)
-        # Forzado a qa mientras TestFlight valida contra api-qa.
-        run: npx ng build --configuration qa
+        run: npx ng build --configuration ${{ inputs.configuration }}
 
       - name: 🏗️ Generar proyecto nativo iOS (Capacitor)
         run: |
