@@ -1,0 +1,12 @@
+<section class="native-google">
+  <mat-icon
+    class="material-symbols-rounded"
+    [class.animate-spin]="!hasError"
+  >
+    {{ hasError ? "error_outline" : "progress_activity" }}
+  </mat-icon>
+  <p>{{ statusMessage }}</p>
+  <button *ngIf="hasError" type="button" class="btn" (click)="retry()">
+    Reintentar
+  </button>
+</section>

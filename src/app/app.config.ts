@@ -20,8 +20,14 @@ import { provideServiceWorker } from '@angular/service-worker';
 import { registerLocaleData } from '@angular/common';
 import localeEs from '@angular/common/locales/es';
 // Firebase imports
-import { provideFirebaseApp, initializeApp } from '@angular/fire/app';
-import { provideAuth, getAuth } from '@angular/fire/auth';
+import { provideFirebaseApp, initializeApp, getApp } from '@angular/fire/app';
+import {
+  provideAuth,
+  getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+} from '@angular/fire/auth';
+import { Capacitor } from '@capacitor/core';
 import { environment } from '../environments/environment';
 import { AppConfigService } from './services/app-config.service';
 import { initializeAppFactory } from '../main';
@@ -69,6 +75,14 @@ export const appConfig: ApplicationConfig = {
     }),
     // Firebase providers
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
-    provideAuth(() => getAuth()),
+    provideAuth(() => {
+      // WKWebView: default Auth persistence can leave signIn* promises hanging.
+      if (Capacitor.isNativePlatform()) {
+        return initializeAuth(getApp(), {
+          persistence: indexedDBLocalPersistence,
+        });
+      }
+      return getAuth();
+    }),
   ],
 };

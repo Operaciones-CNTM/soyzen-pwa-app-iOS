@@ -42,20 +42,24 @@ jobs:
 
       # SoyZen no usa .env: Angular lee src/environments/*.ts (gitignored en GitLab).
       # Default = API PROD porque en api-qa pain-points/home y wellness-routes/home
-      # responden [] (sin posts en home). Override: secrets API_URL / URL_MEDIA.
+      # responden [] (sin posts en home). Override: secrets API_URL / URL_MEDIA / WEB_APP_URL.
+      # webAppUrl = puente OAuth Google (Safari) -> deep link com.soyzen.app://auth/google
       - name: 🌐 Preparar environments Angular (API prod)
         env:
           API_URL: ${{ secrets.API_URL }}
           URL_MEDIA: ${{ secrets.URL_MEDIA }}
+          WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
         run: |
           mkdir -p src/environments
           node -e '
           const fs = require("fs");
           const apiUrl = process.env.API_URL || "https://api.soyzen.com/api/v1";
           const urlMedia = process.env.URL_MEDIA || "https://dev-media.soyzen.com/";
+          const webAppUrl = process.env.WEB_APP_URL || "https://soyzen.com";
           const shared = {
             apiUrl,
             urlMedia,
+            webAppUrl,
             vapidPublicKey: "",
             STRIPE_PUBLISHABLE_KEY: "pk_test_HWqz8BZPQLKkhciKQZDfSW7X",
             externalLinks: {
@@ -77,9 +81,11 @@ jobs:
             fs.writeFileSync(file, "export const environment = " + JSON.stringify(env, null, 2) + ";\n");
           };
           write("src/environments/environment.ts", { production: true, ...shared });
+          write("src/environments/environment.prod.ts", { production: true, ...shared });
+          write("src/environments/environment.production.ts", { production: true, ...shared });
           write("src/environments/environment.qa.ts", { production: true, ...shared });
           write("src/environments/environment.development.ts", { production: true, ...shared });
-          console.log("Baked apiUrl=", apiUrl, "urlMedia=", urlMedia);
+          console.log("Baked apiUrl=", apiUrl, "urlMedia=", urlMedia, "webAppUrl=", webAppUrl);
           '
 
       - name: 🔨 Compilar la aplicación web (Angular)

@@ -558,41 +558,35 @@ export default class LoginComponent implements OnInit, AfterViewChecked {
 
   // Método para iniciar sesión con Google
   async signInWithGoogle(): Promise<void> {
+    this.googleLoading = true;
+    this.cdr.markForCheck();
     try {
-      this.googleLoading = true;
       await this.firebaseAuthService.authenticateWithGoogle();
-      this.googleLoading = false;
     } catch (error: any) {
-      this.googleLoading = false;
-      this.cdr.detectChanges(); // Forzar actualización de la vista
-
-      // Si el usuario canceló, no mostrar mensaje de error
-      if (error?.message === "USER_CANCELLED") {
-        return;
+      if (error?.message !== "USER_CANCELLED") {
+        console.error("Error en autenticación con Google:", error);
+        this.snackbarService.error("Error al iniciar sesión con Google");
       }
-
-      console.error("Error en autenticación con Google:", error);
-      this.snackbarService.error("Error al iniciar sesión con Google");
+    } finally {
+      this.googleLoading = false;
+      this.cdr.markForCheck();
     }
   }
 
   // Método para iniciar sesión con Facebook
   async signInWithFacebook(): Promise<void> {
+    this.facebookLoading = true;
+    this.cdr.markForCheck();
     try {
-      this.facebookLoading = true;
       await this.firebaseAuthService.authenticateWithFacebook();
-      this.facebookLoading = false;
     } catch (error: any) {
-      this.facebookLoading = false;
-      this.cdr.detectChanges(); // Forzar actualización de la vista
-
-      // Si el usuario canceló, no mostrar mensaje de error
-      if (error?.message === "USER_CANCELLED") {
-        return;
+      if (error?.message !== "USER_CANCELLED") {
+        console.error("Error en autenticación con Facebook:", error);
+        this.snackbarService.error("Error al iniciar sesión con Facebook");
       }
-
-      console.error("Error en autenticación con Facebook:", error);
-      this.snackbarService.error("Error al iniciar sesión con Facebook");
+    } finally {
+      this.facebookLoading = false;
+      this.cdr.markForCheck();
     }
   }
 }

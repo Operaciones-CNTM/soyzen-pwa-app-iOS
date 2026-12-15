@@ -109,6 +109,11 @@ export const routes: Routes = [
     path: "auth",
     children: [
       {
+        path: "native-google",
+        loadComponent: () =>
+          import("./pages/auth/native-google/native-google.component"),
+      },
+      {
         path: "",
         canActivate: [unauthGuard],
         children: [

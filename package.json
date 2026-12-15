@@ -32,6 +32,8 @@
     "@angular/router": "17.3.12",
     "@angular/service-worker": "17.3.12",
     "@capacitor/android": "8.2.0",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
     "@capacitor/cli": "8.2.0",
     "@capacitor/core": "8.2.0",
     "@capacitor/filesystem": "8.1.2",
