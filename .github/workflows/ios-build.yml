@@ -41,21 +41,26 @@ jobs:
         run: npm install
 
       # SoyZen no usa .env: Angular lee src/environments/*.ts (gitignored en GitLab).
-      # Default = API PROD porque en api-qa pain-points/home y wellness-routes/home
-      # responden [] (sin posts en home). Override: secrets API_URL / URL_MEDIA / WEB_APP_URL.
+      # Default prod = api.soyzen.com + soyzen.com; configuration=qa = api-qa + front-qa.
+      # Override opcional: secrets API_URL / URL_MEDIA / WEB_APP_URL.
       # webAppUrl = puente OAuth Google (Safari) -> deep link com.soyzen.app://auth/google
       - name: 🌐 Preparar environments Angular (API prod)
         env:
           API_URL: ${{ secrets.API_URL }}
           URL_MEDIA: ${{ secrets.URL_MEDIA }}
           WEB_APP_URL: ${{ secrets.WEB_APP_URL }}
+          BUILD_CONFIGURATION: ${{ inputs.configuration }}
         run: |
           mkdir -p src/environments
           node -e '
           const fs = require("fs");
-          const apiUrl = process.env.API_URL || "https://api.soyzen.com/api/v1";
+          const isQa = (process.env.BUILD_CONFIGURATION || "production") === "qa";
+          const defaults = isQa
+            ? { apiUrl: "https://api-qa.soyzen.com/api/v1", webAppUrl: "https://front-qa.soyzen.com" }
+            : { apiUrl: "https://api.soyzen.com/api/v1", webAppUrl: "https://soyzen.com" };
+          const apiUrl = process.env.API_URL || defaults.apiUrl;
           const urlMedia = process.env.URL_MEDIA || "https://dev-media.soyzen.com/";
-          const webAppUrl = process.env.WEB_APP_URL || "https://soyzen.com";
+          const webAppUrl = process.env.WEB_APP_URL || defaults.webAppUrl;
           const shared = {
             apiUrl,
             urlMedia,
