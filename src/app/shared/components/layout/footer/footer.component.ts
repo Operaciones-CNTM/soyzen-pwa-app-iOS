@@ -13,6 +13,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { ExternalLinks } from '../../../enums/external-links.enum';
 import { environment } from '../../../../../environments/environment';
 import { Subject } from 'rxjs';
@@ -48,6 +49,8 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
 
   readonly ExternalLinks = ExternalLinks;
   isActiveTryAndBuy = signal<boolean>(false);
+  /** Hide Android store badge on iOS (native app or Safari). */
+  readonly showGooglePlayStore = this.shouldShowGooglePlayStore();
 
   private readonly currentUrl = toSignal(
     this.router.events.pipe(
@@ -133,5 +136,19 @@ export class FooterComponent implements OnDestroy, AfterViewInit {
     if (url) {
       window.open(url, '_blank');
     }
+  }
+
+  private shouldShowGooglePlayStore(): boolean {
+    if (Capacitor.getPlatform() === 'ios') {
+      return false;
+    }
+    if (typeof navigator === 'undefined') {
+      return true;
+    }
+    const userAgent = navigator.userAgent || '';
+    const isIosBrowser =
+      /iPad|iPhone|iPod/i.test(userAgent) &&
+      !(window as Window & { MSStream?: unknown }).MSStream;
+    return !isIosBrowser;
   }
 }
