@@ -8,3 +8,10 @@ export const NATIVE_GOOGLE_AUTH_CALLBACK_URL = `${NATIVE_GOOGLE_AUTH_SCHEME}://$
 
 /** Query flag on the hosted web login used as OAuth bridge for iOS/Android. */
 export const NATIVE_GOOGLE_BRIDGE_QUERY = "nativeGoogleBridge";
+
+/**
+ * Google only accepts this redirect on the Firebase web client.
+ * The iOS session intercepts the authorization code before the page loads.
+ */
+export const IOS_GOOGLE_CONTINUE_URI =
+  "https://andromeda-soyzen.firebaseapp.com/__/auth/handler";

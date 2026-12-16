@@ -17,6 +17,7 @@ import { Router } from "@angular/router";
 import { Capacitor, registerPlugin } from "@capacitor/core";
 import { environment } from "../../../environments/environment";
 import { UserAuth } from "@interfaces/user-request.interface";
+import { IOS_GOOGLE_CONTINUE_URI } from "@shared/utils/native-google-auth.constants";
 
 interface GoogleAuthSessionPlugin {
   start(options: {
@@ -115,8 +116,8 @@ export class FirebaseAuthService {
 
   /**
    * Google login entry point.
-   * iOS WKWebView cannot finish Firebase popups. The system auth session
-   * returns the Google code straight into the app.
+   * iOS cannot finish Firebase popups. A Safari-like sheet opens Google and
+   * returns the authorization code from the Firebase auth handler.
    */
   async authenticateWithGoogle(): Promise<void> {
     if (Capacitor.getPlatform() === "ios") {
@@ -158,69 +159,73 @@ export class FirebaseAuthService {
   }
 
   private async authenticateWithGoogleOnIos(): Promise<void> {
-    const continueUri = this.googleContinueUri();
-    const callbackHost = new URL(continueUri).host;
-    const authUri = await this.withTimeout(
-      firstValueFrom(
-        this.http.post<CreateAuthUriResponse>(
-          `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${environment.firebaseConfig.apiKey}`,
-          {
-            providerId: "google.com",
-            continueUri,
-            oauthScope: "openid email profile",
-          },
+    const continueUri = IOS_GOOGLE_CONTINUE_URI;
+    const callback = new URL(continueUri);
+    let authUri: CreateAuthUriResponse;
+    try {
+      authUri = await this.withTimeout(
+        firstValueFrom(
+          this.http.post<CreateAuthUriResponse>(
+            `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${environment.firebaseConfig.apiKey}`,
+            {
+              providerId: "google.com",
+              continueUri,
+              oauthScope: "openid email profile",
+            },
+          ),
         ),
-      ),
-      15000,
-      "GOOGLE_AUTH_URI_TIMEOUT",
-    );
+        15000,
+        "GOOGLE_AUTH_URI_TIMEOUT",
+      );
+    } catch (error: unknown) {
+      this.throwGoogleFailure(error);
+    }
     if (!authUri.authUri || !authUri.sessionId) {
-      throw new Error("GOOGLE_AUTH_URI_FAILED");
+      throw new Error("No se pudo preparar el inicio de sesión con Google.");
     }
     let callbackUrl: string;
     try {
       const result = await GoogleAuthSession.start({
         url: authUri.authUri,
-        callbackHost,
-        callbackPath: "/",
+        callbackHost: callback.host,
+        callbackPath: callback.pathname,
       });
       callbackUrl = result.url;
     } catch (error: unknown) {
-      const message =
-        typeof error === "string"
-          ? error
-          : ((error as { message?: string })?.message ?? "");
-      if (/USER_CANCELLED|cancel/i.test(message)) {
-        throw new Error("USER_CANCELLED");
-      }
-      throw error;
+      this.throwGoogleFailure(error);
     }
-    const callback = new URL(callbackUrl);
-    const oauthError = callback.searchParams.get("error");
+    const callbackResult = new URL(callbackUrl);
+    const oauthError = this.readOAuthParam(callbackResult, "error");
     if (oauthError === "access_denied") {
       throw new Error("USER_CANCELLED");
     }
     if (oauthError) {
-      throw new Error("GOOGLE_AUTH_FAILED");
+      throw new Error("Google rechazó el inicio de sesión.");
     }
-    const code = callback.searchParams.get("code");
+    const code = this.readOAuthParam(callbackResult, "code");
     if (!code) {
-      throw new Error("GOOGLE_AUTH_MISSING_CODE");
+      throw new Error("Google no devolvió la autorización.");
     }
-    const profile = await firstValueFrom(
-      this.http.post<SignInWithIdpResponse>(
-        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${environment.firebaseConfig.apiKey}`,
-        {
-          requestUri: continueUri,
-          postBody: `code=${encodeURIComponent(code)}&providerId=google.com`,
-          sessionId: authUri.sessionId,
-          returnSecureToken: true,
-          returnIdpCredential: true,
-        },
-      ),
-    );
+    let profile: SignInWithIdpResponse;
+    try {
+      profile = await firstValueFrom(
+        this.http.post<SignInWithIdpResponse>(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${environment.firebaseConfig.apiKey}`,
+          {
+            requestUri: continueUri,
+            postBody: `code=${encodeURIComponent(code)}&providerId=google.com`,
+            sessionId: authUri.sessionId,
+            returnSecureToken: true,
+            returnIdpCredential: true,
+          },
+        ),
+      );
+    } catch (error: unknown) {
+      console.error("Error al validar el código de Google:", error);
+      throw new Error("No se pudo validar la cuenta de Google.");
+    }
     if (!profile.email || !profile.localId) {
-      throw new Error("GOOGLE_AUTH_MISSING_PROFILE");
+      throw new Error("Google no devolvió el correo de la cuenta.");
     }
     const displayName = profile.displayName || "";
     await this.authenticateWithBackend({
@@ -255,12 +260,41 @@ export class FirebaseAuthService {
     });
   }
 
-  private googleContinueUri(): string {
-    const webAppUrl = (environment.webAppUrl || "https://soyzen.com").replace(
-      /\/$/,
-      "",
-    );
-    return `${webAppUrl}/`;
+  private throwGoogleFailure(error: unknown): never {
+    const message = this.readErrorMessage(error);
+    if (message === "USER_CANCELLED") {
+      throw new Error("USER_CANCELLED");
+    }
+    if (message === "GOOGLE_AUTH_URI_TIMEOUT") {
+      throw new Error("Google tardó demasiado en responder. Intenta de nuevo.");
+    }
+    if (!message || message.includes("Http failure")) {
+      throw new Error("No se pudo preparar el inicio de sesión con Google.");
+    }
+    throw new Error(message);
+  }
+
+  private readErrorMessage(error: unknown): string {
+    if (typeof error === "string") {
+      return error;
+    }
+    if (error instanceof Error) {
+      return error.message;
+    }
+    const record = error as { message?: string; errorMessage?: string };
+    return record?.message || record?.errorMessage || "";
+  }
+
+  private readOAuthParam(url: URL, name: string): string | null {
+    const fromQuery = url.searchParams.get(name);
+    if (fromQuery) {
+      return fromQuery;
+    }
+    const hash = url.hash.startsWith("#") ? url.hash.slice(1) : url.hash;
+    if (!hash) {
+      return null;
+    }
+    return new URLSearchParams(hash).get(name);
   }
 
   async authenticateWithFacebook(): Promise<void> {

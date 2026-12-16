@@ -171,12 +171,22 @@ export default class SignupComponent implements AfterViewInit {
     } catch (error: any) {
       if (error?.message !== "USER_CANCELLED") {
         console.error("Error en autenticación con Google:", error);
-        this.snackbarService.error("Error al registrarse con Google");
+        this.snackbarService.error(
+          this.googleAuthErrorMessage(error, "Error al registrarse con Google"),
+        );
       }
     } finally {
       this.googleLoading = false;
       this.cdr.markForCheck();
     }
+  }
+
+  private googleAuthErrorMessage(error: { message?: string }, fallback: string): string {
+    const message = error?.message || "";
+    if (!message || message.includes("Http failure")) {
+      return fallback;
+    }
+    return message;
   }
 
   // Método para iniciar sesión con Facebook
