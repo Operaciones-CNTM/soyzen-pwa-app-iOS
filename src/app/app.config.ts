@@ -76,13 +76,16 @@ export const appConfig: ApplicationConfig = {
     // Firebase providers
     provideFirebaseApp(() => initializeApp(environment.firebaseConfig)),
     provideAuth(() => {
-      // WKWebView: default Auth persistence can leave signIn* promises hanging.
-      if (Capacitor.isNativePlatform()) {
+      if (!Capacitor.isNativePlatform()) {
+        return getAuth();
+      }
+      try {
         return initializeAuth(getApp(), {
           persistence: indexedDBLocalPersistence,
         });
+      } catch {
+        return getAuth();
       }
-      return getAuth();
     }),
   ],
 };

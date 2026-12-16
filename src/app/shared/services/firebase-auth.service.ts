@@ -1,4 +1,5 @@
 import { Injectable, inject } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
 import {
   Auth,
   GoogleAuthProvider,
@@ -13,15 +14,35 @@ import { BehaviorSubject, Observable, firstValueFrom } from "rxjs";
 import { AuthSocialDto } from "@interfaces/auth-social.dto";
 import { AuthService } from "./auth.service";
 import { Router } from "@angular/router";
-import { Capacitor, type PluginListenerHandle } from "@capacitor/core";
-import { App } from "@capacitor/app";
-import { Browser } from "@capacitor/browser";
+import { Capacitor, registerPlugin } from "@capacitor/core";
 import { environment } from "../../../environments/environment";
 import { UserAuth } from "@interfaces/user-request.interface";
-import {
-  NATIVE_GOOGLE_AUTH_CALLBACK_URL,
-  NATIVE_GOOGLE_BRIDGE_QUERY,
-} from "@shared/utils/native-google-auth.constants";
+
+interface GoogleAuthSessionPlugin {
+  start(options: {
+    url: string;
+    callbackHost: string;
+    callbackPath: string;
+  }): Promise<{ url: string }>;
+}
+
+interface CreateAuthUriResponse {
+  authUri: string;
+  sessionId: string;
+}
+
+interface SignInWithIdpResponse {
+  localId: string;
+  email?: string;
+  displayName?: string;
+  photoUrl?: string;
+  firstName?: string;
+  lastName?: string;
+}
+
+const GoogleAuthSession = registerPlugin<GoogleAuthSessionPlugin>(
+  "GoogleAuthSession",
+);
 
 @Injectable({
   providedIn: "root",
@@ -30,6 +51,7 @@ export class FirebaseAuthService {
   private auth = inject(Auth);
   private authService = inject(AuthService);
   private router = inject(Router);
+  private http = inject(HttpClient);
 
   private currentUserSubject: BehaviorSubject<User | null> =
     new BehaviorSubject<User | null>(null);
@@ -93,12 +115,12 @@ export class FirebaseAuthService {
 
   /**
    * Google login entry point.
-   * Native Capacitor (iOS WKWebView) cannot complete Firebase popups — use
-   * the hosted web bridge + deep link instead.
+   * iOS WKWebView cannot finish Firebase popups. The system auth session
+   * returns the Google code straight into the app.
    */
   async authenticateWithGoogle(): Promise<void> {
-    if (Capacitor.isNativePlatform()) {
-      await this.authenticateWithGoogleNativeBridge();
+    if (Capacitor.getPlatform() === "ios") {
+      await this.authenticateWithGoogleOnIos();
       return;
     }
     await this.authenticateWithGoogleWeb();
@@ -135,115 +157,86 @@ export class FirebaseAuthService {
     }
   }
 
-  private async authenticateWithGoogleNativeBridge(): Promise<void> {
-    const webAppUrl = environment.webAppUrl;
-    if (!webAppUrl) {
-      throw new Error(
-        "webAppUrl no configurada: no se puede abrir el puente de Google",
-      );
+  private async authenticateWithGoogleOnIos(): Promise<void> {
+    const continueUri = this.googleContinueUri();
+    const callbackHost = new URL(continueUri).host;
+    const authUri = await firstValueFrom(
+      this.http.post<CreateAuthUriResponse>(
+        `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${environment.firebaseConfig.apiKey}`,
+        {
+          providerId: "google.com",
+          continueUri,
+          oauthScope: "openid email profile",
+        },
+      ),
+    );
+    if (!authUri.authUri || !authUri.sessionId) {
+      throw new Error("GOOGLE_AUTH_URI_FAILED");
     }
-    const bridgeUrl = `${webAppUrl.replace(/\/$/, "")}/auth/native-google?${NATIVE_GOOGLE_BRIDGE_QUERY}=1`;
-    let settled = false;
-    let urlListener: PluginListenerHandle | undefined;
-    let finishedListener: PluginListenerHandle | undefined;
-    let cancelTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const cleanup = async (): Promise<void> => {
-      if (cancelTimer) {
-        clearTimeout(cancelTimer);
-        cancelTimer = undefined;
+    let callbackUrl: string;
+    try {
+      const result = await GoogleAuthSession.start({
+        url: authUri.authUri,
+        callbackHost,
+        callbackPath: "/",
+      });
+      callbackUrl = result.url;
+    } catch (error: unknown) {
+      const message =
+        typeof error === "string"
+          ? error
+          : ((error as { message?: string })?.message ?? "");
+      if (/USER_CANCELLED|cancel/i.test(message)) {
+        throw new Error("USER_CANCELLED");
       }
-      await urlListener?.remove();
-      await finishedListener?.remove();
-      try {
-        await Browser.close();
-      } catch {
-        // Browser may already be closed after deep link.
-      }
-    };
-
-    return new Promise<void>((resolve, reject) => {
-      const settle = async (
-        action: () => void | Promise<void>,
-      ): Promise<void> => {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        await cleanup();
-        await action();
-      };
-
-      void (async () => {
-        try {
-          urlListener = await App.addListener("appUrlOpen", ({ url }) => {
-            if (!url.startsWith(NATIVE_GOOGLE_AUTH_CALLBACK_URL)) {
-              return;
-            }
-            void settle(async () => {
-              try {
-                const session = this.parseNativeGoogleCallback(url);
-                this.authService.updateAllAuthData(session);
-                await this.router.navigate(["/home"]);
-                resolve();
-              } catch (error) {
-                reject(error);
-              }
-            });
-          });
-
-          finishedListener = await Browser.addListener(
-            "browserFinished",
-            () => {
-              cancelTimer = setTimeout(() => {
-                void settle(() => {
-                  reject(new Error("USER_CANCELLED"));
-                });
-              }, 700);
-            },
-          );
-
-          await Browser.open({
-            url: bridgeUrl,
-            presentationStyle: "popover",
-          });
-        } catch (error) {
-          await settle(() => {
-            reject(error);
-          });
-        }
-      })();
-    });
-  }
-
-  private parseNativeGoogleCallback(url: string): UserAuth {
-    const query = this.extractQueryParams(url);
-    if (query["error"] === "cancelled") {
+      throw error;
+    }
+    const callback = new URL(callbackUrl);
+    const oauthError = callback.searchParams.get("error");
+    if (oauthError === "access_denied") {
       throw new Error("USER_CANCELLED");
     }
-    if (query["error"]) {
+    if (oauthError) {
       throw new Error("GOOGLE_AUTH_FAILED");
     }
-    if (!query["data"]) {
-      throw new Error("GOOGLE_AUTH_MISSING_PAYLOAD");
+    const code = callback.searchParams.get("code");
+    if (!code) {
+      throw new Error("GOOGLE_AUTH_MISSING_CODE");
     }
-    const json = decodeURIComponent(
-      escape(atob(decodeURIComponent(query["data"]))),
+    const profile = await firstValueFrom(
+      this.http.post<SignInWithIdpResponse>(
+        `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${environment.firebaseConfig.apiKey}`,
+        {
+          requestUri: continueUri,
+          postBody: `code=${encodeURIComponent(code)}&providerId=google.com`,
+          sessionId: authUri.sessionId,
+          returnSecureToken: true,
+          returnIdpCredential: true,
+        },
+      ),
     );
-    return JSON.parse(json) as UserAuth;
+    if (!profile.email || !profile.localId) {
+      throw new Error("GOOGLE_AUTH_MISSING_PROFILE");
+    }
+    const displayName = profile.displayName || "";
+    await this.authenticateWithBackend({
+      firstname: profile.firstName || displayName.split(" ")[0] || "",
+      lastname:
+        profile.lastName || displayName.split(" ").slice(1).join(" ") || "",
+      email: profile.email,
+      uuidSocialGoogle: profile.localId,
+      uuidSocialFacebook: "",
+      avatar: profile.photoUrl || "",
+    });
+    await this.router.navigate(["/home"]);
   }
 
-  private extractQueryParams(url: string): Record<string, string> {
-    const queryIndex = url.indexOf("?");
-    if (queryIndex < 0) {
-      return {};
-    }
-    const params = new URLSearchParams(url.slice(queryIndex + 1));
-    const result: Record<string, string> = {};
-    params.forEach((value, key) => {
-      result[key] = value;
-    });
-    return result;
+  private googleContinueUri(): string {
+    const webAppUrl = (environment.webAppUrl || "https://soyzen.com").replace(
+      /\/$/,
+      "",
+    );
+    return `${webAppUrl}/`;
   }
 
   async authenticateWithFacebook(): Promise<void> {

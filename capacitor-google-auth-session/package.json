@@ -1,0 +1,11 @@
+{
+  "name": "capacitor-google-auth-session",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ASWebAuthenticationSession bridge so Google OAuth can return into the iOS app.",
+  "capacitor": {
+    "ios": {
+      "src": "ios"
+    }
+  }
+}

@@ -47,6 +47,7 @@
     "@types/web-push": "3.6.4",
     "@videogular/ngx-videogular": "8.0.0",
     "animate.css": "4.1.1",
+    "capacitor-google-auth-session": "file:capacitor-google-auth-session",
     "dayjs": "1.11.12",
     "dom-to-image": "2.6.0",
     "file-saver": "2.0.5",
