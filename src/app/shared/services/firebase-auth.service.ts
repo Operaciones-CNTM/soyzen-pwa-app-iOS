@@ -160,15 +160,19 @@ export class FirebaseAuthService {
   private async authenticateWithGoogleOnIos(): Promise<void> {
     const continueUri = this.googleContinueUri();
     const callbackHost = new URL(continueUri).host;
-    const authUri = await firstValueFrom(
-      this.http.post<CreateAuthUriResponse>(
-        `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${environment.firebaseConfig.apiKey}`,
-        {
-          providerId: "google.com",
-          continueUri,
-          oauthScope: "openid email profile",
-        },
+    const authUri = await this.withTimeout(
+      firstValueFrom(
+        this.http.post<CreateAuthUriResponse>(
+          `https://identitytoolkit.googleapis.com/v1/accounts:createAuthUri?key=${environment.firebaseConfig.apiKey}`,
+          {
+            providerId: "google.com",
+            continueUri,
+            oauthScope: "openid email profile",
+          },
+        ),
       ),
+      15000,
+      "GOOGLE_AUTH_URI_TIMEOUT",
     );
     if (!authUri.authUri || !authUri.sessionId) {
       throw new Error("GOOGLE_AUTH_URI_FAILED");
@@ -229,6 +233,26 @@ export class FirebaseAuthService {
       avatar: profile.photoUrl || "",
     });
     await this.router.navigate(["/home"]);
+  }
+
+  private withTimeout<T>(
+    promise: Promise<T>,
+    timeoutMs: number,
+    timeoutMessage: string,
+  ): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error(timeoutMessage)), timeoutMs);
+      promise.then(
+        (value) => {
+          clearTimeout(timer);
+          resolve(value);
+        },
+        (error: unknown) => {
+          clearTimeout(timer);
+          reject(error);
+        },
+      );
+    });
   }
 
   private googleContinueUri(): string {

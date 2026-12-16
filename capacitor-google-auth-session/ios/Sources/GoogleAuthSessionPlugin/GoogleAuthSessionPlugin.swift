@@ -36,6 +36,11 @@ public class GoogleAuthSessionPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenti
         authSession.prefersEphemeralWebBrowserSession = false
         session = authSession
         DispatchQueue.main.async {
+            guard self.presentationWindow() != nil else {
+                self.session = nil
+                call.reject("No hay una ventana activa para mostrar Google")
+                return
+            }
             if !authSession.start() {
                 self.session = nil
                 call.reject("No se pudo abrir el inicio de sesión de Google")
@@ -44,7 +49,23 @@ public class GoogleAuthSessionPlugin: CAPPlugin, CAPBridgedPlugin, ASWebAuthenti
     }
 
     public func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
-        return self.bridge?.webView?.window ?? ASPresentationAnchor()
+        return self.presentationWindow() ?? ASPresentationAnchor()
+    }
+
+    private func presentationWindow() -> UIWindow? {
+        if let window = self.bridge?.viewController?.view.window {
+            return window
+        }
+        if let window = self.bridge?.webView?.window {
+            return window
+        }
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        for scene in scenes {
+            if let window = scene.windows.first(where: { $0.isKeyWindow }) {
+                return window
+            }
+        }
+        return scenes.first?.windows.first
     }
 
     private func finish(call: CAPPluginCall, url: URL?, error: Error?) {
