@@ -1,5 +1,5 @@
 import { Injectable, inject } from "@angular/core";
-import { HttpClient } from "@angular/common/http";
+import { HttpBackend, HttpClient, HttpErrorResponse } from "@angular/common/http";
 import {
   Auth,
   GoogleAuthProvider,
@@ -39,6 +39,7 @@ interface SignInWithIdpResponse {
   photoUrl?: string;
   firstName?: string;
   lastName?: string;
+  rawUserInfo?: string;
 }
 
 const GoogleAuthSession = registerPlugin<GoogleAuthSessionPlugin>(
@@ -52,7 +53,7 @@ export class FirebaseAuthService {
   private auth = inject(Auth);
   private authService = inject(AuthService);
   private router = inject(Router);
-  private http = inject(HttpClient);
+  private http = new HttpClient(inject(HttpBackend));
 
   private currentUserSubject: BehaviorSubject<User | null> =
     new BehaviorSubject<User | null>(null);
@@ -212,8 +213,7 @@ export class FirebaseAuthService {
         this.http.post<SignInWithIdpResponse>(
           `https://identitytoolkit.googleapis.com/v1/accounts:signInWithIdp?key=${environment.firebaseConfig.apiKey}`,
           {
-            requestUri: continueUri,
-            postBody: `code=${encodeURIComponent(code)}&providerId=google.com`,
+            requestUri: callbackUrl,
             sessionId: authUri.sessionId,
             returnSecureToken: true,
             returnIdpCredential: true,
@@ -222,9 +222,10 @@ export class FirebaseAuthService {
       );
     } catch (error: unknown) {
       console.error("Error al validar el código de Google:", error);
-      throw new Error("No se pudo validar la cuenta de Google.");
+      throw new Error(this.googleValidationMessage(error));
     }
-    if (!profile.email || !profile.localId) {
+    const email = this.googleProfileEmail(profile);
+    if (!email || !profile.localId) {
       throw new Error("Google no devolvió el correo de la cuenta.");
     }
     const displayName = profile.displayName || "";
@@ -232,7 +233,7 @@ export class FirebaseAuthService {
       firstname: profile.firstName || displayName.split(" ")[0] || "",
       lastname:
         profile.lastName || displayName.split(" ").slice(1).join(" ") || "",
-      email: profile.email,
+      email,
       uuidSocialGoogle: profile.localId,
       uuidSocialFacebook: "",
       avatar: profile.photoUrl || "",
@@ -283,6 +284,41 @@ export class FirebaseAuthService {
     }
     const record = error as { message?: string; errorMessage?: string };
     return record?.message || record?.errorMessage || "";
+  }
+
+  private googleValidationMessage(error: unknown): string {
+    const apiMessage = this.identityToolkitError(error);
+    const code = apiMessage.split(":")[0]?.trim() || "";
+    if (code && code.length < 80 && !code.includes(" ")) {
+      return `No se pudo validar la cuenta de Google (${code}).`;
+    }
+    return "No se pudo validar la cuenta de Google.";
+  }
+
+  private identityToolkitError(error: unknown): string {
+    if (error instanceof HttpErrorResponse) {
+      const body = error.error as { error?: { message?: string }; message?: string } | string;
+      if (typeof body === "string") {
+        return body;
+      }
+      return body?.error?.message || body?.message || error.message || "";
+    }
+    return this.readErrorMessage(error);
+  }
+
+  private googleProfileEmail(profile: SignInWithIdpResponse): string {
+    if (profile.email) {
+      return profile.email;
+    }
+    if (!profile.rawUserInfo) {
+      return "";
+    }
+    try {
+      const raw = JSON.parse(profile.rawUserInfo) as { email?: string };
+      return raw.email || "";
+    } catch {
+      return "";
+    }
   }
 
   private readOAuthParam(url: URL, name: string): string | null {
